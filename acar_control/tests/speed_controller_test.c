@@ -49,6 +49,19 @@ int main(void)
   assert(100.0f - simulated_rpm > 60.0f);
   assert(Near(state.integral, 0.0f));
 
+  /* Integral action compensates a fixed 20 RPM equivalent load. */
+  config.ki = 0.01f;
+  config.kd = 0.0f;
+  SpeedController_Reset(&state);
+  simulated_rpm = 0.0f;
+  for (unsigned step = 0; step < 2000; ++step)
+  {
+    assert(SpeedController_Step(&config, &state, 100.0f, simulated_rpm,
+                                0.01f, &output));
+    simulated_rpm += 0.05f * (300.0f * output - 20.0f - simulated_rpm);
+  }
+  assert(fabsf(simulated_rpm - 100.0f) < 0.01f);
+
   config.kd = 0.0f;
   config.ki = 0.1f;
   SpeedController_Reset(&state);

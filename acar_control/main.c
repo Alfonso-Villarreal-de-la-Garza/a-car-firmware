@@ -1,0 +1,437 @@
+#include "main.h"
+#include "encoder_format.h"
+#include "encoders_stm32.h"
+#include "motor_output_stm32.h"
+#include "motor_supervisor.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define COMMAND_BYTES 192U
+#define RX_QUEUE_SIZE 8U
+
+static UART_HandleTypeDef uart = {.Instance = USART3};
+static MotorSupervisor supervisor;
+static MotorSupervisorConfig configuration = {.ramp_rpm_per_second = 200.0f};
+static float counts_per_revolution[4] = {1132.1f, 1132.1f, 1132.1f, 1132.1f};
+static int8_t encoder_sign[4] = {1, 1, 1, 1};
+static uint8_t configured_wheels;
+static uint8_t rx_byte;
+static char rx_line[COMMAND_BYTES];
+static unsigned rx_used;
+static bool rx_overflow;
+static volatile char rx_queue[RX_QUEUE_SIZE][COMMAND_BYTES];
+static volatile unsigned rx_head;
+static volatile unsigned rx_tail;
+static volatile bool rx_fault;
+static volatile bool ready;
+static volatile bool rx_restart;
+static bool hardware_awake;
+static uint32_t previous_cycles;
+static volatile uint32_t sample_ms;
+static char tx_line[640];
+static char reply[48];
+static bool reply_pending;
+static const char *labels[] = {"LF", "RF", "LB", "RB"};
+
+static uint32_t Lock(void)
+{
+  uint32_t previous = __get_PRIMASK();
+  __disable_irq();
+  return previous;
+}
+
+static void Unlock(uint32_t previous)
+{
+  __set_PRIMASK(previous);
+}
+
+static void Stop(void)
+{
+  MotorOutput_Sleep();
+  hardware_awake = false;
+  MotorSupervisor_Stop(&supervisor);
+}
+
+static void ApplyOutputs(void)
+{
+  if (!supervisor.enabled)
+  {
+    MotorOutput_Sleep();
+    hardware_awake = false;
+    return;
+  }
+  if (!hardware_awake)
+  {
+    for (unsigned wheel = 0; wheel < 4; ++wheel)
+    {
+      if (!MotorOutput_SetDirection(wheel, supervisor.phase[wheel]))
+      {
+        Stop();
+        return;
+      }
+    }
+    if (!MotorOutput_Wake())
+    {
+      Stop();
+      return;
+    }
+    hardware_awake = true;
+  }
+  for (unsigned wheel = 0; wheel < 4; ++wheel)
+  {
+    if (!MotorOutput_SetDuty(wheel, supervisor.duty[wheel]))
+    {
+      Stop();
+      hardware_awake = false;
+      return;
+    }
+  }
+}
+
+void SysTick_Handler(void)
+{
+  HAL_IncTick();
+  if (!ready) { return; }
+  uint32_t now = HAL_GetTick();
+  uint8_t faults = MotorOutput_FaultMask();
+  if (faults != 0U || rx_fault)
+  {
+    if (rx_fault) { (void)MotorSupervisor_Command(&supervisor, NULL, now); }
+    if (faults != 0U)
+    {
+      MotorSupervisor_Update(&supervisor, NULL, NULL, faults, now, 0.001f);
+    }
+    ApplyOutputs();
+  }
+  if (now - sample_ms < 10U) { return; }
+  uint32_t cycles = DWT->CYCCNT;
+  float elapsed = (float)(cycles - previous_cycles) / (float)SystemCoreClock;
+  previous_cycles = cycles;
+  sample_ms = now;
+  EncoderBank_Sample(now, elapsed, counts_per_revolution, encoder_sign);
+  float rpm[4];
+  bool valid[4];
+  for (unsigned wheel = 0; wheel < 4; ++wheel)
+  {
+    rpm[wheel] = encoder_readings[wheel].rpm;
+    valid[wheel] = encoder_readings[wheel].valid;
+  }
+  MotorSupervisor_Update(&supervisor, rpm, valid, faults, now, elapsed);
+  ApplyOutputs();
+}
+
+void USART3_IRQHandler(void)
+{
+  HAL_UART_IRQHandler(&uart);
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *handle)
+{
+  (void)handle;
+  if (rx_byte == '\n')
+  {
+    unsigned next = (rx_head + 1U) % RX_QUEUE_SIZE;
+    if (rx_overflow || next == rx_tail)
+    {
+      rx_fault = true;
+    }
+    else if (rx_used != 0U)
+    {
+      rx_line[rx_used] = '\0';
+      for (unsigned index = 0; index <= rx_used; ++index)
+      {
+        rx_queue[rx_head][index] = rx_line[index];
+      }
+      __DMB();
+      rx_head = next;
+    }
+    rx_used = 0;
+    rx_overflow = false;
+  }
+  else if (rx_byte != '\r')
+  {
+    if (rx_used + 1U < COMMAND_BYTES && rx_byte >= 32U && rx_byte <= 126U)
+    {
+      rx_line[rx_used++] = (char)rx_byte;
+    }
+    else
+    {
+      rx_overflow = true;
+    }
+  }
+  if (HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK) { rx_fault = true; }
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *handle)
+{
+  (void)handle;
+  rx_fault = true;
+  rx_restart = true;
+}
+
+static bool Number(const char *text, float *value)
+{
+  if (text == NULL) { return false; }
+  char *end;
+  *value = strtof(text, &end);
+  return *text != '\0' && *end == '\0' && isfinite(*value);
+}
+
+typedef enum { COMMAND_INVALID, COMMAND_STOP, COMMAND_CONFIG, COMMAND_SET, COMMAND_ARM } CommandType;
+typedef struct
+{
+  CommandType type;
+  unsigned wheel;
+  float values[9];
+} ParsedCommand;
+
+static bool Configure(const ParsedCommand *command)
+{
+  if (supervisor.status != MOTOR_DISARMED) { return false; }
+  unsigned wheel = command->wheel;
+  const float *values = command->values;
+  if (wheel >= 4 || values[0] < 1 || values[0] > 1000000 ||
+      (values[1] != 1 && values[1] != -1) ||
+      (values[2] != 0 && values[2] != 1) ||
+      values[7] <= 0 || values[7] > 0.5f || values[8] <= 0)
+  {
+    return false;
+  }
+  SpeedControllerConfig candidate = {
+    .kp = values[3], .ki = values[4], .kd = values[5],
+    .feedforward_gain = values[6], .output_limit = values[7],
+    .derivative_filter_seconds = values[8]
+  };
+  SpeedControllerState temporary = {0};
+  float output;
+  if (!SpeedController_Step(&candidate, &temporary, 0, 0, 0.01f, &output))
+  {
+    return false;
+  }
+  configuration.speed[wheel] = candidate;
+  counts_per_revolution[wheel] = values[0];
+  encoder_sign[wheel] = (int8_t)values[1];
+  configuration.forward_phase[wheel] = values[2] == 1;
+  configured_wheels |= (uint8_t)(1U << wheel);
+  return true;
+}
+
+static ParsedCommand ParseCommand(char *line)
+{
+  ParsedCommand command = {0};
+  char *tokens[12];
+  unsigned count = 0;
+  char *token = strtok(line, " ");
+  while (token != NULL && count < 12)
+  {
+    tokens[count++] = token;
+    token = strtok(NULL, " ");
+  }
+  if (count == 0 || token != NULL) { return command; }
+  if (strcmp(tokens[0], "STOP") == 0 && count == 1)
+  {
+    command.type = COMMAND_STOP;
+  }
+  else if (strcmp(tokens[0], "CFG") == 0 && count == 11)
+  {
+    while (command.wheel < 4 && strcmp(tokens[1], labels[command.wheel]) != 0)
+    {
+      ++command.wheel;
+    }
+    for (unsigned index = 0; index < 9; ++index)
+    {
+      if (!Number(tokens[index + 2], &command.values[index])) { return (ParsedCommand){0}; }
+    }
+    command.type = COMMAND_CONFIG;
+  }
+  else if (strcmp(tokens[0], "SET") == 0 && count == 5)
+  {
+    for (unsigned wheel = 0; wheel < 4; ++wheel)
+    {
+      if (!Number(tokens[wheel + 1], &command.values[wheel])) { return (ParsedCommand){0}; }
+    }
+    command.type = COMMAND_SET;
+  }
+  else if (strcmp(tokens[0], "ARM") == 0 && count == 1)
+  {
+    command.type = COMMAND_ARM;
+  }
+  return command;
+}
+
+static bool Command(const ParsedCommand *command)
+{
+  uint32_t now = HAL_GetTick();
+  if (command->type == COMMAND_STOP)
+  {
+    Stop();
+    rx_fault = false;
+    return true;
+  }
+  if (rx_fault) { return false; }
+  if (command->type == COMMAND_CONFIG) { return Configure(command); }
+  if (command->type == COMMAND_SET)
+  {
+    for (unsigned wheel = 0; wheel < 4; ++wheel)
+    {
+      if (command->values[wheel] != 0 && !(configured_wheels & (1U << wheel))) { return false; }
+    }
+    return MotorSupervisor_Command(&supervisor, command->values, now);
+  }
+  if (command->type == COMMAND_ARM)
+  {
+    bool armed = MotorSupervisor_Arm(&supervisor, &configuration, now);
+    ApplyOutputs();
+    return armed && supervisor.enabled;
+  }
+  return false;
+}
+
+static void ProcessCommand(void)
+{
+  if (rx_restart)
+  {
+    uint32_t mask = Lock();
+    Stop();
+    (void)HAL_UART_AbortReceive(&uart);
+    rx_used = 0;
+    rx_overflow = false;
+    rx_tail = rx_head;
+    rx_restart = HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK;
+    Unlock(mask);
+  }
+  if (reply_pending || uart.gState != HAL_UART_STATE_READY || rx_tail == rx_head) { return; }
+  char line[COMMAND_BYTES];
+  __DMB();
+  for (unsigned index = 0; index < COMMAND_BYTES; ++index)
+  {
+    line[index] = rx_queue[rx_tail][index];
+    if (line[index] == '\0') { break; }
+  }
+  rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
+  ParsedCommand command = ParseCommand(line);
+  uint32_t mask = Lock();
+  bool accepted = Command(&command);
+  if (!accepted && supervisor.enabled)
+  {
+    (void)MotorSupervisor_Command(&supervisor, NULL, HAL_GetTick());
+    ApplyOutputs();
+  }
+  Unlock(mask);
+  (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
+  reply_pending = true;
+}
+
+static long RpmMilli(float rpm)
+{
+  return (long)fminf(2000000000.0f, fmaxf(-2000000000.0f, rpm * 1000.0f));
+}
+
+static void Report(void)
+{
+  static uint32_t last_report;
+  if (uart.gState != HAL_UART_STATE_READY) { return; }
+  if (reply_pending)
+  {
+    if (HAL_UART_Transmit_IT(&uart, (uint8_t *)reply, (uint16_t)strlen(reply)) == HAL_OK)
+    {
+      reply_pending = false;
+    }
+    return;
+  }
+  if (HAL_GetTick() - last_report < 200U) { return; }
+  EncoderBankReading readings[4];
+  float duty[4];
+  float cpr[4];
+  int8_t signs[4];
+  uint32_t mask = Lock();
+  memcpy(readings, encoder_readings, sizeof(readings));
+  memcpy(duty, supervisor.duty, sizeof(duty));
+  memcpy(cpr, counts_per_revolution, sizeof(cpr));
+  memcpy(signs, encoder_sign, sizeof(signs));
+  uint32_t timestamp = sample_ms;
+  unsigned state = supervisor.status;
+  unsigned faults = supervisor.faults;
+  unsigned driver_faults = supervisor.driver_fault_mask;
+  Unlock(mask);
+
+  size_t used = (size_t)snprintf(tx_line, sizeof(tx_line), "t=%lu ", (unsigned long)timestamp);
+  for (unsigned wheel = 0; wheel < 4; ++wheel)
+  {
+    char position[21];
+    Encoder_FormatPosition(position, readings[wheel].position);
+    int length = snprintf(tx_line + used, sizeof(tx_line) - used,
+                          "%s=%s A/B=%u/%u err=%lu%s", labels[wheel], position,
+                          readings[wheel].a, readings[wheel].b,
+                          (unsigned long)readings[wheel].read_errors,
+                          wheel == 3 ? "\r\n" : " | ");
+    if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+    used += (size_t)length;
+  }
+  unsigned valid_mask = 0;
+  for (unsigned wheel = 0; wheel < 4; ++wheel)
+  {
+    if (readings[wheel].valid) { valid_mask |= 1U << wheel; }
+  }
+  int length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      "control state=%u faults=%u drivers=%u valid=%u rpm_milli=%ld,%ld,%ld,%ld duty_milli=%u,%u,%u,%u cpr_milli=%lu,%lu,%lu,%lu sign=%d,%d,%d,%d\r\n",
+      state, faults, driver_faults, valid_mask,
+      RpmMilli(readings[0].rpm), RpmMilli(readings[1].rpm),
+      RpmMilli(readings[2].rpm), RpmMilli(readings[3].rpm),
+      (unsigned)(duty[0] * 1000), (unsigned)(duty[1] * 1000),
+      (unsigned)(duty[2] * 1000), (unsigned)(duty[3] * 1000),
+      (unsigned long)(cpr[0] * 1000), (unsigned long)(cpr[1] * 1000),
+      (unsigned long)(cpr[2] * 1000), (unsigned long)(cpr[3] * 1000),
+      signs[0], signs[1], signs[2], signs[3]);
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
+  if (HAL_UART_Transmit_IT(&uart, (uint8_t *)tx_line, (uint16_t)used) == HAL_OK)
+  {
+    last_report = HAL_GetTick();
+  }
+}
+
+int main(void)
+{
+  SystemCoreClockUpdate();
+  HAL_Init();
+  if (!MotorOutput_Init() || !EncoderBank_Init()) { Error_Handler(); }
+  MotorSupervisor_Init(&supervisor);
+  __HAL_RCC_USART3_CLK_ENABLE();
+  GPIO_InitTypeDef gpio = {
+    .Pin = GPIO_PIN_8 | GPIO_PIN_9, .Mode = GPIO_MODE_AF_PP,
+    .Pull = GPIO_NOPULL, .Speed = GPIO_SPEED_FREQ_LOW, .Alternate = GPIO_AF7_USART3
+  };
+  HAL_GPIO_Init(GPIOD, &gpio);
+  uart.Init = (UART_InitTypeDef){
+    .BaudRate = 230400, .WordLength = UART_WORDLENGTH_8B,
+    .StopBits = UART_STOPBITS_1, .Parity = UART_PARITY_NONE,
+    .Mode = UART_MODE_TX_RX, .HwFlowCtl = UART_HWCONTROL_NONE,
+    .OverSampling = UART_OVERSAMPLING_16, .ClockPrescaler = UART_PRESCALER_DIV1
+  };
+  if (HAL_UART_Init(&uart) != HAL_OK) { Error_Handler(); }
+  HAL_NVIC_SetPriority(USART3_IRQn, 6, 0);
+  HAL_NVIC_EnableIRQ(USART3_IRQn);
+  if (HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK) { Error_Handler(); }
+  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+  DWT->LAR = 0xC5ACCE55U;
+  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+  previous_cycles = DWT->CYCCNT;
+  sample_ms = HAL_GetTick();
+  ready = true;
+  while (1)
+  {
+    ProcessCommand();
+    Report();
+  }
+}
+
+void Error_Handler(void)
+{
+  MotorOutput_Sleep();
+  __disable_irq();
+  while (1) {}
+}

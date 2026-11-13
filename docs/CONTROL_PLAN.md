@@ -55,9 +55,10 @@ cuando el duty está saturado y se reinicia al desarmar o invertir.
 7. Ejecutar el regulador por rueda y aplicar duty limitado y rampa de consigna.
 8. Encolar telemetría y transmitirla en primer plano sin bloquear el muestreo.
 
-El firmware actual de banco sondea a 10 ms y transmite de forma bloqueante.
-La migración al lazo periódico y a transmisión no bloqueante es un requisito
-de la siguiente integración de potencia.
+El firmware de encoders de banco sondea a 10 ms y transmite de forma bloqueante.
+La base de regulación de `acar_control` ya ejecuta el lazo periódico desde
+SysTick y transmite en segundo plano por interrupción UART. El protocolo,
+el cliente de ensayo y los límites de esta base están en su README.
 
 ## Etapas y criterios de cierre
 

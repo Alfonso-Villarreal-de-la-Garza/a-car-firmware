@@ -1,4 +1,4 @@
-import { channels, countsPerTurn, lineReader, parseFrame, parseSensorFrame, rpmBetween } from "./telemetry.js";
+import { channels, countsPerTurn, lineReader, parseControlFrame, parseFrame, parseSensorFrame, rpmBetween } from "./telemetry.js";
 
 const byId = (id) => document.getElementById(id);
 const connect = byId("connect");
@@ -32,6 +32,8 @@ let demoTimer = null;
 let stopped = false;
 let staleTimer = null;
 let sensorTimer = null;
+let controlExpected = false;
+let pendingControlFrame = null;
 
 function renderSensors(frame) {
   const error = frame?.headingError;
@@ -71,11 +73,38 @@ function setMode(next) {
 function clearReadings() {
   clearTimeout(staleTimer);
   previous = null;
+  pendingControlFrame = null;
   for (const { speed, ...fields } of Object.values(displays)) {
     for (const field of Object.values(fields)) field.textContent = "—";
     speed.value = 0;
     speed.setAttribute("aria-valuetext", "Velocidad sin datos");
   }
+}
+
+function renderSpeed(display, rpm) {
+  display.rpm.textContent = rpm === null ? "—" : decimal.format(rpm);
+  const speedRatio = rpm === null ? 0 : Math.abs(rpm) / fullScaleRpm;
+  display.percent.textContent = rpm === null ? "—" : percentage.format(speedRatio);
+  display.speed.value = Math.min(100, speedRatio * 100);
+  display.speed.setAttribute("aria-valuetext",
+    rpm === null ? "Velocidad sin datos" : display.percent.textContent);
+}
+
+function consumeControl(frame) {
+  controlExpected = true;
+  if (!pendingControlFrame) return;
+  for (const channel of channels) {
+    const reading = frame.readings[channel];
+    const display = displays[channel];
+    display.turns.textContent = reading.countsPerTurn > 0
+      ? decimal.format(pendingControlFrame.readings[channel].counts * reading.sign / reading.countsPerTurn)
+      : "—";
+    renderSpeed(display, reading.rpm);
+  }
+  pendingControlFrame = null;
+  const states = ["Desarmado", "Preparando drivers", "Motores activos", "Falla de motores"];
+  const details = frame.faults ? ` · fallas 0x${frame.faults.toString(16).toUpperCase()}` : "";
+  setStatus(`${states[frame.state]}${details}`, frame.state === 3 || frame.faults ? "error" : "live");
 }
 
 function consume(line) {
@@ -86,26 +115,28 @@ function consume(line) {
     if (mode !== "demo") sensorTimer = setTimeout(clearSensors, 2000);
     return;
   }
+  const control = parseControlFrame(line);
+  if (control) {
+    consumeControl(control);
+    return;
+  }
   const frame = parseFrame(line);
   if (!frame) return;
   for (const channel of channels) {
     const reading = frame.readings[channel];
     const display = displays[channel];
-    const rpm = rpmBetween(previous, frame, channel);
-    display.turns.textContent = decimal.format(reading.counts / countsPerTurn);
-    display.rpm.textContent = rpm === null ? "—" : decimal.format(rpm);
-    const speedRatio = rpm === null ? 0 : Math.abs(rpm) / fullScaleRpm;
-    display.percent.textContent = rpm === null ? "—" : percentage.format(speedRatio);
-    display.speed.value = Math.min(100, speedRatio * 100);
-    display.speed.setAttribute("aria-valuetext",
-      rpm === null ? "Velocidad sin datos" : display.percent.textContent);
+    const rpm = controlExpected ? null : rpmBetween(previous, frame, channel);
+    display.turns.textContent = controlExpected ? "—" : decimal.format(reading.counts / countsPerTurn);
+    renderSpeed(display, rpm);
     display.counts.textContent = integer.format(reading.counts);
     display.ab.textContent = reading.ab;
     display.errors.textContent = integer.format(reading.errors);
   }
   previous = frame;
+  pendingControlFrame = frame;
   if (mode === "demo") return;
-  setStatus(frame.time === null ? "Datos recibidos · actualiza el firmware para ver RPM" : "Recibiendo datos", "live");
+  setStatus(controlExpected ? "Recibiendo cuentas · esperando estado de control"
+    : frame.time === null ? "Datos recibidos · actualiza el firmware para ver RPM" : "Recibiendo datos", "live");
   clearTimeout(staleTimer);
   staleTimer = setTimeout(() => {
     clearReadings();
@@ -125,6 +156,7 @@ async function connectSerial() {
   let endMessage = "Puerto desconectado";
   let endState = "idle";
   stopped = false;
+  controlExpected = false;
   try {
     port = await navigator.serial.requestPort();
     await port.open({ baudRate: 230400 });
@@ -160,6 +192,7 @@ async function connectSerial() {
 }
 
 function connectEsp32() {
+  controlExpected = false;
   setMode("esp32");
   setStatus("Esperando datos del ESP32", "waiting");
   events = new EventSource("/events");
@@ -172,6 +205,7 @@ function connectEsp32() {
 }
 
 function startDemo() {
+  controlExpected = false;
   setMode("demo");
   setStatus("Demostración · datos simulados", "demo");
   const start = performance.now();

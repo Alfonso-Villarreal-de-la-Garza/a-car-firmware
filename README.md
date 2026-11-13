@@ -12,6 +12,7 @@ conservar una adquisición reproducible por USB.
 - Las mediciones reales disponibles en esta base son las de los encoders.
 - El archivo de fabricación de referencia es PCB1 del 11 de noviembre de 2026.
 - La regulación de velocidad requiere caracterizar y ajustar cada conjunto en banco.
+- La base `acar_control` integra los cuatro lazos, PWM, armado y timeout por USB.
 
 ## Archivos
 
@@ -19,7 +20,7 @@ conservar una adquisición reproducible por USB.
 |---|---|
 | `acar_encoder_bench/` | Firmware de banco de cuatro encoders y compilación PowerShell |
 | `acar_encoder_bench/dashboard/` | Panel local y protocolo de telemetría |
-| `acar_control/` | Control de velocidad configurable y pruebas |
+| `acar_control/` | Firmware de regulación, protocolo USB y pruebas |
 | `hardware/pcb1_2026-11-11/` | Referencia de fabricación y auditoría de conexiones |
 | `docs/CONTROL_PLAN.md` | Etapas de puesta en marcha, ajuste y automatización del carro |
 | `Core/`, `Drivers/` | Soporte STM32 y proyecto original de adquisición de un motor |
@@ -45,3 +46,7 @@ Los binarios se generan localmente. El código y los resultados de validación
 se conservan mediante commits.
 
 Las licencias de ST y Arm se incluyen en sus directorios de dependencias.
+
+El firmware de regulación se compila con
+`python tools/build_firmware.py --target motor-control --toolchain-bin '<tools/bin>'`.
+Su protocolo y secuencia de prueba están en [acar_control/README.md](acar_control/README.md).

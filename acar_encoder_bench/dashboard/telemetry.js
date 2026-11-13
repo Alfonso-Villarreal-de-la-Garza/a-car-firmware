@@ -1,6 +1,29 @@
 export const channels = ["lf", "rf", "lb", "rb"];
 export const countsPerTurn = 1132.1;
 
+export function parseControlFrame(line) {
+  const match = /^control state=(\d+) faults=(\d+) drivers=(\d+) valid=(\d+) rpm_milli=(-?\d+(?:,-?\d+){3}) duty_milli=(\d+(?:,\d+){3}) cpr_milli=(\d+(?:,\d+){3}) sign=(-?\d+(?:,-?\d+){3})$/.exec(line.trim());
+  if (!match) return null;
+  const [state, faults, drivers, valid] = match.slice(1, 5).map(Number);
+  const [rpmMilli, dutyMilli, cprMilli, signs] = match.slice(5).map((group) => group.split(",").map(Number));
+  const unsigned = (value) => Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
+  if (![state, faults, drivers, valid].every(unsigned) || state > 3 || drivers > 15 || valid > 15 ||
+      !rpmMilli.every((value) => Number.isInteger(value) && value >= -2147483648 && value <= 2147483647) ||
+      !dutyMilli.every((value) => unsigned(value) && value <= 1000) ||
+      !cprMilli.every((value) => unsigned(value) && value >= 1000 && value <= 1000000000) ||
+      !signs.every((value) => value === 1 || value === -1)) return null;
+  const readings = Object.fromEntries(channels.map((channel, index) => [
+    channel,
+    {
+      rpm: (valid & (1 << index)) !== 0 && cprMilli[index] > 0 ? rpmMilli[index] / 1000 : null,
+      countsPerTurn: cprMilli[index] / 1000,
+      sign: signs[index],
+      dutyMilli: dutyMilli[index],
+    },
+  ]));
+  return { state, faults, drivers, valid, readings };
+}
+
 export function parseSensorFrame(line) {
   const match = /^sensor t=(\d+) (?:yaw=(na|[+-]?\d+(?:\.\d+)?)|x=(?:na|-?\d+(?:\.\d+)?) y=(?:na|-?\d+(?:\.\d+)?)) front=(na|noecho|\d+(?:\.\d+)?)$/.exec(line.trim());
   if (!match || Number(match[1]) > 0xffffffff) return null;
@@ -47,13 +70,13 @@ export function lineReader(onLine) {
   return (text) => {
     const lines = text.split("\n");
     for (const line of lines.slice(0, -1)) {
-      if (!discard && pending.length + line.length <= 256) onLine(pending + line);
+      if (!discard && pending.length + line.length <= 512) onLine(pending + line);
       pending = "";
       discard = false;
     }
     if (discard) return;
     pending += lines.at(-1);
-    if (pending.length > 256) {
+    if (pending.length > 512) {
       pending = "";
       discard = true;
     }

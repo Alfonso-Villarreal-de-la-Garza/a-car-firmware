@@ -1,0 +1,79 @@
+# Regulación de velocidad
+
+Esta base conecta los cuatro encoders con el regulador y TIM1 en la
+NUCLEO-H753ZI. La telemetría y los comandos usan USART3 PD8/PD9,
+USB ST-LINK a 230400 baudios, 8N1.
+
+## Funcionamiento
+
+- Muestreo y control cada 10 ms en SysTick con tiempo real de DWT.
+- PWM de 20 kHz, cuatro duty independientes y PE0 común.
+- Arranque en sleep, duty cero y ganancias cero.
+- Consigna limitada a ±330 RPM y duty de banco limitado a 50 % como máximo.
+- Rampa de consigna de 200 RPM/s.
+- Armado explícito después de 500 ms con las cuatro ruedas bajo 10 RPM.
+- Timeout de comando a 500 ms. Una falla exige STOP y ARM nuevos.
+- En marcha, cambiar el signo de una consigna detiene y enclava una falla.
+- La derivada usa velocidad medida filtrada y la integral tiene antiwindup.
+
+Los umbrales de reposo, rampa, timeout y límites son valores iniciales de
+banco. Deben verificarse con la mecánica y la alimentación reales.
+La adquisición de corriente IPROPI queda pendiente. Para invertir,
+usar STOP, esperar reposo y caída de corriente comprobada en banco y
+configurar la nueva consigna antes de ARM.
+
+## Compilar
+
+Ejecuta `python tools/build_firmware.py --target motor-control --toolchain-bin '<tools/bin>'`
+desde la raíz. Los resultados están en `build/motor-control`.
+El firmware de encoders conserva su compilación con `--target encoder-bench`.
+
+## Protocolo de banco
+
+Los comandos ASCII terminan en salto de línea. Las respuestas son
+`ack OK` o `ack ERROR`. Orden de ruedas LF, RF, LB, RB.
+
+| Comando | Efecto |
+|---|---|
+| `STOP` | Duty cero, sleep común y reinicio del supervisor |
+| `CFG rueda cpr signo phase kp ki kd kff limite filtro_s` | Configura una rueda estando desarmado |
+| `SET rpm_lf rpm_rf rpm_lb rpm_rb` | Cambia consignas y renueva el timeout |
+| `ARM` | Habilita los drivers si el supervisor acepta el estado |
+
+`signo` es +1 o -1 para alinear el encoder con avance del carro.
+`phase` es 0 o 1 para el nivel PH que mueve esa rueda hacia delante.
+`cpr` son las cuentas en cuadratura por vuelta del eje de salida.
+El límite de duty debe ser mayor que cero y como máximo 0.5.
+El filtro de derivada se expresa en segundos.
+Las ganancias necesitan caracterización del motor.
+
+Las ruedas que reciban una consigna distinta de cero requieren CFG.
+Las demás permanecen a duty cero. El CPR inicial compartido de 1132.1
+solo conserva la referencia del banco mientras se configuran las ruedas.
+
+Una secuencia de prueba es STOP, CFG de las ruedas seleccionadas,
+esperar reposo, SET, ARM, SET periódico y STOP. El script
+`tools/motor_test.ps1` realiza esa secuencia para una rueda durante un
+intervalo acotado. Sus parámetros obligatorios son puerto si cambia,
+rueda, RPM, CPR, signo, PH de avance y Kp. Ki y Kd empiezan en cero.
+El script usa la API serial de Windows y guarda la sesión en `captures/`.
+La terminal y el panel deben liberar el mismo puerto antes de ejecutar el script.
+
+Para probar PD usar Ki cero. Para probar PI usar Kd cero. El repositorio
+incluye pruebas con una planta simulada para comprobar la implementación,
+y el ajuste del vehículo se determina con mediciones.
+
+## Telemetría
+
+Cada 200 ms se transmite la trama de cuentas compatible con el panel y una
+línea `control` con estado, fallas, máscara de validez, RPM, duty, CPR y signo
+por rueda. RPM, duty y CPR usan milésimas para evitar printf de flotantes.
+
+Los estados son 0 desarmado, 1 despertando, 2 activo y 3 falla.
+Los bits de falla son comando 1, realimentación 2, driver 4, timeout 8,
+inversión 16, tiempo 32 y regulador 64. La máscara de drivers usa
+bits LF=1, RF=2, LB=4 y RB=8.
+
+La línea de control informa la velocidad calibrada que usa el lazo.
+El panel la utiliza cuando está disponible. La adquisición del LiDAR,
+la IMU y el ultrasónico requiere sus módulos respectivos.
