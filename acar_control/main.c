@@ -193,6 +193,9 @@ static bool Configure(const ParsedCommand *command)
   if (supervisor.status != MOTOR_DISARMED) { return false; }
   unsigned wheel = command->wheel;
   const float *values = command->values;
+#ifdef ACAR_DRV8871_BENCH
+  if (wheel != 0 || values[2] != 0) { return false; }
+#endif
   if (wheel >= 4 || values[0] < 1 || values[0] > 1000000 ||
       (values[1] != 1 && values[1] != -1) ||
       (values[2] != 0 && values[2] != 1) ||
@@ -277,6 +280,10 @@ static bool Command(const ParsedCommand *command)
   {
     for (unsigned wheel = 0; wheel < 4; ++wheel)
     {
+#ifdef ACAR_DRV8871_BENCH
+      if ((wheel != 0 && command->values[wheel] != 0) ||
+          (wheel == 0 && command->values[wheel] < 0)) { return false; }
+#endif
       if (command->values[wheel] != 0 && !(configured_wheels & (1U << wheel))) { return false; }
     }
     return MotorSupervisor_Command(&supervisor, command->values, now);

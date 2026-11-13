@@ -24,3 +24,5 @@ jobs:
         run: python3 tools/build_firmware.py --target encoder-bench
       - name: Build motor speed control
         run: python3 tools/build_firmware.py --target motor-control
+      - name: Build single-motor DRV8871 bench
+        run: python3 tools/build_firmware.py --target drv8871-bench

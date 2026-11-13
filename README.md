@@ -50,3 +50,7 @@ Las licencias de ST y Arm se incluyen en sus directorios de dependencias.
 El firmware de regulación se compila con
 `python tools/build_firmware.py --target motor-control --toolchain-bin '<tools/bin>'`.
 Su protocolo y secuencia de prueba están en [acar_control/README.md](acar_control/README.md).
+
+La prueba de un solo motor con módulo DRV8871 usa el perfil separado
+`drv8871-bench`. Su cableado y puesta en marcha están en
+[DRV8871_BENCH.md](acar_control/DRV8871_BENCH.md).

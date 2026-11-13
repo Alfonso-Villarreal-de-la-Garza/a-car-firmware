@@ -8,7 +8,7 @@ import subprocess
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", choices=["encoder-bench", "motor-control"],
+    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "drv8871-bench"],
                         default="encoder-bench")
     parser.add_argument("--toolchain-bin", type=Path)
     args = parser.parse_args()
@@ -33,6 +33,8 @@ def main():
         sources.append(root / "acar_encoder_bench/main.c")
     else:
         sources.extend(sorted((root / "acar_control").glob("*.c")))
+        excluded = "motor_output_stm32.c" if args.target == "drv8871-bench" else "motor_output_drv8871.c"
+        sources = [path for path in sources if path.name != excluded]
     flags = [
         "-mcpu=cortex-m7", "-mthumb", "-mfpu=fpv5-d16", "-mfloat-abi=hard",
         "-DSTM32H753xx", "-DUSE_HAL_DRIVER", "-DUSE_PWR_LDO_SUPPLY",
@@ -40,6 +42,8 @@ def main():
         "--specs=nano.specs", "--specs=nosys.specs",
         f"-T{root / 'STM32H753ZITX_FLASH.ld'}", "-Wl,--gc-sections", "-static",
     ]
+    if args.target == "drv8871-bench":
+        flags.append("-DACAR_DRV8871_BENCH")
     includes = [
         root / "Core/Inc", hal / "Inc", hal / "Inc/Legacy",
         root / "Drivers/CMSIS/Device/ST/STM32H7xx/Include",
