@@ -1,0 +1,22 @@
+name: Firmware checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test portable encoder and speed math
+        run: |
+          mkdir -p build
+          gcc -std=c11 -Wall -Wextra -Werror Tests/encoder_math_test.c -lm -o build/encoder-test
+          ./build/encoder-test
+          gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/tests/speed_controller_test.c -lm -o build/speed-test
+          ./build/speed-test
+      - name: Install GNU Arm toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Build encoder bench
+        run: python3 tools/build_firmware.py --target encoder-bench

@@ -1,0 +1,25 @@
+# Local builds and captured sessions
+Debug/
+Release/
+build/
+output/
+tmp/
+backup_before_matlab_20261025/
+analysis_wheel_20261025/
+SWV_export/
+.settings/
+*.elf
+*.hex
+*.bin
+*.o
+*.obj
+*.exe
+*.d
+*.map
+*.list
+*.su
+*.cyclo
+__pycache__/
+.env
+.env.*
+

@@ -1,0 +1,398 @@
+{
+  "source_archive": "Gerber_PCB1_2026-11-11.zip",
+  "source_sha256": "95f874f01245cdeb61fcdc573d82b83aadaf28dad734073487408c84180e37e8",
+  "source_generator": "EasyEDA Pro v3.2.209",
+  "source_generated_at": "2026-11-11 22:40:51 (timezone unspecified)",
+  "board_dimensions_mm": {
+    "width": 55,
+    "height": 130
+  },
+  "method": "Exact NET_NAME equality in FlyingProbeTesting.json. GPIO/peripheral mapping inherited from handoff and NUCLEO MB1364 mapping.",
+  "gerber_x2_net_attributes": false,
+  "pin_records": 1165,
+  "component_records": 595,
+  "inventory": [
+    {
+      "path": "Gerber_TopLayer.GTL",
+      "bytes": 66572
+    },
+    {
+      "path": "Gerber_BottomLayer.GBL",
+      "bytes": 205752
+    },
+    {
+      "path": "Gerber_TopSilkscreenLayer.GTO",
+      "bytes": 264852
+    },
+    {
+      "path": "Gerber_BottomSilkscreenLayer.GBO",
+      "bytes": 12960
+    },
+    {
+      "path": "Gerber_TopSolderMaskLayer.GTS",
+      "bytes": 16988
+    },
+    {
+      "path": "Gerber_BottomSolderMaskLayer.GBS",
+      "bytes": 5858
+    },
+    {
+      "path": "Gerber_TopPasteMaskLayer.GTP",
+      "bytes": 36000
+    },
+    {
+      "path": "Gerber_BoardOutlineLayer.GKO",
+      "bytes": 766
+    },
+    {
+      "path": "Gerber_DocumentLayer.GDL",
+      "bytes": 17056
+    },
+    {
+      "path": "Gerber_DrillDrawingLayer.GDD",
+      "bytes": 198618
+    },
+    {
+      "path": "Drill_PTH_Through.DRL",
+      "bytes": 6708
+    },
+    {
+      "path": "Drill_PTH_Through_Via.DRL",
+      "bytes": 3316
+    },
+    {
+      "path": "FlyingProbeTesting.json",
+      "bytes": 146625
+    },
+    {
+      "path": "How-to-order-PCB.txt",
+      "bytes": 96
+    }
+  ],
+  "order": [
+    "LF",
+    "RF",
+    "LB",
+    "RB"
+  ],
+  "motors": {
+    "LF": {
+      "driver": "U6",
+      "pwm": {
+        "gpio": "PE9",
+        "peripheral": "TIM1_CH1",
+        "nucleo_pad": "CN10_NUCLEO_4",
+        "endpoint": "U6_1",
+        "net": "$1N212",
+        "net_members": [
+          "CN10_NUCLEO_4",
+          "U6_1"
+        ]
+      },
+      "direction": {
+        "gpio": "PG14",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN10_NUCLEO_12",
+        "endpoint": "U6_2",
+        "net": "$1N213",
+        "net_members": [
+          "CN10_NUCLEO_12",
+          "U6_2"
+        ]
+      },
+      "fault": {
+        "gpio": "PD7",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN9_NUCLEO_2",
+        "endpoint": "U6_4",
+        "net": "$1N184",
+        "net_members": [
+          "CN9_NUCLEO_2",
+          "R14_2",
+          "U6_4"
+        ]
+      },
+      "current": {
+        "gpio": "PA3",
+        "peripheral": "ADC1_INP15",
+        "nucleo_pad": "CN9_NUCLEO_1",
+        "endpoint": "U6_6",
+        "net": "$1N197",
+        "net_members": [
+          "CN9_NUCLEO_1",
+          "R3_1",
+          "U6_6"
+        ]
+      },
+      "encoder_a": {
+        "gpio": "PC6",
+        "peripheral": "TIM8_CH1",
+        "nucleo_pad": "CN7_NUCLEO_1",
+        "endpoint": "LF_3",
+        "net": "$1N251",
+        "net_members": [
+          "CN7_NUCLEO_1",
+          "LF_3"
+        ]
+      },
+      "encoder_b": {
+        "gpio": "PC7",
+        "peripheral": "TIM8_CH2",
+        "nucleo_pad": "CN7_NUCLEO_11",
+        "endpoint": "LF_4",
+        "net": "$1N256",
+        "net_members": [
+          "CN7_NUCLEO_11",
+          "LF_4"
+        ]
+      }
+    },
+    "RF": {
+      "driver": "U4",
+      "pwm": {
+        "gpio": "PE11",
+        "peripheral": "TIM1_CH2",
+        "nucleo_pad": "CN10_NUCLEO_6",
+        "endpoint": "U4_1",
+        "net": "$1N206",
+        "net_members": [
+          "CN10_NUCLEO_6",
+          "U4_1"
+        ]
+      },
+      "direction": {
+        "gpio": "PG12",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN10_NUCLEO_2",
+        "endpoint": "U4_2",
+        "net": "$1N207",
+        "net_members": [
+          "CN10_NUCLEO_2",
+          "U4_2"
+        ]
+      },
+      "fault": {
+        "gpio": "PD3",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN9_NUCLEO_10",
+        "endpoint": "U4_4",
+        "net": "$1N63",
+        "net_members": [
+          "CN9_NUCLEO_10",
+          "R12_2",
+          "U4_4"
+        ]
+      },
+      "current": {
+        "gpio": "PC0",
+        "peripheral": "ADC1_INP10",
+        "nucleo_pad": "CN9_NUCLEO_3",
+        "endpoint": "U4_6",
+        "net": "$1N196",
+        "net_members": [
+          "CN9_NUCLEO_3",
+          "R1_1",
+          "U4_6"
+        ]
+      },
+      "encoder_a": {
+        "gpio": "PB4",
+        "peripheral": "TIM3_CH1",
+        "nucleo_pad": "CN7_NUCLEO_19",
+        "endpoint": "RF_3",
+        "net": "$1N258",
+        "net_members": [
+          "CN7_NUCLEO_19",
+          "RF_3"
+        ]
+      },
+      "encoder_b": {
+        "gpio": "PB5",
+        "peripheral": "TIM3_CH2",
+        "nucleo_pad": "CN7_NUCLEO_13",
+        "endpoint": "RF_4",
+        "net": "$1N261",
+        "net_members": [
+          "CN7_NUCLEO_13",
+          "RF_4"
+        ]
+      }
+    },
+    "LB": {
+      "driver": "U5",
+      "pwm": {
+        "gpio": "PE13",
+        "peripheral": "TIM1_CH3",
+        "nucleo_pad": "CN10_NUCLEO_10",
+        "endpoint": "U5_1",
+        "net": "$1N209",
+        "net_members": [
+          "CN10_NUCLEO_10",
+          "U5_1"
+        ]
+      },
+      "direction": {
+        "gpio": "PF3",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN7_NUCLEO_20",
+        "endpoint": "U5_2",
+        "net": "$1N210",
+        "net_members": [
+          "CN7_NUCLEO_20",
+          "U5_2"
+        ]
+      },
+      "fault": {
+        "gpio": "PE4",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN9_NUCLEO_16",
+        "endpoint": "U5_4",
+        "net": "$1N185",
+        "net_members": [
+          "CN9_NUCLEO_16",
+          "R13_2",
+          "U5_4"
+        ]
+      },
+      "current": {
+        "gpio": "PC3_C",
+        "peripheral": "ADC3_INP1",
+        "nucleo_pad": "CN9_NUCLEO_5",
+        "endpoint": "U5_6",
+        "net": "$1N198",
+        "net_members": [
+          "CN9_NUCLEO_5",
+          "R2_1",
+          "U5_6"
+        ]
+      },
+      "encoder_a": {
+        "gpio": "PD12",
+        "peripheral": "TIM4_CH1",
+        "nucleo_pad": "CN10_NUCLEO_21",
+        "endpoint": "LB_3",
+        "net": "$1N266",
+        "net_members": [
+          "CN10_NUCLEO_21",
+          "LB_3"
+        ]
+      },
+      "encoder_b": {
+        "gpio": "PD13",
+        "peripheral": "TIM4_CH2",
+        "nucleo_pad": "CN10_NUCLEO_19",
+        "endpoint": "LB_4",
+        "net": "$1N267",
+        "net_members": [
+          "CN10_NUCLEO_19",
+          "LB_4"
+        ]
+      }
+    },
+    "RB": {
+      "driver": "U3",
+      "pwm": {
+        "gpio": "PE14",
+        "peripheral": "TIM1_CH4",
+        "nucleo_pad": "CN10_NUCLEO_8",
+        "endpoint": "U3_1",
+        "net": "$1N203",
+        "net_members": [
+          "CN10_NUCLEO_8",
+          "U3_1"
+        ]
+      },
+      "direction": {
+        "gpio": "PD14",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN7_NUCLEO_16",
+        "endpoint": "U3_2",
+        "net": "$1N204",
+        "net_members": [
+          "CN7_NUCLEO_16",
+          "U3_2"
+        ]
+      },
+      "fault": {
+        "gpio": "PE5",
+        "peripheral": "GPIO",
+        "nucleo_pad": "CN9_NUCLEO_18",
+        "endpoint": "U3_4",
+        "net": "$1N193",
+        "net_members": [
+          "CN9_NUCLEO_18",
+          "R11_2",
+          "U3_4"
+        ]
+      },
+      "current": {
+        "gpio": "PB1",
+        "peripheral": "ADC1_INP5",
+        "nucleo_pad": "CN9_NUCLEO_7",
+        "endpoint": "U3_6",
+        "net": "$1N123",
+        "net_members": [
+          "CN9_NUCLEO_7",
+          "R7_2",
+          "U3_6"
+        ]
+      },
+      "encoder_a": {
+        "gpio": "PB10",
+        "peripheral": "LPTIM2_IN1",
+        "nucleo_pad": "CN10_NUCLEO_32",
+        "endpoint": "RB_3",
+        "net": "$1N268",
+        "net_members": [
+          "CN10_NUCLEO_32",
+          "RB_3"
+        ]
+      },
+      "encoder_b": {
+        "gpio": "PD11",
+        "peripheral": "LPTIM2_IN2",
+        "nucleo_pad": "CN10_NUCLEO_23",
+        "endpoint": "RB_4",
+        "net": "$1N269",
+        "net_members": [
+          "CN10_NUCLEO_23",
+          "RB_4"
+        ]
+      }
+    }
+  },
+  "motor_enable": {
+    "gpio": "PE0",
+    "peripheral": "GPIO",
+    "nucleo_pad": "CN10_NUCLEO_33",
+    "endpoint": "U3_3",
+    "net": "NET_65",
+    "net_members": [
+      "CN10_NUCLEO_33",
+      "U3_3",
+      "U4_3",
+      "U5_3",
+      "U6_3"
+    ]
+  },
+  "motor_connector": {
+    "1": "OUT1",
+    "2": "encoder GND",
+    "3": "encoder A",
+    "4": "encoder B",
+    "5": "+3.3V encoder",
+    "6": "OUT2"
+  },
+  "comparison_to_2026_11_09_handoff": {
+    "motor_encoder_pin_changes": [],
+    "connections_checked": 24,
+    "common_enable_checked": true,
+    "comment": "All 24 per-wheel signal connections and common enable match the prior handoff."
+  },
+  "status": {
+    "design_net_membership": "confirmed from manufacturing export",
+    "assembled_board_continuity": "pending",
+    "component_values": "not included in manufacturing net metadata",
+    "driver_mode": "PMODE pads all tied GND. IMODE pads connect via R6/R8/R9/R10 to GND; resistor values unconfirmed."
+  }
+}

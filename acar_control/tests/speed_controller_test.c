@@ -1,0 +1,83 @@
+#include "../speed_controller.h"
+
+#include <assert.h>
+#include <math.h>
+#include <stddef.h>
+#include <stdio.h>
+
+static bool Near(float actual, float expected)
+{
+  return fabsf(actual - expected) < 0.0001f;
+}
+
+int main(void)
+{
+  SpeedControllerConfig config = {
+    .kp = 0.002f, .ki = 0.0f, .kd = 0.0001f,
+    .feedforward_gain = 0.0f, .output_limit = 0.6f,
+    .derivative_filter_seconds = 0.03f
+  };
+  SpeedControllerState state = {0};
+  float output = -1.0f;
+
+  assert(SpeedController_Step(&config, &state, 100.0f, 80.0f, 0.01f, &output));
+  assert(Near(output, 0.04f));
+  for (unsigned step = 0; step < 100; ++step)
+  {
+    assert(SpeedController_Step(&config, &state, 100.0f, 80.0f, 0.01f, &output));
+  }
+  assert(Near(output, 0.04f));
+  assert(Near(state.integral, 0.0f));
+
+  /* A target step has no derivative kick when measured speed stays fixed. */
+  assert(SpeedController_Step(&config, &state, 120.0f, 80.0f, 0.01f, &output));
+  assert(Near(output, 0.08f));
+  assert(SpeedController_Step(&config, &state, 120.0f, 84.0f, 0.01f, &output));
+  assert(Near(state.derivative, 100.0f));
+  assert(Near(output, 0.062f));
+
+  /* A first-order 300 RPM/duty plant retains a speed offset with PD. */
+  SpeedController_Reset(&state);
+  float simulated_rpm = 0.0f;
+  for (unsigned step = 0; step < 2000; ++step)
+  {
+    assert(SpeedController_Step(&config, &state, 100.0f, simulated_rpm,
+                                0.01f, &output));
+    simulated_rpm += 0.05f * (300.0f * output - simulated_rpm);
+  }
+  assert(fabsf(simulated_rpm - 37.5f) < 0.01f);
+  assert(100.0f - simulated_rpm > 60.0f);
+  assert(Near(state.integral, 0.0f));
+
+  config.kd = 0.0f;
+  config.ki = 0.1f;
+  SpeedController_Reset(&state);
+  assert(SpeedController_Step(&config, &state, 1000.0f, 0.0f, 0.01f, &output));
+  assert(Near(output, 0.6f));
+  assert(Near(state.integral, 0.0f));
+  assert(SpeedController_Step(&config, &state, 0.0f, 1000.0f, 0.01f, &output));
+  assert(Near(output, 0.0f));
+  assert(Near(state.integral, 0.0f));
+  assert(SpeedController_Step(&config, &state, 100.0f, 80.0f, 0.01f, &output));
+  assert(Near(state.integral, 0.02f));
+  assert(Near(output, 0.06f));
+
+  config.ki = 0.0f;
+  assert(SpeedController_Step(&config, &state, 100.0f, 80.0f, 0.01f, &output));
+  assert(Near(state.integral, 0.0f));
+  assert(Near(output, 0.04f));
+  config.feedforward_gain = 0.001f;
+  assert(SpeedController_Step(&config, &state, 100.0f, 100.0f, 0.01f, &output));
+  assert(Near(output, 0.1f));
+
+  assert(!SpeedController_Step(&config, &state, NAN, 80.0f, 0.01f, &output));
+  assert(Near(output, 0.0f) && !state.initialized);
+  assert(!SpeedController_Step(&config, &state, 100.0f, 80.0f, 0.0f, &output));
+  assert(!SpeedController_Step(&config, &state, -1.0f, 80.0f, 0.01f, &output));
+  config.kp = INFINITY;
+  assert(!SpeedController_Step(&config, &state, 100.0f, 80.0f, 0.01f, &output));
+  assert(Near(output, 0.0f));
+  SpeedController_Reset(NULL);
+  puts("Speed controller regression checks passed");
+  return 0;
+}
