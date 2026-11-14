@@ -65,9 +65,39 @@ y el ajuste del vehículo se determina con mediciones.
 
 ## Telemetría
 
-Cada 200 ms se transmite la trama de cuentas compatible con el panel y una
+Cada 200 ms se transmiten la trama de cuentas compatible con el panel, una
 línea `control` con estado, fallas, máscara de validez, RPM, duty, CPR y signo
-por rueda. RPM, duty y CPR usan milésimas para evitar printf de flotantes.
+por rueda y una línea `pid` con las consignas y ganancias. Las tres líneas
+comparten una instantánea de muestreo. RPM, duty y CPR usan milésimas para
+evitar printf de flotantes.
+
+El formato de la tercera línea es
+
+```text
+pid t=<ms> ref_milli=<LF,RF,LB,RB> ramp_milli=<LF,RF,LB,RB> kp_bits=<LF,RF,LB,RB> ki_bits=<LF,RF,LB,RB> kd_bits=<LF,RF,LB,RB>
+```
+
+`t` lleva el mismo instante que la trama de cuentas. `ref_milli` contiene
+las consignas firmadas en milésimas de RPM. `ramp_milli` contiene las
+consignas después de la rampa, con el signo de la dirección de cada rueda.
+Los campos de ganancias son los patrones IEEE 754 de 32 bits de los
+`float` correspondientes, enviados como enteros decimales sin signo. Así
+se conserva exactamente el valor almacenado, incluidas ganancias pequeñas.
+Con los motores habilitados se informan las ganancias activas del
+supervisor. Estando desarmado se informa la configuración editable.
+
+Para decodificar una ganancia en JavaScript, usa un `DataView` de cuatro
+bytes y la misma selección de orden de bytes en ambas operaciones.
+
+```javascript
+const view = new DataView(new ArrayBuffer(4));
+view.setUint32(0, Number(bits), true);
+const gain = view.getFloat32(0, true);
+```
+
+El entero transmitido representa el patrón de bits completo. La
+decodificación anterior funciona independientemente del orden de bytes
+nativo del equipo.
 
 Los estados son 0 desarmado, 1 despertando, 2 activo y 3 falla.
 Los bits de falla son comando 1, realimentación 2, driver 4, timeout 8,

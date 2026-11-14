@@ -31,7 +31,7 @@ static volatile bool rx_restart;
 static bool hardware_awake;
 static uint32_t previous_cycles;
 static volatile uint32_t sample_ms;
-static char tx_line[640];
+static char tx_line[1152];
 static char reply[48];
 static bool reply_pending;
 static const char *labels[] = {"LF", "RF", "LB", "RB"};
@@ -337,6 +337,14 @@ static long RpmMilli(float rpm)
   return (long)fminf(2000000000.0f, fmaxf(-2000000000.0f, rpm * 1000.0f));
 }
 
+static uint32_t FloatBits(float value)
+{
+  uint32_t bits;
+  _Static_assert(sizeof(bits) == sizeof(value), "Telemetry requires 32-bit float");
+  memcpy(&bits, &value, sizeof(bits));
+  return bits;
+}
+
 static void Report(void)
 {
   static uint32_t last_report;
@@ -354,11 +362,20 @@ static void Report(void)
   float duty[4];
   float cpr[4];
   int8_t signs[4];
+  float references[4];
+  float ramped_references[4];
+  int8_t directions[4];
+  SpeedControllerConfig gains[4];
   uint32_t mask = Lock();
   memcpy(readings, encoder_readings, sizeof(readings));
   memcpy(duty, supervisor.duty, sizeof(duty));
   memcpy(cpr, counts_per_revolution, sizeof(cpr));
   memcpy(signs, encoder_sign, sizeof(signs));
+  memcpy(references, supervisor.targets, sizeof(references));
+  memcpy(ramped_references, supervisor.ramped_target, sizeof(ramped_references));
+  memcpy(directions, supervisor.direction, sizeof(directions));
+  memcpy(gains, supervisor.enabled ? supervisor.config.speed : configuration.speed,
+         sizeof(gains));
   uint32_t timestamp = sample_ms;
   unsigned state = supervisor.status;
   unsigned faults = supervisor.faults;
@@ -393,6 +410,23 @@ static void Report(void)
       (unsigned long)(cpr[0] * 1000), (unsigned long)(cpr[1] * 1000),
       (unsigned long)(cpr[2] * 1000), (unsigned long)(cpr[3] * 1000),
       signs[0], signs[1], signs[2], signs[3]);
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
+  length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      "pid t=%lu ref_milli=%ld,%ld,%ld,%ld ramp_milli=%ld,%ld,%ld,%ld kp_bits=%lu,%lu,%lu,%lu ki_bits=%lu,%lu,%lu,%lu kd_bits=%lu,%lu,%lu,%lu\r\n",
+      (unsigned long)timestamp,
+      RpmMilli(references[0]), RpmMilli(references[1]),
+      RpmMilli(references[2]), RpmMilli(references[3]),
+      RpmMilli(ramped_references[0] * directions[0]),
+      RpmMilli(ramped_references[1] * directions[1]),
+      RpmMilli(ramped_references[2] * directions[2]),
+      RpmMilli(ramped_references[3] * directions[3]),
+      (unsigned long)FloatBits(gains[0].kp), (unsigned long)FloatBits(gains[1].kp),
+      (unsigned long)FloatBits(gains[2].kp), (unsigned long)FloatBits(gains[3].kp),
+      (unsigned long)FloatBits(gains[0].ki), (unsigned long)FloatBits(gains[1].ki),
+      (unsigned long)FloatBits(gains[2].ki), (unsigned long)FloatBits(gains[3].ki),
+      (unsigned long)FloatBits(gains[0].kd), (unsigned long)FloatBits(gains[1].kd),
+      (unsigned long)FloatBits(gains[2].kd), (unsigned long)FloatBits(gains[3].kd));
   if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
   used += (size_t)length;
   if (HAL_UART_Transmit_IT(&uart, (uint8_t *)tx_line, (uint16_t)used) == HAL_OK)
