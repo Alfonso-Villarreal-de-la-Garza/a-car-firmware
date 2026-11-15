@@ -4,6 +4,7 @@
 #include "motor_output_stm32.h"
 #include "motor_supervisor.h"
 #include "control_profile.h"
+#include "rear_pair.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -118,11 +119,18 @@ void SysTick_Handler(void)
   for (unsigned wheel = 0; wheel < 4; ++wheel)
   {
     /* Unused bench channels cannot block arming or contribute feedback. */
-    bool selected = ControlProfile_WheelEnabled(wheel);
+    bool selected = ControlProfile_EncoderEnabled(wheel);
     rpm[wheel] = selected ? encoder_readings[wheel].rpm : 0.0f;
     valid[wheel] = !selected || encoder_readings[wheel].valid;
   }
+#ifdef ACAR_DRV8871_REAR_PAIR
+  float control_rpm[4];
+  bool control_valid[4];
+  RearPair_MapFeedback(rpm, valid, control_rpm, control_valid);
+  MotorSupervisor_Update(&supervisor, control_rpm, control_valid, faults, now, elapsed);
+#else
   MotorSupervisor_Update(&supervisor, rpm, valid, faults, now, elapsed);
+#endif
   ApplyOutputs();
 }
 
@@ -218,6 +226,15 @@ static bool Configure(const ParsedCommand *command)
   {
     return false;
   }
+#ifdef ACAR_DRV8871_REAR_PAIR
+  if (wheel == 3U &&
+      (!(configured_wheels & (1U << 2)) ||
+       !RearPair_GainsEqual(&candidate, &configuration.speed[2])))
+  {
+    return false;
+  }
+  if (wheel == 2U) { configured_wheels &= (uint8_t)~(1U << 3); }
+#endif
   configuration.speed[wheel] = candidate;
   counts_per_revolution[wheel] = values[0];
   encoder_sign[wheel] = (int8_t)values[1];
@@ -287,7 +304,13 @@ static bool Command(const ParsedCommand *command)
       if (!ControlProfile_TargetAllowed(wheel, command->values[wheel])) { return false; }
       if (command->values[wheel] != 0 && !(configured_wheels & (1U << wheel))) { return false; }
     }
+#ifdef ACAR_DRV8871_REAR_PAIR
+    float targets[4];
+    if (!RearPair_MapTargets(command->values, targets)) { return false; }
+    return MotorSupervisor_Command(&supervisor, targets, now);
+#else
     return MotorSupervisor_Command(&supervisor, command->values, now);
+#endif
   }
   if (command->type == COMMAND_ARM)
   {
@@ -382,6 +405,13 @@ static void Report(void)
   unsigned faults = supervisor.faults;
   unsigned driver_faults = supervisor.driver_fault_mask;
   Unlock(mask);
+#ifdef ACAR_DRV8871_REAR_PAIR
+  references[3] = references[2];
+  ramped_references[3] = ramped_references[2];
+  directions[3] = directions[2];
+  gains[3] = gains[2];
+  duty[3] = duty[2];
+#endif
 
   size_t used = (size_t)snprintf(tx_line, sizeof(tx_line), "t=%lu ", (unsigned long)timestamp);
   for (unsigned wheel = 0; wheel < 4; ++wheel)
@@ -399,7 +429,7 @@ static void Report(void)
   unsigned valid_mask = 0;
   for (unsigned wheel = 0; wheel < 4; ++wheel)
   {
-    if (ControlProfile_WheelEnabled(wheel) && readings[wheel].valid)
+    if (ControlProfile_EncoderEnabled(wheel) && readings[wheel].valid)
     {
       valid_mask |= 1U << wheel;
     }
@@ -417,7 +447,7 @@ static void Report(void)
   if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
   used += (size_t)length;
   length = snprintf(tx_line + used, sizeof(tx_line) - used,
-      "pid t=%lu ref_milli=%ld,%ld,%ld,%ld ramp_milli=%ld,%ld,%ld,%ld kp_bits=%lu,%lu,%lu,%lu ki_bits=%lu,%lu,%lu,%lu kd_bits=%lu,%lu,%lu,%lu\r\n",
+      "pid t=%lu ref_milli=%ld,%ld,%ld,%ld ramp_milli=%ld,%ld,%ld,%ld kp_bits=%lu,%lu,%lu,%lu ki_bits=%lu,%lu,%lu,%lu kd_bits=%lu,%lu,%lu,%lu",
       (unsigned long)timestamp,
       RpmMilli(references[0]), RpmMilli(references[1]),
       RpmMilli(references[2]), RpmMilli(references[3]),
@@ -431,6 +461,33 @@ static void Report(void)
       (unsigned long)FloatBits(gains[2].ki), (unsigned long)FloatBits(gains[3].ki),
       (unsigned long)FloatBits(gains[0].kd), (unsigned long)FloatBits(gains[1].kd),
       (unsigned long)FloatBits(gains[2].kd), (unsigned long)FloatBits(gains[3].kd));
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
+#ifdef ACAR_DRV8871_REAR_PAIR
+  float physical_rpm[4];
+  bool physical_valid[4];
+  float feedback[4];
+  bool feedback_valid[4];
+  for (unsigned wheel = 0; wheel < 4; ++wheel)
+  {
+    physical_rpm[wheel] = readings[wheel].rpm;
+    physical_valid[wheel] = readings[wheel].valid;
+  }
+  RearPair_MapFeedback(physical_rpm, physical_valid, feedback, feedback_valid);
+  feedback[3] = feedback[2];
+  feedback_valid[3] = feedback_valid[2];
+  unsigned feedback_mask = 0U;
+  for (unsigned wheel = 0; wheel < 4; ++wheel)
+  {
+    if (feedback_valid[wheel]) { feedback_mask |= 1U << wheel; }
+  }
+  length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      " groups=0,1,2,2 feedback_milli=%ld,%ld,%ld,%ld feedback_valid=%u\r\n",
+      RpmMilli(feedback[0]), RpmMilli(feedback[1]),
+      RpmMilli(feedback[2]), RpmMilli(feedback[3]), feedback_mask);
+#else
+  length = snprintf(tx_line + used, sizeof(tx_line) - used, "\r\n");
+#endif
   if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
   used += (size_t)length;
   if (HAL_UART_Transmit_IT(&uart, (uint8_t *)tx_line, (uint16_t)used) == HAL_OK)

@@ -58,3 +58,8 @@ La prueba de un solo motor con módulo DRV8871 usa el perfil separado
 El banco de tres DRV8871 usa `--target drv8871-three`, con PID independiente
 para LF, RF y LB y RB deshabilitado. El cableado conserva los pines de PCB1:
 [DRV8871_THREE_WIRING.md](acar_control/DRV8871_THREE_WIRING.md).
+
+La distribución de dos delanteros independientes y dos traseros en un
+driver compartido usa `--target drv8871-rear-pair`: tres lazos y cuatro
+encoders. Consulta [DRV8871_REAR_PAIR.md](acar_control/DRV8871_REAR_PAIR.md).
+La prueba con potencia depende de validar el consumo conjunto y la alimentación.

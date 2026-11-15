@@ -50,6 +50,16 @@ el comando SET periódico y termina con STOP. Recibe arreglos de tres
 ganancias y tres referencias en orden LF, RF, LB. Las ganancias se pasan
 explícitamente y se registran junto con la telemetría de la sesión.
 
+El perfil `--target drv8871-rear-pair` adapta ese banco a cuatro motores:
+LF y RF independientes y los dos traseros en un tercer driver. Conserva
+los cuatro encoders y utiliza el promedio de sus dos velocidades traseras
+para un solo PID. El canal físico RB permanece apagado. Rechaza referencias
+LB/RB distintas y requiere calibrar ambos encoders. CFG de RB debe repetir
+los seis parámetros de regulación de LB, aunque CPR y signo sean propios.
+Cambiar CFG de LB requiere volver a configurar RB. El script usa
+`-RearPair`, tres referencias/ganancias y cuatro CPR/signos. El cableado
+y las condiciones pendientes están en [DRV8871_REAR_PAIR.md](DRV8871_REAR_PAIR.md).
+
 ## Protocolo de banco
 
 Los comandos ASCII terminan en salto de línea. Las respuestas son
@@ -120,6 +130,15 @@ const gain = view.getFloat32(0, true);
 El entero transmitido representa el patrón de bits completo. La
 decodificación anterior funciona independientemente del orden de bytes
 nativo del equipo.
+
+En `drv8871-rear-pair` se agrega al final de la misma línea PID
+`groups=0,1,2,2 feedback_milli=<LF,RF,promedio,promedio> feedback_valid=<máscara>`.
+Las referencias, ganancias y duty traseros reflejan un único actuador.
+La línea `control` conserva las RPM físicas de cada rueda. El hub usa el
+feedback explícito para el PID compartido y muestra tres lazos. Ambos
+encoders traseros deben ser válidos para aceptar su promedio. La validez
+de la adquisición no demuestra que un encoder esté conectado ni que los
+dos motores tengan el mismo sentido mecánico.
 
 Los estados son 0 desarmado, 1 despertando, 2 activo y 3 falla.
 Los bits de falla son comando 1, realimentación 2, driver 4, timeout 8,

@@ -1,8 +1,8 @@
 param(
     [string] $Port = 'COM6',
     [Parameter(Mandatory)][ValidateCount(3, 3)][ValidateRange(0, 330)][float[]] $Rpm,
-    [Parameter(Mandatory)][ValidateCount(3, 3)][ValidateRange(1, 1000000)][float[]] $CountsPerRev,
-    [Parameter(Mandatory)][ValidateCount(3, 3)][ValidateSet(-1, 1)][int[]] $EncoderSign,
+    [Parameter(Mandatory)][ValidateCount(3, 4)][ValidateRange(1, 1000000)][float[]] $CountsPerRev,
+    [Parameter(Mandatory)][ValidateCount(3, 4)][ValidateSet(-1, 1)][int[]] $EncoderSign,
     [Parameter(Mandatory)][ValidateCount(3, 3)][ValidateRange(0, 1)][float[]] $Kp,
     [Parameter(Mandatory)][ValidateCount(3, 3)][ValidateRange(0, 100)][float[]] $Ki,
     [Parameter(Mandatory)][ValidateCount(3, 3)][ValidateRange(0, 1)][float[]] $Kd,
@@ -10,32 +10,39 @@ param(
     [ValidateRange(0.001, 0.5)][float] $DutyLimit = 0.25,
     [ValidateRange(0.001, 1)][float] $DerivativeFilterSeconds = 0.03,
     [ValidateRange(1, 120)][int] $Seconds = 5,
+    [switch] $RearPair,
     [switch] $Preview
 )
 
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
-$wheels = @('LF', 'RF', 'LB')
+$wheels = @('LF', 'RF', 'LB', 'RB')
+$encoderCount = if ($RearPair) { 4 } else { 3 }
+if ($CountsPerRev.Count -ne $encoderCount -or $EncoderSign.Count -ne $encoderCount) {
+    throw "This profile requires $encoderCount encoder calibrations and signs."
+}
 $configCommands = @()
-for ($index = 0; $index -lt 3; $index++) {
+for ($index = 0; $index -lt $encoderCount; $index++) {
+    $controllerIndex = [Math]::Min($index, 2)
     $values = @($CountsPerRev[$index], $EncoderSign[$index], 0,
-                $Kp[$index], $Ki[$index], $Kd[$index], $Feedforward[$index],
+                $Kp[$controllerIndex], $Ki[$controllerIndex], $Kd[$controllerIndex], $Feedforward[$controllerIndex],
                 $DutyLimit, $DerivativeFilterSeconds)
     foreach ($value in $values) {
         if ([double]::IsNaN($value) -or [double]::IsInfinity($value)) {
             throw 'All configuration values must be finite.'
         }
     }
-    if ([float]::IsNaN($Rpm[$index]) -or [float]::IsInfinity($Rpm[$index])) {
+    if ([float]::IsNaN($Rpm[$controllerIndex]) -or [float]::IsInfinity($Rpm[$controllerIndex])) {
         throw 'All references must be finite.'
     }
-    if ($Rpm[$index] -gt 0 -and $Kp[$index] -eq 0 -and $Feedforward[$index] -eq 0) {
+    if ($Rpm[$controllerIndex] -gt 0 -and $Kp[$controllerIndex] -eq 0 -and $Feedforward[$controllerIndex] -eq 0) {
         throw ('A positive reference requires Kp or feedforward for ' + $wheels[$index])
     }
     $text = ($values | ForEach-Object { $_.ToString($culture) }) -join ' '
     $configCommands += ('CFG ' + $wheels[$index] + ' ' + $text)
 }
-$setCommand = 'SET ' + (($Rpm | ForEach-Object { $_.ToString($culture) }) -join ' ') + ' 0'
+$fourthReference = if ($RearPair) { $Rpm[2].ToString($culture) } else { '0' }
+$setCommand = 'SET ' + (($Rpm | ForEach-Object { $_.ToString($culture) }) -join ' ') + ' ' + $fourthReference
 
 if ($Preview) {
     'STOP'
