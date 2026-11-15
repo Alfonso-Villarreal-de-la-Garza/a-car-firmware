@@ -10,8 +10,28 @@ static bool Near(float actual, float expected)
   return fabsf(actual - expected) < 0.0001f;
 }
 
+static void CheckAllPidTerms(void)
+{
+  /* Fixture gains exercise the arithmetic and are not motor tuning. */
+  SpeedControllerConfig config = {
+    .kp = 0.002f, .ki = 0.1f, .kd = 0.0001f,
+    .output_limit = 0.6f, .derivative_filter_seconds = 0.03f
+  };
+  SpeedControllerState state = {0};
+  float output;
+  assert(SpeedController_Step(&config, &state, 100.0f, 80.0f, 0.01f, &output));
+  assert(Near(output, 0.06f));
+
+  assert(SpeedController_Step(&config, &state, 100.0f, 84.0f, 0.01f, &output));
+  assert(Near(state.integral, 0.036f));
+  assert(Near(state.derivative, 100.0f));
+  /* P = 0.032, I = 0.036 and D = -0.010 simultaneously. */
+  assert(Near(output, 0.058f));
+}
+
 int main(void)
 {
+  CheckAllPidTerms();
   SpeedControllerConfig config = {
     .kp = 0.002f, .ki = 0.0f, .kd = 0.0001f,
     .feedforward_gain = 0.0f, .output_limit = 0.6f,

@@ -8,7 +8,7 @@ import subprocess
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "drv8871-bench"],
+    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "drv8871-bench", "drv8871-three"],
                         default="encoder-bench")
     parser.add_argument("--toolchain-bin", type=Path)
     args = parser.parse_args()
@@ -33,8 +33,13 @@ def main():
         sources.append(root / "acar_encoder_bench/main.c")
     else:
         sources.extend(sorted((root / "acar_control").glob("*.c")))
-        excluded = "motor_output_stm32.c" if args.target == "drv8871-bench" else "motor_output_drv8871.c"
-        sources = [path for path in sources if path.name != excluded]
+        backend = {
+            "motor-control": "motor_output_stm32.c",
+            "drv8871-bench": "motor_output_drv8871.c",
+            "drv8871-three": "motor_output_drv8871_three.c",
+        }[args.target]
+        sources = [path for path in sources
+                   if not path.name.startswith("motor_output_") or path.name == backend]
     flags = [
         "-mcpu=cortex-m7", "-mthumb", "-mfpu=fpv5-d16", "-mfloat-abi=hard",
         "-DSTM32H753xx", "-DUSE_HAL_DRIVER", "-DUSE_PWR_LDO_SUPPLY",
@@ -44,6 +49,8 @@ def main():
     ]
     if args.target == "drv8871-bench":
         flags.append("-DACAR_DRV8871_BENCH")
+    elif args.target == "drv8871-three":
+        flags.append("-DACAR_DRV8871_THREE")
     includes = [
         root / "Core/Inc", hal / "Inc", hal / "Inc/Legacy",
         root / "Drivers/CMSIS/Device/ST/STM32H7xx/Include",

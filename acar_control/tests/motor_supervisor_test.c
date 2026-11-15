@@ -37,8 +37,59 @@ static void AssertOff(const MotorSupervisor *state)
   }
 }
 
+static void CheckThreeIndependentPidStates(void)
+{
+  MotorSupervisor state;
+  MotorSupervisorConfig config = {.ramp_rpm_per_second = 200.0f};
+  const float targets[MOTOR_COUNT] = {100.0f, 120.0f, 140.0f, 0.0f};
+  for (unsigned wheel = 0; wheel < 3U; ++wheel)
+  {
+    config.speed[wheel] = (SpeedControllerConfig){
+      .kp = 0.002f + 0.001f * wheel,
+      .ki = 0.01f + 0.005f * wheel,
+      .kd = 0.00001f,
+      .output_limit = 0.5f,
+      .derivative_filter_seconds = 0.03f
+    };
+  }
+  MotorSupervisor_Init(&state);
+  assert(MotorSupervisor_Command(&state, targets, 0U));
+  Standstill(&state, 0U);
+  assert(MotorSupervisor_Arm(&state, &config, 500U));
+  const float first_rpm[MOTOR_COUNT] = {0.0f, 0.0f, 0.0f, 0.0f};
+  MotorSupervisor_Update(&state, first_rpm, valid_feedback, 0U, 510U, 0.01f);
+  const float second_rpm[MOTOR_COUNT] = {1.0f, 2.0f, 3.0f, 0.0f};
+  MotorSupervisor_Update(&state, second_rpm, valid_feedback, 0U, 520U, 0.01f);
+  for (unsigned wheel = 0; wheel < 3U; ++wheel)
+  {
+    assert(state.controller[wheel].initialized);
+    assert(state.controller[wheel].integral > 0.0f);
+    assert(state.controller[wheel].derivative > 0.0f);
+    assert(state.duty[wheel] > 0.0f);
+  }
+  assert(state.duty[3] == 0.0f && !state.controller[3].initialized);
+
+  MotorSupervisor unperturbed = state;
+  const float unchanged_rpm[MOTOR_COUNT] = {1.0f, 2.0f, 3.0f, 0.0f};
+  const float changed_lf_rpm[MOTOR_COUNT] = {5.0f, 2.0f, 3.0f, 0.0f};
+  MotorSupervisor_Update(&state, changed_lf_rpm, valid_feedback, 0U, 530U, 0.01f);
+  MotorSupervisor_Update(&unperturbed, unchanged_rpm, valid_feedback, 0U, 530U, 0.01f);
+  assert(state.duty[0] != unperturbed.duty[0]);
+  assert(state.controller[0].derivative != unperturbed.controller[0].derivative);
+  for (unsigned wheel = 1; wheel < 3U; ++wheel)
+  {
+    assert(state.duty[wheel] == unperturbed.duty[wheel]);
+    assert(state.controller[wheel].integral == unperturbed.controller[wheel].integral);
+    assert(state.controller[wheel].derivative == unperturbed.controller[wheel].derivative);
+    assert(state.controller[wheel].previous_measurement ==
+           unperturbed.controller[wheel].previous_measurement);
+  }
+  assert(state.duty[3] == 0.0f && !state.controller[3].initialized);
+}
+
 int main(void)
 {
+  CheckThreeIndependentPidStates();
   MotorSupervisor state;
   MotorSupervisorConfig config = TestConfig();
   MotorSupervisor_Init(&state);

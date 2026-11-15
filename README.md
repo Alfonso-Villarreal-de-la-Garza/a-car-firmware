@@ -54,3 +54,7 @@ Su protocolo y secuencia de prueba están en [acar_control/README.md](acar_contr
 La prueba de un solo motor con módulo DRV8871 usa el perfil separado
 `drv8871-bench`. Su cableado y puesta en marcha están en
 [DRV8871_BENCH.md](acar_control/DRV8871_BENCH.md).
+
+El banco de tres DRV8871 usa `--target drv8871-three`, con PID independiente
+para LF, RF y LB y RB deshabilitado. El cableado conserva los pines de PCB1:
+[DRV8871_THREE_WIRING.md](acar_control/DRV8871_THREE_WIRING.md).

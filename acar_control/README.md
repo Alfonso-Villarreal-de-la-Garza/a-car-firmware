@@ -28,6 +28,28 @@ Ejecuta `python tools/build_firmware.py --target motor-control --toolchain-bin '
 desde la raíz. Los resultados están en `build/motor-control`.
 El firmware de encoders conserva su compilación con `--target encoder-bench`.
 
+El perfil `--target drv8871-three` usa tres módulos DRV8871 externos para
+LF, RF y LB. Cada rueda tiene su estado PID, referencia y PWM independientes.
+RB permanece sin salida y su encoder no participa en el armado ni en el lazo.
+Las tramas conservan cuatro posiciones para ser compatibles con el hub;
+RB aparece sin medición válida en la línea `control`.
+Este banco acepta referencias de 0 a 330 RPM y `phase = 0`: IN2 permanece
+bajo. El perfil de la PCB `motor-control` conserva su funcionamiento.
+El cableado está en [DRV8871_THREE_WIRING.md](DRV8871_THREE_WIRING.md).
+
+Los términos proporcional, integral y derivativo se ejecutan en cada lazo
+cada 10 ms. Kp, Ki y Kd se configuran mediante `CFG`; no se cargan ganancias
+supuestamente ajustadas. El arranque mantiene ganancias y salidas en cero
+hasta configurar y armar explícitamente. Ki o Kd pueden ser cero para
+comparar P, PI y PD. La derivada usa la medición filtrada para evitar el
+golpe derivativo ante un cambio de referencia. La integral se congela si
+agravaría la saturación de la salida y se reinicia con STOP o referencia cero.
+
+El script `tools/three_motor_test.ps1` configura los tres PID, mantiene
+el comando SET periódico y termina con STOP. Recibe arreglos de tres
+ganancias y tres referencias en orden LF, RF, LB. Las ganancias se pasan
+explícitamente y se registran junto con la telemetría de la sesión.
+
 ## Protocolo de banco
 
 Los comandos ASCII terminan en salto de línea. Las respuestas son

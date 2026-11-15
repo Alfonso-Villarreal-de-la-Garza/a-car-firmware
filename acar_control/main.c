@@ -3,6 +3,7 @@
 #include "encoders_stm32.h"
 #include "motor_output_stm32.h"
 #include "motor_supervisor.h"
+#include "control_profile.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -116,8 +117,10 @@ void SysTick_Handler(void)
   bool valid[4];
   for (unsigned wheel = 0; wheel < 4; ++wheel)
   {
-    rpm[wheel] = encoder_readings[wheel].rpm;
-    valid[wheel] = encoder_readings[wheel].valid;
+    /* Unused bench channels cannot block arming or contribute feedback. */
+    bool selected = ControlProfile_WheelEnabled(wheel);
+    rpm[wheel] = selected ? encoder_readings[wheel].rpm : 0.0f;
+    valid[wheel] = !selected || encoder_readings[wheel].valid;
   }
   MotorSupervisor_Update(&supervisor, rpm, valid, faults, now, elapsed);
   ApplyOutputs();
@@ -193,13 +196,14 @@ static bool Configure(const ParsedCommand *command)
   if (supervisor.status != MOTOR_DISARMED) { return false; }
   unsigned wheel = command->wheel;
   const float *values = command->values;
-#ifdef ACAR_DRV8871_BENCH
-  if (wheel != 0 || values[2] != 0) { return false; }
-#endif
   if (wheel >= 4 || values[0] < 1 || values[0] > 1000000 ||
       (values[1] != 1 && values[1] != -1) ||
       (values[2] != 0 && values[2] != 1) ||
       values[7] <= 0 || values[7] > 0.5f || values[8] <= 0)
+  {
+    return false;
+  }
+  if (!ControlProfile_ConfigurationAllowed(wheel, values[2] == 1))
   {
     return false;
   }
@@ -280,10 +284,7 @@ static bool Command(const ParsedCommand *command)
   {
     for (unsigned wheel = 0; wheel < 4; ++wheel)
     {
-#ifdef ACAR_DRV8871_BENCH
-      if ((wheel != 0 && command->values[wheel] != 0) ||
-          (wheel == 0 && command->values[wheel] < 0)) { return false; }
-#endif
+      if (!ControlProfile_TargetAllowed(wheel, command->values[wheel])) { return false; }
       if (command->values[wheel] != 0 && !(configured_wheels & (1U << wheel))) { return false; }
     }
     return MotorSupervisor_Command(&supervisor, command->values, now);
@@ -398,7 +399,10 @@ static void Report(void)
   unsigned valid_mask = 0;
   for (unsigned wheel = 0; wheel < 4; ++wheel)
   {
-    if (readings[wheel].valid) { valid_mask |= 1U << wheel; }
+    if (ControlProfile_WheelEnabled(wheel) && readings[wheel].valid)
+    {
+      valid_mask |= 1U << wheel;
+    }
   }
   int length = snprintf(tx_line + used, sizeof(tx_line) - used,
       "control state=%u faults=%u drivers=%u valid=%u rpm_milli=%ld,%ld,%ld,%ld duty_milli=%u,%u,%u,%u cpr_milli=%lu,%lu,%lu,%lu sign=%d,%d,%d,%d\r\n",
