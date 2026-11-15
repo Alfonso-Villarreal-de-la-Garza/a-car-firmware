@@ -55,7 +55,7 @@ comandos durante 500 ms apaga la salida. STOP y referencia cero reinician
 el estado del controlador.
 
 El HEX y ELF se generan en `build/drv8871-bench/`. La configuración usada
-por el script LF comienza con Kp=0.001, Ki=0, Kd=0, salida máxima de 25 %
+por el script LF comienza con Kp=0.001, Ki=0.0005, Kd=0.00001, salida máxima de 25 %
 y cinco segundos de duración. Son valores iniciales para comprobar la
 ruta de señal, no un ajuste validado ni una garantía de alcanzar la referencia.
 El límite permitido por el firmware es como máximo 50 % para este banco.
@@ -101,14 +101,43 @@ Para revisar la secuencia sin abrir el puerto serial ni mover el motor:
 ./tools/lf_pid_test.ps1 -Preview
 ```
 
+La configuración provisional activa los tres términos: Kp=0.001, Ki=0.0005,
+Kd=0.00001, filtro de derivada de 0.03 s y feedforward cero. Las unidades
+son duty/RPM, duty/(RPM·s) y duty·s/RPM, respectivamente. Para configurar
+las ganancias sin enviar ARM ni referencia de movimiento:
+
+```powershell
+./tools/lf_pid_test.ps1 -Port COM8 -ConfigureOnly
+```
+
+Este modo envía STOP, CFG y STOP, comprueba las respuestas y guarda la
+telemetría con el motor desarmado. La configuración es volátil y se debe
+reenviar después de reiniciar o desconectar el USB de la NUCLEO.
+
+Antes del primer ensayo PID con potencia se verifica el driver aislado:
+VM a tensión de fuente y las entradas IN1/IN2 cerca de cero, sin NUCLEO ni
+motor conectados. Después, con cableado y corriente verificados y la
+rueda levantada, se comprueba el signo mediante un pulso de feedforward
+con Kp=Ki=Kd=0. Así la realimentación no modifica la salida antes de
+confirmar el signo. Una secuencia preparada de tres segundos es:
+
+```powershell
+./tools/motor_test.ps1 -Port COM8 -Wheel LF -Rpm 60 -CountsPerRev 1132.1 -EncoderSign 1 -ForwardPhase 0 -Kp 0 -Ki 0 -Kd 0 -Feedforward 0.0025 -DutyLimit 0.15 -Seconds 3
+```
+
+Este pulso usa como máximo 15 % de salida y permite observar el signo
+del encoder. Si no hay movimiento no queda validado el signo. La prueba
+de PID se realiza después con el signo confirmado; un signo incorrecto
+puede aumentar la salida hasta su límite sin producir una falla de dirección.
+
 Después de verificar alimentación, encoder, signo y corriente, con la rueda
 levantada y el firmware cargado, la prueba acotada se ejecuta con:
 
 ```powershell
-./tools/lf_pid_test.ps1 -Port COM6 -Rpm 60 -CountsPerRev 1132.1 -EncoderSign 1
+./tools/lf_pid_test.ps1 -Port COM8 -Rpm 60 -CountsPerRev 1132.1 -EncoderSign 1
 ```
 
-COM6 es el puerto anterior y puede cambiar. El signo +1 y el factor de
+COM8 corresponde a la NUCLEO de reemplazo y puede cambiar. El signo +1 y el factor de
 cuentas deben confirmarse antes de la prueba con potencia. Los parámetros
 Kp, Ki, Kd, DutyLimit y Seconds se pueden cambiar sin recompilar. El script
 configura LF, espera reposo, arma, renueva SET cada 100 ms y envía STOP al

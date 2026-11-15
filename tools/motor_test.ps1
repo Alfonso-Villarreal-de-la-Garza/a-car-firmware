@@ -12,6 +12,7 @@ param(
     [ValidateRange(0.001, 0.5)][float] $DutyLimit = 0.25,
     [ValidateRange(0.001, 1)][float] $DerivativeFilterSeconds = 0.03,
     [ValidateRange(1, 120)][int] $Seconds = 5,
+    [switch] $ConfigureOnly,
     [switch] $Preview
 )
 
@@ -36,10 +37,12 @@ $setCommand = 'SET ' + ($targets -join ' ')
 if ($Preview) {
     'STOP'
     $configCommand
-    'Wait for at least 500 ms of valid standstill feedback.'
-    $setCommand
-    'ARM'
-    ('Repeat every 100 ms for ' + $Seconds + ' s: ' + $setCommand)
+    if (!$ConfigureOnly) {
+        'Wait for at least 500 ms of valid standstill feedback.'
+        $setCommand
+        'ARM'
+        ('Repeat every 100 ms for ' + $Seconds + ' s: ' + $setCommand)
+    }
     'STOP'
     return
 }
@@ -88,16 +91,18 @@ try {
     Send-Command $configCommand
     $standstillDeadline = $clock.ElapsedMilliseconds + 1000
     while ($clock.ElapsedMilliseconds -lt $standstillDeadline) { $null = Receive-Line }
-    Send-Command $setCommand
-    Send-Command 'ARM'
-    $end = $clock.ElapsedMilliseconds + $Seconds * 1000
-    $nextHeartbeat = $clock.ElapsedMilliseconds
-    while ($clock.ElapsedMilliseconds -lt $end) {
-        if ($clock.ElapsedMilliseconds -ge $nextHeartbeat) {
-            Send-Command $setCommand
-            $nextHeartbeat = $clock.ElapsedMilliseconds + 100
+    if (!$ConfigureOnly) {
+        Send-Command $setCommand
+        Send-Command 'ARM'
+        $end = $clock.ElapsedMilliseconds + $Seconds * 1000
+        $nextHeartbeat = $clock.ElapsedMilliseconds
+        while ($clock.ElapsedMilliseconds -lt $end) {
+            if ($clock.ElapsedMilliseconds -ge $nextHeartbeat) {
+                Send-Command $setCommand
+                $nextHeartbeat = $clock.ElapsedMilliseconds + 100
+            }
+            $null = Receive-Line
         }
-        $null = Receive-Line
     }
 }
 finally {
