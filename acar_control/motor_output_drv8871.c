@@ -26,18 +26,27 @@ static void ConfigurePins(GPIO_TypeDef *port, uint16_t pins, uint32_t mode)
 void MotorOutput_Sleep(void)
 {
   __HAL_RCC_GPIOE_CLK_ENABLE();
+  __HAL_RCC_GPIOF_CLK_ENABLE();
   __HAL_RCC_GPIOG_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
   uint16_t disabled_pins = GPIO_PIN_0 | GPIO_PIN_9 | GPIO_PIN_11 |
                            GPIO_PIN_13 | GPIO_PIN_14;
   HAL_GPIO_WritePin(GPIOE, disabled_pins, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOG, GPIO_PIN_12 | GPIO_PIN_14, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOF, GPIO_PIN_3, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
   /* IN1 and IN2 both low select coast, then hardware sleep. The GPIO mode
    * forces the stop immediately, independently of timer preload state. */
   ConfigurePins(GPIOE, disabled_pins, GPIO_MODE_OUTPUT_PP);
-  ConfigurePins(GPIOG, GPIO_PIN_14, GPIO_MODE_OUTPUT_PP);
+  ConfigurePins(GPIOG, GPIO_PIN_12 | GPIO_PIN_14, GPIO_MODE_OUTPUT_PP);
+  ConfigurePins(GPIOF, GPIO_PIN_3, GPIO_MODE_OUTPUT_PP);
+  ConfigurePins(GPIOD, GPIO_PIN_14, GPIO_MODE_OUTPUT_PP);
   if (pwm.Instance == TIM1)
   {
     TIM1->CCR1 = 0;
+    TIM1->CCR2 = 0;
+    TIM1->CCR3 = 0;
+    TIM1->CCR4 = 0;
     TIM1->EGR = TIM_EGR_UG;
   }
   commanded_compare = 0;
@@ -115,7 +124,9 @@ bool MotorOutput_SetDirection(unsigned index, bool phase_high)
   }
   /* The single-motor bench holds IN2 low. Reversing requires a separate
    * input strategy and is excluded by this profile. */
-  return index != 0U || commanded_compare == 0U;
+  return index != 0U ||
+         (commanded_compare == 0U &&
+          __HAL_TIM_GET_COMPARE(&pwm, TIM_CHANNEL_1) == 0U);
 }
 
 bool MotorOutput_SetDuty(unsigned index, float duty)

@@ -6,6 +6,9 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
+- La práctica inicial usa un solo motor delantero izquierdo con el perfil
+  `drv8871-bench`. Su PID, conexiones y prueba están en
+  [DRV8871_BENCH.md](acar_control/DRV8871_BENCH.md).
 - El usuario comprobó los cuatro pares de encoder con el mismo motor.
 - La base de banco muestra cuentas, vueltas y velocidad por USB ST-LINK.
 - El panel blanco incluye los cuatro encoders, rumbo, ultrasónico y dos vistas LiDAR.

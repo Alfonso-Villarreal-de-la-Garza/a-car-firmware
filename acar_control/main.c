@@ -33,7 +33,7 @@ static volatile bool rx_restart;
 static bool hardware_awake;
 static uint32_t previous_cycles;
 static volatile uint32_t sample_ms;
-static char tx_line[1152];
+static char tx_line[1536];
 static char reply[48];
 static bool reply_pending;
 static const char *labels[] = {"LF", "RF", "LB", "RB"};
@@ -501,6 +501,19 @@ static void Report(void)
 #endif
   if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
   used += (size_t)length;
+#ifdef ACAR_DRV8871_BENCH
+  /* Practice evidence: report the actual error used after reference shaping. */
+  float active_reference = ramped_references[0] * directions[0];
+  bool lf_valid = (valid_mask & 1U) != 0U;
+  length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      "loop t=%lu wheel=LF ref_milli=%ld ramp_milli=%ld measured_milli=%ld error_milli=%ld duty_milli=%u valid=%u\r\n",
+      (unsigned long)timestamp, RpmMilli(references[0]),
+      RpmMilli(active_reference), RpmMilli(readings[0].rpm),
+      lf_valid ? RpmMilli(active_reference - readings[0].rpm) : 0L,
+      (unsigned)(duty[0] * 1000.0f), lf_valid ? 1U : 0U);
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
+#endif
   if (HAL_UART_Transmit_IT(&uart, (uint8_t *)tx_line, (uint16_t)used) == HAL_OK)
   {
     last_report = HAL_GetTick();

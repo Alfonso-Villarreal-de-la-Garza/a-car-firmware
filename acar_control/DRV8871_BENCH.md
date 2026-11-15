@@ -6,7 +6,7 @@ El giro inicial es de un solo sentido y se detiene dejando ambas entradas bajas.
 
 ## Cableado
 
-Conectar con la salida de 12 V apagada.
+Conectar con la salida de 12 V apagada y el USB desconectado.
 
 | Señal | NUCLEO / conexión |
 |---|---|
@@ -21,7 +21,19 @@ Conectar con la salida de 12 V apagada.
 | Fuente de motor | Bornera POWER +/−, 12 V respetando la serigrafía |
 
 El header VM pertenece a la alimentación de potencia del módulo.
+Déjalo libre cuando se alimente el módulo por la bornera POWER;
+VM no se conecta a la NUCLEO. El driver no necesita una conexión a 3V3.
 La alimentación del encoder sigue siendo 3.3 V.
+
+Los otros tres drivers quedan desconectados para esta práctica. Sus
+señales de potencia no se utilizan. El firmware solo arma LF y no requiere
+conectar los otros encoders. CN7/CN10 indican pines físicos de los
+conectores, no números D de Arduino.
+
+Por el incidente de alimentación inversa, antes de reconectar el USB debe
+comprobarse que los 12 V no alimentan las líneas 3V3/5V de la NUCLEO.
+La prueba física sigue pendiente de esa comprobación. Conectar y cargar
+el firmware no es una prueba de que el puente o la tarjeta estén sanos.
 
 ## Perfil de firmware
 
@@ -32,6 +44,95 @@ La salida seleccionada es `motor_output_drv8871.c`.
 Solo se acepta configurar LF con `phase = 0`, consigna LF positiva o cero y
 consignas de las otras ruedas en cero. La configuración comienza sin
 ganancias. STOP pone IN1/IN2 en cero, independientemente del preload del PWM.
+
+El programa ejecuta un PID cada 10 ms nominales, usando el intervalo real
+medido por DWT en la integral y derivada. Los tres términos están
+implementados: Kp, Ki y Kd se cambian por CFG. La integral se detiene si
+agravaría la saturación; la derivada usa la velocidad medida filtrada.
+Las ganancias son provisionales. El arranque permanece desarmado y no
+activa el motor hasta recibir CFG, SET y ARM explícitos. La ausencia de
+comandos durante 500 ms apaga la salida. STOP y referencia cero reinician
+el estado del controlador.
+
+El HEX y ELF se generan en `build/drv8871-bench/`. La configuración usada
+por el script LF comienza con Kp=0.001, Ki=0, Kd=0, salida máxima de 25 %
+y cinco segundos de duración. Son valores iniciales para comprobar la
+ruta de señal, no un ajuste validado ni una garantía de alcanzar la referencia.
+El límite permitido por el firmware es como máximo 50 % para este banco.
+
+## Lazo seleccionado para Practice 4.2
+
+| Elemento | Definición del equipo |
+|---|---|
+| Variable controlada y unidades | Velocidad del motor delantero izquierdo, RPM |
+| Referencia y actualización | RPM solicitadas por USB mediante SET; 0 a 330 RPM |
+| Salida medida y unidades | RPM del encoder delantero izquierdo |
+| Sensor y conversión | Encoder en cuadratura TIM8; RPM = delta_cuentas × 60 / (cuentas_por_vuelta × tiempo_s), con signo calibrado |
+| Actuador y driver | Motor GM25-370 y módulo DRV8871 |
+| Tarjeta STM32 | NUCLEO-H753ZI, STM32H753ZIT6 |
+| Salida del controlador | Duty normalizado, 0 a límite configurable; 25 % inicial y 50 % máximo |
+| Periodo propuesto Ts | 0.01 s nominal, equivalente a 100 Hz |
+
+El factor de 1132.1 cuentas por vuelta procede de 11321 cuentas en diez
+vueltas del eje de salida del conjunto del banco anterior. Debe verificarse
+si se utiliza otra unidad de motor/encoder.
+
+```mermaid
+flowchart LR
+  R["Referencia solicitada · RPM · SET"] --> A["Rampa · 200 RPM/s"]
+  A -->|"Referencia activa (+)"| S(("Σ"))
+  S -->|"Error · RPM"| P["PID · Ts 10 ms · ganancias provisionales"]
+  P --> L["Límite de duty y antiwindup"]
+  L --> D["PWM 20 kHz · PE9 · DRV8871"]
+  D --> M["Motor delantero izquierdo"]
+  M --> E["Encoder PC6/PC7 · cuentas a RPM"]
+  E -->|"Medición (−)"| S
+```
+
+Este mismo lazo puede extenderse a RF con su propio encoder y driver.
+Los perfiles de tres canales y de la pareja trasera quedan como trabajo
+de integración posterior y no son necesarios para la prueba inicial LF.
+
+## Preparar y ejecutar la prueba
+
+Para revisar la secuencia sin abrir el puerto serial ni mover el motor:
+
+```powershell
+./tools/lf_pid_test.ps1 -Preview
+```
+
+Después de verificar alimentación, encoder, signo y corriente, con la rueda
+levantada y el firmware cargado, la prueba acotada se ejecuta con:
+
+```powershell
+./tools/lf_pid_test.ps1 -Port COM6 -Rpm 60 -CountsPerRev 1132.1 -EncoderSign 1
+```
+
+COM6 es el puerto anterior y puede cambiar. El signo +1 y el factor de
+cuentas deben confirmarse antes de la prueba con potencia. Los parámetros
+Kp, Ki, Kd, DutyLimit y Seconds se pueden cambiar sin recompilar. El script
+configura LF, espera reposo, arma, renueva SET cada 100 ms y envía STOP al
+finalizar. Captura la sesión en `captures/motor_LF_*.log`. El hub y el script
+deben turnarse el puerto serial.
+
+## Telemetría de la actividad
+
+Además de las líneas compatibles con el hub, este perfil transmite:
+
+```text
+loop t=<ms> wheel=LF ref_milli=<RPM×1000> ramp_milli=<RPM×1000> measured_milli=<RPM×1000> error_milli=<RPM×1000> duty_milli=<duty×1000> valid=<0|1>
+```
+
+`ref_milli` es la consigna solicitada. `ramp_milli` es la referencia activa
+del PID. `error_milli` es rampa menos medición, el error utilizado por el
+regulador. Por ejemplo, `duty_milli=250` significa 25 %. Si `valid=0`, el
+error no es una medición válida y no debe interpretarse como cero real.
+Los mensajes salen cada 200 ms (5 Hz); el control se ejecuta cada 10 ms
+(100 Hz). Esta captura evidencia la estructura y la operación general,
+no todos los pasos ni transitorios rápidos del controlador.
+
+El panel existente muestra también el error respecto a la consigna
+solicitada. Durante la rampa puede diferir del error interno del PID.
 
 El DRV8871 tiene protecciones internas, pero este módulo carece de salida
 nFAULT y de IPROPI. Por eso `drivers=0` en este perfil indica ausencia de

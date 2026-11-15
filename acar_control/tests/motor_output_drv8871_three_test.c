@@ -6,6 +6,16 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifdef TEST_SINGLE_DRIVER
+#define TEST_ACTIVE_MOTOR_COUNT 1U
+#define TEST_CHANNEL_MASK 1U
+#define TEST_FAIL_CHANNEL TIM_CHANNEL_1
+#else
+#define TEST_ACTIVE_MOTOR_COUNT 3U
+#define TEST_CHANNEL_MASK 7U
+#define TEST_FAIL_CHANNEL TIM_CHANNEL_2
+#endif
+
 GPIO_TypeDef fake_gpio_d, fake_gpio_e, fake_gpio_f, fake_gpio_g;
 TIM_TypeDef fake_tim1;
 static uint32_t hclk = 64000000U;
@@ -13,6 +23,7 @@ static uint32_t pclk2 = 64000000U;
 static uint32_t configured, started, preloaded, period;
 static int fail_channel = -1;
 static bool fail_start;
+static bool fail_init;
 
 static uint32_t *Compare(TIM_TypeDef *timer, uint32_t channel)
 {
@@ -49,7 +60,7 @@ uint32_t HAL_TIM_PWM_Init(TIM_HandleTypeDef *handle)
   assert(handle->Instance == TIM1);
   assert(handle->Init.Prescaler == 0U);
   period = handle->Init.Period;
-  return HAL_OK;
+  return fail_init ? HAL_ERROR : HAL_OK;
 }
 
 uint32_t HAL_TIM_PWM_ConfigChannel(TIM_HandleTypeDef *handle,
@@ -112,20 +123,30 @@ static void TestIndependentOutputs(void)
 {
   assert(MotorOutput_Init());
   AssertStopped();
-  assert(period == 3199U && configured == 7U && started == 7U && preloaded == 7U);
+  assert(period == 3199U && configured == TEST_CHANNEL_MASK &&
+         started == TEST_CHANNEL_MASK && preloaded == TEST_CHANNEL_MASK);
   assert(MotorOutput_Wake());
   assert(fake_gpio_e.mode[9] == GPIO_MODE_AF_PP);
-  assert(fake_gpio_e.mode[11] == GPIO_MODE_AF_PP);
-  assert(fake_gpio_e.mode[13] == GPIO_MODE_AF_PP);
+  assert(fake_gpio_e.mode[11] ==
+         (TEST_ACTIVE_MOTOR_COUNT > 1U ? GPIO_MODE_AF_PP : GPIO_MODE_OUTPUT_PP));
+  assert(fake_gpio_e.mode[13] ==
+         (TEST_ACTIVE_MOTOR_COUNT > 2U ? GPIO_MODE_AF_PP : GPIO_MODE_OUTPUT_PP));
   assert(fake_gpio_e.mode[14] == GPIO_MODE_OUTPUT_PP);
-  assert(MotorOutput_SetDuty(0, 0.1f));
-  assert(MotorOutput_SetDuty(1, 0.25f));
-  assert(MotorOutput_SetDuty(2, 0.5f));
-  assert(fake_tim1.CCR1 == 320U && fake_tim1.CCR2 == 800U &&
-         fake_tim1.CCR3 == 1600U && fake_tim1.CCR4 == 0U);
-  assert(!MotorOutput_SetDirection(1, false));
+  const float duties[] = {0.1f, 0.25f, 0.5f};
+  for (unsigned wheel = 0; wheel < TEST_ACTIVE_MOTOR_COUNT; ++wheel)
+  {
+    assert(MotorOutput_SetDuty(wheel, duties[wheel]));
+  }
+  assert(fake_tim1.CCR1 == 320U);
+  assert(fake_tim1.CCR2 == (TEST_ACTIVE_MOTOR_COUNT > 1U ? 800U : 0U));
+  assert(fake_tim1.CCR3 == (TEST_ACTIVE_MOTOR_COUNT > 2U ? 1600U : 0U));
+  assert(fake_tim1.CCR4 == 0U);
+  assert(!MotorOutput_SetDirection(0, false));
   assert(!MotorOutput_SetDirection(0, true));
   assert(MotorOutput_SetDuty(3, 0.0f));
+  fake_tim1.CCR2 = 17U;
+  fake_tim1.CCR3 = 23U;
+  fake_tim1.CCR4 = 31U;
   MotorOutput_Sleep();
   AssertStopped();
   assert(MotorOutput_Wake());
@@ -133,6 +154,11 @@ static void TestIndependentOutputs(void)
   assert(MotorOutput_SetDirection(1, false));
   assert(MotorOutput_SetDirection(2, false));
   assert(MotorOutput_SetDirection(3, false));
+  fake_tim1.CCR1 = 1U;
+  assert(!MotorOutput_SetDirection(0, false));
+  MotorOutput_Sleep();
+  AssertStopped();
+  assert(MotorOutput_Wake());
   assert(MotorOutput_FaultMask() == 0U);
 }
 
@@ -142,16 +168,20 @@ static void TestInvalidCommandsStopAll(void)
   for (unsigned index = 0; index < sizeof(bad_duties) / sizeof(bad_duties[0]); ++index)
   {
     assert(MotorOutput_Wake());
-    assert(MotorOutput_SetDuty(0, 0.4f));
-    assert(MotorOutput_SetDuty(1, 0.3f));
-    assert(MotorOutput_SetDuty(2, 0.2f));
-    assert(!MotorOutput_SetDuty(1, bad_duties[index]));
+    for (unsigned wheel = 0; wheel < TEST_ACTIVE_MOTOR_COUNT; ++wheel)
+    {
+      assert(MotorOutput_SetDuty(wheel, 0.4f - 0.1f * wheel));
+    }
+    assert(!MotorOutput_SetDuty(0, bad_duties[index]));
     AssertStopped();
   }
-  assert(MotorOutput_Wake());
-  assert(MotorOutput_SetDuty(0, 0.4f));
-  assert(!MotorOutput_SetDuty(3, 0.1f));
-  AssertStopped();
+  for (unsigned wheel = TEST_ACTIVE_MOTOR_COUNT; wheel < 4U; ++wheel)
+  {
+    assert(MotorOutput_Wake());
+    assert(MotorOutput_SetDuty(0, 0.4f));
+    assert(!MotorOutput_SetDuty(wheel, 0.1f));
+    AssertStopped();
+  }
   assert(!MotorOutput_SetDuty(0, 0.1f));
   AssertStopped();
   assert(MotorOutput_Wake());
@@ -171,9 +201,14 @@ static void TestInitializationFailures(void)
   assert(!MotorOutput_Wake());
   AssertStopped();
   pclk2 = 64000000U;
+  fail_init = true;
+  assert(!MotorOutput_Init());
+  assert(!MotorOutput_Wake());
+  AssertStopped();
+  fail_init = false;
   for (unsigned stage = 0; stage < 2; ++stage)
   {
-    fail_channel = (int)TIM_CHANNEL_2;
+    fail_channel = (int)TEST_FAIL_CHANNEL;
     fail_start = stage != 0U;
     assert(!MotorOutput_Init());
     assert(!MotorOutput_Wake());
@@ -193,6 +228,10 @@ int main(void)
   TestIndependentOutputs();
   TestInvalidCommandsStopAll();
   TestInitializationFailures();
+#ifdef TEST_SINGLE_DRIVER
+  puts("Single-motor DRV8871 output tests passed");
+#else
   puts("Three-motor DRV8871 output tests passed");
+#endif
   return 0;
 }

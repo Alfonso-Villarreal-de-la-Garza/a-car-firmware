@@ -9,13 +9,40 @@ param(
     [ValidateRange(0, 100)][float] $Ki = 0,
     [ValidateRange(0, 1)][float] $Kd = 0,
     [ValidateRange(0, 1)][float] $Feedforward = 0,
-    [ValidateRange(0.001, 0.5)][float] $DutyLimit = 0.3,
+    [ValidateRange(0.001, 0.5)][float] $DutyLimit = 0.25,
     [ValidateRange(0.001, 1)][float] $DerivativeFilterSeconds = 0.03,
-    [ValidateRange(1, 120)][int] $Seconds = 5
+    [ValidateRange(1, 120)][int] $Seconds = 5,
+    [switch] $Preview
 )
 
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
+$values = @($CountsPerRev, $EncoderSign, $ForwardPhase, $Kp, $Ki, $Kd,
+            $Feedforward, $DutyLimit, $DerivativeFilterSeconds)
+foreach ($value in @($Rpm) + $values) {
+    if ([double]::IsNaN($value) -or [double]::IsInfinity($value)) {
+        throw 'All references and configuration values must be finite.'
+    }
+}
+if ($Rpm -ne 0 -and $Kp -eq 0 -and $Feedforward -eq 0) {
+    throw 'A nonzero reference requires Kp or feedforward.'
+}
+$text = ($values | ForEach-Object { $_.ToString($culture) }) -join ' '
+$configCommand = "CFG $Wheel " + $text
+$targets = @('0', '0', '0', '0')
+$index = [Array]::IndexOf(@('LF', 'RF', 'LB', 'RB'), $Wheel)
+$targets[$index] = $Rpm.ToString($culture)
+$setCommand = 'SET ' + ($targets -join ' ')
+if ($Preview) {
+    'STOP'
+    $configCommand
+    'Wait for at least 500 ms of valid standstill feedback.'
+    $setCommand
+    'ARM'
+    ('Repeat every 100 ms for ' + $Seconds + ' s: ' + $setCommand)
+    'STOP'
+    return
+}
 $serial = [IO.Ports.SerialPort]::new($Port, 230400, 'None', 8, 'One')
 $serial.ReadTimeout = 100
 $serial.WriteTimeout = 200
@@ -24,15 +51,17 @@ $logDirectory = Join-Path (Split-Path $PSScriptRoot) 'captures'
 $null = New-Item -ItemType Directory -Path $logDirectory -Force
 $logPath = Join-Path $logDirectory ('motor_' + $Wheel + '_' + (Get-Date -Format 'yyyyMMdd_HHmmss') + '.log')
 $log = [IO.StreamWriter]::new($logPath)
+$clock = [Diagnostics.Stopwatch]::StartNew()
 
-function Receive-Line {
+function Receive-Line([bool] $CheckFaults = $true) {
     try {
         $line = $serial.ReadLine().Trim()
         $log.WriteLine($line)
         if ($line.StartsWith('control ')) {
             Write-Host $line
-            if ($line -notmatch 'faults=0 drivers=0') { throw "Motor fault: $line" }
+            if ($CheckFaults -and $line -notmatch 'faults=0 drivers=0') { throw "Motor fault: $line" }
         }
+        if ($line.StartsWith('loop ')) { Write-Host $line }
         return $line
     }
     catch [TimeoutException] {
@@ -40,12 +69,12 @@ function Receive-Line {
     }
 }
 
-function Send-Command([string] $Command) {
+function Send-Command([string] $Command, [bool] $CheckFaults = $true) {
     $log.WriteLine('> ' + $Command)
     $serial.WriteLine($Command)
-    $deadline = [DateTime]::UtcNow.AddSeconds(1)
-    while ([DateTime]::UtcNow -lt $deadline) {
-        $line = Receive-Line
+    $deadline = $clock.ElapsedMilliseconds + 1000
+    while ($clock.ElapsedMilliseconds -lt $deadline) {
+        $line = Receive-Line $CheckFaults
         if ($line -eq 'ack OK') { return }
         if ($line -eq 'ack ERROR') { throw "Command rejected: $Command" }
     }
@@ -55,25 +84,18 @@ function Send-Command([string] $Command) {
 try {
     $serial.Open()
     $serial.DiscardInBuffer()
-    Send-Command 'STOP'
-    $values = @($CountsPerRev, $EncoderSign, $ForwardPhase, $Kp, $Ki, $Kd,
-                $Feedforward, $DutyLimit, $DerivativeFilterSeconds)
-    $text = ($values | ForEach-Object { $_.ToString($culture) }) -join ' '
-    Send-Command ("CFG $Wheel " + $text)
-    $standstillDeadline = [DateTime]::UtcNow.AddSeconds(1)
-    while ([DateTime]::UtcNow -lt $standstillDeadline) { $null = Receive-Line }
-    $targets = @('0', '0', '0', '0')
-    $index = [Array]::IndexOf(@('LF', 'RF', 'LB', 'RB'), $Wheel)
-    $targets[$index] = $Rpm.ToString($culture)
-    $setCommand = 'SET ' + ($targets -join ' ')
+    Send-Command 'STOP' $false
+    Send-Command $configCommand
+    $standstillDeadline = $clock.ElapsedMilliseconds + 1000
+    while ($clock.ElapsedMilliseconds -lt $standstillDeadline) { $null = Receive-Line }
     Send-Command $setCommand
     Send-Command 'ARM'
-    $end = [DateTime]::UtcNow.AddSeconds($Seconds)
-    $nextHeartbeat = [DateTime]::UtcNow
-    while ([DateTime]::UtcNow -lt $end) {
-        if ([DateTime]::UtcNow -ge $nextHeartbeat) {
+    $end = $clock.ElapsedMilliseconds + $Seconds * 1000
+    $nextHeartbeat = $clock.ElapsedMilliseconds
+    while ($clock.ElapsedMilliseconds -lt $end) {
+        if ($clock.ElapsedMilliseconds -ge $nextHeartbeat) {
             Send-Command $setCommand
-            $nextHeartbeat = [DateTime]::UtcNow.AddMilliseconds(100)
+            $nextHeartbeat = $clock.ElapsedMilliseconds + 100
         }
         $null = Receive-Line
     }
@@ -81,20 +103,11 @@ try {
 finally {
     if ($serial.IsOpen) {
         try {
-            $serial.WriteLine('STOP')
-            $stopConfirmed = $false
-            $stopDeadline = [DateTime]::UtcNow.AddSeconds(1)
-            while ([DateTime]::UtcNow -lt $stopDeadline) {
-                try {
-                    $line = $serial.ReadLine().Trim()
-                    $log.WriteLine($line)
-                    if ($line -eq 'ack OK') { $stopConfirmed = $true; break }
-                } catch [TimeoutException] {}
-            }
-            if (!$stopConfirmed) { Write-Warning 'STOP was not acknowledged. Wait for the 500 ms command timeout before approaching the motor.' }
-        } catch { Write-Warning 'USB disconnected. Wait for the firmware command timeout before approaching the motor.' }
+            Send-Command 'STOP' $false
+        } catch { Write-Warning 'STOP was not acknowledged. Keep clear until the 500 ms firmware command timeout has expired.' }
     }
     $serial.Dispose()
     $log.Dispose()
+    $clock.Stop()
     Write-Host "Capture saved at $logPath"
 }

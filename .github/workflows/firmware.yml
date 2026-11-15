@@ -28,6 +28,8 @@ jobs:
           ./build/rear-pair-test
           gcc -std=c11 -Wall -Wextra -Werror -Iacar_control/tests/fake_hal acar_control/motor_output_drv8871_three.c acar_control/tests/motor_output_drv8871_three_test.c -lm -o build/drv8871-three-test
           ./build/drv8871-three-test
+          gcc -std=c11 -Wall -Wextra -Werror -DTEST_SINGLE_DRIVER -Iacar_control/tests/fake_hal acar_control/motor_output_drv8871.c acar_control/tests/motor_output_drv8871_three_test.c -lm -o build/drv8871-single-test
+          ./build/drv8871-single-test
       - name: Install GNU Arm toolchain
         run: |
           sudo apt-get update -qq
