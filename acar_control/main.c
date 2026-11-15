@@ -314,6 +314,17 @@ static bool Command(const ParsedCommand *command)
   }
   if (command->type == COMMAND_ARM)
   {
+    if (!ControlProfile_ArmConfigurationValid(supervisor.targets, configured_wheels))
+    {
+      return false;
+    }
+#ifdef ACAR_DRV8871_REAR_PAIR
+    if (supervisor.targets[2] != 0.0f &&
+        !RearPair_GainsEqual(&configuration.speed[2], &configuration.speed[3]))
+    {
+      return false;
+    }
+#endif
     bool armed = MotorSupervisor_Arm(&supervisor, &configuration, now);
     ApplyOutputs();
     return armed && supervisor.enabled;

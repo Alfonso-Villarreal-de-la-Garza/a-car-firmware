@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <math.h>
+#include <stddef.h>
 
 #if (defined(ACAR_DRV8871_BENCH) + defined(ACAR_DRV8871_THREE) + defined(ACAR_DRV8871_REAR_PAIR)) > 1
 #error Select one DRV8871 bench profile
@@ -49,6 +50,25 @@ static inline bool ControlProfile_TargetAllowed(unsigned wheel, float target)
   return wheel < 4U && isfinite(target) &&
          (ControlProfile_EncoderEnabled(wheel) || target == 0.0f) &&
          (!CONTROL_UNIDIRECTIONAL || target >= 0.0f);
+}
+
+static inline bool ControlProfile_ArmConfigurationValid(const float targets[4],
+                                                       unsigned configured)
+{
+  if (targets == NULL) { return false; }
+  for (unsigned wheel = 0; wheel < 4U; ++wheel)
+  {
+    if (!isfinite(targets[wheel]) ||
+        (targets[wheel] != 0.0f &&
+         (!ControlProfile_WheelEnabled(wheel) || !(configured & (1U << wheel)))))
+    {
+      return false;
+    }
+  }
+#ifdef ACAR_DRV8871_REAR_PAIR
+  if (targets[2] != 0.0f && (configured & 0x0CU) != 0x0CU) { return false; }
+#endif
+  return true;
 }
 
 #endif
