@@ -134,6 +134,30 @@ no todos los pasos ni transitorios rápidos del controlador.
 El panel existente muestra también el error respecto a la consigna
 solicitada. Durante la rampa puede diferir del error interno del PID.
 
+## Evidencia de la prueba manual del 15 de noviembre de 2026
+
+El firmware LF se cargó y verificó en la NUCLEO-H753ZI de reemplazo,
+ST-LINK `002400233335510635383531`, puerto COM8. La tarjeta anterior
+quedó apartada para diagnóstico. En esta prueba se conectó únicamente
+el encoder, con el driver desconectado y los 12 V apagados.
+
+En reposo se registraron 20 muestras sin cambios de cuentas ni errores.
+Al girar el motor a mano en ambos sentidos se capturaron 100 muestras de
+cuentas y velocidad durante aproximadamente 20 segundos. Las cuentas
+abarcaron de -5623 a 1220, con cambios positivos y negativos. Se observaron
+los estados A/B 00, 01, 10 y 11 y cero errores de lectura. Los 100 mensajes
+de control mantuvieron estado desarmado, sin fallas y con todos los duty
+en cero.
+
+Las RPM calculadas estuvieron entre -63.599 y 74.198, usando el factor de
+banco de 1132.1 cuentas/vuelta. Esta evidencia comprueba la adquisición y
+el signo del movimiento. El ensayo de seguimiento con alimentación de
+motor y el ajuste de ganancias siguen pendientes.
+
+- [Registro serial manual](../Tests/evidence/lf_encoder_manual_20261115.log)
+- [Resumen de la captura](../Tests/evidence/lf_encoder_manual_20261115.json)
+- [Carga y verificación del firmware](../Tests/evidence/lf_firmware_flash_20261115.log)
+
 El DRV8871 tiene protecciones internas, pero este módulo carece de salida
 nFAULT y de IPROPI. Por eso `drivers=0` en este perfil indica ausencia de
 entradas de falla externas disponibles. La corriente se comprueba con la
