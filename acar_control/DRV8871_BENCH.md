@@ -142,6 +142,14 @@ de identificación y no se deduce de la fotografía.
 
 ## Secuencia de validación
 
+La comprobación manual, con 12 V apagados y encoder conectado, usa
+`./tools/capture_lf_encoder.ps1 -Port COM6 -Seconds 20`. Envía únicamente
+STOP, exige su confirmación y guarda texto serial y resumen JSON en
+`captures/ensayosmanuales/`. El resumen informa cambios positivos y
+negativos de cuentas, A/B, errores de lectura y RPM. Una captura sin
+cambios no demuestra que el encoder esté conectado. El modo `-Preview`
+permite revisar los parámetros sin abrir el puerto USB.
+
 1. Capturar el encoder girando el eje a mano, con 12 V apagados.
 2. Probar un duty bajo y acotado usando solo feedforward, con Kp, Ki y Kd
    en cero. Comprobar el giro, el signo del encoder y la corriente.
