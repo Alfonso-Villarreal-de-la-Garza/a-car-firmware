@@ -1,0 +1,215 @@
+HANDOFF FOR GOOGLE DOCS - PRACTICE 4.2
+Project: A-CAR
+Test date: 15 November 2026, America/Mexico_City
+
+PURPOSE OF THIS HANDOFF
+Use the verified material below to assemble an English engineering document for Practice 4.2: Initial PID Implementation on STM32 - Pre-Tuning Stage. Keep the writing concise, explain technical choices, and distinguish measured results from implemented protections and pending tests. Include the labeled block diagram, the eight-row control-loop table, hardware connections, the controller equations, provisional parameters, both measured trials, figures, software verification and pending integration. Keep figures readable and place their legends outside the plotted data.
+
+The required submission is one team demonstration video. This document and the stored evidence support that video; they do not establish that the team has recorded it. Do not invent team-member names, a team name for the filename, camera participation or a video link.
+
+1. MAIN CONCLUSION
+A complete single-motor feedback loop was implemented, compiled, programmed and tested. In the successful raised-wheel test, the requested speed was 200 revolutions per minute. Total encoder-count change indicated an average of 199.9 revolutions per minute over the final measured 1.82-second interval. The final-window mean drive duty was 79.7%. No communication or encoder-reading errors were recorded. STOP was acknowledged, drive duty returned to zero, and subsequent telemetry showed the motor coasting to rest. This demonstrates initial speed regulation at the tested operating point; the gains remain provisional.
+
+2. SCOPE AND HARDWARE
+The selected controlled axis is the vehicle's left-front motor only. Testing the complete vehicle is not necessary for this first implementation. The same approach can later be duplicated for the right side with its own encoder, driver and independent controller state.
+
+Board: STMicroelectronics NUCLEO-H753ZI.
+Microcontroller: STM32H753ZIT6, Arm Cortex-M7.
+Actuator: GM25-370 geared direct-current motor with an attached wheel.
+Driver used in this bench: Texas Instruments DRV8871, not the final PCB driver.
+Sensor: motor quadrature encoder, acquired using Timer 8 on PC6 and PC7.
+Microcontroller power and communication: USB through ST-LINK.
+Motor power: external source set to nominally 12 volts by a team member.
+Test condition: wheel raised and free to rotate.
+Motor-terminal voltage and current were not measured during this session.
+The gear ratio of this particular motor has not been independently confirmed; calculations use the existing output-shaft encoder calibration and do not require a claimed gear ratio.
+
+3. REQUIRED CONTROL-LOOP TABLE
+Element | Team definition
+Controlled variable and units | Left-front output-shaft speed, in revolutions per minute.
+Reference and how the user sets it | Nonnegative speed request, 0 to 330 revolutions per minute, updated through the SET serial command over the ST-LINK virtual serial connection.
+Measured output and units | Signed speed from the left-front encoder, in revolutions per minute.
+Sensor and measurement conversion | Quadrature encoder on Timer 8. Speed = sign x count difference x 60 / (1132.1 x measured sample interval in seconds).
+Actuator and motor driver | GM25-370 geared direct-current motor with wheel and DRV8871 driver.
+STM32 board/model | NUCLEO-H753ZI, STM32H753ZIT6 microcontroller.
+Controller output and allowed range | Normalized duty from zero to a configurable limit. Trial A used a 0.25 limit; the bounded Trial B used 1.0. Forward-only operation in this bench.
+Proposed sampling period, Ts | 0.010 seconds nominal, equivalent to 100 controller calculations per second. The calculation uses the actual elapsed interval.
+
+4. LABELED BLOCK DIAGRAM TO DRAW IN DOCS
+Serial speed request -> reference ramp -> positive input of error summation -> proportional-integral-derivative controller -> output limit and antiwindup -> 20-kilohertz pulse-width modulation -> DRV8871 and left-front motor -> quadrature encoder -> count-to-speed conversion -> negative input of error summation.
+
+Label the reference, measured speed and error in revolutions per minute. Label the controller output as normalized duty. The error is the active ramped reference minus measured speed. The reference ramp is 200 revolutions per minute per second. Draw a visible summing junction with + for the reference and - for feedback. The existing report page 1 is a visual reference for this diagram.
+
+5. VERIFIED CONNECTIONS
+Signal | Physical connection
+DRV8871 IN1 | PE9, CN10 pin 4, board label D6; Timer 1 channel 1 pulse-width modulation.
+DRV8871 IN2 | PG14, CN10 pin 12, board label D2; held low for forward-only operation.
+Encoder channel A | PC6, CN7 pin 1.
+Encoder channel B | PC7, CN7 pin 11.
+Encoder supply | 3.3 volts, CN8 pin 7.
+Encoder ground | CN8 pin 11 or pin 13.
+Driver ground | Common ground with source negative and NUCLEO ground.
+Motor power leads | DRV8871 MOTOR terminal block.
+External source | DRV8871 POWER positive and negative terminals, respecting polarity.
+DRV8871 VM header | Left unconnected when the driver is supplied through POWER. VM is not a microcontroller signal and must never connect to a microcontroller supply or input/output pin.
+
+6. ENCODER CONVERSION AND PROVENANCE
+An earlier manual calibration, reported by a team member, recorded 11,321 counts over ten output-shaft turns. The conversion reused here is therefore 1132.1 counts per output-shaft revolution. This is the effective count conversion for the timer decoding used in the bench. Do not multiply it by four again or substitute the product listing's ambiguous pulse-per-revolution value.
+
+At each sample:
+measured_speed = encoder_sign x delta_counts x 60 / (counts_per_revolution x dt).
+
+Signed 16-bit counter differences handle normal counter wraparound. Encoder sign +1 was confirmed for the powered forward direction used in this test. An independent tachometer was not used, so agreement with the requested value is encoder-based tracking evidence rather than a claim of independently established absolute accuracy.
+
+7. PROGRAM STRUCTURE AND CONTROLLER
+Initialization configures the clocks, encoder interface, pulse-width modulation, serial interface and controller/supervisor state. Startup is disarmed. Configuration and reference commands do not by themselves start the motor: an explicit ARM is required.
+
+The nominal control interval is ten milliseconds. The processor cycle counter measures the actual interval, which is used in the integral and derivative calculations. Serial telemetry is exported about every 200 to 210 milliseconds, approximately five reports per second. The graphs therefore show snapshots, not every controller update.
+
+For active reference r, measured speed y, and elapsed time dt:
+error e = r - y
+proportional contribution = Kp x e
+candidate integral increment = Ki x e x dt
+raw measured-speed derivative = (y - previous_y) / dt
+filter weight = dt / (0.03 + dt)
+filtered derivative = previous_filtered_derivative + filter_weight x (raw_derivative - previous_filtered_derivative)
+unlimited command = Kff x r + Kp x e + stored_integral - Kd x filtered_derivative
+output duty = clamp(unlimited command, 0, configured_limit)
+
+The integral increment is accepted only when it does not drive the output farther into upper or lower saturation. This conditional integration prevents integral windup. The derivative is taken from measured speed and filtered; this avoids a derivative spike caused solely by changing the reference. Feedforward gain Kff was zero in both PID trials.
+
+Gains are adjustable by CFG. With duty expressed from zero to one, proportional gain has units duty per (revolution per minute), integral gain has units duty per ((revolution per minute) x second), and derivative gain has units duty x second per (revolution per minute). The derivative filter time constant is 0.03 seconds.
+
+The actuator signal is 20-kilohertz pulse-width modulation on IN1, with IN2 low. STOP forces both inputs low, removes drive, and clears controller state. A zero reference also resets that wheel's controller state. The wheel coasts after drive removal; this is not a demonstrated active-braking test.
+
+Implemented guards include explicit arming after valid standstill feedback, a 500-millisecond command timeout, output limits and rejection of invalid inputs. Only the single-motor bench permits a configured duty limit above 50%. For that configuration, the firmware bounds an armed PID run to ten seconds. If all three feedback gains are zero, the separate high-duty diagnostic is limited to one second. The eight-second PID run ended with the host STOP before the ten-second firmware limit; do not claim that this run independently measured the ten-second cutoff.
+
+8. REFERENCE INPUT AND TELEMETRY
+Port during this session: COM8; it can change after reconnecting.
+Serial settings: 230400 bits per second, eight data bits, no parity, one stop bit.
+Commands: STOP, CFG, SET and ARM.
+SET carries four wheel references in the order left-front, right-front, left-back and right-back. Only left-front is enabled in this bench; the other references remain zero.
+
+The loop telemetry contains timestamp, requested reference, active ramped reference, measured speed, active-reference error, output duty and measurement validity. Diagnostic records include acknowledgement, encoder-reading errors, communication errors and supervisor state. A reported duty of 1000 in duty_milli means 100%, not 1000%.
+
+The error used by the controller is ramped reference minus measurement. During acceleration it differs from requested reference minus measurement. After STOP, the controller is disabled; a negative plotted difference during coastdown does not mean the motor is being driven in reverse.
+
+9. MEASURED TRIAL A: FIRST CONSERVATIVE PID CHECK
+Duration: five seconds.
+Requested speed: 60 revolutions per minute.
+Proportional gain: 0.001.
+Integral gain: 0.0005.
+Derivative gain: 0.00001.
+Feedforward gain: zero.
+Output limit: 25%.
+Observed result: all active exported speed samples were zero. Output rose from 3.7% to 20.6%, showing a response to persistent error. The run ended below the limit and is not evidence of output saturation.
+All 32 commands received OK acknowledgements; final STOP was acknowledged. No encoder or communication errors were recorded. This run verified calculation and communication but did not achieve speed tracking. No specific physical cause for the absence of rotation at these smaller commands was established.
+
+10. MEASURED TRIAL B: SUCCESSFUL INITIAL FEEDBACK REGULATION
+Duration requested by the test script: eight seconds, followed by one second of post-STOP recording.
+Requested speed: 200 revolutions per minute.
+Proportional gain: 0.003.
+Integral gain: 0.005.
+Derivative gain: 0.00001.
+Feedforward gain: zero.
+Output limit: 100%; the highest exported command was 81.3%, so no exported sample reached the limit.
+
+Final-window count calculation:
+first position = 18,611 counts
+last position = 25,476 counts
+count change = 6,865 counts
+first timestamp = 25,850 milliseconds
+last timestamp = 27,670 milliseconds
+elapsed interval = 1.82 seconds
+average indicated speed = 6865 x 60 / (1132.1 x 1.82) = 199.9105 revolutions per minute
+Use 199.9 revolutions per minute in the document.
+
+Final-window mean duty: 79.7%.
+The ten exported instantaneous-speed snapshots in this selection averaged 201.9238 revolutions per minute and had a root-mean-square requested-speed error of 2.4959 revolutions per minute. These are statistics of selected short-interval snapshots, not the same estimator as accumulated rotation divided by total time. Keep the two methods clearly labeled. One count in a nominal ten-millisecond measurement interval corresponds to about 5.3 revolutions per minute; transmission with three decimal places is not proof of that absolute resolution or accuracy.
+
+Forty active speed snapshots were exported. All 46 commands received OK acknowledgements. Recorded communication errors, encoder-reading errors and supervisor faults were zero. Five post-STOP reports showed zero duty; three also showed zero speed. The motor accelerated, approached the requested speed, and coasted to rest after STOP.
+
+The trials changed the reference, gains and output allowance together. Their comparison does not isolate one cause for the improvement. Do not describe these gains as optimal or broadly validated.
+
+11. FIGURES TO INSERT
+Figure 1: labeled feedback block diagram, recreated from section 4.
+Figure 2: Trial A requested reference, ramped reference, measured speed, active-reference error and duty. Explain that the output increased but the motor did not start during this run.
+Figure 3: Trial B requested reference, ramped reference, measured speed, error and duty, including post-STOP coastdown. Explain successful initial regulation and the distinction between five-hertz exported snapshots and the nominal 100-hertz controller.
+
+Plot files:
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\figures\trial_a.png
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\figures\trial_b.png
+Vector PDF versions are in the same folder. The existing five-page report includes both figures and the block diagram.
+
+12. COMPILATION AND VERIFICATION EVIDENCE
+Tested firmware profile: drv8871-bench.
+Tested firmware source commit: dba8d002e075c9c1355eb01c309148a3588df504.
+GNU Arm compilation and linking completed locally. STM32CubeProgrammer programmed the replacement NUCLEO-H753ZI and reported successful verification and reset.
+Firmware HEX SHA256: C1FB0576720744BC953FB48F3B477FE194D39D5439D592D73D7708259A617586.
+
+The same code revision passed portable software regression tests and all five firmware builds in GitHub Actions:
+https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware/actions/runs/43781696526
+
+The portable tests cover encoder arithmetic, speed control, supervisor behavior, control profiles, rear-pair mapping and driver backends. Software checks establish those tested software properties; the physical serial captures establish the reported bench behavior. Do not claim that simulation or compilation alone validates physical tracking.
+
+13. FILES AND PROGRESS LOCATION
+Workspace: D:\Documents\DC_Motor_Encoder
+Private firmware repository:
+https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware
+Report/data package:
+https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware/tree/53af1d7/Reports/Practice4_2
+
+Main report:
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\Practice4_2_PID_Report.pdf
+Measured records and exact calculations:
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\data\trial_a.csv
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\data\trial_b.csv
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\data\metrics.json
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\data\raw\trial_a.log
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\data\raw\trial_b.log
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\data\raw\flash_LF_Practice4_2_20261115.log
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\data\firmware_ci.json
+Reproducible analysis and report source:
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\analysis.py
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\build_report.py
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\report_content.json
+Code review and English speaking script:
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\implementation_review.json
+D:\Documents\DC_Motor_Encoder\Reports\Practice4_2\video_script.txt
+
+Firmware functions to show in the video:
+D:\Documents\DC_Motor_Encoder\acar_control\main.c - initialization, SysTick_Handler and serial commands.
+D:\Documents\DC_Motor_Encoder\acar_control\speed_controller.c - SpeedController_Step, proportional/integral/derivative calculation and antiwindup.
+D:\Documents\DC_Motor_Encoder\acar_control\encoders_stm32.c - EncoderBank_Sample and unit conversion.
+D:\Documents\DC_Motor_Encoder\acar_control\motor_supervisor.c - periodic supervision, ramp, timeout and reset.
+D:\Documents\DC_Motor_Encoder\acar_control\motor_output_drv8871.c - pulse-width modulation and immediate zero-output behavior.
+
+14. REPRODUCE THE SUCCESSFUL RUN FOR RECORDING
+Do not initiate movement merely to format the document. For a physical recording, prepare the raised, free wheel and powered bench with hands clear. The hub and PowerShell must take turns using the USB serial port: disconnect the hub's serial connection before running the test script.
+
+The wrapper's default gains and reference belong to the first conservative test. Use the explicit parameters below to reproduce Trial B. Port COM8 must match the connected board.
+
+PowerShell command, from D:\Documents\DC_Motor_Encoder:
+./tools/lf_pid_test.ps1 -Port COM8 -Rpm 200 -EncoderSign 1 -Kp 0.003 -Ki 0.005 -Kd 0.00001 -DutyLimit 1 -Seconds 8 -BoundedPidTest
+
+Add -Preview to review the command sequence without opening the port or activating the motor. The actual command runs the motor for the bounded trial, sends STOP and records a post-STOP interval. Capture the complete run and its new log path. A new run is new evidence and may differ from the stored run; do not silently reuse old numerical statistics for it.
+
+15. PENDING WORK
+Refine the provisional gains using additional reference and disturbance tests.
+Check repeatability and behavior under the full vehicle load.
+Extend the independent loop to the other drive channel and integrate the final motor drivers.
+Verify calibration and encoder sign for every motor/encoder unit.
+Motor-terminal voltage/current and independent absolute-speed calibration remain unmeasured in this session.
+Five-hertz telemetry does not establish exact transient peaks or cycle-by-cycle sampling jitter.
+The DRV8871 module exposes no external driver-fault output here; zero software driver flags do not establish the absence of internal protection.
+The demonstration video and participation of all team members remain to be recorded and verified by the team.
+
+16. VIDEO REQUIREMENTS FROM THE ACTIVITY
+Submit one demonstration video using screen sharing.
+All team members must keep their cameras on, faces visible and participate actively.
+Show the code and the program running, along with build/test evidence and telemetry.
+Filename: TeamName_Practice4_2_Video, replacing TeamName with the actual team name.
+Provide an accessible link if the video is submitted through a link.
+
+Suggested final statement:
+We implemented and demonstrated a complete single-motor speed-control loop. At the tested raised-wheel operating point, the encoder-based mean speed was close to the requested two hundred revolutions per minute, and the stop behavior operated correctly. This meets the goal of an initial compilable and verified controller structure. The gains are provisional; additional references, loads and vehicle integration remain future work.
