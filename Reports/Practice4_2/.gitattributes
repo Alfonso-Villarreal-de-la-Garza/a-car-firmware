@@ -1,0 +1,3 @@
+# Preserve generated PDFs and raw evidence bytes on every platform.
+*.pdf binary
+data/raw/*.log -text

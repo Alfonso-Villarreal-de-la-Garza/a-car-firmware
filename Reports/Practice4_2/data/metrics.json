@@ -1,0 +1,271 @@
+{
+  "date_local": "2026-11-15",
+  "timezone": "America/Mexico_City",
+  "wheel": "front left",
+  "board": "NUCLEO-H753ZI / STM32H753ZIT6",
+  "driver": "DRV8871",
+  "motor": "GM25-370",
+  "nominal_instantaneous_speed_increment_rpm_per_count": 5.299885169154669,
+  "gains_status": "provisional, not optimized",
+  "trials": {
+    "trial_a": {
+      "title": "Trial A: initial low-output PID check",
+      "closed_loop": true,
+      "config": {
+        "counts_per_revolution": 1132.1,
+        "encoder_sign": 1.0,
+        "phase": 0.0,
+        "kp": 0.001,
+        "ki": 0.0005,
+        "kd": 1e-05,
+        "feedforward": 0.0,
+        "output_limit": 0.25,
+        "derivative_filter_s": 0.03
+      },
+      "requested_reference_rpm": 60.0,
+      "requested_run_duration_s": 5,
+      "telemetry": {
+        "all_loop_samples": 31,
+        "active_samples": 25,
+        "observed_active_span_s": 4.85,
+        "interval_mean_s": 0.202,
+        "interval_min_s": 0.2,
+        "interval_max_s": 0.21,
+        "rate_mean_hz": 4.9504950495049505,
+        "nominal_control_period_s": 0.01,
+        "nominal_telemetry_period_s": 0.2
+      },
+      "active_window": {
+        "min_speed_rpm": 0.0,
+        "max_speed_rpm": 0.0,
+        "mean_speed_rpm": 0.0,
+        "min_duty_percent": 3.6999999999999997,
+        "max_duty_percent": 20.599999999999998,
+        "saturated_exported_sample_count": 0,
+        "saturated_exported_sample_fraction": 0.0,
+        "max_absolute_control_error_rpm": 60.0,
+        "peak_overshoot_rpm": 0,
+        "observed_settling_time_s": null,
+        "settling_band_rpm": 3.0
+      },
+      "final_2s": {
+        "sample_count": 10,
+        "observed_span_s": 1.82,
+        "count_delta": 0,
+        "count_interval_s": 1.82,
+        "count_averaged_speed_rpm": 0.0,
+        "count_averaged_requested_error_rpm": 60.0,
+        "mean_speed_rpm": 0.0,
+        "speed_standard_deviation_rpm": 0.0,
+        "mean_requested_error_rpm": 60.0,
+        "root_mean_square_requested_error_rpm": 60.0,
+        "mean_absolute_requested_error_rpm": 60.0,
+        "mean_duty_percent": 17.87,
+        "definition": "Count-averaged speed uses cumulative position change over the observed interval. Other statistics are unweighted exported instantaneous-speed samples in the final two seconds of active telemetry; they do not cover every 100 Hz controller update."
+      },
+      "checks": {
+        "commands": 32,
+        "ok_acknowledgements": 32,
+        "error_acknowledgements": 0,
+        "all_commands_acknowledged_ok": true,
+        "final_stop_acknowledged": true,
+        "post_stop_zero_output_samples": 0,
+        "post_stop_zero_speed_samples": 0,
+        "invalid_loop_samples": 0,
+        "max_supervisor_faults": 0,
+        "max_encoder_read_errors": 0,
+        "max_uart_errors": 0,
+        "max_uart_rearm_failures": 0,
+        "max_uart_isr_error_bits": 0,
+        "maximum_observed_control_tick_cycles": 10913,
+        "maximum_observed_control_tick_us_at_64MHz": 170.515625
+      },
+      "files": {
+        "raw_log": "Reports/Practice4_2/data/raw/trial_a.log",
+        "original_capture_path": "captures/motor_LF_20261115_183411.log",
+        "raw_log_sha256": "694e850a83a57dab2b5d06352b84acea0c8b95aca8cfcd739fd78c6175b0f718",
+        "csv": "data/trial_a.csv",
+        "figure": "figures/trial_a.png"
+      },
+      "qualifications": [
+        "Speed uses the existing manual calibration of 1132.1 counts per output-shaft revolution.",
+        "Exported telemetry is approximately 5 Hz; controller calculations run nominally at 100 Hz.",
+        "Driver supply was set nominally to 12 V; terminal voltage and current were not measured during this session.",
+        "DRV8871 does not expose an external fault pin in this setup; zero software driver flags do not establish absence of internal protection."
+      ]
+    },
+    "open_loop": {
+      "title": "Separate full-output signal-path check",
+      "closed_loop": false,
+      "config": {
+        "counts_per_revolution": 1132.1,
+        "encoder_sign": 1.0,
+        "phase": 0.0,
+        "kp": 0.0,
+        "ki": 0.0,
+        "kd": 0.0,
+        "feedforward": 1.0,
+        "output_limit": 1.0,
+        "derivative_filter_s": 0.03
+      },
+      "requested_reference_rpm": 60.0,
+      "requested_run_duration_s": 1,
+      "telemetry": {
+        "all_loop_samples": 10,
+        "active_samples": 5,
+        "observed_active_span_s": 0.81,
+        "interval_mean_s": 0.20222222222222222,
+        "interval_min_s": 0.2,
+        "interval_max_s": 0.21,
+        "rate_mean_hz": 4.945054945054945,
+        "nominal_control_period_s": 0.01,
+        "nominal_telemetry_period_s": 0.2
+      },
+      "active_window": {
+        "min_speed_rpm": 280.893,
+        "max_speed_rpm": 339.194,
+        "mean_speed_rpm": 326.4724,
+        "min_duty_percent": 100.0,
+        "max_duty_percent": 100.0,
+        "saturated_exported_sample_count": 5,
+        "saturated_exported_sample_fraction": 1.0,
+        "max_absolute_control_error_rpm": 285.19,
+        "peak_overshoot_rpm": null,
+        "observed_settling_time_s": null,
+        "settling_band_rpm": null
+      },
+      "final_2s": {
+        "sample_count": 5,
+        "observed_span_s": 0.81,
+        "count_delta": 5116,
+        "count_interval_s": 0.81,
+        "count_averaged_speed_rpm": 334.7433645110529,
+        "count_averaged_requested_error_rpm": null,
+        "mean_speed_rpm": 326.4724,
+        "speed_standard_deviation_rpm": 22.88196794508725,
+        "mean_requested_error_rpm": null,
+        "root_mean_square_requested_error_rpm": null,
+        "mean_absolute_requested_error_rpm": null,
+        "mean_duty_percent": 100.0,
+        "definition": "Count-averaged speed uses cumulative position change over the observed interval. Other statistics are unweighted exported instantaneous-speed samples in the final two seconds of active telemetry; they do not cover every 100 Hz controller update."
+      },
+      "checks": {
+        "commands": 10,
+        "ok_acknowledgements": 10,
+        "error_acknowledgements": 0,
+        "all_commands_acknowledged_ok": true,
+        "final_stop_acknowledged": true,
+        "post_stop_zero_output_samples": 0,
+        "post_stop_zero_speed_samples": 0,
+        "invalid_loop_samples": 0,
+        "max_supervisor_faults": 0,
+        "max_encoder_read_errors": 0,
+        "max_uart_errors": 0,
+        "max_uart_rearm_failures": 0,
+        "max_uart_isr_error_bits": 0,
+        "maximum_observed_control_tick_cycles": 10307,
+        "maximum_observed_control_tick_us_at_64MHz": 161.046875
+      },
+      "files": {
+        "raw_log": "Reports/Practice4_2/data/raw/open_loop.log",
+        "original_capture_path": "captures/motor_LF_20261115_182648.log",
+        "raw_log_sha256": "b889e15d2af6a64a2c59d64336e9b25ceed38bb6860208fcb278c02ee7b757b2",
+        "csv": "data/open_loop.csv",
+        "figure": null
+      },
+      "qualifications": [
+        "Speed uses the existing manual calibration of 1132.1 counts per output-shaft revolution.",
+        "Exported telemetry is approximately 5 Hz; controller calculations run nominally at 100 Hz.",
+        "Driver supply was set nominally to 12 V; terminal voltage and current were not measured during this session.",
+        "DRV8871 does not expose an external fault pin in this setup; zero software driver flags do not establish absence of internal protection.",
+        "Feedforward-only pulse; the numerical 60 RPM protocol field was not a regulated speed target."
+      ]
+    },
+    "trial_b": {
+      "title": "Trial B: initial PID with full output range",
+      "closed_loop": true,
+      "config": {
+        "counts_per_revolution": 1132.1,
+        "encoder_sign": 1.0,
+        "phase": 0.0,
+        "kp": 0.003,
+        "ki": 0.005,
+        "kd": 1e-05,
+        "feedforward": 0.0,
+        "output_limit": 1.0,
+        "derivative_filter_s": 0.03
+      },
+      "requested_reference_rpm": 200.0,
+      "requested_run_duration_s": 8,
+      "telemetry": {
+        "all_loop_samples": 51,
+        "active_samples": 40,
+        "observed_active_span_s": 7.88,
+        "interval_mean_s": 0.20199999999999999,
+        "interval_min_s": 0.2,
+        "interval_max_s": 0.21,
+        "rate_mean_hz": 4.9504950495049505,
+        "nominal_control_period_s": 0.01,
+        "nominal_telemetry_period_s": 0.2
+      },
+      "active_window": {
+        "min_speed_rpm": 0.0,
+        "max_speed_rpm": 206.694,
+        "mean_speed_rpm": 170.52302500000002,
+        "min_duty_percent": 11.700000000000001,
+        "max_duty_percent": 81.3,
+        "saturated_exported_sample_count": 0,
+        "saturated_exported_sample_fraction": 0.0,
+        "max_absolute_control_error_rpm": 113.994,
+        "peak_overshoot_rpm": 6.693999999999988,
+        "observed_settling_time_s": 2.83,
+        "settling_band_rpm": 10.0
+      },
+      "final_2s": {
+        "sample_count": 10,
+        "observed_span_s": 1.82,
+        "count_delta": 6865,
+        "count_interval_s": 1.82,
+        "count_averaged_speed_rpm": 199.91050377058679,
+        "count_averaged_requested_error_rpm": 0.08949622941321422,
+        "mean_speed_rpm": 201.9238,
+        "speed_standard_deviation_rpm": 1.5900674702665893,
+        "mean_requested_error_rpm": -1.923799999999997,
+        "root_mean_square_requested_error_rpm": 2.4958607733605613,
+        "mean_absolute_requested_error_rpm": 1.923799999999997,
+        "mean_duty_percent": 79.7,
+        "definition": "Count-averaged speed uses cumulative position change over the observed interval. Other statistics are unweighted exported instantaneous-speed samples in the final two seconds of active telemetry; they do not cover every 100 Hz controller update."
+      },
+      "checks": {
+        "commands": 46,
+        "ok_acknowledgements": 46,
+        "error_acknowledgements": 0,
+        "all_commands_acknowledged_ok": true,
+        "final_stop_acknowledged": true,
+        "post_stop_zero_output_samples": 5,
+        "post_stop_zero_speed_samples": 3,
+        "invalid_loop_samples": 0,
+        "max_supervisor_faults": 0,
+        "max_encoder_read_errors": 0,
+        "max_uart_errors": 0,
+        "max_uart_rearm_failures": 0,
+        "max_uart_isr_error_bits": 0,
+        "maximum_observed_control_tick_cycles": 9976,
+        "maximum_observed_control_tick_us_at_64MHz": 155.875
+      },
+      "files": {
+        "raw_log": "Reports/Practice4_2/data/raw/trial_b.log",
+        "original_capture_path": "captures/motor_LF_20261115_183804.log",
+        "raw_log_sha256": "4e0be20f5bd1185ead7e5ab9b9d512b976d19813faddc1c280c309feff4f3c90",
+        "csv": "data/trial_b.csv",
+        "figure": "figures/trial_b.png"
+      },
+      "qualifications": [
+        "Speed uses the existing manual calibration of 1132.1 counts per output-shaft revolution.",
+        "Exported telemetry is approximately 5 Hz; controller calculations run nominally at 100 Hz.",
+        "Driver supply was set nominally to 12 V; terminal voltage and current were not measured during this session.",
+        "DRV8871 does not expose an external fault pin in this setup; zero software driver flags do not establish absence of internal protection."
+      ]
+    }
+  }
+}

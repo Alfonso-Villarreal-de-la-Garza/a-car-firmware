@@ -1,0 +1,23 @@
+Practice 4.2 — Single-Motor Speed Control
+
+RECORDING DIRECTIONS — NOT SPOKEN
+Keep every team member's face visible and every camera active throughout the recording, as required. Show the code and the running system. Use the team's actual name in TeamName_Practice4_2_Video. These are recording requirements, not claims that a video has already been recorded.
+The results paragraph uses the recorded closed-loop follow-up, not the earlier full-duty pulse. Show its reference-versus-speed and output graphs while describing those results.
+
+SPOKEN SCRIPT
+
+Our project controls the speed of one GM25-370 direct-current gearmotor. We use the STMicroelectronics Nucleo H753ZI board and a Texas Instruments DRV8871 motor driver. An encoder measures the rotation of the motor's output shaft.
+
+First, we convert changes in encoder counts into revolutions per minute. This matters because the requested speed and the measured speed must use the same units before we compare them. Our conversion uses the existing manual calibration of the output shaft.
+
+The controller runs every ten milliseconds. Its proportional action responds to the current speed error. Its integral action accumulates persistent error. Its derivative action responds to changes in measured speed. We filter this last term to reduce its sensitivity to measurement variation.
+
+The output is the fraction of each switching cycle during which the motor driver is active. We limit that output and prevent the integral from building up farther when the output is already saturated. We also increase the active speed reference gradually, rather than applying an immediate jump.
+
+The requested speed, the active reference, the measured speed, the error and the output are sent to the computer. The controller updates faster than the displayed data, so the graphs show reported snapshots rather than every calculation.
+
+The first conservative test did not start the motor during the short capture. We then adjusted the feedback gains and allowed a larger output range. In the second test, the motor followed a request of two hundred revolutions per minute. Total encoder rotation over the final measurement window corresponded to about two hundred revolutions per minute, using roughly eighty percent of the available drive. This comparison uses our encoder calibration; it is not an independent measurement of absolute accuracy.
+
+No communication or encoder-reading errors were reported during that run. The stop command removed the drive, and the motor coasted to rest. This demonstrates working feedback control at the tested operating point. We have not claimed that the gains are optimal or that one test establishes performance under every load.
+
+Finally, the motor starts disarmed. It requires an explicit start command, stops if communication is lost, and clears the controller state when stopped. The software regression tests passed, and the firmware compiled and was programmed with verification. We have implemented and demonstrated the complete single-motor control loop. The next step is to repeat the test at other references and loads before completing the final tuning.

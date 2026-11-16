@@ -1,0 +1,148 @@
+{
+  "summary": "A compilable proportional-integral-derivative (PID) feedback loop was implemented and tested for the left-front motor. With provisional gains and a 200-revolutions-per-minute request, accumulated encoder counts indicated 199.9 revolutions per minute over the final 1.82-second measurement interval. The encoder, serial reference, periodic calculation, actuator output and stop path operated together. Loaded-vehicle tuning remains pending.",
+  "output_range": "Normalized duty from 0 to a configurable limit: 25% in Trial A and 100% in the bounded Trial B. Forward-only operation; STOP gives zero output.",
+  "results": [
+    {
+      "title": "Initial Gains Verified the Signal Path",
+      "finding": "Trial A ran the controller for five seconds at a requested 60 revolutions per minute with all three gains nonzero. The measured speed remained zero while the command increased. This run verified the calculation and communication path but did not achieve speed tracking.",
+      "table": [
+        [
+          "Test condition or result",
+          "Recorded value"
+        ],
+        [
+          "Requested speed / duration",
+          "60 revolutions per minute / 5 seconds"
+        ],
+        [
+          "Provisional gains",
+          "Proportional: 0.001; integral: 0.0005; derivative: 0.00001; feedforward: zero"
+        ],
+        [
+          "Configured duty limit",
+          "25%"
+        ],
+        [
+          "Measured speed",
+          "Zero in all active telemetry snapshots"
+        ],
+        [
+          "Largest reported duty",
+          "20.6%; below the configured limit"
+        ],
+        [
+          "Communication and stop",
+          "Commands acknowledged; STOP acknowledged at the end"
+        ]
+      ],
+      "figures": [
+        {
+          "path": "figures/trial_a.png",
+          "height": 332,
+          "caption": "Figure 2. Measured Trial A telemetry. Requested and active references are separated because the controller follows a ramp. The plotted error is active reference minus measured speed; the duty panel shows the controller response. Source: data/trial_a.csv and the original serial log."
+        }
+      ],
+      "interpretation": "The positive error caused integral accumulation and a rising command. The run ended before reaching its 25% limit, so it is not evidence of output saturation. No cause for the absence of rotation at these lower commands was established."
+    },
+    {
+      "title": "The Follow-Up Run Regulated Wheel Speed",
+      "finding": "Trial B used the same feedback loop with a higher output allowance and stronger provisional gains. The wheel accelerated toward 200 revolutions per minute, and the feedback error decreased as speed approached the reference. No exported sample reached the 100% limit.",
+      "table": [
+        [
+          "Test condition or result",
+          "Recorded value"
+        ],
+        [
+          "Requested speed / duration",
+          "200 revolutions per minute / 8 seconds"
+        ],
+        [
+          "Provisional gains",
+          "Proportional: 0.003; integral: 0.005; derivative: 0.00001; feedforward: zero"
+        ],
+        [
+          "Configured duty limit",
+          "100%; firmware limits this high-output PID run to ten seconds"
+        ],
+        [
+          "Final-window speed estimates",
+          "Count-averaged speed: 199.9 revolutions per minute over 1.82 seconds (6865 counts). Ten exported speed snapshots averaged 201.9 revolutions per minute."
+        ],
+        [
+          "Snapshot tracking error",
+          "Root-mean-square error: 2.5 revolutions per minute for the ten final-window snapshots."
+        ],
+        [
+          "Command and stop",
+          "Final-window mean duty 79.7%; largest reported duty 81.3%. STOP acknowledged; zero output and coastdown to rest."
+        ]
+      ],
+      "figures": [
+        {
+          "path": "figures/trial_b.png",
+          "height": 332,
+          "caption": "Figure 3. Trial B telemetry includes post-STOP coastdown. The final selection contains ten snapshots spanning 1.82 seconds; the count average uses accumulated encoder change across that interval. After STOP the controller is disabled, so the negative plotted error reflects coastdown against a zero reference. Source: data/trial_b.csv."
+        }
+      ],
+      "interpretation": "The result demonstrates initial feedback regulation near the requested speed for the raised wheel. Both estimates use the existing encoder calibration. They do not establish absolute speed accuracy, optimal gains or loaded-car performance."
+    }
+  ],
+  "verification_rows": [
+    [
+      "Requirement",
+      "Verification and scope"
+    ],
+    [
+      "First compilable program",
+      "GNU Arm compilation and linking completed. The single-motor image was written to the board and verified by ST-LINK."
+    ],
+    [
+      "Periodic feedback control",
+      "Nominal 10-millisecond execution; actual elapsed time is used by the calculation. Approximately 200-millisecond telemetry snapshots were recorded."
+    ],
+    [
+      "Adjustable PID and bounds",
+      "All three terms are present and configurable. Both trials used nonzero proportional, integral and derivative gains. Conditional integration prevents accumulation farther into saturation."
+    ],
+    [
+      "Reference and measurement",
+      "Requested speed is received by serial command; the encoder conversion supplies the same units. Trial B produced powered rotation with the expected positive sign."
+    ],
+    [
+      "Stop/reset and telemetry",
+      "STOP was acknowledged in both PID trials. Trial B post-stop records show zero command and coastdown to rest. Telemetry contains time, reference, measured speed, error and command."
+    ],
+    [
+      "Software regression checks",
+      "Portable controller, encoder, supervisor and driver-backend tests and all five firmware builds passed for tested revision dba8d002. Run: 43781696526."
+    ],
+    [
+      "Team demonstration",
+      "Video recording remains a team task; camera participation and a completed video have not been claimed."
+    ]
+  ],
+  "pending": [
+    {
+      "label": "Controller tuning",
+      "text": "Repeat step and disturbance tests with the vehicle load, then refine gains and limits. The present gains are provisional."
+    },
+    {
+      "label": "Electrical characterization",
+      "text": "Motor-terminal voltage and current were not measured in this session. The module exposes no external driver-fault signal, so a zero driver-fault field does not prove electrical health."
+    },
+    {
+      "label": "Vehicle integration",
+      "text": "Duplicate the validated loop for the other independent drive channel, verify each encoder sign and calibration, and integrate the final motor drivers and vehicle-level stop behavior."
+    },
+    {
+      "label": "Measurement limits",
+      "text": "The speed estimate uses the manual count-per-turn calibration. Five-hertz telemetry cannot resolve every 100-hertz control update or establish precise rise time, peak overshoot or sample-period jitter."
+    }
+  ],
+  "sources": [
+    "[1] Firmware: acar_control/main.c, speed_controller.c, motor_supervisor.c, encoders_stm32.c and motor_output_drv8871.c. Host commands: tools/lf_pid_test.ps1 and motor_test.ps1.",
+    "[2] Earlier calibration reported by a team member: 11,321 counts in ten shaft turns; 1132.1 counts per turn is reused here. Current manual-rotation and powered signal checks: Tests/evidence/lf_encoder_manual_20261115.json and lf_full_duty_pulse_20261115.json.",
+    "[3] Measured trials: data/raw/trial_a.log and data/raw/trial_b.log, copied from the original serial captures. Converted records and calculations: data/trial_a.csv, data/trial_b.csv, data/metrics.json and analysis.py.",
+    "[4] Build/flash: data/raw/flash_LF_Practice4_2_20261115.log. Firmware dba8d002; successful continuous-integration run 43781696526. Links and checks: implementation_review.json."
+  ]
+}

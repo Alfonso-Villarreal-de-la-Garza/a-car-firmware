@@ -1,0 +1,41 @@
+{
+  "trial_a": {
+    "title": "Trial A: initial low-output PID check",
+    "source": "Reports/Practice4_2/data/raw/trial_a.log",
+    "reference_rpm": 60.0,
+    "duration_s": 5,
+    "kp": 0.001,
+    "ki": 0.0005,
+    "kd": 1e-05,
+    "feedforward": 0.0,
+    "output_limit": 0.25,
+    "closed_loop": true,
+    "original_source": "captures/motor_LF_20261115_183411.log"
+  },
+  "open_loop": {
+    "title": "Separate full-output signal-path check",
+    "source": "Reports/Practice4_2/data/raw/open_loop.log",
+    "reference_rpm": 60.0,
+    "duration_s": 1,
+    "kp": 0.0,
+    "ki": 0.0,
+    "kd": 0.0,
+    "feedforward": 1.0,
+    "output_limit": 1.0,
+    "closed_loop": false,
+    "original_source": "captures/motor_LF_20261115_182648.log"
+  },
+  "trial_b": {
+    "title": "Trial B: initial PID with full output range",
+    "source": "Reports/Practice4_2/data/raw/trial_b.log",
+    "reference_rpm": 200.0,
+    "duration_s": 8,
+    "kp": 0.003,
+    "ki": 0.005,
+    "kd": 1e-05,
+    "feedforward": 0.0,
+    "output_limit": 1.0,
+    "closed_loop": true,
+    "original_source": "captures/motor_LF_20261115_183804.log"
+  }
+}

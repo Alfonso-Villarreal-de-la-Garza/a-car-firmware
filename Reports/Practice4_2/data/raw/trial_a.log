@@ -1,0 +1,219 @@
+> STOP
+ack OK
+> CFG LF 1132.1 1 0 0.001 0.0005 1E-05 0 0.25 0.03
+t=531660 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=531660 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=531660 wheel=LF ref_milli=0 ramp_milli=0 measured_milli=0 error_milli=0 duty_milli=0 valid=1
+link t=531660 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+ack OK
+t=531860 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=531860 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=531860 wheel=LF ref_milli=0 ramp_milli=0 measured_milli=0 error_milli=0 duty_milli=0 valid=1
+link t=531860 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+t=532060 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=532060 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=532060 wheel=LF ref_milli=0 ramp_milli=0 measured_milli=0 error_milli=0 duty_milli=0 valid=1
+link t=532060 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+t=532260 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=532260 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=532260 wheel=LF ref_milli=0 ramp_milli=0 measured_milli=0 error_milli=0 duty_milli=0 valid=1
+link t=532260 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+t=532470 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=532470 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=532470 wheel=LF ref_milli=0 ramp_milli=0 measured_milli=0 error_milli=0 duty_milli=0 valid=1
+link t=532470 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+t=532670 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=532670 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=532670 wheel=LF ref_milli=0 ramp_milli=0 measured_milli=0 error_milli=0 duty_milli=0 valid=1
+> SET 60 0 0 0
+link t=532670 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+ack OK
+> ARM
+ack OK
+> SET 60 0 0 0
+ack OK
+> SET 60 0 0 0
+ack OK
+t=532870 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=37,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=532870 ref_milli=60000,0,0,0 ramp_milli=36000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=532870 wheel=LF ref_milli=60000 ramp_milli=36000 measured_milli=0 error_milli=36000 duty_milli=37 valid=1
+link t=532870 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=533070 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=67,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=533070 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=533070 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=67 valid=1
+link t=533070 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=533270 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=73,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=533270 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=533270 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=73 valid=1
+link t=533270 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=533480 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=79,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=533480 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=533480 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=79 valid=1
+link t=533480 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=533680 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=85,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=533680 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=533680 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=85 valid=1
+link t=533680 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=533880 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=91,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=533880 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=533880 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=91 valid=1
+link t=533880 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=534080 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=97,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=534080 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=534080 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=97 valid=1
+link t=534080 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=534280 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=103,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=534280 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=534280 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=103 valid=1
+link t=534280 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=534490 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=109,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=534490 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=534490 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=109 valid=1
+link t=534490 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=534690 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=115,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=534690 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=534690 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=115 valid=1
+link t=534690 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=534890 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=121,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=534890 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=534890 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=121 valid=1
+link t=534890 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=535090 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=127,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=535090 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=535090 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=127 valid=1
+link t=535090 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=535290 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=133,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=535290 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=535290 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=133 valid=1
+link t=535290 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=535500 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=139,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=535500 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=535500 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=139 valid=1
+link t=535500 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=535700 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=145,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=535700 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=535700 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=145 valid=1
+link t=535700 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=535900 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=151,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=535900 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=535900 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=151 valid=1
+link t=535900 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=536100 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=157,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=536100 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=536100 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=157 valid=1
+link t=536100 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=536300 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=163,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=536300 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=536300 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=163 valid=1
+link t=536300 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10307
+> SET 60 0 0 0
+ack OK
+t=536510 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=170,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=536510 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=536510 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=170 valid=1
+link t=536510 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10913
+> SET 60 0 0 0
+ack OK
+t=536710 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=176,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=536710 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=536710 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=176 valid=1
+link t=536710 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10913
+> SET 60 0 0 0
+ack OK
+> SET 60 0 0 0
+ack OK
+t=536910 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=182,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=536910 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=536910 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=182 valid=1
+link t=536910 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10913
+> SET 60 0 0 0
+ack OK
+t=537110 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=188,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=537110 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=537110 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=188 valid=1
+link t=537110 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10913
+> SET 60 0 0 0
+ack OK
+t=537310 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=194,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=537310 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=537310 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=194 valid=1
+link t=537310 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10913
+> SET 60 0 0 0
+ack OK
+t=537520 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=200,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=537520 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=537520 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=200 valid=1
+link t=537520 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10913
+> SET 60 0 0 0
+ack OK
+t=537720 LF=8147 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+> STOP
+control state=2 faults=0 drivers=0 valid=1 rpm_milli=0,0,0,0 duty_milli=206,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=537720 ref_milli=60000,0,0,0 ramp_milli=60000,0,0,0 kp_bits=981668463,0,0,0 ki_bits=973279855,0,0,0 kd_bits=925353388,0,0,0
+loop t=537720 wheel=LF ref_milli=60000 ramp_milli=60000 measured_milli=0 error_milli=60000 duty_milli=206 valid=1
+link t=537720 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10913
+ack OK
