@@ -1,0 +1,61 @@
+{
+  "test": "LF full-duty diagnostic pulse",
+  "local_date": "2026-11-15",
+  "timezone": "America/Mexico_City",
+  "profile": "drv8871-bench",
+  "scope": "One motor, feedforward-only diagnostic; not a closed-loop PID test.",
+  "raw_log": "lf_full_duty_pulse_20261115_182648.log",
+  "raw_log_sha256": "B889E15D2AF6A64A2C59D64336E9B25CEED38BB6860208FCB278C02EE7B757B2",
+  "configuration_command": "CFG LF 1132.1 1 0 0 0 0 1 1 0.03",
+  "configuration": {
+    "counts_per_output_revolution": 1132.1,
+    "encoder_sign": 1,
+    "forward_phase": 0,
+    "kp": 0,
+    "ki": 0,
+    "kd": 0,
+    "feedforward_gain_duty_per_rpm": 1,
+    "duty_limit": 1,
+    "requested_reference_rpm": 60,
+    "requested_pulse_seconds": 1
+  },
+  "active_samples": [
+    {"time_ms": 88270, "position_counts": 201, "rpm": 280.893, "duty": 1},
+    {"time_ms": 88470, "position_counts": 1439, "rpm": 339.191, "duty": 1},
+    {"time_ms": 88670, "position_counts": 2709, "rpm": 339.194, "duty": 1},
+    {"time_ms": 88870, "position_counts": 3981, "rpm": 339.192, "duty": 1},
+    {"time_ms": 89080, "position_counts": 5317, "rpm": 333.892, "duty": 1}
+  ],
+  "observations": {
+    "positive_rotation_observed": true,
+    "all_active_reports_feedback_valid": true,
+    "all_active_reports_fault_mask": 0,
+    "encoder_read_errors": 0,
+    "uart_error_count": 0,
+    "uart_isr_error_bits": 0,
+    "uart_rearm_failures": 0,
+    "maximum_reported_control_cycles": 10307,
+    "configured_core_clock_hz": 64000000,
+    "maximum_reported_control_microseconds": 161.046875,
+    "final_stop_acknowledged": true
+  },
+  "follow_up": {
+    "raw_log": "lf_post_pulse_configure_20261115_182712.log",
+    "raw_log_sha256": "AE6C5049BC0C19DBBF5053CFB9A0FD52AE2F3D64B6679F9AF902F3B244151B9C",
+    "mode": "ConfigureOnly; STOP sent before configuration and again at the end.",
+    "configuration_command": "CFG LF 1132.1 1 0 0.001 0.0005 1E-05 0 0.25 0.03",
+    "disarmed_reports": 6,
+    "reported_rpm": 0,
+    "reported_duty": 0,
+    "position_counts": 8147,
+    "pid_gains_restored_but_not_armed": true
+  },
+  "limits": [
+    "RPM values depend on the existing 1132.1 counts-per-revolution calibration.",
+    "Feedforward saturated the duty; 60 RPM was not tracked by feedback control.",
+    "The one-second firmware cutoff is present in code, but its exact action time is not independently established by these logs, which include explicit STOP commands.",
+    "Motor current and terminal voltage were not measured in this test.",
+    "The reason for no observed rotation at lower duties remains undetermined.",
+    "Closed-loop PID performance and tuning remain untested."
+  ]
+}
