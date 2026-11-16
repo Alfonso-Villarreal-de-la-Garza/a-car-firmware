@@ -130,6 +130,24 @@ del encoder. Si no hay movimiento no queda validado el signo. La prueba
 de PID se realiza después con el signo confirmado; un signo incorrecto
 puede aumentar la salida hasta su límite sin producir una falla de dirección.
 
+### Resultado del pulso de diagnóstico, 15 de noviembre de 2026
+
+Con autorización del usuario se ejecutó un pulso LF de un segundo al 100 %,
+después de no observar giro en pulsos al 15, 25 y 40 %. Se registraron
+aproximadamente 339 RPM y signo positivo con 1132.1 cuentas/vuelta. Todas
+las respuestas fueron OK, sin errores de UART ni lectura del encoder;
+STOP fue confirmado. No se determinó por qué no giró con los duty menores.
+La corriente y las tensiones del driver no fueron medidas en esta sesión.
+
+Solo `drv8871-bench` admite duty mayor al 50 %, con Kp=Ki=Kd=0 y corte
+automático en la tarjeta a los 1000 ms desde ARM. Los otros perfiles
+conservan el límite del 50 %. En el script, este diagnóstico exige LF,
+`-Seconds 1` y `-DiagnosticPulse`; el límite habitual sigue siendo 25 %.
+El pulso fue de salida fija por feedforward y no demuestra seguimiento PID.
+Después se restauraron las ganancias provisionales con ConfigureOnly y
+se comprobó estado desarmado, referencia cero y salida cero. La siguiente
+prueba pendiente es el seguimiento de una referencia con el PID activo.
+
 Después de verificar alimentación, encoder, signo y corriente, con la rueda
 levantada y el firmware cargado, la prueba acotada se ejecuta con:
 

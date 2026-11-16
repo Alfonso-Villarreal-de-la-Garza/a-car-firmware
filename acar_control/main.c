@@ -102,6 +102,14 @@ void SysTick_Handler(void)
   HAL_IncTick();
   if (!ready) { return; }
   uint32_t now = HAL_GetTick();
+#ifdef ACAR_DRV8871_BENCH
+  /* High-duty diagnostic: stop after one second even if heartbeats continue. */
+  if (supervisor.enabled && supervisor.config.speed[0].output_limit > 0.5f &&
+      now - supervisor.armed_ms >= 1000U)
+  {
+    Stop();
+  }
+#endif
   uint8_t faults = MotorOutput_FaultMask();
   if (faults != 0U || rx_fault)
   {
@@ -218,10 +226,20 @@ static bool Configure(const ParsedCommand *command)
   if (supervisor.status != MOTOR_DISARMED) { return false; }
   unsigned wheel = command->wheel;
   const float *values = command->values;
+#ifdef ACAR_DRV8871_BENCH
+  const float maximum_duty = 1.0f;
+  if (values[7] > 0.5f &&
+      (wheel != 0U || values[3] != 0 || values[4] != 0 || values[5] != 0))
+  {
+    return false;
+  }
+#else
+  const float maximum_duty = 0.5f;
+#endif
   if (wheel >= 4 || values[0] < 1 || values[0] > 1000000 ||
       (values[1] != 1 && values[1] != -1) ||
       (values[2] != 0 && values[2] != 1) ||
-      values[7] <= 0 || values[7] > 0.5f || values[8] <= 0)
+      values[7] <= 0 || values[7] > maximum_duty || values[8] <= 0)
   {
     return false;
   }

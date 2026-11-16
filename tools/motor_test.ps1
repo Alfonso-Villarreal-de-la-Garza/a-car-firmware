@@ -9,15 +9,21 @@ param(
     [ValidateRange(0, 100)][float] $Ki = 0,
     [ValidateRange(0, 1)][float] $Kd = 0,
     [ValidateRange(0, 1)][float] $Feedforward = 0,
-    [ValidateRange(0.001, 0.5)][float] $DutyLimit = 0.25,
+    [ValidateRange(0.001, 1)][float] $DutyLimit = 0.25,
     [ValidateRange(0.001, 1)][float] $DerivativeFilterSeconds = 0.03,
     [ValidateRange(1, 120)][int] $Seconds = 5,
     [switch] $ConfigureOnly,
+    [switch] $DiagnosticPulse,
     [switch] $Preview
 )
 
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
+if ($DutyLimit -gt 0.5 -and
+    (!$DiagnosticPulse -or $Wheel -ne 'LF' -or $Seconds -ne 1 -or
+     $Kp -ne 0 -or $Ki -ne 0 -or $Kd -ne 0 -or $ConfigureOnly)) {
+    throw 'Duty above 50% requires -DiagnosticPulse, LF, one second, zero PID gains, and an actual pulse.'
+}
 $values = @($CountsPerRev, $EncoderSign, $ForwardPhase, $Kp, $Ki, $Kd,
             $Feedforward, $DutyLimit, $DerivativeFilterSeconds)
 foreach ($value in @($Rpm) + $values) {
