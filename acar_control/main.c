@@ -30,6 +30,10 @@ static volatile unsigned rx_tail;
 static volatile bool rx_fault;
 static volatile bool ready;
 static volatile bool rx_restart;
+static volatile uint32_t uart_error_count;
+static volatile uint32_t uart_isr_bits;
+static volatile uint32_t uart_rearm_failures;
+static volatile uint32_t tick_max_cycles;
 static bool hardware_awake;
 static uint32_t previous_cycles;
 static volatile uint32_t sample_ms;
@@ -132,10 +136,14 @@ void SysTick_Handler(void)
   MotorSupervisor_Update(&supervisor, rpm, valid, faults, now, elapsed);
 #endif
   ApplyOutputs();
+  uint32_t control_cycles = DWT->CYCCNT - cycles;
+  if (control_cycles > tick_max_cycles) { tick_max_cycles = control_cycles; }
 }
 
 void USART3_IRQHandler(void)
 {
+  uart_isr_bits |= USART3->ISR &
+                   (USART_ISR_PE | USART_ISR_FE | USART_ISR_NE | USART_ISR_ORE);
   HAL_UART_IRQHandler(&uart);
 }
 
@@ -173,12 +181,18 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *handle)
       rx_overflow = true;
     }
   }
-  if (HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK) { rx_fault = true; }
+  if (HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK)
+  {
+    ++uart_rearm_failures;
+    rx_fault = true;
+    rx_restart = true;
+  }
 }
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *handle)
 {
   (void)handle;
+  ++uart_error_count;
   rx_fault = true;
   rx_restart = true;
 }
@@ -343,6 +357,7 @@ static void ProcessCommand(void)
     rx_overflow = false;
     rx_tail = rx_head;
     rx_restart = HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK;
+    if (rx_restart) { ++uart_rearm_failures; }
     Unlock(mask);
   }
   if (reply_pending || uart.gState != HAL_UART_STATE_READY || rx_tail == rx_head) { return; }
@@ -415,6 +430,10 @@ static void Report(void)
   unsigned state = supervisor.status;
   unsigned faults = supervisor.faults;
   unsigned driver_faults = supervisor.driver_fault_mask;
+  uint32_t link_errors = uart_error_count;
+  uint32_t link_isr_bits = uart_isr_bits;
+  uint32_t link_rearm_failures = uart_rearm_failures;
+  uint32_t link_tick_max_cycles = tick_max_cycles;
   Unlock(mask);
 #ifdef ACAR_DRV8871_REAR_PAIR
   references[3] = references[2];
@@ -514,6 +533,13 @@ static void Report(void)
   if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
   used += (size_t)length;
 #endif
+  length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      "link t=%lu uart_errors=%lu isr_bits=%lu rearm_failures=%lu tick_max_cycles=%lu\r\n",
+      (unsigned long)timestamp, (unsigned long)link_errors,
+      (unsigned long)link_isr_bits, (unsigned long)link_rearm_failures,
+      (unsigned long)link_tick_max_cycles);
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
   if (HAL_UART_Transmit_IT(&uart, (uint8_t *)tx_line, (uint16_t)used) == HAL_OK)
   {
     last_report = HAL_GetTick();
@@ -524,6 +550,7 @@ int main(void)
 {
   SystemCoreClockUpdate();
   HAL_Init();
+  if (HAL_InitTick(7U) != HAL_OK) { Error_Handler(); }
   if (!MotorOutput_Init() || !EncoderBank_Init()) { Error_Handler(); }
   MotorSupervisor_Init(&supervisor);
   __HAL_RCC_USART3_CLK_ENABLE();
@@ -539,6 +566,12 @@ int main(void)
     .OverSampling = UART_OVERSAMPLING_16, .ClockPrescaler = UART_PRESCALER_DIV1
   };
   if (HAL_UART_Init(&uart) != HAL_OK) { Error_Handler(); }
+  if (HAL_UARTEx_SetTxFifoThreshold(&uart, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK ||
+      HAL_UARTEx_SetRxFifoThreshold(&uart, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK ||
+      HAL_UARTEx_EnableFifoMode(&uart) != HAL_OK)
+  {
+    Error_Handler();
+  }
   HAL_NVIC_SetPriority(USART3_IRQn, 6, 0);
   HAL_NVIC_EnableIRQ(USART3_IRQn);
   if (HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK) { Error_Handler(); }
