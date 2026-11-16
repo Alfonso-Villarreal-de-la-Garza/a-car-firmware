@@ -58,7 +58,10 @@ El HEX y ELF se generan en `build/drv8871-bench/`. La configuración usada
 por el script LF comienza con Kp=0.001, Ki=0.0005, Kd=0.00001, salida máxima de 25 %
 y cinco segundos de duración. Son valores iniciales para comprobar la
 ruta de señal, no un ajuste validado ni una garantía de alcanzar la referencia.
-El límite permitido por el firmware es como máximo 50 % para este banco.
+El límite configurable llega al 100 % solo en este banco LF. Cuando el
+límite supera 50 %, la tarjeta corta el ensayo a los diez segundos desde
+ARM si hay algún término PID activo, o al segundo si las tres ganancias
+PID son cero. Los comandos periódicos no prolongan esos límites.
 
 ## Lazo seleccionado para Practice 4.2
 
@@ -70,7 +73,7 @@ El límite permitido por el firmware es como máximo 50 % para este banco.
 | Sensor y conversión | Encoder en cuadratura TIM8; RPM = delta_cuentas × 60 / (cuentas_por_vuelta × tiempo_s), con signo calibrado |
 | Actuador y driver | Motor GM25-370 y módulo DRV8871 |
 | Tarjeta STM32 | NUCLEO-H753ZI, STM32H753ZIT6 |
-| Salida del controlador | Duty normalizado, 0 a límite configurable; 25 % inicial y 50 % máximo |
+| Salida del controlador | Duty normalizado, 0 a límite configurable; 25 % inicial y 100 % máximo en LF, con ensayos por encima de 50 % acotados a diez segundos para PID o un segundo para solo feedforward |
 | Periodo propuesto Ts | 0.01 s nominal, equivalente a 100 Hz |
 
 El factor de 1132.1 cuentas por vuelta procede de 11321 cuentas en diez
@@ -139,10 +142,14 @@ las respuestas fueron OK, sin errores de UART ni lectura del encoder;
 STOP fue confirmado. No se determinó por qué no giró con los duty menores.
 La corriente y las tensiones del driver no fueron medidas en esta sesión.
 
-Solo `drv8871-bench` admite duty mayor al 50 %, con Kp=Ki=Kd=0 y corte
-automático en la tarjeta a los 1000 ms desde ARM. Los otros perfiles
-conservan el límite del 50 %. En el script, este diagnóstico exige LF,
-`-Seconds 1` y `-DiagnosticPulse`; el límite habitual sigue siendo 25 %.
+Solo `drv8871-bench` admite un límite de duty mayor al 50 %. Para solo
+feedforward, con Kp=Ki=Kd=0, mantiene el corte automático a los 1000 ms
+desde ARM. Para PID, con alguna de esas ganancias distinta de cero, el
+corte se produce a los 10000 ms desde ARM. Ambos límites se mantienen
+aunque sigan llegando comandos SET. El timeout de comunicación de 500 ms
+y STOP continúan activos. Los otros perfiles conservan el límite del
+50 %. El diagnóstico de feedforward del script exige LF, `-Seconds 1` y
+`-DiagnosticPulse`; el límite habitual sigue siendo 25 %.
 El pulso fue de salida fija por feedforward y no demuestra seguimiento PID.
 Después se restauraron las ganancias provisionales con ConfigureOnly y
 se comprobó estado desarmado, referencia cero y salida cero. La siguiente

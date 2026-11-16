@@ -103,9 +103,15 @@ void SysTick_Handler(void)
   if (!ready) { return; }
   uint32_t now = HAL_GetTick();
 #ifdef ACAR_DRV8871_BENCH
-  /* High-duty diagnostic: stop after one second even if heartbeats continue. */
-  if (supervisor.enabled && supervisor.config.speed[0].output_limit > 0.5f &&
-      now - supervisor.armed_ms >= 1000U)
+  /* LF high-duty runs are bounded from ARM regardless of heartbeats:
+   * feedforward-only diagnostics get 1 s; feedback control gets 10 s.
+   * Other profiles retain their existing duty limits and behavior. */
+  const SpeedControllerConfig *lf_speed = &supervisor.config.speed[0];
+  uint32_t high_duty_limit_ms =
+      lf_speed->kp == 0.0f && lf_speed->ki == 0.0f && lf_speed->kd == 0.0f ?
+      1000U : 10000U;
+  if (supervisor.enabled && lf_speed->output_limit > 0.5f &&
+      now - supervisor.armed_ms >= high_duty_limit_ms)
   {
     Stop();
   }
@@ -227,12 +233,8 @@ static bool Configure(const ParsedCommand *command)
   unsigned wheel = command->wheel;
   const float *values = command->values;
 #ifdef ACAR_DRV8871_BENCH
+  /* Only the single-motor bench permits full duty; SysTick bounds its run. */
   const float maximum_duty = 1.0f;
-  if (values[7] > 0.5f &&
-      (wheel != 0U || values[3] != 0 || values[4] != 0 || values[5] != 0))
-  {
-    return false;
-  }
 #else
   const float maximum_duty = 0.5f;
 #endif

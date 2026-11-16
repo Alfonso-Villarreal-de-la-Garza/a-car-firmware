@@ -12,17 +12,23 @@ param(
     [ValidateRange(0.001, 1)][float] $DutyLimit = 0.25,
     [ValidateRange(0.001, 1)][float] $DerivativeFilterSeconds = 0.03,
     [ValidateRange(1, 120)][int] $Seconds = 5,
+    [ValidateRange(0, 5)][int] $PostStopSeconds = 1,
     [switch] $ConfigureOnly,
     [switch] $DiagnosticPulse,
+    [switch] $BoundedPidTest,
     [switch] $Preview
 )
 
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
-if ($DutyLimit -gt 0.5 -and
-    (!$DiagnosticPulse -or $Wheel -ne 'LF' -or $Seconds -ne 1 -or
-     $Kp -ne 0 -or $Ki -ne 0 -or $Kd -ne 0 -or $ConfigureOnly)) {
-    throw 'Duty above 50% requires -DiagnosticPulse, LF, one second, zero PID gains, and an actual pulse.'
+if ($DutyLimit -gt 0.5) {
+    $pulseAllowed = $DiagnosticPulse -and $Seconds -eq 1 -and
+        $Kp -eq 0 -and $Ki -eq 0 -and $Kd -eq 0
+    $pidAllowed = $BoundedPidTest -and $Seconds -le 10 -and
+        ($Kp -gt 0 -or $Ki -gt 0 -or $Kd -gt 0)
+    if ($Wheel -ne 'LF' -or $ConfigureOnly -or !($pulseAllowed -or $pidAllowed)) {
+        throw 'Duty above 50% requires LF and either a one-second zero-PID DiagnosticPulse or a BoundedPidTest of at most ten seconds.'
+    }
 }
 $values = @($CountsPerRev, $EncoderSign, $ForwardPhase, $Kp, $Ki, $Kd,
             $Feedforward, $DutyLimit, $DerivativeFilterSeconds)
@@ -113,9 +119,17 @@ try {
 }
 finally {
     if ($serial.IsOpen) {
+        $stopAcknowledged = $false
         try {
             Send-Command 'STOP' $false
+            $stopAcknowledged = $true
         } catch { Write-Warning 'STOP was not acknowledged. Keep clear until the 500 ms firmware command timeout has expired.' }
+        if ($stopAcknowledged) {
+            try {
+                $postStopDeadline = $clock.ElapsedMilliseconds + $PostStopSeconds * 1000
+                while ($clock.ElapsedMilliseconds -lt $postStopDeadline) { $null = Receive-Line $false }
+            } catch { Write-Warning 'STOP was acknowledged, but post-stop telemetry capture was interrupted.' }
+        }
     }
     $serial.Dispose()
     $log.Dispose()

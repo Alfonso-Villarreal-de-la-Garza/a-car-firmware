@@ -6,9 +6,10 @@ param(
     [ValidateRange(0, 1)][float] $Kp = 0.001,
     [ValidateRange(0, 100)][float] $Ki = 0.0005,
     [ValidateRange(0, 1)][float] $Kd = 0.00001,
-    [ValidateRange(0.001, 0.5)][float] $DutyLimit = 0.25,
+    [ValidateRange(0.001, 1)][float] $DutyLimit = 0.25,
     [ValidateRange(1, 120)][int] $Seconds = 5,
     [switch] $ConfigureOnly,
+    [switch] $BoundedPidTest,
     [switch] $Preview
 )
 
@@ -17,4 +18,4 @@ Write-Host 'LF practice profile. Gains are provisional. Verify encoder sign and 
 & (Join-Path $PSScriptRoot 'motor_test.ps1') -Port $Port -Wheel LF -Rpm $Rpm `
     -CountsPerRev $CountsPerRev -EncoderSign $EncoderSign -ForwardPhase 0 `
     -Kp $Kp -Ki $Ki -Kd $Kd -DutyLimit $DutyLimit -Seconds $Seconds `
-    -ConfigureOnly:$ConfigureOnly -Preview:$Preview
+    -ConfigureOnly:$ConfigureOnly -BoundedPidTest:$BoundedPidTest -Preview:$Preview
