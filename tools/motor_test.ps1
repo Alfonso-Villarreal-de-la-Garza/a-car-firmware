@@ -22,12 +22,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $culture = [Globalization.CultureInfo]::InvariantCulture
 if ($DutyLimit -gt 0.5) {
-    $pulseAllowed = $DiagnosticPulse -and $Seconds -eq 1 -and
-        $Kp -eq 0 -and $Ki -eq 0 -and $Kd -eq 0
-    $pidAllowed = $BoundedPidTest -and $Seconds -le 10 -and
+    $pulseAllowed = $DiagnosticPulse -and $Seconds -le 3 -and
+        $Kp -eq 0 -and $Ki -eq 0 -and $Kd -eq 0 -and $Feedforward -gt 0
+    $pidAllowed = $BoundedPidTest -and $Wheel -eq 'LF' -and $Seconds -le 10 -and
         ($Kp -gt 0 -or $Ki -gt 0 -or $Kd -gt 0)
-    if ($Wheel -ne 'LF' -or $ConfigureOnly -or !($pulseAllowed -or $pidAllowed)) {
-        throw 'Duty above 50% requires LF and either a one-second zero-PID DiagnosticPulse or a BoundedPidTest of at most ten seconds.'
+    if ($ConfigureOnly -or !($pulseAllowed -or $pidAllowed)) {
+        throw 'Duty above 50% requires a feedforward-only DiagnosticPulse of at most three seconds, or an LF BoundedPidTest of at most ten seconds. Firmware profile limits still apply.'
     }
 }
 $values = @($CountsPerRev, $EncoderSign, $ForwardPhase, $Kp, $Ki, $Kd,

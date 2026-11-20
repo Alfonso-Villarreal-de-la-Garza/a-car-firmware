@@ -5,6 +5,7 @@
 #include "motor_supervisor.h"
 #include "control_profile.h"
 #include "rear_pair.h"
+#include "pcb_diagnostic_guard.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -26,6 +27,7 @@
 #else
 #define FIRMWARE_PROFILE "4DRV8874"
 #define FIRMWARE_TARGET "motor-control"
+#define ACAR_PCB4_PROFILE 1
 #endif
 
 #ifndef ACAR_BUILD_GIT_REVISION
@@ -145,6 +147,15 @@ void SysTick_Handler(void)
   HAL_IncTick();
   if (!ready) { return; }
   uint32_t now = HAL_GetTick();
+#ifdef ACAR_PCB4_PROFILE
+  /* Full-duty PCB diagnostics are single-wheel, feedforward-only, and have
+   * an ARM-anchored deadline that SET zero/resume and heartbeats cannot extend. */
+  if (supervisor.enabled &&
+      PcbDiagnostic_StopDue(supervisor.config.speed, supervisor.armed_ms, now))
+  {
+    Stop();
+  }
+#endif
 #ifdef ACAR_DRV8871_BENCH
   /* LF high-duty runs are bounded from ARM regardless of heartbeats:
    * feedforward-only diagnostics get 1 s; feedback control gets 10 s.
@@ -278,6 +289,8 @@ static bool Configure(const ParsedCommand *command)
 #ifdef ACAR_DRV8871_BENCH
   /* Only the single-motor bench permits full duty; SysTick bounds its run. */
   const float maximum_duty = 1.0f;
+#elif defined(ACAR_PCB4_PROFILE)
+  const float maximum_duty = 1.0f;
 #else
   const float maximum_duty = 0.5f;
 #endif
@@ -297,6 +310,9 @@ static bool Configure(const ParsedCommand *command)
     .feedforward_gain = values[6], .output_limit = values[7],
     .derivative_filter_seconds = values[8]
   };
+#ifdef ACAR_PCB4_PROFILE
+  if (!PcbDiagnostic_ConfigAllowed(&candidate)) { return false; }
+#endif
   SpeedControllerState temporary = {0};
   float output;
   if (!SpeedController_Step(&candidate, &temporary, 0, 0, 0.01f, &output))
@@ -376,6 +392,11 @@ static bool Command(const ParsedCommand *command)
   if (command->type == COMMAND_CONFIG) { return Configure(command); }
   if (command->type == COMMAND_SET)
   {
+#ifdef ACAR_PCB4_PROFILE
+    const SpeedControllerConfig *configs = supervisor.enabled ?
+        supervisor.config.speed : configuration.speed;
+    if (!PcbDiagnostic_TargetsAllowed(configs, command->values)) { return false; }
+#endif
     for (unsigned wheel = 0; wheel < 4; ++wheel)
     {
       if (!ControlProfile_TargetAllowed(wheel, command->values[wheel])) { return false; }
@@ -391,6 +412,12 @@ static bool Command(const ParsedCommand *command)
   }
   if (command->type == COMMAND_ARM)
   {
+#ifdef ACAR_PCB4_PROFILE
+    if (!PcbDiagnostic_TargetsAllowed(configuration.speed, supervisor.targets))
+    {
+      return false;
+    }
+#endif
     if (!ControlProfile_ArmConfigurationValid(supervisor.targets, configured_wheels))
     {
       return false;
