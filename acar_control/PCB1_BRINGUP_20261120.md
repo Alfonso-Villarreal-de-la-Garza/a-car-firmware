@@ -1,6 +1,31 @@
 # PCB1: diagnóstico y puesta en marcha, 20 de noviembre de 2026
 
-## Resultado actual
+## Actualización: encoder LB y giro por potencia
+
+LB pasó una captura manual de veinte segundos: 99 reportes, cuentas en
+ambos sentidos, cuatro estados A/B observados y errores reportados cero.
+LF, RF y RB no cambiaron durante esa prueba. Las otras tres ruedas todavía
+requieren prueba manual; estos resultados no son una calibración de CPR.
+
+Después se ejecutaron pulsos autorizados de tres segundos en LB: al 15%
+hubo giro con muestras cercanas a 48 RPM; al 100% hubo muestras activas
+entre 333.892 y 339.200 RPM, usando todavía la conversión heredada de
+1132.1 cuentas/vuelta. P/I/D estuvieron en cero: fueron pruebas de salida
+fija por feedforward, no regulación PID. Las otras ruedas permanecieron
+sin cuentas ni salida y no se reportaron fallos. STOP fue confirmado;
+el registro posterior mostró salida cero y velocidad cero.
+
+La revisión cargada para el segundo pulso es
+`7c456560bfe2f8965272027c794ebc886f3e8b63`.
+La [CI 44703547440](https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware/actions/runs/44703547440)
+aprobó las pruebas y las cinco compilaciones. La nueva excepción PCB
+admite límite mayor a 50% solo con P/I/D cero y feedforward positivo,
+reserva una sola rueda tanto en SET como en ARM y corta a los 3000 ms
+desde ARM. Los heartbeats ni SET cero/reanudar prolongan el plazo.
+El PID ordinario conserva un máximo de 50%. Tras el ensayo se dejó LB
+desarmada, con referencia y ganancias cero, feedforward cero y límite 25%.
+
+## Resultado inicial, antes de las pruebas de LB
 
 Se programó y verificó la NUCLEO-H753ZI con el perfil `motor-control` para
 los cuatro DRV8874. El programa permanece desarmado. No se envió ARM ni

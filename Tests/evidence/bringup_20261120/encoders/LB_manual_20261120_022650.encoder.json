@@ -1,0 +1,221 @@
+{
+  "source_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\bringup_20261120\\passive_20261120_022650_188.log",
+  "source_sha256": "fd81a9523b25349af96befe1ec19d82dac381bde2426c6ce8b3e7cb504982d9b",
+  "selected_wheel": "LB",
+  "analysis_scope": "Final contiguous report-time segment; split at nonpositive timestamp change or gap above 1000 ms, matching capture_telemetry_passive.ps1.",
+  "total_report_headers": 108,
+  "excluded_report_headers": 9,
+  "prefix_characters_excluded": 6618,
+  "segment_breaks": [
+    {
+      "header_index": 9,
+      "gap_ms": 101200,
+      "reason": "gap_over_1000_ms"
+    }
+  ],
+  "first_report_ms": 2298560,
+  "last_report_ms": 2318360,
+  "complete_four_wheel_reports": 99,
+  "incomplete_four_wheel_reports": 0,
+  "first_complete_report_ms": 2298560,
+  "last_complete_report_ms": 2318360,
+  "duration_between_complete_reports_seconds": 19.8,
+  "wheels": {
+    "LF": {
+      "samples": 99,
+      "first_position_counts": 0,
+      "last_position_counts": 0,
+      "minimum_position_counts": 0,
+      "maximum_position_counts": 0,
+      "net_change_counts": 0,
+      "snapshot_absolute_change_lower_bound_counts": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "zero_changes": 98,
+      "ab_state_histogram": {
+        "11": 99
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 99,
+      "valid_control_frames": 99
+    },
+    "RF": {
+      "samples": 99,
+      "first_position_counts": 0,
+      "last_position_counts": 0,
+      "minimum_position_counts": 0,
+      "maximum_position_counts": 0,
+      "net_change_counts": 0,
+      "snapshot_absolute_change_lower_bound_counts": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "zero_changes": 98,
+      "ab_state_histogram": {
+        "11": 99
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 99,
+      "valid_control_frames": 99
+    },
+    "LB": {
+      "samples": 99,
+      "first_position_counts": 878,
+      "last_position_counts": -1209,
+      "minimum_position_counts": -5770,
+      "maximum_position_counts": 878,
+      "net_change_counts": -2087,
+      "snapshot_absolute_change_lower_bound_counts": 11209,
+      "positive_changes": 47,
+      "negative_changes": 51,
+      "zero_changes": 0,
+      "ab_state_histogram": {
+        "00": 34,
+        "01": 12,
+        "10": 13,
+        "11": 40
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 99,
+      "valid_control_frames": 99
+    },
+    "RB": {
+      "samples": 99,
+      "first_position_counts": 0,
+      "last_position_counts": 0,
+      "minimum_position_counts": 0,
+      "maximum_position_counts": 0,
+      "net_change_counts": 0,
+      "snapshot_absolute_change_lower_bound_counts": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "zero_changes": 98,
+      "ab_state_histogram": {
+        "11": 99
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 99,
+      "valid_control_frames": 99
+    }
+  },
+  "control": {
+    "frames": 99,
+    "state_values": [
+      0
+    ],
+    "faults_values": [
+      0
+    ],
+    "drivers_values": [
+      0
+    ],
+    "valid_values": [
+      15
+    ]
+  },
+  "identity": {
+    "frames": 99,
+    "last": {
+      "t": "2318384",
+      "profile": "4DRV8874",
+      "target": "motor-control",
+      "motor_mask": "15",
+      "encoder_mask": "15",
+      "output_enabled": "0",
+      "driver_fault_mask": "0",
+      "git_revision": "af06c350ade6010107ced62559898fdef2dfce7d",
+      "git_dirty": "1",
+      "source_sha256": "473f329d815c696ad7c0e27e2b532bc8f0a338e039fbd1296bd3182a9ecbeffb"
+    },
+    "profiles": [
+      "4DRV8874"
+    ],
+    "output_enabled_values": [
+      "0"
+    ]
+  },
+  "uart_link": {
+    "frames": 99,
+    "uart_errors": {
+      "first": 0,
+      "last": 0,
+      "maximum": 0,
+      "values": [
+        0
+      ],
+      "counter_decreases": 0
+    },
+    "isr_bits": {
+      "first": 0,
+      "last": 0,
+      "maximum": 0,
+      "values": [
+        0
+      ],
+      "counter_decreases": 0
+    },
+    "rearm_failures": {
+      "first": 0,
+      "last": 0,
+      "maximum": 0,
+      "values": [
+        0
+      ],
+      "counter_decreases": 0
+    },
+    "tick_max_cycles": {
+      "first": 4459,
+      "last": 4459,
+      "maximum": 4459,
+      "values": [
+        4459
+      ],
+      "counter_decreases": 0
+    }
+  },
+  "observations": {
+    "selected_wheel_movement_observed": true,
+    "selected_wheel_both_directions_observed": true,
+    "other_wheels_with_observed_count_changes": []
+  },
+  "limitations": [
+    "Absolute changes between roughly 5 Hz snapshots are a lower bound, not total physical travel; reversals between reports may be hidden.",
+    "All four A/B states are not required in sampled reports; intermediate quadrature transitions may occur between snapshots.",
+    "No movement does not establish a healthy, disconnected or damaged encoder. Valid masks describe firmware numeric validity, not wiring health.",
+    "Changes on another wheel are reported for review, not automatically classified as electrical cross-talk; other wheels may have moved physically.",
+    "No motor actuation, serial access, reset or debugger operation is performed by this analyzer."
+  ],
+  "passive_summary_comparison": {
+    "path": "D:\\Documents\\DC_Motor_Encoder\\captures\\bringup_20261120\\passive_20261120_022650_188.json",
+    "checks": {
+      "first_report_ms": {
+        "summary": 2298560,
+        "analyzer": 2298560,
+        "matches": true
+      },
+      "last_report_ms": {
+        "summary": 2318360,
+        "analyzer": 2318360,
+        "matches": true
+      },
+      "prefix_bytes_excluded_from_summary": {
+        "summary": 6618,
+        "analyzer": 6618,
+        "matches": true
+      }
+    },
+    "commands_sent_recorded": [],
+    "note": "The passive script labels its decoded-string offset as bytes. Comparison uses the same character-index segmentation; UTF-8 replacement characters can differ from raw-byte offsets."
+  }
+}

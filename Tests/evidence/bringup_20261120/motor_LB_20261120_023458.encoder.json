@@ -1,0 +1,198 @@
+{
+  "source_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\motor_LB_20261120_023458.log",
+  "source_sha256": "b811cfa7576f43722182276f1e74d6afac53f09701e360848c8a1316f9222808",
+  "selected_wheel": "LB",
+  "analysis_scope": "Final contiguous report-time segment; split at nonpositive timestamp change or gap above 1000 ms, matching capture_telemetry_passive.ps1.",
+  "total_report_headers": 26,
+  "excluded_report_headers": 0,
+  "prefix_characters_excluded": 8,
+  "segment_breaks": [],
+  "first_report_ms": 3440,
+  "last_report_ms": 8490,
+  "complete_four_wheel_reports": 26,
+  "incomplete_four_wheel_reports": 0,
+  "first_complete_report_ms": 3440,
+  "last_complete_report_ms": 8490,
+  "duration_between_complete_reports_seconds": 5.05,
+  "wheels": {
+    "LF": {
+      "samples": 26,
+      "first_position_counts": 0,
+      "last_position_counts": 0,
+      "minimum_position_counts": 0,
+      "maximum_position_counts": 0,
+      "net_change_counts": 0,
+      "snapshot_absolute_change_lower_bound_counts": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "zero_changes": 25,
+      "ab_state_histogram": {
+        "11": 26
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 26,
+      "valid_control_frames": 26
+    },
+    "RF": {
+      "samples": 26,
+      "first_position_counts": 0,
+      "last_position_counts": 0,
+      "minimum_position_counts": 0,
+      "maximum_position_counts": 0,
+      "net_change_counts": 0,
+      "snapshot_absolute_change_lower_bound_counts": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "zero_changes": 25,
+      "ab_state_histogram": {
+        "11": 26
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 26,
+      "valid_control_frames": 26
+    },
+    "LB": {
+      "samples": 26,
+      "first_position_counts": 0,
+      "last_position_counts": 21002,
+      "minimum_position_counts": 0,
+      "maximum_position_counts": 21002,
+      "net_change_counts": 21002,
+      "snapshot_absolute_change_lower_bound_counts": 21002,
+      "positive_changes": 19,
+      "negative_changes": 0,
+      "zero_changes": 6,
+      "ab_state_histogram": {
+        "00": 14,
+        "01": 5,
+        "10": 1,
+        "11": 6
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 26,
+      "valid_control_frames": 26
+    },
+    "RB": {
+      "samples": 26,
+      "first_position_counts": 0,
+      "last_position_counts": 0,
+      "minimum_position_counts": 0,
+      "maximum_position_counts": 0,
+      "net_change_counts": 0,
+      "snapshot_absolute_change_lower_bound_counts": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "zero_changes": 25,
+      "ab_state_histogram": {
+        "11": 26
+      },
+      "read_errors_first": 0,
+      "read_errors_last": 0,
+      "read_errors_maximum": 0,
+      "read_error_counter_decreases": 0,
+      "control_frames_matched": 26,
+      "valid_control_frames": 26
+    }
+  },
+  "control": {
+    "frames": 26,
+    "state_values": [
+      0,
+      2
+    ],
+    "faults_values": [
+      0
+    ],
+    "drivers_values": [
+      0
+    ],
+    "valid_values": [
+      15
+    ]
+  },
+  "identity": {
+    "frames": 25,
+    "last": {
+      "t": "8400",
+      "profile": "4DRV8874",
+      "target": "motor-control",
+      "motor_mask": "15",
+      "encoder_mask": "15",
+      "output_enabled": "0",
+      "driver_fault_mask": "0",
+      "git_revision": "7c456560bfe2f8965272027c794ebc886f3e8b63",
+      "git_dirty": "1",
+      "source_sha256": "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+    },
+    "profiles": [
+      "4DRV8874"
+    ],
+    "output_enabled_values": [
+      "0",
+      "1"
+    ]
+  },
+  "uart_link": {
+    "frames": 25,
+    "uart_errors": {
+      "first": 0,
+      "last": 0,
+      "maximum": 0,
+      "values": [
+        0
+      ],
+      "counter_decreases": 0
+    },
+    "isr_bits": {
+      "first": 0,
+      "last": 0,
+      "maximum": 0,
+      "values": [
+        0
+      ],
+      "counter_decreases": 0
+    },
+    "rearm_failures": {
+      "first": 0,
+      "last": 0,
+      "maximum": 0,
+      "values": [
+        0
+      ],
+      "counter_decreases": 0
+    },
+    "tick_max_cycles": {
+      "first": 4395,
+      "last": 8556,
+      "maximum": 8556,
+      "values": [
+        4395,
+        7264,
+        7350,
+        8556
+      ],
+      "counter_decreases": 0
+    }
+  },
+  "observations": {
+    "selected_wheel_movement_observed": true,
+    "selected_wheel_both_directions_observed": false,
+    "other_wheels_with_observed_count_changes": []
+  },
+  "limitations": [
+    "Absolute changes between roughly 5 Hz snapshots are a lower bound, not total physical travel; reversals between reports may be hidden.",
+    "All four A/B states are not required in sampled reports; intermediate quadrature transitions may occur between snapshots.",
+    "No movement does not establish a healthy, disconnected or damaged encoder. Valid masks describe firmware numeric validity, not wiring health.",
+    "Changes on another wheel are reported for review, not automatically classified as electrical cross-talk; other wheels may have moved physically.",
+    "No motor actuation, serial access, reset or debugger operation is performed by this analyzer."
+  ]
+}

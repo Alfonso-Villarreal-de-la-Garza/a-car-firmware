@@ -79,6 +79,15 @@ El límite de duty debe ser mayor que cero y como máximo 0.5.
 El filtro de derivada se expresa en segundos.
 Las ganancias necesitan caracterización del motor.
 
+El perfil PCB admite una excepción de diagnóstico hasta 1.0: P/I/D deben
+ser cero y el feedforward positivo. Una sola configuración puede superar
+0.5; esa rueda queda reservada como único destino no cero en SET y ARM.
+El STM32 corta el diagnóstico a los tres segundos desde ARM, incluso con
+heartbeats o tras SET cero/reanudar. Después de STOP, configurar su límite
+a 0.5 o menos para volver al control ordinario de varias ruedas. El script
+requiere `-DiagnosticPulse`, duración máxima tres segundos y ganancias
+PID cero; las restricciones particulares de los perfiles DRV8871 siguen vigentes.
+
 Las ruedas que reciban una consigna distinta de cero requieren CFG.
 Las demás permanecen a duty cero. El CPR inicial compartido de 1132.1
 solo conserva la referencia del banco mientras se configuran las ruedas.
