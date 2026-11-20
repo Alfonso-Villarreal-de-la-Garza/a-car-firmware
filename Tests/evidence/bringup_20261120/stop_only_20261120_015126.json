@@ -1,0 +1,75 @@
+{
+  "started_utc": "2026-11-20T07:51:26.5375636Z",
+  "ended_utc": "2026-11-20T07:51:29.7296275Z",
+  "port": "COM8",
+  "baud_rate": 230400,
+  "requested_seconds": 3,
+  "captured_seconds": 3.078,
+  "commands": [
+    "STOP"
+  ],
+  "stop_acknowledged": true,
+  "raw_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\ensayosmanuales\\encoder_LF_20261120_015126_522.log",
+  "failure": null,
+  "encoder": {
+    "samples": 15,
+    "first_position_counts": 0,
+    "last_position_counts": 0,
+    "minimum_position_counts": 0,
+    "maximum_position_counts": 0,
+    "net_position_counts": 0.0,
+    "absolute_travel_counts": 0.0,
+    "positive_changes": 0,
+    "negative_changes": 0,
+    "first_read_errors": 0,
+    "last_read_errors": 0,
+    "read_error_counter_decreases": 0,
+    "ab_states": {
+      "00": 0,
+      "01": 0,
+      "10": 0,
+      "11": 15
+    },
+    "first_time_ms": 167460,
+    "last_time_ms": 170290,
+    "timer_wraps": 0,
+    "possible_restarts": 0,
+    "repeated_timestamps": 0,
+    "intervals_ms": [
+      210,
+      200,
+      200,
+      200,
+      200,
+      210,
+      200,
+      200,
+      200,
+      200,
+      210,
+      200,
+      200,
+      200
+    ],
+    "interpretation": "No count changes were observed. Encoder connection and response remain unverified."
+  },
+  "control": {
+    "samples": 15,
+    "valid_lf_rpm_samples": 15,
+    "invalid_lf_rpm_samples": 0,
+    "minimum_lf_rpm": 0.0,
+    "maximum_lf_rpm": 0.0,
+    "last_lf_rpm": 0.0,
+    "last_state": 0,
+    "last_faults": 0,
+    "last_driver_faults": 0
+  },
+  "loop": {
+    "samples": 0,
+    "valid_samples": 0,
+    "nonzero_reference_samples": 0,
+    "maximum_duty_milli": 0,
+    "last": null
+  },
+  "rejected_telemetry_lines": 0
+}

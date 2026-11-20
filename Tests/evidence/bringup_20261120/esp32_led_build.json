@@ -1,0 +1,16 @@
+{
+  "target": "ESP32 classic",
+  "fqbn": "esp32:esp32:esp32:FlashSize=4M",
+  "core_version": "3.3.8",
+  "app_sha256": "194DA16595BE11F1E10CFBBE4C1656E9C8DD79D791033CAD6ABE762967DE888B",
+  "gpio": 27,
+  "level": "HIGH",
+  "serial_baud": 115200,
+  "pcb_flashed": false,
+  "extra_board_flashed": false,
+  "extra_programmer_port": "COM9",
+  "extra_usb_bridge": "CH340",
+  "extra_chip_query_result": "Wrong boot mode 0x13; no flash written",
+  "motor_tests_run": false,
+  "manual_encoder_tests_run": false
+}

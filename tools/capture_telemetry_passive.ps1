@@ -45,17 +45,31 @@ $bytes.Dispose()
 [IO.File]::WriteAllBytes($stem + '.bin', $raw)
 $decoded = [Text.Encoding]::ASCII.GetString($raw)
 [IO.File]::WriteAllText($stem + '.log', $decoded, [Text.UTF8Encoding]::new($false))
-$control = @([regex]::Matches($decoded,
+$allTimes = @([regex]::Matches($decoded, '(?m)^t=(\d+) '))
+$segmentStart = 0
+for ($i = 1; $i -lt $allTimes.Count; ++$i) {
+    $gap = [long]$allTimes[$i].Groups[1].Value - [long]$allTimes[$i - 1].Groups[1].Value
+    if ($gap -le 0 -or $gap -gt 1000) { $segmentStart = $allTimes[$i].Index }
+}
+# USB buffering can retain old frames across a close/open or firmware reset.
+# Preserve every raw byte, but summarize only the final contiguous time segment.
+$analysisText = $decoded.Substring($segmentStart)
+$control = @([regex]::Matches($analysisText,
     '(?m)^control state=(\d+) faults=(\d+) drivers=(\d+) valid=(\d+) rpm_milli=([^\r\n ]+) duty_milli=([^\r\n ]+)'))
-$link = @([regex]::Matches($decoded,
+$link = @([regex]::Matches($analysisText,
     '(?m)^link t=(\d+) uart_errors=(\d+) isr_bits=(\d+) rearm_failures=(\d+) tick_max_cycles=(\d+)'))
-$times = @([regex]::Matches($decoded, '(?m)^t=(\d+) '))
+$times = @([regex]::Matches($analysisText, '(?m)^t=(\d+) '))
+$identities = @([regex]::Matches($analysisText, '(?m)^identity [^\r\n]+'))
 $summary = [ordered]@{
     started_utc = $started; ended_utc = [DateTime]::UtcNow.ToString('o')
     port = $Port; baud_rate = 230400; framing = '8N1'; handshake = 'None'
     commands_sent = @(); debugger_used = $false; reset_requested = $false
     dtr_enable = $false; rts_enable = $false; seconds = $timer.Elapsed.TotalSeconds
     bytes_received = $raw.Length; control_frames = $control.Count
+    analysis_scope = 'Final contiguous report-time segment; full raw capture is preserved.'
+    prefix_bytes_excluded_from_summary = $segmentStart
+    total_report_headers = $allTimes.Count
+    identity_lines = @($identities | ForEach-Object { $_.Value } | Select-Object -Last 1)
     state_values = @($control | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object -Unique)
     faults_values = @($control | ForEach-Object { [int]$_.Groups[2].Value } | Sort-Object -Unique)
     driver_fault_mask_values = @($control | ForEach-Object { [int]$_.Groups[3].Value } | Sort-Object -Unique)

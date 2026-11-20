@@ -1,0 +1,50 @@
+{
+  "started_utc": "2026-11-20T07:48:48.7009420Z",
+  "ended_utc": "2026-11-20T07:48:53.7977497Z",
+  "port": "COM8",
+  "baud_rate": 230400,
+  "framing": "8N1",
+  "handshake": "None",
+  "commands_sent": [],
+  "debugger_used": false,
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "seconds": 5.0032622,
+  "bytes_received": 24944,
+  "control_frames": 41,
+  "state_values": [
+    0,
+    3
+  ],
+  "faults_values": [
+    0,
+    1
+  ],
+  "driver_fault_mask_values": [
+    0
+  ],
+  "valid_mask_values": [
+    1,
+    15
+  ],
+  "duty_milli_values": [
+    "0,0,0,0"
+  ],
+  "uart_error_values": [
+    0,
+    1
+  ],
+  "uart_isr_bits_values": [
+    0,
+    2
+  ],
+  "rearm_failure_values": [
+    0
+  ],
+  "first_report_ms": 1700030,
+  "last_report_ms": 13740,
+  "raw_binary": "D:\\Documents\\DC_Motor_Encoder\\captures\\bringup_20261120\\passive_20261120_014848_680.bin",
+  "decoded_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\bringup_20261120\\passive_20261120_014848_680.log",
+  "first_bytes_hex": "743D31373030303330204C463D3020412F423D312F31206572723D30207C2052"
+}
