@@ -14,6 +14,30 @@
 #define COMMAND_BYTES 192U
 #define RX_QUEUE_SIZE 8U
 
+#if defined(ACAR_DRV8871_BENCH)
+#define FIRMWARE_PROFILE "DRV8871_BENCH"
+#define FIRMWARE_TARGET "drv8871-bench"
+#elif defined(ACAR_DRV8871_THREE)
+#define FIRMWARE_PROFILE "DRV8871_THREE"
+#define FIRMWARE_TARGET "drv8871-three"
+#elif defined(ACAR_DRV8871_REAR_PAIR)
+#define FIRMWARE_PROFILE "DRV8871_REAR_PAIR"
+#define FIRMWARE_TARGET "drv8871-rear-pair"
+#else
+#define FIRMWARE_PROFILE "4DRV8874"
+#define FIRMWARE_TARGET "motor-control"
+#endif
+
+#ifndef ACAR_BUILD_GIT_REVISION
+#define ACAR_BUILD_GIT_REVISION "unknown"
+#endif
+#ifndef ACAR_BUILD_GIT_DIRTY
+#define ACAR_BUILD_GIT_DIRTY "unknown"
+#endif
+#ifndef ACAR_BUILD_SOURCE_SHA256
+#define ACAR_BUILD_SOURCE_SHA256 "unknown"
+#endif
+
 static UART_HandleTypeDef uart = {.Instance = USART3};
 static MotorSupervisor supervisor;
 static MotorSupervisorConfig configuration = {.ramp_rpm_per_second = 200.0f};
@@ -38,9 +62,28 @@ static bool hardware_awake;
 static uint32_t previous_cycles;
 static volatile uint32_t sample_ms;
 static char tx_line[1536];
+static char identity_line[384];
+_Static_assert(sizeof(FIRMWARE_PROFILE) + sizeof(FIRMWARE_TARGET) +
+               sizeof(ACAR_BUILD_GIT_REVISION) + sizeof(ACAR_BUILD_GIT_DIRTY) +
+               sizeof(ACAR_BUILD_SOURCE_SHA256) + 180U <= sizeof(identity_line),
+               "Firmware identity exceeds its UART buffer");
 static char reply[48];
 static bool reply_pending;
 static const char *labels[] = {"LF", "RF", "LB", "RB"};
+
+static void BoardLed_Init(void)
+{
+#if !defined(ACAR_DRV8871_BENCH) && !defined(ACAR_DRV8871_THREE) && !defined(ACAR_DRV8871_REAR_PAIR)
+  /* PCB1 LED1: PG2/CN8-14 -> R27 -> LED -> GND. LED2 belongs to ESP32. */
+  __HAL_RCC_GPIOG_CLK_ENABLE();
+  HAL_GPIO_WritePin(GPIOG, GPIO_PIN_2, GPIO_PIN_SET);
+  GPIO_InitTypeDef led = {
+    .Pin = GPIO_PIN_2, .Mode = GPIO_MODE_OUTPUT_PP,
+    .Pull = GPIO_NOPULL, .Speed = GPIO_SPEED_FREQ_LOW
+  };
+  HAL_GPIO_Init(GPIOG, &led);
+#endif
+}
 
 static uint32_t Lock(void)
 {
@@ -418,6 +461,7 @@ static uint32_t FloatBits(float value)
 static void Report(void)
 {
   static uint32_t last_report;
+  static uint32_t last_identity;
   if (uart.gState != HAL_UART_STATE_READY) { return; }
   if (reply_pending)
   {
@@ -426,6 +470,26 @@ static void Report(void)
       reply_pending = false;
     }
     return;
+  }
+  uint32_t now = HAL_GetTick();
+  if (now - last_identity >= 200U)
+  {
+    uint32_t identity_mask = Lock();
+    unsigned output_enabled = supervisor.enabled && hardware_awake;
+    unsigned driver_fault_mask = supervisor.driver_fault_mask;
+    Unlock(identity_mask);
+    int identity_length = snprintf(identity_line, sizeof(identity_line),
+        "identity t=%lu profile=%s target=%s motor_mask=%u encoder_mask=%u output_enabled=%u driver_fault_mask=%u git_revision=%s git_dirty=%s source_sha256=%s\r\n",
+        (unsigned long)now, FIRMWARE_PROFILE, FIRMWARE_TARGET,
+        CONTROL_MOTOR_MASK, CONTROL_ENCODER_MASK, output_enabled, driver_fault_mask,
+        ACAR_BUILD_GIT_REVISION, ACAR_BUILD_GIT_DIRTY, ACAR_BUILD_SOURCE_SHA256);
+    last_identity = now;
+    if (identity_length > 0 && (size_t)identity_length < sizeof(identity_line) &&
+        HAL_UART_Transmit_IT(&uart, (uint8_t *)identity_line,
+                             (uint16_t)identity_length) == HAL_OK)
+    {
+      return;
+    }
   }
   if (HAL_GetTick() - last_report < 200U) { return; }
   EncoderBankReading readings[4];
@@ -572,6 +636,7 @@ int main(void)
   HAL_Init();
   if (HAL_InitTick(7U) != HAL_OK) { Error_Handler(); }
   if (!MotorOutput_Init() || !EncoderBank_Init()) { Error_Handler(); }
+  BoardLed_Init();
   MotorSupervisor_Init(&supervisor);
   __HAL_RCC_USART3_CLK_ENABLE();
   GPIO_InitTypeDef gpio = {

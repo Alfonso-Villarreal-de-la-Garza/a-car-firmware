@@ -1,9 +1,38 @@
 """Build the STM32 targets with an installed GNU Arm toolchain."""
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
+
+
+def git_metadata(root):
+    try:
+        revision = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, check=True,
+            capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=normal"],
+            cwd=root, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return "unknown", None
+    return revision, bool(status)
+
+
+def source_fingerprint(root, target, paths):
+    digest = hashlib.sha256(target.encode("ascii") + b"\0")
+    for path in sorted(set(paths), key=lambda item: item.relative_to(root).as_posix()):
+        name = path.relative_to(root).as_posix().encode("utf-8")
+        contents = path.read_bytes()
+        digest.update(len(name).to_bytes(8, "big"))
+        digest.update(name)
+        digest.update(len(contents).to_bytes(8, "big"))
+        digest.update(contents)
+    return digest.hexdigest()
 
 
 def main():
@@ -59,6 +88,19 @@ def main():
         root / "Drivers/CMSIS/Device/ST/STM32H7xx/Include",
         root / "Drivers/CMSIS/Include",
     ]
+    headers = [path for directory in [*includes, root / "acar_control"]
+               for path in directory.rglob("*.h")]
+    fingerprint_inputs = [*sources, *headers, root / "STM32H753ZITX_FLASH.ld",
+                          Path(__file__).resolve()]
+    source_hash = source_fingerprint(root, args.target, fingerprint_inputs)
+    revision, dirty = git_metadata(root)
+    flags.extend([
+        f'-DACAR_BUILD_GIT_REVISION="{revision}"',
+        f'-DACAR_BUILD_GIT_DIRTY="{"unknown" if dirty is None else int(dirty)}"',
+        f'-DACAR_BUILD_SOURCE_SHA256="{source_hash}"',
+    ])
+    build_info = output / "build_info.json"
+    build_info.unlink(missing_ok=True)
     elf = output / f"{args.target}.elf"
     subprocess.run([str(compiler), *flags, *(f"-I{path}" for path in includes),
                     *(str(path) for path in sources), "-o", str(elf), "-lm"],
@@ -66,6 +108,16 @@ def main():
     objcopy = Path(compiler).with_name(Path(compiler).name.replace("gcc", "objcopy"))
     subprocess.run([str(objcopy), "-O", "ihex", str(elf), str(elf.with_suffix(".hex"))],
                    check=True)
+    if source_fingerprint(root, args.target, fingerprint_inputs) != source_hash:
+        raise RuntimeError("Source files changed during the build. Run the build again.")
+    metadata = {
+        "target": args.target,
+        "git_revision": revision,
+        "git_dirty": dirty,
+        "source_sha256": source_hash,
+        "hex_sha256": hashlib.sha256(elf.with_suffix(".hex").read_bytes()).hexdigest(),
+    }
+    build_info.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(f"Built {elf}")
 
 

@@ -37,6 +37,112 @@ static void AssertOff(const MotorSupervisor *state)
   }
 }
 
+static void AssertFaultClearsMotion(const MotorSupervisor *state,
+                                    uint32_t expected_faults)
+{
+  AssertOff(state);
+  assert(state->status == MOTOR_FAULT);
+  assert(state->faults == expected_faults);
+  assert(!state->tracking_standstill);
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel)
+  {
+    assert(state->targets[wheel] == 0.0f);
+    assert(state->ramped_target[wheel] == 0.0f);
+    assert(state->controller[wheel].integral == 0.0f);
+    assert(state->controller[wheel].previous_measurement == 0.0f);
+    assert(state->controller[wheel].derivative == 0.0f);
+    assert(!state->controller[wheel].initialized);
+  }
+}
+
+static void StartFourWheelPid(MotorSupervisor *state,
+                              MotorSupervisorConfig *config)
+{
+  const float targets[MOTOR_COUNT] = {100.0f, 120.0f, 140.0f, 160.0f};
+  const float rpm[MOTOR_COUNT] = {0.25f, 0.5f, 0.75f, 1.0f};
+  *config = TestConfig();
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel)
+  {
+    config->speed[wheel].ki = 0.01f;
+    config->speed[wheel].kd = 0.00001f;
+    config->speed[wheel].derivative_filter_seconds = 0.03f;
+  }
+  MotorSupervisor_Init(state);
+  assert(MotorSupervisor_Command(state, targets, 0U));
+  Standstill(state, 0U);
+  assert(MotorSupervisor_Arm(state, config, 500U));
+  MotorSupervisor_Update(state, stopped_rpm, valid_feedback, 0U, 510U, 0.01f);
+  MotorSupervisor_Update(state, rpm, valid_feedback, 0U, 520U, 0.01f);
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel)
+  {
+    assert(state->targets[wheel] != 0.0f);
+    assert(state->ramped_target[wheel] > 0.0f);
+    assert(state->duty[wheel] > 0.0f);
+    assert(state->controller[wheel].initialized);
+    assert(state->controller[wheel].integral > 0.0f);
+    assert(state->controller[wheel].previous_measurement > 0.0f);
+    assert(state->controller[wheel].derivative > 0.0f);
+  }
+}
+
+static void CheckTimeoutClearsFourWheelMotion(void)
+{
+  MotorSupervisor state;
+  MotorSupervisorConfig config;
+  const float rpm[MOTOR_COUNT] = {0.25f, 0.5f, 0.75f, 1.0f};
+  const float new_targets[MOTOR_COUNT] = {50.0f, 60.0f, 70.0f, 80.0f};
+  StartFourWheelPid(&state, &config);
+  for (uint32_t now_ms = 530U; now_ms < 1000U; now_ms += 10U)
+  {
+    MotorSupervisor_Update(&state, rpm, valid_feedback, 0U, now_ms, 0.01f);
+    assert(state.status == MOTOR_ACTIVE && state.enabled);
+  }
+  MotorSupervisor_Update(&state, rpm, valid_feedback, 0U, 1000U, 0.01f);
+  AssertFaultClearsMotion(&state, MOTOR_FAULT_TIMEOUT);
+  assert(!MotorSupervisor_Command(&state, new_targets, 1001U));
+  assert(!MotorSupervisor_Arm(&state, &config, 1001U));
+  AssertFaultClearsMotion(&state, MOTOR_FAULT_TIMEOUT);
+
+  /* A later driver fault must accumulate without clearing the first cause. */
+  MotorSupervisor_Update(&state, rpm, valid_feedback, 2U, 1010U, 0.01f);
+  AssertFaultClearsMotion(&state, MOTOR_FAULT_TIMEOUT | MOTOR_FAULT_DRIVER);
+  assert(state.driver_fault_mask == 2U);
+  MotorSupervisor_Update(&state, rpm, valid_feedback, 0U, 1020U, 0.01f);
+  AssertFaultClearsMotion(&state, MOTOR_FAULT_TIMEOUT | MOTOR_FAULT_DRIVER);
+  assert(state.driver_fault_mask == 2U);
+
+  MotorSupervisor_Stop(&state);
+  assert(state.status == MOTOR_DISARMED && state.faults == 0U);
+  assert(state.driver_fault_mask == 0U);
+  Standstill(&state, 2000U);
+  assert(MotorSupervisor_Arm(&state, &config, 2500U));
+  MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 0U, 2510U, 0.01f);
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel)
+  {
+    assert(state.targets[wheel] == 0.0f && state.ramped_target[wheel] == 0.0f);
+    assert(state.duty[wheel] == 0.0f && !state.controller[wheel].initialized);
+  }
+}
+
+static void CheckFailedCommandClearsFourWheelMotion(void)
+{
+  const float invalid_targets[MOTOR_COUNT] = {50.0f, 60.0f, 70.0f, 331.0f};
+  for (unsigned variant = 0; variant < 2U; ++variant)
+  {
+    MotorSupervisor state;
+    MotorSupervisorConfig config;
+    StartFourWheelPid(&state, &config);
+    /* NULL is the UART-fault path; an invalid fourth target exercises
+     * rejection after inspecting the other three command values. */
+    assert(!MotorSupervisor_Command(&state,
+                                    variant == 0U ? NULL : invalid_targets, 530U));
+    AssertFaultClearsMotion(&state, MOTOR_FAULT_COMMAND);
+    assert(!MotorSupervisor_Arm(&state, &config, 530U));
+    MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 0U, 540U, 0.01f);
+    AssertFaultClearsMotion(&state, MOTOR_FAULT_COMMAND);
+  }
+}
+
 static void CheckThreeIndependentPidStates(void)
 {
   MotorSupervisor state;
@@ -89,6 +195,8 @@ static void CheckThreeIndependentPidStates(void)
 
 int main(void)
 {
+  CheckTimeoutClearsFourWheelMotion();
+  CheckFailedCommandClearsFourWheelMotion();
   CheckThreeIndependentPidStates();
   MotorSupervisor state;
   MotorSupervisorConfig config = TestConfig();

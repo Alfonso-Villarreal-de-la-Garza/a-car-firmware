@@ -24,6 +24,7 @@ static void LatchFault(MotorSupervisor *state, uint32_t fault)
   state->tracking_standstill = false;
   for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel)
   {
+    state->targets[wheel] = 0.0f;
     state->duty[wheel] = 0.0f;
     state->ramped_target[wheel] = 0.0f;
     SpeedController_Reset(&state->controller[wheel]);
