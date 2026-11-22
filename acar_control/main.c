@@ -6,6 +6,11 @@
 #include "control_profile.h"
 #include "rear_pair.h"
 #include "pcb_diagnostic_guard.h"
+#ifdef ACAR_MANUAL_DRIVE
+#include "manual_config.h"
+#include "manual_drive.h"
+#include "manual_uart_stm32.h"
+#endif
 
 #include <math.h>
 #include <stdio.h>
@@ -15,7 +20,11 @@
 #define COMMAND_BYTES 192U
 #define RX_QUEUE_SIZE 8U
 
-#if defined(ACAR_DRV8871_BENCH)
+#if defined(ACAR_MANUAL_DRIVE)
+#define FIRMWARE_PROFILE "4DRV8874_MANUAL"
+#define FIRMWARE_TARGET "manual-control"
+#define ACAR_PCB4_PROFILE 1
+#elif defined(ACAR_DRV8871_BENCH)
 #define FIRMWARE_PROFILE "DRV8871_BENCH"
 #define FIRMWARE_TARGET "drv8871-bench"
 #elif defined(ACAR_DRV8871_THREE)
@@ -72,6 +81,12 @@ _Static_assert(sizeof(FIRMWARE_PROFILE) + sizeof(FIRMWARE_TARGET) +
 static char reply[48];
 static bool reply_pending;
 static const char *labels[] = {"LF", "RF", "LB", "RB"};
+#ifdef ACAR_MANUAL_DRIVE
+static ManualDrive manual;
+static MotorSupervisorConfig manual_configuration;
+static float usb_counts_per_revolution[4] = {1132.1f, 1132.1f, 1132.1f, 1132.1f};
+static int8_t usb_encoder_sign[4] = {1, 1, 1, 1};
+#endif
 
 static void BoardLed_Init(void)
 {
@@ -104,6 +119,13 @@ static void Stop(void)
   MotorOutput_Sleep();
   hardware_awake = false;
   MotorSupervisor_Stop(&supervisor);
+#ifdef ACAR_MANUAL_DRIVE
+  ManualDrive_UsbStop(&manual);
+  ManualUart_Discard();
+  rx_tail = rx_head;
+  memcpy(counts_per_revolution, usb_counts_per_revolution, sizeof(counts_per_revolution));
+  memcpy(encoder_sign, usb_encoder_sign, sizeof(encoder_sign));
+#endif
 }
 
 static void ApplyOutputs(void)
@@ -147,6 +169,17 @@ void SysTick_Handler(void)
   HAL_IncTick();
   if (!ready) { return; }
   uint32_t now = HAL_GetTick();
+#ifdef ACAR_MANUAL_DRIVE
+  bool was_enabled = supervisor.enabled;
+  bool was_authorized = manual.authorized;
+  ManualDrive_Tick(&manual, &supervisor, now);
+  if (was_authorized && !manual.authorized) {
+    uint32_t mask = Lock();
+    ManualUart_Discard();
+    Unlock(mask);
+  }
+  if (was_enabled != supervisor.enabled) { ApplyOutputs(); }
+#endif
 #ifdef ACAR_PCB4_PROFILE
   /* Full-duty PCB diagnostics are single-wheel, feedforward-only, and have
    * an ARM-anchored deadline that SET zero/resume and heartbeats cannot extend. */
@@ -171,9 +204,13 @@ void SysTick_Handler(void)
   }
 #endif
   uint8_t faults = MotorOutput_FaultMask();
-  if (faults != 0U || rx_fault)
+  bool vcp_fault = rx_fault;
+#ifdef ACAR_MANUAL_DRIVE
+  vcp_fault = vcp_fault && manual.usb_owner;
+#endif
+  if (faults != 0U || vcp_fault)
   {
-    if (rx_fault) { (void)MotorSupervisor_Command(&supervisor, NULL, now); }
+    if (vcp_fault) { (void)MotorSupervisor_Command(&supervisor, NULL, now); }
     if (faults != 0U)
     {
       MotorSupervisor_Update(&supervisor, NULL, NULL, faults, now, 0.001f);
@@ -217,7 +254,10 @@ void USART3_IRQHandler(void)
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *handle)
 {
-  (void)handle;
+#ifdef ACAR_MANUAL_DRIVE
+  if (ManualUart_RxCallback(handle)) { return; }
+#endif
+  if (handle != &uart) { return; }
   if (rx_byte == '\n')
   {
     unsigned next = (rx_head + 1U) % RX_QUEUE_SIZE;
@@ -259,7 +299,10 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *handle)
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *handle)
 {
-  (void)handle;
+#ifdef ACAR_MANUAL_DRIVE
+  if (ManualUart_ErrorCallback(handle)) { return; }
+#endif
+  if (handle != &uart) { return; }
   ++uart_error_count;
   rx_fault = true;
   rx_restart = true;
@@ -331,6 +374,10 @@ static bool Configure(const ParsedCommand *command)
   configuration.speed[wheel] = candidate;
   counts_per_revolution[wheel] = values[0];
   encoder_sign[wheel] = (int8_t)values[1];
+#ifdef ACAR_MANUAL_DRIVE
+  usb_counts_per_revolution[wheel] = values[0];
+  usb_encoder_sign[wheel] = (int8_t)values[1];
+#endif
   configuration.forward_phase[wheel] = values[2] == 1;
   configured_wheels |= (uint8_t)(1U << wheel);
   return true;
@@ -389,6 +436,9 @@ static bool Command(const ParsedCommand *command)
     return true;
   }
   if (rx_fault) { return false; }
+#ifdef ACAR_MANUAL_DRIVE
+  if (!ManualDrive_UsbAllowed(&manual)) { return false; }
+#endif
   if (command->type == COMMAND_CONFIG) { return Configure(command); }
   if (command->type == COMMAND_SET)
   {
@@ -441,7 +491,11 @@ static void ProcessCommand(void)
   if (rx_restart)
   {
     uint32_t mask = Lock();
+#ifdef ACAR_MANUAL_DRIVE
+    if (manual.usb_owner) { Stop(); }
+#else
     Stop();
+#endif
     (void)HAL_UART_AbortReceive(&uart);
     rx_used = 0;
     rx_overflow = false;
@@ -462,7 +516,14 @@ static void ProcessCommand(void)
   ParsedCommand command = ParseCommand(line);
   uint32_t mask = Lock();
   bool accepted = Command(&command);
-  if (!accepted && supervisor.enabled)
+#ifdef ACAR_MANUAL_DRIVE
+  if (accepted && command.type != COMMAND_STOP) { ManualDrive_ClaimUsb(&manual); }
+#endif
+  bool fault_rejected_command = !accepted && supervisor.enabled;
+#ifdef ACAR_MANUAL_DRIVE
+  fault_rejected_command = fault_rejected_command && manual.usb_owner;
+#endif
+  if (fault_rejected_command)
   {
     (void)MotorSupervisor_Command(&supervisor, NULL, HAL_GetTick());
     ApplyOutputs();
@@ -484,6 +545,64 @@ static uint32_t FloatBits(float value)
   memcpy(&bits, &value, sizeof(bits));
   return bits;
 }
+
+#ifdef ACAR_MANUAL_DRIVE
+static AcManualStatus ManualStatus(void)
+{
+  uint32_t mask = Lock();
+  uint32_t valid = 0;
+  for (unsigned wheel = 0; wheel < 4; ++wheel) {
+    if (encoder_readings[wheel].valid && HAL_GetTick() - sample_ms <= 50U) {
+      valid |= 1U << wheel;
+    }
+  }
+  AcManualStatus status = {
+    .session = manual.session, .ackseq = manual.sequence,
+    .state = manual.state, .faults = supervisor.faults, .valid = valid,
+    .reason = manual.reason, .uptime = HAL_GetTick()
+  };
+  Unlock(mask);
+  return status;
+}
+
+static void ProcessManual(void)
+{
+  uint32_t mask = Lock();
+  if (ManualUart_TakeFault()) {
+    ManualDrive_LinkFault(&manual, &supervisor);
+    ManualUart_Recover();
+    ApplyOutputs();
+  }
+  char line[AC_MANUAL_FRAME_BYTES];
+  size_t length;
+  bool received = ManualUart_Pop(line, &length);
+  Unlock(mask);
+  if (received) {
+    AcManualCommand command;
+    if (AcManual_ParseCommand(line, length, &command)) {
+      mask = Lock();
+      bool was_authorized = manual.authorized;
+      bool accepted = ManualDrive_Command(&manual, &supervisor, &manual_configuration,
+                                            &command, HAL_GetTick(), DIRECTION_CALIBRATED != 0);
+      if (was_authorized && !manual.authorized) { ManualUart_Discard(); }
+      if (accepted && command.op == 'A' && manual.authorized) {
+        for (unsigned wheel = 0; wheel < 4; ++wheel) {
+          counts_per_revolution[wheel] = MANUAL_COUNTS_PER_REVOLUTION;
+          encoder_sign[wheel] = manual_configuration.forward_phase[wheel] ? -1 : 1;
+        }
+      }
+      ApplyOutputs();
+      Unlock(mask);
+    } else {
+      mask = Lock();
+      manual.reason = AC_MANUAL_REASON_FRAME;
+      Unlock(mask);
+    }
+  }
+  AcManualStatus status = ManualStatus();
+  ManualUart_Report(&status, HAL_GetTick());
+}
+#endif
 
 static void Report(void)
 {
@@ -518,6 +637,24 @@ static void Report(void)
       return;
     }
   }
+#ifdef ACAR_MANUAL_DRIVE
+  static char manual_line[192];
+  static uint32_t last_manual_report;
+  if (now - last_manual_report >= 200U) {
+    AcManualStatus status = ManualStatus();
+    int length = snprintf(manual_line, sizeof(manual_line),
+        "manual t=%lu session=%lu ackseq=%lu state=%lu faults=%lu valid=%lu reason=%lu calibrated=%u\r\n",
+        (unsigned long)status.uptime, (unsigned long)status.session,
+        (unsigned long)status.ackseq, (unsigned long)status.state,
+        (unsigned long)status.faults, (unsigned long)status.valid,
+        (unsigned long)status.reason, (unsigned)DIRECTION_CALIBRATED);
+    if (length > 0 && (size_t)length < sizeof(manual_line) &&
+        HAL_UART_Transmit_IT(&uart, (uint8_t *)manual_line, (uint16_t)length) == HAL_OK) {
+      last_manual_report = now;
+      return;
+    }
+  }
+#endif
   if (HAL_GetTick() - last_report < 200U) { return; }
   EncoderBankReading readings[4];
   float duty[4];
@@ -665,6 +802,18 @@ int main(void)
   if (!MotorOutput_Init() || !EncoderBank_Init()) { Error_Handler(); }
   BoardLed_Init();
   MotorSupervisor_Init(&supervisor);
+#ifdef ACAR_MANUAL_DRIVE
+  ManualDrive_Init(&manual);
+  manual_configuration.ramp_rpm_per_second = MANUAL_RAMP_RPM_PER_SECOND;
+  for (unsigned wheel = 0; wheel < 4; ++wheel) {
+    manual_configuration.speed[wheel] = (SpeedControllerConfig){
+      .kp = MANUAL_KP, .feedforward_gain = MANUAL_FEEDFORWARD,
+      .output_limit = MANUAL_DUTY_LIMIT, .derivative_filter_seconds = 0.03f
+    };
+    manual_configuration.forward_phase[wheel] = (FORWARD_PHASE_MASK & (1U << wheel)) != 0U;
+  }
+  if (!ManualUart_Init()) { Error_Handler(); }
+#endif
   __HAL_RCC_USART3_CLK_ENABLE();
   GPIO_InitTypeDef gpio = {
     .Pin = GPIO_PIN_8 | GPIO_PIN_9, .Mode = GPIO_MODE_AF_PP,
@@ -696,6 +845,9 @@ int main(void)
   while (1)
   {
     ProcessCommand();
+#ifdef ACAR_MANUAL_DRIVE
+    ProcessManual();
+#endif
     Report();
   }
 }

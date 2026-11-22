@@ -1,0 +1,136 @@
+#include "manual_uart_stm32.h"
+
+#ifdef ACAR_MANUAL_DRIVE
+#define MANUAL_RX_QUEUE_SIZE 8U
+
+static UART_HandleTypeDef link = {.Instance = USART2};
+static uint8_t received_byte;
+static char receiving[AC_MANUAL_FRAME_BYTES];
+static unsigned used;
+static bool overflow;
+static volatile char queue[MANUAL_RX_QUEUE_SIZE][AC_MANUAL_FRAME_BYTES];
+static volatile unsigned head, tail;
+static volatile bool fault, restart;
+static char transmitting[AC_MANUAL_FRAME_BYTES];
+
+bool ManualUart_Init(void)
+{
+  __HAL_RCC_GPIOD_CLK_ENABLE();
+  __HAL_RCC_USART234578_CONFIG(RCC_USART234578CLKSOURCE_D2PCLK1);
+  __HAL_RCC_USART2_CLK_ENABLE();
+  GPIO_InitTypeDef gpio = {
+    .Pin = GPIO_PIN_5, .Mode = GPIO_MODE_AF_PP, .Pull = GPIO_NOPULL,
+    .Speed = GPIO_SPEED_FREQ_LOW, .Alternate = GPIO_AF7_USART2
+  };
+  HAL_GPIO_Init(GPIOD, &gpio);
+  gpio.Pin = GPIO_PIN_6;
+  gpio.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOD, &gpio);
+  link.Init = (UART_InitTypeDef){
+    .BaudRate = 115200, .WordLength = UART_WORDLENGTH_8B,
+    .StopBits = UART_STOPBITS_1, .Parity = UART_PARITY_NONE,
+    .Mode = UART_MODE_TX_RX, .HwFlowCtl = UART_HWCONTROL_NONE,
+    .OverSampling = UART_OVERSAMPLING_16, .ClockPrescaler = UART_PRESCALER_DIV1
+  };
+  if (HAL_UART_Init(&link) != HAL_OK ||
+      HAL_UARTEx_SetTxFifoThreshold(&link, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK ||
+      HAL_UARTEx_SetRxFifoThreshold(&link, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK ||
+      HAL_UARTEx_EnableFifoMode(&link) != HAL_OK) { return false; }
+  HAL_NVIC_SetPriority(USART2_IRQn, 6, 0);
+  HAL_NVIC_EnableIRQ(USART2_IRQn);
+  return HAL_UART_Receive_IT(&link, &received_byte, 1) == HAL_OK;
+}
+
+void USART2_IRQHandler(void)
+{
+  HAL_UART_IRQHandler(&link);
+}
+
+bool ManualUart_RxCallback(UART_HandleTypeDef *handle)
+{
+  if (handle != &link) { return false; }
+  if (received_byte == '\n') {
+    unsigned next = (head + 1U) % MANUAL_RX_QUEUE_SIZE;
+    if (overflow || next == tail) { fault = true; }
+    else if (used != 0U) {
+      receiving[used] = '\0';
+      for (unsigned index = 0; index <= used; ++index) {
+        queue[head][index] = receiving[index];
+      }
+      __DMB();
+      head = next;
+    }
+    used = 0;
+    overflow = false;
+  } else if (received_byte != '\r') {
+    if (!overflow && used + 1U < AC_MANUAL_FRAME_BYTES &&
+        received_byte >= 32U && received_byte <= 126U) {
+      receiving[used++] = (char)received_byte;
+    } else {
+      overflow = true;
+      fault = true;
+    }
+  }
+  if (HAL_UART_Receive_IT(&link, &received_byte, 1) != HAL_OK) {
+    fault = true;
+    restart = true;
+  }
+  return true;
+}
+
+bool ManualUart_ErrorCallback(UART_HandleTypeDef *handle)
+{
+  if (handle != &link) { return false; }
+  fault = true;
+  restart = true;
+  return true;
+}
+
+bool ManualUart_Pop(char line[AC_MANUAL_FRAME_BYTES], size_t *length)
+{
+  if (tail == head) { return false; }
+  __DMB();
+  *length = 0;
+  for (unsigned index = 0; index < AC_MANUAL_FRAME_BYTES; ++index) {
+    line[index] = queue[tail][index];
+    if (line[index] == '\0') { *length = index; break; }
+  }
+  tail = (tail + 1U) % MANUAL_RX_QUEUE_SIZE;
+  return true;
+}
+
+void ManualUart_Discard(void)
+{
+  tail = head;
+  used = 0;
+  overflow = false;
+}
+
+bool ManualUart_TakeFault(void)
+{
+  bool pending = fault;
+  fault = false;
+  return pending;
+}
+
+void ManualUart_Recover(void)
+{
+  ManualUart_Discard();
+  if (restart) {
+    (void)HAL_UART_AbortReceive(&link);
+    restart = HAL_UART_Receive_IT(&link, &received_byte, 1) != HAL_OK;
+    if (restart) { fault = true; }
+  }
+}
+
+void ManualUart_Report(const AcManualStatus *status, uint32_t now)
+{
+  static uint32_t last_report;
+  if (link.gState != HAL_UART_STATE_READY || now - last_report < 50U) { return; }
+  size_t length = AcManual_FormatStatus(transmitting, sizeof(transmitting), status);
+  if (length != 0U &&
+      HAL_UART_Transmit_IT(&link, (uint8_t *)transmitting, (uint16_t)length) == HAL_OK) {
+    last_report = now;
+  }
+}
+#endif

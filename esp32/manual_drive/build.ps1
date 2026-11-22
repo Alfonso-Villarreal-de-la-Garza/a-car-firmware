@@ -1,0 +1,82 @@
+param(
+    [string] $ArduinoCli = (Join-Path $env:LOCALAPPDATA 'Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe'),
+    [string] $ArduinoData = (Join-Path $env:LOCALAPPDATA 'Arduino15'),
+    [ValidateSet('4M', '8M')][string] $FlashSize = '8M'
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path (Split-Path $PSScriptRoot)
+$output = Join-Path $root 'build\esp32-manual-drive'
+$sharedLibraries = Join-Path $root 'shared'
+$protocol = Join-Path $sharedLibraries 'AcManualProtocol\src\AcManualProtocol.h'
+$coreVersion = '4.1.0'
+$fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
+$platform = Join-Path $ArduinoData "packages\esp32-bluepad32\hardware\esp32\$coreVersion\platform.txt"
+if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform) -or
+    !(Test-Path -LiteralPath $protocol)) {
+    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual protocol are required.'
+}
+$null = New-Item -ItemType Directory -Path $output -Force
+$config = Join-Path $output 'arduino-cli.yaml'
+$dataPath = $ArduinoData.Replace('\', '/')
+$outputPath = $output.Replace('\', '/')
+@"
+directories:
+  data: $dataPath
+  downloads: $outputPath/downloads
+  user: $outputPath/user
+"@ | Set-Content -LiteralPath $config -Encoding utf8
+function Get-SourceSnapshot {
+    $sourceHashes = [ordered]@{}
+    $fingerprint = [Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+    $fingerprint.AppendData([Text.Encoding]::UTF8.GetBytes($fqbn + '|build.partitions=huge_app'))
+    $fingerprint.AppendData([byte[]]@(0))
+    $sourceFiles = @(Get-ChildItem -LiteralPath $PSScriptRoot -File |
+        Where-Object { $_.Extension -in @('.ino', '.h', '.cpp', '.ps1') } | Sort-Object Name)
+    $sourceFiles += Get-Item -LiteralPath $protocol
+    $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcManualProtocol\library.properties')
+    foreach ($sourceFile in $sourceFiles) {
+        $relativePath = $sourceFile.FullName.Substring($root.Length + 1).Replace('\', '/')
+        $contents = [IO.File]::ReadAllBytes($sourceFile.FullName)
+        $sourceHashes[$relativePath] = (Get-FileHash -LiteralPath $sourceFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        $nameBytes = [Text.Encoding]::UTF8.GetBytes($relativePath)
+        $fingerprint.AppendData([BitConverter]::GetBytes([long]$nameBytes.Length))
+        $fingerprint.AppendData($nameBytes)
+        $fingerprint.AppendData([BitConverter]::GetBytes([long]$contents.Length))
+        $fingerprint.AppendData($contents)
+    }
+    $bundleHash = [Convert]::ToHexString($fingerprint.GetHashAndReset()).ToLowerInvariant()
+    $fingerprint.Dispose()
+    [pscustomobject]@{ hashes = $sourceHashes; bundle_hash = $bundleHash }
+}
+$sourcesBefore = Get-SourceSnapshot
+$buildInfo = Join-Path $output 'build_info.json'
+if (Test-Path -LiteralPath $buildInfo) { Remove-Item -LiteralPath $buildInfo }
+& $ArduinoCli --config-file $config compile --fqbn $fqbn --libraries $sharedLibraries --build-property 'build.partitions=huge_app' --build-path (Join-Path $output 'cache') --output-dir $output $PSScriptRoot 2>&1 |
+    Tee-Object -FilePath (Join-Path $output 'compile.log')
+if ($LASTEXITCODE -ne 0) { throw 'Manual drive sketch compilation failed.' }
+$sourcesAfter = Get-SourceSnapshot
+if ($sourcesBefore.bundle_hash -ne $sourcesAfter.bundle_hash) {
+    throw 'Sources changed while compiling; no valid manifest was generated. Rebuild after source changes finish.'
+}
+$hashes = [ordered]@{}
+foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
+    $hashes[$binary.Name] = (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+[ordered]@{
+    profile = 'xbox-manual'
+    fqbn = $fqbn
+    core_version = $coreVersion
+    flash_size = $FlashSize.Replace('M', 'MB')
+    build_partitions = 'huge_app'
+    uart2_baud = 115200
+    uart2_rx_gpio = 16
+    uart2_tx_gpio = 17
+    maximum_reference_rpm = 80
+    source_sha256 = $sourcesBefore.hashes['esp32/manual_drive/manual_drive.ino']
+    source_bundle_sha256 = $sourcesBefore.bundle_hash
+    source_files_sha256 = $sourcesBefore.hashes
+    source_pre_post_verified = $true
+    binaries_sha256 = $hashes
+} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $buildInfo -Encoding utf8
+Write-Host "Build complete. Artifacts at $output"

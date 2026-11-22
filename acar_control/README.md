@@ -28,6 +28,27 @@ Ejecuta `python tools/build_firmware.py --target motor-control --toolchain-bin '
 desde la raíz. Los resultados están en `build/motor-control`.
 El firmware de encoders conserva su compilación con `--target encoder-bench`.
 
+### Manejo manual con Xbox
+
+`--target manual-control` añade el enlace de PCB1 por USART2 a 115200 baudios:
+PD5/TX (CN9-6) llega a GPIO16/RX del ESP32 y GPIO17/TX llega a PD6/RX
+(CN9-4). USART3 y el USB ST-LINK conservan el diagnóstico a 230400 baudios.
+El firmware del mando y las instrucciones están en
+[esp32/manual_drive](../esp32/manual_drive/README.md).
+
+La palanca izquierda mezcla avance y giro. Con la palanca centrada, mantener
+RB y pulsar A autoriza la marcha; soltar RB o pulsar B la cancela. La pérdida
+del mando o del enlace no conserva el permiso. Para invertir se detienen
+las salidas y se esperan 500 ms de realimentación en reposo antes del rearme.
+STOP por USB prevalece sobre el mando.
+
+La configuración provisional está en `manual_config.h`: Kp 0.001, Ki y Kd
+cero, feedforward 0.003, salida máxima 0.25 y referencias de hasta ±80 RPM.
+Se confirmó físicamente la máscara de dirección `0x05`: LF y LB usan
+PH=1 y signo de encoder -1 para avanzar; RF y RB usan PH=0 y signo +1.
+Las 1132.1 cuentas/vuelta se conservan como calibración de banco heredada.
+El ajuste bajo carga y la navegación automática quedan pendientes.
+
 El perfil `--target drv8871-three` usa tres módulos DRV8871 externos para
 LF, RF y LB. Cada rueda tiene su estado PID, referencia y PWM independientes.
 RB permanece sin salida y su encoder no participa en el armado ni en el lazo.

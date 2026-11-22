@@ -1,0 +1,100 @@
+# Mando Xbox: control manual de PCB1
+
+Firmware separado del receptor de diagnóstico en esp32/xbox_connection.
+Usa Bluepad32 4.1.0, ESP32 clásico con flash de 8 MB y LED2 en GPIO27.
+La consola USB-serie permanece en 115200 baudios. UART2 usa RX GPIO16
+y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
+
+## Manejo
+
+- La palanca izquierda controla avance, retroceso y giro diferencial.
+- Mantener RB y pulsar A con la palanca centrada solicita permiso.
+- El permiso requiere la confirmación READY del STM32; conectar el mando
+  o reiniciar un procesador nunca arma automáticamente los motores.
+- Mantener RB para conducir. Soltarlo o pulsar B cancela el permiso.
+- El límite inicial es 80 revoluciones por minuto y una zona central de
+  80 unidades sobre los ejes de aproximadamente 512 unidades.
+- La inversión de sentido y el accionamiento final corresponden al supervisor STM32.
+
+El ESP32 transmite referencias, no PWM de motor. La calibración de dirección,
+las ganancias provisionales y el límite de duty se aplican en el STM32.
+
+## Configuración de banco validada
+
+El 21 de noviembre de 2026 se cargaron y verificaron los firmwares de
+control manual del ESP32 y de la NUCLEO-H753ZI. El mapa físico de avance
+confirmado tiene máscara de dirección 5: LF y LB usan PH=1, RF y RB PH=0.
+Los signos de encoder correspondientes son −1, +1, −1, +1.
+
+El STM32 utiliza Kp=0.001, Ki=0 y Kd=0, con feedforward=0.003 y duty máximo
+de 25 %. Son parámetros provisionales de banco; la referencia máxima del
+mando es 80 revoluciones por minuto. La conversión de 1132.1 cuentas por
+vuelta se conserva del banco previo y no constituye una calibración nueva
+de cada rueda.
+
+## Supervisión de comunicación
+
+Xbox puede omitir informes HID cuando se mantiene una palanca inmóvil. Por
+eso el mando retenido se admite solo cuando BTstack confirma parámetros
+BLE con intervalo entre 15 y 30 ms, latencia cero y supervisión no mayor a
+500 ms. Un retorno correcto de la solicitud no basta: se exige el evento
+HCI de actualización completada, con estado correcto y valores comprobados.
+Un temporizador en el hilo Bluetooth confirma además su actividad cada
+50 ms; una antigüedad mayor a 200 ms invalida el permiso.
+
+Si la negociación falla después de tres intentos, el control permanece
+deshabilitado. Un cambio posterior a parámetros fuera del límite o la
+desconexión invalida la supervisión. LED2 conserva su significado de
+conexión Bluetooth y puede permanecer fija aunque el control no esté
+habilitado por estas comprobaciones.
+
+En la prueba física, el evento HCI confirmó intervalo de 24 unidades
+(30 ms), latencia cero y supervisión de 500 ms, con estado correcto y
+guard habilitado. Ese valor corresponde a la supervisión BLE; no es una
+medición de latencia completa ni del tiempo de detención mecánica.
+
+UART2 utiliza el protocolo compartido AcManualProtocol: sesión de
+arranque aleatoria, secuencias, CRC16 y respuestas del STM32. Solo ACK
+nuevos y de la sesión correcta renuevan el plazo de 300 ms. Una pérdida
+de supervisión, fallo, revocación, reinicio del STM32 o timeout cancela
+el permiso y exige otra pulsación de A desde el centro. La consola UART0
+no acepta órdenes de movimiento.
+
+## Compilación y pruebas
+
+Ejecutar esp32/manual_drive/build.ps1. Compila en
+build/esp32-manual-drive, conserva huge_app y añade shared como
+directorio de bibliotecas. El manifiesto registra las huellas de todos los
+archivos de firmware y del protocolo compartido, además de los binarios.
+La compilación comprueba también que las fuentes no hayan cambiado entre
+el inicio y el final.
+
+Los tests portables en tests/manual_drive_logic_test.cpp comprueban los
+límites de mezcla, zona central, armado por flanco, prioridad de B,
+liberación de RB y rechazo de una autorización tardía tras cancelación.
+
+La compilación ESP32 de 8 MB y las pruebas portables locales C++11 con
+Zig, advertencias activadas y tratadas como errores, finalizaron
+correctamente.
+
+## Resultados físicos del control manual
+
+Las pruebas se realizaron con el carrito levantado y las ruedas libres.
+La evidencia de esta etapa se conserva en
+Tests/evidence/manual_drive_20261121.
+
+| Prueba | Resultado |
+| --- | --- |
+| Enlace ESP32–STM32 | Handshake y respuestas por UART2 comprobados; reposo sin armado automático. |
+| Avance | 20 instantáneas activas con respuesta de las cuatro ruedas, pico informado de aproximadamente 79.5 revoluciones por minuto y duty no mayor a 25 %. |
+| Reversa | Nueve instantáneas con las cuatro velocidades negativas. |
+| Soltar RB | Permiso cancelado y motores detenidos. |
+| Pulsar B manteniendo RB | Doce instantáneas con RB y B pulsados, permiso cancelado y salidas en cero. |
+| Giro diferencial | Confirmado por el usuario; la ventana de telemetría no cubrió esa maniobra y no se obtuvo una validación cuantitativa del giro. |
+| Apagar el mando | Una captura continua de 85 segundos registra desconexión, parada manual y las cuatro salidas y velocidades en cero; el usuario confirmó la parada. |
+| Encender de nuevo el mando | Reconexión y guard BLE habilitado, con permiso desactivado, STM32 desarmado y ruedas detenidas. Se requiere otra pulsación de A para conducir. |
+
+La rodadura en el suelo, el comportamiento bajo carga y la operación
+independiente de los USB siguen pendientes de prueba. La integración
+Wi-Fi con el hub, los sensores y la conducción automática pertenecen a
+las siguientes etapas.

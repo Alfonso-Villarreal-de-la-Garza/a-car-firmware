@@ -34,6 +34,10 @@ jobs:
           ./build/drv8871-single-test
           gcc -std=c11 -Wall -Wextra -Werror -Iacar_control/tests/fake_hal acar_control/motor_output_stm32.c acar_control/tests/motor_output_pcb_test.c -lm -o build/pcb-output-test
           ./build/pcb-output-test
+          gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/motor_supervisor.c acar_control/manual_drive.c acar_control/tests/manual_drive_test.c -lm -o build/manual-drive-test
+          ./build/manual-drive-test
+          g++ -std=c++11 -Wall -Wextra -Werror -Ishared/AcManualProtocol/src esp32/manual_drive/tests/manual_drive_logic_test.cpp -o build/manual-intent-test
+          ./build/manual-intent-test
       - name: Install GNU Arm toolchain
         run: |
           sudo apt-get update -qq
@@ -48,3 +52,5 @@ jobs:
         run: python3 tools/build_firmware.py --target drv8871-three
       - name: Build front motors and shared rear driver bench
         run: python3 tools/build_firmware.py --target drv8871-rear-pair
+      - name: Build Xbox manual control
+        run: python3 tools/build_firmware.py --target manual-control

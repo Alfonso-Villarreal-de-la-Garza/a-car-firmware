@@ -37,7 +37,7 @@ def source_fingerprint(root, target, paths):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"],
+    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "manual-control", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"],
                         default="encoder-bench")
     parser.add_argument("--toolchain-bin", type=Path)
     args = parser.parse_args()
@@ -64,6 +64,7 @@ def main():
         sources.extend(sorted((root / "acar_control").glob("*.c")))
         backend = {
             "motor-control": "motor_output_stm32.c",
+            "manual-control": "motor_output_stm32.c",
             "drv8871-bench": "motor_output_drv8871.c",
             "drv8871-three": "motor_output_drv8871_three.c",
             "drv8871-rear-pair": "motor_output_drv8871_three.c",
@@ -77,7 +78,9 @@ def main():
         "--specs=nano.specs", "--specs=nosys.specs",
         f"-T{root / 'STM32H753ZITX_FLASH.ld'}", "-Wl,--gc-sections", "-static",
     ]
-    if args.target == "drv8871-bench":
+    if args.target == "manual-control":
+        flags.append("-DACAR_MANUAL_DRIVE")
+    elif args.target == "drv8871-bench":
         flags.append("-DACAR_DRV8871_BENCH")
     elif args.target == "drv8871-three":
         flags.append("-DACAR_DRV8871_THREE")
@@ -88,7 +91,7 @@ def main():
         root / "Drivers/CMSIS/Device/ST/STM32H7xx/Include",
         root / "Drivers/CMSIS/Include",
     ]
-    headers = [path for directory in [*includes, root / "acar_control"]
+    headers = [path for directory in [*includes, root / "acar_control", root / "shared"]
                for path in directory.rglob("*.h")]
     fingerprint_inputs = [*sources, *headers, root / "STM32H753ZITX_FLASH.ld",
                           Path(__file__).resolve()]

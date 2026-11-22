@@ -1,0 +1,277 @@
+#include <Arduino.h>
+#include <Bluepad32.h>
+#include <esp_system.h>
+#include <AcManualProtocol.h>
+#include "ManualDriveLogic.h"
+#include "BtLinkGuard.h"
+
+#if !defined(CONFIG_IDF_TARGET_ESP32)
+#error This sketch requires the classic ESP32 target.
+#endif
+#if defined(CONFIG_BLUEPAD32_USB_CONSOLE_ENABLE)
+#error Disable the Bluepad32 USB console before using Arduino Serial.
+#endif
+
+constexpr uint8_t led2Pin = 27;
+constexpr uint32_t statusTimeoutMs = 300;
+constexpr uint32_t drivePeriodMs = 50;
+constexpr uint32_t helloPeriodMs = 200;
+ControllerPtr gamepad = nullptr;
+ControllerPtr rejectedControllers[BP32_MAX_CONTROLLERS] = {};
+ManualDriveIntent intent;
+uint32_t session;
+uint32_t commandSequence = 0;
+uint32_t inputSequence = 0;
+uint32_t lastInputMs = 0;
+uint32_t lastAckMs = 0;
+uint32_t lastAckSequence = 0;
+uint32_t lastStatusUptime = 0;
+uint32_t armSequence = 0;
+uint32_t lastHelloMs = 0;
+uint32_t lastDriveMs = 0;
+bool haveAck = false;
+bool haveHandshake = false;
+bool haveStatusUptime = false;
+AcManualStatus stmStatus = {};
+char lastOperation = '-';
+uint32_t rxBadFrames = 0;
+uint32_t txFailedFrames = 0;
+char rxLine[AC_MANUAL_FRAME_BYTES];
+size_t rxUsed = 0;
+bool rxOverflow = false;
+uint32_t rxLastByteMs = 0;
+
+bool IsConnected() {
+  return gamepad != nullptr && gamepad->isConnected() && gamepad->isGamepad();
+}
+
+bool AckHealthy(uint32_t now) {
+  return haveHandshake && haveAck && now - lastAckMs <= statusTimeoutMs;
+}
+
+bool MayRequestArm(uint32_t now, const BtLinkGuard::State &guard) {
+  return IsConnected() && guard.safe && intent.HasInput() && AckHealthy(now) &&
+         stmStatus.session == session && stmStatus.state == AC_MANUAL_DISARMED &&
+         stmStatus.faults == 0 && stmStatus.valid == 15 &&
+         stmStatus.reason != AC_MANUAL_REASON_CALIBRATION &&
+         stmStatus.reason != AC_MANUAL_REASON_USB_OWNER;
+}
+
+uint8_t Flags(const BtLinkGuard::State &guard) {
+  return (intent.HasInput() && intent.Input().rb ? 1U : 0U) |
+         (IsConnected() && guard.safe ? 2U : 0U) |
+         (IsConnected() && intent.HasInput() ? 4U : 0U);
+}
+
+bool Send(char operation, int16_t left, int16_t right,
+          const BtLinkGuard::State &guard, uint32_t *sentSequence) {
+  AcManualCommand command = {};
+  command.session = session;
+  command.seq = ++commandSequence;
+  command.input = inputSequence;
+  command.flags = Flags(guard);
+  command.op = operation;
+  command.left = left;
+  command.right = right;
+  char frame[AC_MANUAL_FRAME_BYTES];
+  size_t length = AcManual_FormatCommand(frame, sizeof(frame), &command);
+  if (length == 0 || Serial2.write((const uint8_t *)frame, length) != length) {
+    ++txFailedFrames;
+    return false;
+  }
+  lastOperation = operation;
+  if (sentSequence != nullptr) { *sentSequence = command.seq; }
+  return true;
+}
+
+void OnStatus(const char *line, size_t length, uint32_t now) {
+  AcManualStatus status;
+  if (!AcManual_ParseStatus(line, length, &status)) {
+    ++rxBadFrames;
+    return;
+  }
+  if (status.session != session) {
+    // A boot status (session zero) or changed owner revokes local permission.
+    intent.Cancel();
+    haveHandshake = false;
+    haveAck = false;
+    haveStatusUptime = false;
+    stmStatus = status;
+    return;
+  }
+  if (haveStatusUptime && status.uptime < lastStatusUptime) {
+    intent.Cancel();
+    haveHandshake = false;
+    haveAck = false;
+  }
+  lastStatusUptime = status.uptime;
+  haveStatusUptime = true;
+  if (status.faults != 0 || status.valid != 15 || status.state == AC_MANUAL_FAULT ||
+      (intent.HasPermission() && status.state == AC_MANUAL_DISARMED)) {
+    intent.Cancel();
+  }
+  // CRC-valid duplicate/replayed ACKs never renew the link deadline.
+  if ((haveAck && !AcManual_SequenceNewer(status.ackseq, lastAckSequence)) ||
+      AcManual_SequenceNewer(status.ackseq, commandSequence)) {
+    return;
+  }
+  stmStatus = status;
+  lastAckSequence = status.ackseq;
+  lastAckMs = now;
+  haveAck = true;
+  haveHandshake = true;
+  if (intent.ArmPending() &&
+      (status.ackseq == armSequence || AcManual_SequenceNewer(status.ackseq, armSequence))) {
+    if (status.state == AC_MANUAL_READY && status.faults == 0 && status.valid == 15) {
+      intent.ConfirmArm();
+      Serial.println("event=manual_authorized");
+    } else {
+      intent.Cancel();
+      Serial.printf("event=manual_arm_rejected state=%lu reason=%lu\n",
+                    (unsigned long)status.state, (unsigned long)status.reason);
+    }
+  }
+}
+
+void ReceiveStatus(uint32_t now) {
+  if (rxUsed != 0 && now - rxLastByteMs > 100) {
+    rxUsed = 0;
+    rxOverflow = false;
+    ++rxBadFrames;
+  }
+  unsigned budget = 256;
+  while (budget-- != 0 && Serial2.available()) {
+    int value = Serial2.read();
+    if (value < 0) { break; }
+    rxLastByteMs = now;
+    if (value == '\n') {
+      if (!rxOverflow && rxUsed != 0) { OnStatus(rxLine, rxUsed, now); }
+      else if (rxOverflow) { ++rxBadFrames; }
+      rxUsed = 0;
+      rxOverflow = false;
+    } else if (!rxOverflow) {
+      if (rxUsed < sizeof(rxLine) - 1) { rxLine[rxUsed++] = (char)value; }
+      else { rxOverflow = true; }
+    }
+  }
+}
+
+void onConnectedController(ControllerPtr controller) {
+  if (!controller->isGamepad() ||
+      controller->getModel() != Controller::CONTROLLER_TYPE_XBoxOneController ||
+      (gamepad != nullptr && gamepad != controller)) {
+    int index = controller->index();
+    if (index >= 0 && index < BP32_MAX_CONTROLLERS) { rejectedControllers[index] = controller; }
+    Serial.printf("event=rejected index=%d\n", index);
+    return;
+  }
+  gamepad = controller;
+  intent.ResetController();
+  const ControllerProperties properties = controller->getProperties();
+  BtLinkGuard::SetOwner(properties.btaddr);
+  Serial.printf("event=connected model=\"%s\" vid=0x%04x pid=0x%04x\n",
+                controller->getModelName().c_str(), properties.vendor_id, properties.product_id);
+}
+
+void onDisconnectedController(ControllerPtr controller) {
+  int index = controller->index();
+  if (index >= 0 && index < BP32_MAX_CONTROLLERS) { rejectedControllers[index] = nullptr; }
+  if (controller != gamepad) { return; }
+  intent.ResetController();
+  BtLinkGuard::ClearOwner();
+  gamepad = nullptr;
+  Serial.println("event=disconnected");
+}
+
+void setup() {
+  pinMode(led2Pin, OUTPUT);
+  digitalWrite(led2Pin, LOW);
+  Serial.begin(115200);
+  Serial2.setRxBufferSize(512);
+  Serial2.begin(115200, SERIAL_8N1, 16, 17);
+  session = esp_random();
+  if (session == 0) { session = 1; }
+  BP32.setup(&onConnectedController, &onDisconnectedController);
+  BtLinkGuard::Begin();
+  Serial.printf("identity profile=xbox-manual version=1 session=%lu max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+                (unsigned long)session, (unsigned)AC_MANUAL_MAX_RPM);
+  Serial.println("event=ready manual=disarmed");
+}
+
+void loop() {
+  bool dataUpdated = BP32.update();
+  for (ControllerPtr &rejected : rejectedControllers) {
+    if (rejected == nullptr) { continue; }
+    ControllerPtr controller = rejected;
+    rejected = nullptr;
+    controller->disconnect();
+    break;
+  }
+  uint32_t now = millis();
+  BtLinkGuard::State guard = BtLinkGuard::Read(now);
+  static uint32_t lastGuardInvalidation;
+  if (guard.invalidation_counter != lastGuardInvalidation) {
+    // Recovery between two application iterations must not restore old permission.
+    intent.Cancel();
+    lastGuardInvalidation = guard.invalidation_counter;
+  }
+  ReceiveStatus(now);
+  if (IsConnected() && dataUpdated && gamepad->hasData()) {
+    ++inputSequence;
+    lastInputMs = now;
+    ManualDriveInput input = {
+        (int16_t)gamepad->axisX(), (int16_t)gamepad->axisY(),
+        gamepad->a(), gamepad->b(), gamepad->r1()};
+    intent.NewInput(input, MayRequestArm(now, guard));
+  }
+  if (!IsConnected() || !guard.safe || !AckHealthy(now)) { intent.Cancel(); }
+
+  if (intent.TakeStopRequest()) {
+    Send('S', 0, 0, guard, nullptr);
+    lastHelloMs = now;
+    Serial.println("event=manual_stop");
+  } else if (intent.TakeArmRequest()) {
+    if (MayRequestArm(now, guard) &&
+        Send('A', 0, 0, guard, &armSequence)) {
+      intent.MarkArmSent();
+      Serial.printf("event=manual_arm_requested seq=%lu\n", (unsigned long)armSequence);
+    } else { intent.Cancel(); }
+  } else if (intent.HasPermission() && now - lastDriveMs >= drivePeriodMs) {
+    ManualDriveTargets targets = intent.Targets();
+    if (!Send('D', targets.left, targets.right, guard, nullptr)) { intent.Cancel(); }
+    lastDriveMs = now;
+  } else if (!intent.HasPermission() && !intent.ArmPending() &&
+             now - lastHelloMs >= helloPeriodMs) {
+    Send('H', 0, 0, guard, nullptr);
+    lastHelloMs = now;
+  }
+
+  digitalWrite(led2Pin, IsConnected() || ((now / 250U) & 1U) ? HIGH : LOW);
+  static uint32_t lastGuardEvent = UINT32_MAX;
+  if (guard.event_counter != lastGuardEvent) {
+    lastGuardEvent = guard.event_counter;
+    Serial.printf("bt_guard t=%lu safe=%u ble=%u verified=%u handle=%u interval_units=%u latency=%u timeout_ms=%u attempts=%u request_result=%d update_status=%u invalidations=%lu\n",
+                  (unsigned long)now, guard.safe, guard.ble_connected, guard.parameters_verified,
+                  guard.handle, guard.interval_units, guard.latency, guard.timeout_units * 10U,
+                  guard.attempts, guard.request_result, guard.update_status,
+                  (unsigned long)guard.invalidation_counter);
+  }
+  static uint32_t lastReportMs;
+  if (now - lastReportMs >= 100) {
+    lastReportMs = now;
+    ManualDriveTargets targets = intent.Targets();
+    const ManualDriveInput &input = intent.Input();
+    Serial.printf("manual t=%lu connected=%u ble_guard=%u bt_loop_age=%lu input=%lu input_age=%lu permission=%u x=%d y=%d a=%u b=%u rb=%u left=%d right=%d txseq=%lu ackseq=%lu ack_age=%lu stm_state=%lu faults=%lu valid=%lu reason=%lu op=%c rx_bad=%lu tx_failed=%lu\n",
+                  (unsigned long)now, IsConnected(), guard.safe,
+                  (unsigned long)(now - guard.bt_loop_ms), (unsigned long)inputSequence,
+                  (unsigned long)(intent.HasInput() ? now - lastInputMs : 0),
+                  (unsigned)intent.State(), input.x, input.y, input.a, input.b, input.rb,
+                  targets.left, targets.right,
+                  (unsigned long)commandSequence, (unsigned long)lastAckSequence,
+                  (unsigned long)(haveAck ? now - lastAckMs : 0),
+                  (unsigned long)stmStatus.state, (unsigned long)stmStatus.faults,
+                  (unsigned long)stmStatus.valid, (unsigned long)stmStatus.reason,
+                  lastOperation, (unsigned long)rxBadFrames, (unsigned long)txFailedFrames);
+  }
+  delay(1);
+}
