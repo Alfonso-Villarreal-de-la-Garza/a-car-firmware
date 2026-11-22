@@ -1,0 +1,1096 @@
+{
+  "schema_version": 1,
+  "analysis_generated_utc": "2026-11-22T02:57:32.283458+00:00",
+  "test": "Sequential single-wheel, feedforward-only pulses on four-DRV8874 PCB",
+  "methodology": {
+    "source": "Saved UART logs only; original raw file bytes are SHA-256 hashed. No COM access or hardware operations by this analysis.",
+    "frame_matching": "Complete raw count header plus control, pid and link frames are associated by report block. Identity timestamps are separate and slightly later.",
+    "measurement_window": "Each count delta starts at the last disarmed report before the first nonzero selected-wheel duty, and ends at the final complete report after STOP. It therefore includes post-stop coasting.",
+    "stop_interleaving": "A host '> STOP' marker can appear between lines of a previously sampled ACTIVE report. Snapshot timestamp and controller state define its phase; its samples are not discarded by text position alone.",
+    "reported_speed": "RPM fields are short-window encoder estimates reported at approximately 5 Hz. Peaks are sampled peaks, not a complete maximum over every controller update.",
+    "count_distance": "snapshot_abs_change sums absolute differences between reports and is a lower bound on encoder-count movement, not total physical travel.",
+    "runtime": "Two seconds is the host-requested duration. Sparse telemetry does not measure exact PWM edge timing or prove an exact two-second electrical pulse."
+  },
+  "common_parameters": {
+    "requested_host_duration_seconds": 2,
+    "reference_for_feedforward_rpm": 150,
+    "feedforward_gain_duty_per_rpm": 0.001,
+    "duty_limit": 0.15,
+    "kp": 0,
+    "ki": 0,
+    "kd": 0,
+    "reference_ramp_rpm_per_second": 200,
+    "nominal_time_to_feedforward_plateau_seconds": 0.75,
+    "expected_feedforward_plateau_duty": 0.15,
+    "counts_per_output_revolution": 1132.1,
+    "encoder_sign": 1,
+    "forward_phase": 0
+  },
+  "interpretation": [
+    "The 150 RPM value is the numerical feedforward reference: 0.001 times the ramped reference reaches 0.15 duty. It is not a speed-tracking target in these zero-PID experiments.",
+    "The requested two-second run includes an approximately 0.75-second reference ramp, rather than a two-second constant-15-percent plateau.",
+    "UART error count 1 and raw USART ISR mask 2 are historical and remained unchanged in each pulse. They must not be reported as zero accumulated errors or new errors during these pulses.",
+    "Positive encoder-count change with sign=1 and phase=0 does not establish the mechanically forward vehicle direction.",
+    "1132.1 counts per revolution is inherited bench calibration, not a new calibration of all four installed motors."
+  ],
+  "results": [
+    {
+      "wheel": "LF",
+      "frames": 26,
+      "active_frames": 10,
+      "base_ms": 172110,
+      "first_active_ms": 172310,
+      "last_active_ms": 174130,
+      "end_ms": 176150,
+      "wheels": {
+        "LF": {
+          "count_first": 0,
+          "count_last": 1401,
+          "net_counts": 1401,
+          "snapshot_abs_change": 1401,
+          "positive_intervals": 11,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 47.699,
+          "duty_max_milli": 150,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RF": {
+          "count_first": 0,
+          "count_last": 0,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "LB": {
+          "count_first": 0,
+          "count_last": 0,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RB": {
+          "count_first": 0,
+          "count_last": 0,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        }
+      },
+      "fault_values": [
+        0
+      ],
+      "driver_fault_values": [
+        0
+      ],
+      "valid_values": [
+        15
+      ],
+      "uart": {
+        "uart_errors": {
+          "first": 1,
+          "last": 1,
+          "values": [
+            1
+          ]
+        },
+        "isr_bits": {
+          "first": 2,
+          "last": 2,
+          "values": [
+            2
+          ]
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "values": [
+            0
+          ]
+        }
+      },
+      "stop_acknowledged": true,
+      "final_state": 0,
+      "final_duty": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "final_rpm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nonincreasing_t": 0,
+      "source_log": "captures/motor_LF_20261121_205254.log",
+      "source_sha256": "52b63652f5e1f64c6340b6673e9418f80adf6032a0a02938703a3b5841ff4610",
+      "commands_logged": [
+        "STOP",
+        "CFG LF 1132.1 1 0 0 0 0 0.001 0.15 0.03",
+        "SET 150 0 0 0",
+        "ARM",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "SET 150 0 0 0",
+        "STOP"
+      ],
+      "ack_ok_count": 17,
+      "ack_error_count": 0,
+      "configuration_commands": [
+        {
+          "wheel": "LF",
+          "counts_per_output_revolution": 1132.1,
+          "encoder_sign": 1.0,
+          "forward_phase": 0.0,
+          "kp": 0.0,
+          "ki": 0.0,
+          "kd": 0.0,
+          "feedforward_gain": 0.001,
+          "duty_limit": 0.15,
+          "derivative_filter_seconds": 0.03
+        }
+      ],
+      "unique_set_targets_rpm": [
+        [
+          150.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "pid_gain_bits_values": {
+        "kp_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ki_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kd_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "all_reported_pid_gain_bits_zero": true,
+      "last_pid_frame": {
+        "t": 176150,
+        "ref_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ramp_milli": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "identity": {
+        "profiles": [
+          "4DRV8874"
+        ],
+        "targets": [
+          "motor-control"
+        ],
+        "git_revisions": [
+          "7c456560bfe2f8965272027c794ebc886f3e8b63"
+        ],
+        "git_dirty_values": [
+          "1"
+        ],
+        "source_sha256_values": [
+          "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        ],
+        "output_enabled_values": [
+          0,
+          1
+        ],
+        "last": {
+          "t": "176174",
+          "profile": "4DRV8874",
+          "target": "motor-control",
+          "motor_mask": "15",
+          "encoder_mask": "15",
+          "output_enabled": "0",
+          "driver_fault_mask": "0",
+          "git_revision": "7c456560bfe2f8965272027c794ebc886f3e8b63",
+          "git_dirty": "1",
+          "source_sha256": "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        }
+      },
+      "selected_wheel_encoder_sign_observed": "positive_between_reports",
+      "other_encoder_snapshot_changes_observed": false,
+      "other_maximum_duty_milli": 0,
+      "other_maximum_absolute_rpm": 0.0,
+      "final_all_references_zero": true,
+      "final_all_duties_zero": true,
+      "final_all_rpm_zero": true,
+      "encoder_read_error_increments": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "uart_counters_unchanged": true,
+      "new_fault_or_isolation_anomaly": false,
+      "requested_host_duration_seconds": 2,
+      "reported_active_snapshot_span_seconds": 1.82
+    },
+    {
+      "wheel": "RF",
+      "frames": 25,
+      "active_frames": 10,
+      "base_ms": 206450,
+      "first_active_ms": 206650,
+      "last_active_ms": 208470,
+      "end_ms": 210490,
+      "wheels": {
+        "LF": {
+          "count_first": 1401,
+          "count_last": 1401,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RF": {
+          "count_first": 0,
+          "count_last": 1343,
+          "net_counts": 1343,
+          "snapshot_abs_change": 1343,
+          "positive_intervals": 11,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 47.699,
+          "duty_max_milli": 150,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "LB": {
+          "count_first": 0,
+          "count_last": 0,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RB": {
+          "count_first": 0,
+          "count_last": 0,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        }
+      },
+      "fault_values": [
+        0
+      ],
+      "driver_fault_values": [
+        0
+      ],
+      "valid_values": [
+        15
+      ],
+      "uart": {
+        "uart_errors": {
+          "first": 1,
+          "last": 1,
+          "values": [
+            1
+          ]
+        },
+        "isr_bits": {
+          "first": 2,
+          "last": 2,
+          "values": [
+            2
+          ]
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "values": [
+            0
+          ]
+        }
+      },
+      "stop_acknowledged": true,
+      "final_state": 0,
+      "final_duty": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "final_rpm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nonincreasing_t": 0,
+      "source_log": "captures/motor_RF_20261121_205328.log",
+      "source_sha256": "6dc8d2f5a26ecf6cce27e31fbe74e4cb065ad95b6faf8460e2151f6eedcfa31e",
+      "commands_logged": [
+        "STOP",
+        "CFG RF 1132.1 1 0 0 0 0 0.001 0.15 0.03",
+        "SET 0 150 0 0",
+        "ARM",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "SET 0 150 0 0",
+        "STOP"
+      ],
+      "ack_ok_count": 18,
+      "ack_error_count": 0,
+      "configuration_commands": [
+        {
+          "wheel": "RF",
+          "counts_per_output_revolution": 1132.1,
+          "encoder_sign": 1.0,
+          "forward_phase": 0.0,
+          "kp": 0.0,
+          "ki": 0.0,
+          "kd": 0.0,
+          "feedforward_gain": 0.001,
+          "duty_limit": 0.15,
+          "derivative_filter_seconds": 0.03
+        }
+      ],
+      "unique_set_targets_rpm": [
+        [
+          0.0,
+          150.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "pid_gain_bits_values": {
+        "kp_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ki_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kd_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "all_reported_pid_gain_bits_zero": true,
+      "last_pid_frame": {
+        "t": 210490,
+        "ref_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ramp_milli": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "identity": {
+        "profiles": [
+          "4DRV8874"
+        ],
+        "targets": [
+          "motor-control"
+        ],
+        "git_revisions": [
+          "7c456560bfe2f8965272027c794ebc886f3e8b63"
+        ],
+        "git_dirty_values": [
+          "1"
+        ],
+        "source_sha256_values": [
+          "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        ],
+        "output_enabled_values": [
+          0,
+          1
+        ],
+        "last": {
+          "t": "210514",
+          "profile": "4DRV8874",
+          "target": "motor-control",
+          "motor_mask": "15",
+          "encoder_mask": "15",
+          "output_enabled": "0",
+          "driver_fault_mask": "0",
+          "git_revision": "7c456560bfe2f8965272027c794ebc886f3e8b63",
+          "git_dirty": "1",
+          "source_sha256": "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        }
+      },
+      "selected_wheel_encoder_sign_observed": "positive_between_reports",
+      "other_encoder_snapshot_changes_observed": false,
+      "other_maximum_duty_milli": 0,
+      "other_maximum_absolute_rpm": 0.0,
+      "final_all_references_zero": true,
+      "final_all_duties_zero": true,
+      "final_all_rpm_zero": true,
+      "encoder_read_error_increments": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "uart_counters_unchanged": true,
+      "new_fault_or_isolation_anomaly": false,
+      "requested_host_duration_seconds": 2,
+      "reported_active_snapshot_span_seconds": 1.82
+    },
+    {
+      "wheel": "LB",
+      "frames": 26,
+      "active_frames": 10,
+      "base_ms": 257350,
+      "first_active_ms": 257560,
+      "last_active_ms": 259370,
+      "end_ms": 261390,
+      "wheels": {
+        "LF": {
+          "count_first": 1401,
+          "count_last": 1401,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RF": {
+          "count_first": 1343,
+          "count_last": 1343,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "LB": {
+          "count_first": 0,
+          "count_last": 1390,
+          "net_counts": 1390,
+          "snapshot_abs_change": 1390,
+          "positive_intervals": 11,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 47.698,
+          "duty_max_milli": 150,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RB": {
+          "count_first": 0,
+          "count_last": 0,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        }
+      },
+      "fault_values": [
+        0
+      ],
+      "driver_fault_values": [
+        0
+      ],
+      "valid_values": [
+        15
+      ],
+      "uart": {
+        "uart_errors": {
+          "first": 1,
+          "last": 1,
+          "values": [
+            1
+          ]
+        },
+        "isr_bits": {
+          "first": 2,
+          "last": 2,
+          "values": [
+            2
+          ]
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "values": [
+            0
+          ]
+        }
+      },
+      "stop_acknowledged": true,
+      "final_state": 0,
+      "final_duty": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "final_rpm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nonincreasing_t": 0,
+      "source_log": "captures/motor_LB_20261121_205419.log",
+      "source_sha256": "e091f97669ead2ba3b1255d5a742247463bce85f1e049c840fc4f4c639d07162",
+      "commands_logged": [
+        "STOP",
+        "CFG LB 1132.1 1 0 0 0 0 0.001 0.15 0.03",
+        "SET 0 0 150 0",
+        "ARM",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "SET 0 0 150 0",
+        "STOP"
+      ],
+      "ack_ok_count": 17,
+      "ack_error_count": 0,
+      "configuration_commands": [
+        {
+          "wheel": "LB",
+          "counts_per_output_revolution": 1132.1,
+          "encoder_sign": 1.0,
+          "forward_phase": 0.0,
+          "kp": 0.0,
+          "ki": 0.0,
+          "kd": 0.0,
+          "feedforward_gain": 0.001,
+          "duty_limit": 0.15,
+          "derivative_filter_seconds": 0.03
+        }
+      ],
+      "unique_set_targets_rpm": [
+        [
+          0.0,
+          0.0,
+          150.0,
+          0.0
+        ]
+      ],
+      "pid_gain_bits_values": {
+        "kp_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ki_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kd_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "all_reported_pid_gain_bits_zero": true,
+      "last_pid_frame": {
+        "t": 261390,
+        "ref_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ramp_milli": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "identity": {
+        "profiles": [
+          "4DRV8874"
+        ],
+        "targets": [
+          "motor-control"
+        ],
+        "git_revisions": [
+          "7c456560bfe2f8965272027c794ebc886f3e8b63"
+        ],
+        "git_dirty_values": [
+          "1"
+        ],
+        "source_sha256_values": [
+          "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        ],
+        "output_enabled_values": [
+          0,
+          1
+        ],
+        "last": {
+          "t": "261418",
+          "profile": "4DRV8874",
+          "target": "motor-control",
+          "motor_mask": "15",
+          "encoder_mask": "15",
+          "output_enabled": "0",
+          "driver_fault_mask": "0",
+          "git_revision": "7c456560bfe2f8965272027c794ebc886f3e8b63",
+          "git_dirty": "1",
+          "source_sha256": "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        }
+      },
+      "selected_wheel_encoder_sign_observed": "positive_between_reports",
+      "other_encoder_snapshot_changes_observed": false,
+      "other_maximum_duty_milli": 0,
+      "other_maximum_absolute_rpm": 0.0,
+      "final_all_references_zero": true,
+      "final_all_duties_zero": true,
+      "final_all_rpm_zero": true,
+      "encoder_read_error_increments": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "uart_counters_unchanged": true,
+      "new_fault_or_isolation_anomaly": false,
+      "requested_host_duration_seconds": 2,
+      "reported_active_snapshot_span_seconds": 1.81
+    },
+    {
+      "wheel": "RB",
+      "frames": 25,
+      "active_frames": 10,
+      "base_ms": 278970,
+      "first_active_ms": 279170,
+      "last_active_ms": 280990,
+      "end_ms": 283010,
+      "wheels": {
+        "LF": {
+          "count_first": 1401,
+          "count_last": 1401,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RF": {
+          "count_first": 1343,
+          "count_last": 1343,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "LB": {
+          "count_first": 1390,
+          "count_last": 1390,
+          "net_counts": 0,
+          "snapshot_abs_change": 0,
+          "positive_intervals": 0,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 0.0,
+          "duty_max_milli": 0,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        },
+        "RB": {
+          "count_first": 0,
+          "count_last": 1306,
+          "net_counts": 1306,
+          "snapshot_abs_change": 1306,
+          "positive_intervals": 11,
+          "negative_intervals": 0,
+          "rpm_min": 0.0,
+          "rpm_max": 42.399,
+          "duty_max_milli": 150,
+          "read_errors_first": 0,
+          "read_errors_last": 0,
+          "read_errors_max": 0
+        }
+      },
+      "fault_values": [
+        0
+      ],
+      "driver_fault_values": [
+        0
+      ],
+      "valid_values": [
+        15
+      ],
+      "uart": {
+        "uart_errors": {
+          "first": 1,
+          "last": 1,
+          "values": [
+            1
+          ]
+        },
+        "isr_bits": {
+          "first": 2,
+          "last": 2,
+          "values": [
+            2
+          ]
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "values": [
+            0
+          ]
+        }
+      },
+      "stop_acknowledged": true,
+      "final_state": 0,
+      "final_duty": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "final_rpm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nonincreasing_t": 0,
+      "source_log": "captures/motor_RB_20261121_205440.log",
+      "source_sha256": "e7c7ae8f554acc7897c02615356c720cac649b8a86de377f0263119375d9d519",
+      "commands_logged": [
+        "STOP",
+        "CFG RB 1132.1 1 0 0 0 0 0.001 0.15 0.03",
+        "SET 0 0 0 150",
+        "ARM",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "SET 0 0 0 150",
+        "STOP"
+      ],
+      "ack_ok_count": 16,
+      "ack_error_count": 0,
+      "configuration_commands": [
+        {
+          "wheel": "RB",
+          "counts_per_output_revolution": 1132.1,
+          "encoder_sign": 1.0,
+          "forward_phase": 0.0,
+          "kp": 0.0,
+          "ki": 0.0,
+          "kd": 0.0,
+          "feedforward_gain": 0.001,
+          "duty_limit": 0.15,
+          "derivative_filter_seconds": 0.03
+        }
+      ],
+      "unique_set_targets_rpm": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          150.0
+        ]
+      ],
+      "pid_gain_bits_values": {
+        "kp_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ki_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kd_bits": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "all_reported_pid_gain_bits_zero": true,
+      "last_pid_frame": {
+        "t": 283010,
+        "ref_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ramp_milli": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "identity": {
+        "profiles": [
+          "4DRV8874"
+        ],
+        "targets": [
+          "motor-control"
+        ],
+        "git_revisions": [
+          "7c456560bfe2f8965272027c794ebc886f3e8b63"
+        ],
+        "git_dirty_values": [
+          "1"
+        ],
+        "source_sha256_values": [
+          "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        ],
+        "output_enabled_values": [
+          0,
+          1
+        ],
+        "last": {
+          "t": "283032",
+          "profile": "4DRV8874",
+          "target": "motor-control",
+          "motor_mask": "15",
+          "encoder_mask": "15",
+          "output_enabled": "0",
+          "driver_fault_mask": "0",
+          "git_revision": "7c456560bfe2f8965272027c794ebc886f3e8b63",
+          "git_dirty": "1",
+          "source_sha256": "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+        }
+      },
+      "selected_wheel_encoder_sign_observed": "positive_between_reports",
+      "other_encoder_snapshot_changes_observed": false,
+      "other_maximum_duty_milli": 0,
+      "other_maximum_absolute_rpm": 0.0,
+      "final_all_references_zero": true,
+      "final_all_duties_zero": true,
+      "final_all_rpm_zero": true,
+      "encoder_read_error_increments": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "uart_counters_unchanged": true,
+      "new_fault_or_isolation_anomaly": false,
+      "requested_host_duration_seconds": 2,
+      "reported_active_snapshot_span_seconds": 1.82
+    }
+  ],
+  "conclusion": {
+    "all_four_selected_wheels_showed_positive_encoder_count_changes": true,
+    "all_four_reached_reported_15_percent_maximum_duty": true,
+    "no_other_channel_count_duty_or_rpm_changes_observed": true,
+    "all_four_stop_commands_acknowledged": true,
+    "all_final_reports_disarmed_with_zero_references_duties_and_rpm": true,
+    "new_fault_or_isolation_anomaly_observed": false
+  },
+  "limitations": [
+    "No oscilloscope measurement of physical PWM or motor-terminal voltage was made by this analysis.",
+    "No current, motor-load, thermal or continuous-duty validation is established by these short pulses.",
+    "This is an isolated actuation/encoder test, not closed-loop speed control or matched-wheel-speed validation.",
+    "The two-second host request and sampled duty telemetry do not establish exact electrical pulse duration.",
+    "No mechanical forward-direction claim, per-wheel encoder recalibration, or absolute speed-accuracy claim is made.",
+    "Final restoration was separately reported by root and its resulting disarmed zero-duty state is documented in post_sequence_restoration; it is not inferred from the four pulse logs."
+  ],
+  "post_sequence_restoration": {
+    "commands_reported": "After the four pulses, root restored all four configurations to kp=ki=kd=0, feedforward=0, duty limit=0.15 and zero references, then received STOP acknowledgement.",
+    "commands_verification_scope": "Restoration commands and their acknowledgement were reported by root. The following separate passive capture verifies the final reported disarmed/zero-output state; its telemetry does not expose feedforward configuration directly.",
+    "passive_source_log": "captures/bringup_20261120/passive_20261121_205539_636.log",
+    "passive_source_sha256": "c3d192f5b14e50470981657e6d5ca997de77f049877457b6f7825d89e9db864e",
+    "passive_source_summary": "captures/bringup_20261120/passive_20261121_205539_636.json",
+    "control_frames": 25,
+    "state_values": [
+      0
+    ],
+    "fault_mask_values": [
+      0
+    ],
+    "driver_fault_mask_values": [
+      0
+    ],
+    "valid_mask_values": [
+      15
+    ],
+    "duty_milli_values": [
+      "0,0,0,0"
+    ],
+    "uart_error_values": [
+      1
+    ],
+    "uart_isr_bits_values": [
+      2
+    ],
+    "rearm_failure_values": [
+      0
+    ],
+    "first_report_ms": 337140,
+    "last_report_ms": 341990,
+    "identity_lines": [
+      "identity t=342016 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84"
+    ],
+    "scope": "Reported software state only; no new oscilloscope, GPIO, current or terminal-voltage measurement is claimed."
+  }
+}

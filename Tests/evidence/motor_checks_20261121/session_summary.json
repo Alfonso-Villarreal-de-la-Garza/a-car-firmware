@@ -1,0 +1,188 @@
+{
+  "date": "2026-11-21",
+  "port": "COM8",
+  "firmware_revision": "7c456560bfe2f8965272027c794ebc886f3e8b63",
+  "firmware_profile": "4DRV8874",
+  "source_sha256": "ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84",
+  "test_order": [
+    "LF",
+    "RF",
+    "LB",
+    "RB"
+  ],
+  "actuation": "One wheel at a time, open-loop feedforward; no closed-loop PID tuning.",
+  "command_seconds": 2,
+  "target_for_feedforward_rpm": 150,
+  "reference_ramp_rpm_per_second": 200,
+  "maximum_duty": 0.15,
+  "feedforward_gain": 0.001,
+  "kp": 0,
+  "ki": 0,
+  "kd": 0,
+  "cpr": 1132.1,
+  "cpr_scope": "Inherited from earlier single-motor calibration; not recalibrated per wheel.",
+  "forward_phase": 0,
+  "encoder_sign": 1,
+  "mechanical_forward_direction_verified": false,
+  "initial_latched_fault": {
+    "state": 3,
+    "faults": 1,
+    "driver_mask": 0,
+    "uart_errors": 1,
+    "raw_uart_isr_bits": 2,
+    "action": "STOP cleared COMMAND fault before any ARM; baseline stable afterward."
+  },
+  "final_state": {
+    "state": 0,
+    "faults": 0,
+    "driver_mask": 0,
+    "output_enabled": false,
+    "valid_mask": 15,
+    "rpm_milli": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "duty_milli": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "targets_rpm": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "kp": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ki": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "kd": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "feedforward": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "duty_limits": [
+      0.15,
+      0.15,
+      0.15,
+      0.15
+    ],
+    "uart_errors": 1,
+    "raw_uart_isr_bits": 2,
+    "rearm_failures": 0,
+    "passive_control_frames": 25,
+    "passive_seconds": 5.022406
+  },
+  "log_copy_normalization": "LF line endings, no trailing horizontal whitespace, one final newline; original captures untouched.",
+  "logs": [
+    {
+      "source_path": "captures/motor_LF_20261121_205125.log",
+      "raw_source_sha256": "8c3928a767e20dee5482322be2d3ba6987a51574d9e4ed9bdf446a458b61ccfd",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_LF_20261121_205125.log",
+      "repository_copy_sha256_lf": "3853e70a33c215cc55ed3e4dd00ab9045e727f14a0e5976a704d4963dce5a5e1"
+    },
+    {
+      "source_path": "captures/motor_RF_20261121_205215.log",
+      "raw_source_sha256": "7639951aa66e8eabd801a16956e0c460ada0a419a3314fa12b8fe1cd79eb416f",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_RF_20261121_205215.log",
+      "repository_copy_sha256_lf": "0de94fbdd21f1457ee7f9ad8a8effbbdaff96b6a03a58c77de04745515ff2289"
+    },
+    {
+      "source_path": "captures/motor_LB_20261121_205217.log",
+      "raw_source_sha256": "d3f3f04883da9c3bbe74f3fc05bba81cfb2876975bd35967ac5c873780e1a857",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_LB_20261121_205217.log",
+      "repository_copy_sha256_lf": "7e83de785ec321e47ff328860914c2084fd3cc3c72788c0070a2e0b14318accf"
+    },
+    {
+      "source_path": "captures/motor_RB_20261121_205219.log",
+      "raw_source_sha256": "44bebaabe23ecc33a41c976343a04ad8bb9a6cc041782523743d4bd9f13c40f6",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_RB_20261121_205219.log",
+      "repository_copy_sha256_lf": "1b31c98994fee511d2a858e5378de6545de0e12c5fb3cc0c06c7f9e0196fcc7e"
+    },
+    {
+      "source_path": "captures/motor_LF_20261121_205254.log",
+      "raw_source_sha256": "52b63652f5e1f64c6340b6673e9418f80adf6032a0a02938703a3b5841ff4610",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_LF_20261121_205254.log",
+      "repository_copy_sha256_lf": "11553c3bf98025a84ec2a335fb64afe261d3f49fe22ef5dae0b8a2271fadeded"
+    },
+    {
+      "source_path": "captures/motor_RF_20261121_205328.log",
+      "raw_source_sha256": "6dc8d2f5a26ecf6cce27e31fbe74e4cb065ad95b6faf8460e2151f6eedcfa31e",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_RF_20261121_205328.log",
+      "repository_copy_sha256_lf": "d17b7905846396c2b19773e382fbcf65d259cb364c8652ae7098163f67af7b21"
+    },
+    {
+      "source_path": "captures/motor_LB_20261121_205419.log",
+      "raw_source_sha256": "e091f97669ead2ba3b1255d5a742247463bce85f1e049c840fc4f4c639d07162",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_LB_20261121_205419.log",
+      "repository_copy_sha256_lf": "a86ec1a1cd52654c21c2492ad965f4a2f0dac7a6253eb4eb2f6dc9b4c0f680f5"
+    },
+    {
+      "source_path": "captures/motor_RB_20261121_205440.log",
+      "raw_source_sha256": "e7c7ae8f554acc7897c02615356c720cac649b8a86de377f0263119375d9d519",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_RB_20261121_205440.log",
+      "repository_copy_sha256_lf": "468784104e64b05aba3bb9f22f779c88d5b12c42ee6f5a8690aa6bb4f5250294"
+    },
+    {
+      "source_path": "captures/motor_LF_20261121_205531.log",
+      "raw_source_sha256": "5f6c58d7ae559b80113fdae787479bb2427a6769c6142b0d7b439ca9f4a0fb97",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_LF_20261121_205531.log",
+      "repository_copy_sha256_lf": "5a767660c2fbea6bb97835f12cafa4d4556b14792e6bf67384693d22fb18aaba"
+    },
+    {
+      "source_path": "captures/motor_RF_20261121_205533.log",
+      "raw_source_sha256": "38a7737ada6ed349ab13b94c1883c21546f61884750f1b49ffb2c2b56c40e675",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_RF_20261121_205533.log",
+      "repository_copy_sha256_lf": "b6cd93cbf1aea7833a0ebcc0ddad50f08f952ddab21a39085b872b6ebd5fafa2"
+    },
+    {
+      "source_path": "captures/motor_LB_20261121_205535.log",
+      "raw_source_sha256": "8217ddddcce1f5cfad2d23471b783d7078004edda3668596340bd318476700bb",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_LB_20261121_205535.log",
+      "repository_copy_sha256_lf": "b0001350d13a5373809d263fc74330eb76f5b88dff85ebb8617a3250220b64a5"
+    },
+    {
+      "source_path": "captures/motor_RB_20261121_205537.log",
+      "raw_source_sha256": "a209c922beb0a87d9db60ae4df5cc36db514a95679dfeedb15f1b0059c608328",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/motor_RB_20261121_205537.log",
+      "repository_copy_sha256_lf": "6028429a2591f38707e3712d67936e24a738a19a8536bcdab56ba3fd61f645d8"
+    },
+    {
+      "source_path": "captures/bringup_20261120/passive_20261121_205043_369.log",
+      "raw_source_sha256": "dd85c5e0aa5e7541660b79d47e9a98edfa3e13455ef3518847630b59591b599c",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/passive_20261121_205043_369.log",
+      "repository_copy_sha256_lf": "7b77e87495564fa1bc9a7c2125247b5e9f866772260f70ad30b33c8ab0f5bae2"
+    },
+    {
+      "source_path": "captures/bringup_20261120/passive_20261121_205221_741.log",
+      "raw_source_sha256": "cfaf65f0eb687a96f63006efc193bf215c706b2e01ae8f762d93f042b9867eb4",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/passive_20261121_205221_741.log",
+      "repository_copy_sha256_lf": "b78bd1acc466a7bca37b778401eee24dbf3cb3e6fc68151bfc8be8e3a1089058"
+    },
+    {
+      "source_path": "captures/bringup_20261120/passive_20261121_205539_636.log",
+      "raw_source_sha256": "c3d192f5b14e50470981657e6d5ca997de77f049877457b6f7825d89e9db864e",
+      "repository_copy": "Tests/evidence/motor_checks_20261121/passive_20261121_205539_636.log",
+      "repository_copy_sha256_lf": "94efe5956ff2fbed6ec8f2446ae24cfc9e88de7883ee6e0c145358324267ea65"
+    }
+  ]
+}
