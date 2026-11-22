@@ -547,6 +547,58 @@ static uint32_t FloatBits(float value)
 }
 
 #ifdef ACAR_MANUAL_DRIVE
+static AcTelemetryWheel manual_telemetry[4];
+static uint32_t manual_telemetry_sequence;
+static unsigned manual_telemetry_wheel;
+
+static void CaptureManualTelemetry(void)
+{
+  EncoderBankReading readings[4];
+  float duty[4], cpr[4], references[4], ramped[4];
+  int8_t signs[4], directions[4];
+  SpeedControllerConfig gains[4];
+  uint32_t mask = Lock();
+  memcpy(readings, encoder_readings, sizeof(readings));
+  memcpy(duty, supervisor.duty, sizeof(duty));
+  memcpy(cpr, counts_per_revolution, sizeof(cpr));
+  memcpy(signs, encoder_sign, sizeof(signs));
+  memcpy(references, supervisor.targets, sizeof(references));
+  memcpy(ramped, supervisor.ramped_target, sizeof(ramped));
+  memcpy(directions, supervisor.direction, sizeof(directions));
+  const SpeedControllerConfig *source = supervisor.enabled ? supervisor.config.speed :
+      (manual.usb_owner ? configuration.speed : manual_configuration.speed);
+  memcpy(gains, source, sizeof(gains));
+  uint32_t timestamp = sample_ms;
+  uint32_t now = HAL_GetTick();
+  uint8_t state = (uint8_t)supervisor.status;
+  uint32_t faults = supervisor.faults;
+  uint8_t drivers = supervisor.driver_fault_mask;
+  uint8_t enabled = supervisor.enabled && hardware_awake;
+  Unlock(mask);
+
+  uint8_t valid = 0;
+  for (unsigned wheel = 0; wheel < 4; ++wheel) {
+    if (readings[wheel].valid && now - timestamp <= 50U) { valid |= 1U << wheel; }
+  }
+  ++manual_telemetry_sequence;
+  for (unsigned wheel = 0; wheel < 4; ++wheel) {
+    manual_telemetry[wheel] = (AcTelemetryWheel){
+      .seq = manual_telemetry_sequence, .time = timestamp, .wheel = (uint8_t)wheel,
+      .counts = readings[wheel].position,
+      .ab = (uint8_t)((readings[wheel].a << 1U) | readings[wheel].b),
+      .errors = readings[wheel].read_errors,
+      .rpm_milli = (int32_t)RpmMilli(readings[wheel].rpm),
+      .duty_milli = (uint16_t)(duty[wheel] * 1000.0f),
+      .cpr_milli = (uint32_t)(cpr[wheel] * 1000.0f), .sign = signs[wheel],
+      .ref_milli = (int32_t)RpmMilli(references[wheel]),
+      .ramp_milli = (int32_t)RpmMilli(ramped[wheel] * directions[wheel]),
+      .kp_bits = FloatBits(gains[wheel].kp), .ki_bits = FloatBits(gains[wheel].ki),
+      .kd_bits = FloatBits(gains[wheel].kd), .state = state, .faults = faults,
+      .drivers = drivers, .valid = valid, .enabled = enabled
+    };
+  }
+}
+
 static AcManualStatus ManualStatus(void)
 {
   uint32_t mask = Lock();
@@ -599,8 +651,14 @@ static void ProcessManual(void)
       Unlock(mask);
     }
   }
-  AcManualStatus status = ManualStatus();
-  ManualUart_Report(&status, HAL_GetTick());
+  uint32_t now = HAL_GetTick();
+  if (ManualUart_ReportReady(now)) {
+    if (manual_telemetry_wheel == 0U) { CaptureManualTelemetry(); }
+    AcManualStatus status = ManualStatus();
+    if (ManualUart_Report(&status, &manual_telemetry[manual_telemetry_wheel], now)) {
+      manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U;
+    }
+  }
 }
 #endif
 

@@ -94,7 +94,40 @@ Tests/evidence/manual_drive_20261121.
 | Apagar el mando | Una captura continua de 85 segundos registra desconexión, parada manual y las cuatro salidas y velocidades en cero; el usuario confirmó la parada. |
 | Encender de nuevo el mando | Reconexión y guard BLE habilitado, con permiso desactivado, STM32 desarmado y ruedas detenidas. Se requiere otra pulsación de A para conducir. |
 
-La rodadura en el suelo, el comportamiento bajo carga y la operación
-independiente de los USB siguen pendientes de prueba. La integración
-Wi-Fi con el hub, los sensores y la conducción automática pertenecen a
-las siguientes etapas.
+La rodadura en el suelo, el comportamiento bajo carga y la alimentación
+independiente de los USB siguen pendientes de prueba. Los sensores y la
+conducción automática pertenecen a las siguientes etapas.
+
+## GUI por Wi-Fi directo
+
+El ESP32 crea la red protegida A-CAR y sirve la misma interfaz blanca en
+http://192.168.4.1/?source=esp32, sin internet. La GUI conserva las vistas
+Telemetría y PID, el diseño existente y el modo USB del sitio público.
+El navegador consulta la API de solo lectura /api/telemetry cada 200 ms.
+No existen órdenes de armado o movimiento por Wi-Fi: Xbox conserva ese
+control y su supervisión Bluetooth/UART.
+
+El STM32 envía instantáneas de cuatro ruedas por UART2 a cinco conjuntos
+por segundo. Cada rueda lleva CRC y el ESP32 publica únicamente conjuntos
+completos con igual secuencia, tiempo y estado. Se incluyen cuentas, A/B,
+errores del encoder, velocidades, conversión, signo, salida, referencias
+y ganancias. La GUI calcula vueltas, porcentaje y error contra referencia.
+El estado del mando, permiso, ACK y fallos también se publica. Los sensores
+sin adquisición implementada continúan sin lectura.
+
+Las respuestas de control preceden a la telemetría. HTTP se ejecuta en una
+tarea de menor prioridad que el manejo, sin acceso al actuador. La edad de
+las lecturas comienza con la primera rueda recibida, incluyendo el tiempo
+de ensamblado. Consultar HTTP o repetir una muestra no renueva su frescura;
+la GUI borra datos con más de un segundo o al perder el enlace.
+
+build.ps1 genera una contraseña aleatoria en NetworkCredentials.h, archivo
+local excluido de Git. No cambiarla ni publicarla durante la compilación.
+NetworkCredentials.example.h muestra el formato. La GUI incrustada se
+actualiza con tools/embed_telemetry_gui.py desde telemetry_hub/public;
+GuiAssets.h y gui_assets.json conservan una copia reproducible sin internet.
+
+La conexión Wi-Fi sustituye el canal USB de datos. Retirar un USB que
+actualmente alimente una placa requiere que esa placa reciba alimentación
+de la PCB. La coexistencia Wi-Fi/Xbox y la operación sin USB se deben
+verificar físicamente antes de declararlas probadas.

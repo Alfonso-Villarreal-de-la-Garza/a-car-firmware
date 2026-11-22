@@ -1,0 +1,27 @@
+{
+  "index.html": {
+    "sha256": "5dcca824f3cfb481166c6df1a95df7505162ad07955e8472cd21ea9a70dbb8aa",
+    "bytes": 15826,
+    "gzip_bytes": 4051
+  },
+  "app.js": {
+    "sha256": "64ffe8b868b32cc77005419e0d65177d7ceb5b7ba9158d6753fb435bb80d9014",
+    "bytes": 12967,
+    "gzip_bytes": 4104
+  },
+  "telemetry.js": {
+    "sha256": "78fac088bf0448077901e95e15eb237070afa85807810db16bcc0c8e79b17b42",
+    "bytes": 6162,
+    "gzip_bytes": 1888
+  },
+  "pid.js": {
+    "sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "bytes": 15155,
+    "gzip_bytes": 4747
+  },
+  "wireless.js": {
+    "sha256": "35fd48fc98afcb1e01112f0bacaa80ae3ddb17ae4b104a3e92073ec70b785ffd",
+    "bytes": 5708,
+    "gzip_bytes": 1988
+  }
+}

@@ -4,6 +4,8 @@
 #include <AcManualProtocol.h>
 #include "ManualDriveLogic.h"
 #include "BtLinkGuard.h"
+#include "TelemetrySnapshot.h"
+#include "WifiTelemetry.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -36,7 +38,10 @@ AcManualStatus stmStatus = {};
 char lastOperation = '-';
 uint32_t rxBadFrames = 0;
 uint32_t txFailedFrames = 0;
-char rxLine[AC_MANUAL_FRAME_BYTES];
+TelemetrySnapshotAssembler telemetry;
+uint32_t telemetryBadFrames = 0;
+uint32_t telemetrySnapshots = 0;
+char rxLine[AC_TELEMETRY_FRAME_BYTES];
 size_t rxUsed = 0;
 bool rxOverflow = false;
 uint32_t rxLastByteMs = 0;
@@ -96,6 +101,8 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
     haveHandshake = false;
     haveAck = false;
     haveStatusUptime = false;
+    telemetry.Reset();
+    WifiTelemetry::Invalidate();
     stmStatus = status;
     return;
   }
@@ -103,6 +110,8 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
     intent.Cancel();
     haveHandshake = false;
     haveAck = false;
+    telemetry.Reset();
+    WifiTelemetry::Invalidate();
   }
   lastStatusUptime = status.uptime;
   haveStatusUptime = true;
@@ -139,13 +148,22 @@ void ReceiveStatus(uint32_t now) {
     rxOverflow = false;
     ++rxBadFrames;
   }
-  unsigned budget = 256;
+  unsigned budget = 1024;
   while (budget-- != 0 && Serial2.available()) {
     int value = Serial2.read();
     if (value < 0) { break; }
     rxLastByteMs = now;
     if (value == '\n') {
-      if (!rxOverflow && rxUsed != 0) { OnStatus(rxLine, rxUsed, now); }
+      if (!rxOverflow && rxUsed != 0) {
+        if (rxUsed >= 4 && memcmp(rxLine, "@T1,", 4) == 0) {
+          AcTelemetryWheel wheel;
+          if (!AcTelemetry_ParseWheel(rxLine, rxUsed, &wheel)) { ++telemetryBadFrames; }
+          else if (telemetry.Accept(wheel, now)) {
+            WifiTelemetry::Publish(telemetry.Wheels(), telemetry.StartedMs());
+            ++telemetrySnapshots;
+          }
+        } else { OnStatus(rxLine, rxUsed, now); }
+      }
       else if (rxOverflow) { ++rxBadFrames; }
       rxUsed = 0;
       rxOverflow = false;
@@ -187,13 +205,14 @@ void setup() {
   pinMode(led2Pin, OUTPUT);
   digitalWrite(led2Pin, LOW);
   Serial.begin(115200);
-  Serial2.setRxBufferSize(512);
+  Serial2.setRxBufferSize(4096);
   Serial2.begin(115200, SERIAL_8N1, 16, 17);
   session = esp_random();
   if (session == 0) { session = 1; }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=1 session=%lu max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+  if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
+  Serial.printf("identity profile=xbox-manual version=2 session=%lu max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
                 (unsigned long)session, (unsigned)AC_MANUAL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
 }
@@ -259,6 +278,11 @@ void loop() {
   static uint32_t lastReportMs;
   if (now - lastReportMs >= 100) {
     lastReportMs = now;
+    WifiTelemetry::ManualState wirelessState = {
+        IsConnected(), guard.safe, (uint8_t)intent.State(), stmStatus.state,
+        stmStatus.faults, stmStatus.valid, stmStatus.reason,
+        haveAck ? now - lastAckMs : UINT32_C(1000000)};
+    WifiTelemetry::UpdateManual(wirelessState, now);
     ManualDriveTargets targets = intent.Targets();
     const ManualDriveInput &input = intent.Input();
     Serial.printf("manual t=%lu connected=%u ble_guard=%u bt_loop_age=%lu input=%lu input_age=%lu permission=%u x=%d y=%d a=%u b=%u rb=%u left=%d right=%d txseq=%lu ackseq=%lu ack_age=%lu stm_state=%lu faults=%lu valid=%lu reason=%lu op=%c rx_bad=%lu tx_failed=%lu\n",
@@ -272,6 +296,12 @@ void loop() {
                   (unsigned long)stmStatus.state, (unsigned long)stmStatus.faults,
                   (unsigned long)stmStatus.valid, (unsigned long)stmStatus.reason,
                   lastOperation, (unsigned long)rxBadFrames, (unsigned long)txFailedFrames);
+  }
+  static uint32_t lastTelemetryReportMs;
+  if (now - lastTelemetryReportMs >= 2000) {
+    lastTelemetryReportMs = now;
+    Serial.printf("telemetry snapshots=%lu bad=%lu\n", (unsigned long)telemetrySnapshots,
+                  (unsigned long)telemetryBadFrames);
   }
   delay(1);
 }

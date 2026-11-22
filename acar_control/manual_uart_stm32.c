@@ -11,7 +11,8 @@ static bool overflow;
 static volatile char queue[MANUAL_RX_QUEUE_SIZE][AC_MANUAL_FRAME_BYTES];
 static volatile unsigned head, tail;
 static volatile bool fault, restart;
-static char transmitting[AC_MANUAL_FRAME_BYTES];
+static char transmitting[AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES];
+static uint32_t last_report;
 
 bool ManualUart_Init(void)
 {
@@ -123,14 +124,29 @@ void ManualUart_Recover(void)
   }
 }
 
-void ManualUart_Report(const AcManualStatus *status, uint32_t now)
+bool ManualUart_ReportReady(uint32_t now)
 {
-  static uint32_t last_report;
-  if (link.gState != HAL_UART_STATE_READY || now - last_report < 50U) { return; }
+  return link.gState == HAL_UART_STATE_READY && now - last_report >= 50U;
+}
+
+bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
+                         uint32_t now)
+{
+  if (!ManualUart_ReportReady(now)) { return false; }
   size_t length = AcManual_FormatStatus(transmitting, sizeof(transmitting), status);
+  /* Status/ACK always precedes telemetry. The shared transfer is bounded to
+   * less than 42 ms at 115200 baud, leaving room before the next 50 ms slot.
+   * Formatting and HAL transmit startup run outside the control IRQ lock. */
+  if (length != 0U && telemetry != NULL) {
+    size_t extra = AcTelemetry_FormatWheel(transmitting + length,
+                                             sizeof(transmitting) - length, telemetry);
+    if (extra != 0U && length + extra <= 480U) { length += extra; }
+  }
   if (length != 0U &&
       HAL_UART_Transmit_IT(&link, (uint8_t *)transmitting, (uint16_t)length) == HAL_OK) {
     last_report = now;
+    return true;
   }
+  return false;
 }
 #endif

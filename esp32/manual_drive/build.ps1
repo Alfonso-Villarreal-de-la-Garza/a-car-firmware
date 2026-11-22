@@ -9,14 +9,24 @@ $root = Split-Path (Split-Path $PSScriptRoot)
 $output = Join-Path $root 'build\esp32-manual-drive'
 $sharedLibraries = Join-Path $root 'shared'
 $protocol = Join-Path $sharedLibraries 'AcManualProtocol\src\AcManualProtocol.h'
+$telemetryProtocol = Join-Path $sharedLibraries 'AcTelemetryProtocol\src\AcTelemetryProtocol.h'
+$credentials = Join-Path $PSScriptRoot 'NetworkCredentials.h'
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
 $platform = Join-Path $ArduinoData "packages\esp32-bluepad32\hardware\esp32\$coreVersion\platform.txt"
 if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform) -or
-    !(Test-Path -LiteralPath $protocol)) {
+    !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol)) {
     throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual protocol are required.'
 }
 $null = New-Item -ItemType Directory -Path $output -Force
+if (!(Test-Path -LiteralPath $credentials)) {
+    $randomBytes = [byte[]]::new(12)
+    [Security.Cryptography.RandomNumberGenerator]::Fill($randomBytes)
+    $password = [Convert]::ToHexString($randomBytes).ToLowerInvariant()
+    $credentialText = "#ifndef ACAR_NETWORK_CREDENTIALS_H`n#define ACAR_NETWORK_CREDENTIALS_H`n#define ACAR_WIFI_SSID `"A-CAR`"`n#define ACAR_WIFI_PASSWORD `"$password`"`n#endif`n"
+    [IO.File]::WriteAllText($credentials, $credentialText, [Text.UTF8Encoding]::new($false))
+    Write-Host 'Generated local Wi-Fi credentials in ignored NetworkCredentials.h; do not commit that file.'
+}
 $config = Join-Path $output 'arduino-cli.yaml'
 $dataPath = $ArduinoData.Replace('\', '/')
 $outputPath = $output.Replace('\', '/')
@@ -35,6 +45,8 @@ function Get-SourceSnapshot {
         Where-Object { $_.Extension -in @('.ino', '.h', '.cpp', '.ps1') } | Sort-Object Name)
     $sourceFiles += Get-Item -LiteralPath $protocol
     $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcManualProtocol\library.properties')
+    $sourceFiles += Get-Item -LiteralPath $telemetryProtocol
+    $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcTelemetryProtocol\library.properties')
     foreach ($sourceFile in $sourceFiles) {
         $relativePath = $sourceFile.FullName.Substring($root.Length + 1).Replace('\', '/')
         $contents = [IO.File]::ReadAllBytes($sourceFile.FullName)

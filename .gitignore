@@ -21,6 +21,7 @@ SWV_export/
 *.su
 *.cyclo
 __pycache__/
+esp32/manual_drive/NetworkCredentials.h
 .env
 .env.*
 

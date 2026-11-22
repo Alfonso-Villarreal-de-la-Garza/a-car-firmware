@@ -38,6 +38,10 @@ jobs:
           ./build/manual-drive-test
           g++ -std=c++11 -Wall -Wextra -Werror -Ishared/AcManualProtocol/src esp32/manual_drive/tests/manual_drive_logic_test.cpp -o build/manual-intent-test
           ./build/manual-intent-test
+          gcc -std=c11 -Wall -Wextra -Werror acar_control/tests/telemetry_protocol_test.c -o build/telemetry-protocol-test
+          ./build/telemetry-protocol-test
+          g++ -std=c++11 -Wall -Wextra -Werror -Ishared/AcTelemetryProtocol/src esp32/manual_drive/tests/telemetry_snapshot_test.cpp -o build/telemetry-snapshot-test
+          ./build/telemetry-snapshot-test
       - name: Install GNU Arm toolchain
         run: |
           sudo apt-get update -qq
