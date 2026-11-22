@@ -1,0 +1,60 @@
+{
+  "date_local": "2026-11-21",
+  "scope": "Wi-Fi telemetry integration; read-only acquisition, no motor actuation during this stage.",
+  "validation_complete": false,
+  "stm32_esp32_link": {
+    "corrected_telemetry_rate_hz": 5,
+    "valid_coherent_snapshots_observed": true,
+    "initial_format_issue": "The first STM32 build used unsupported 64-bit integer formatting in the nano C library. The corrected build serializes counts without that formatter.",
+    "initial_esp_bad_counter_frozen_after_fix": 3150,
+    "after_esp_reset_telemetry_bad": 0,
+    "after_esp_reset_manual_rx_bad": 0,
+    "after_esp_reset_manual_tx_failed": 0,
+    "commands_sent_during_captures": [],
+    "manual_actuation_performed": false
+  },
+  "xbox_idle": {
+    "connected_observed": true,
+    "ble_guard_observed": true,
+    "permission_observed": 0,
+    "stm_state_observed": 0,
+    "motors_stopped": true
+  },
+  "wifi_ap": {
+    "ready_event_observed": true,
+    "ssid": "A-CAR",
+    "ip": "192.168.4.1",
+    "visible_on_phone_or_pc": false,
+    "end_to_end_gui_verified": false,
+    "current_blocker": "The ESP32 reported AP initialization, but the phone and PC could not yet see the SSID.",
+    "rf_fix_version": 3,
+    "rf_fix_status_at_recording": "Compiled and committed as 81e8dff; programming attempts received no serial data, so candidate is not yet flashed or verified."
+  },
+  "gui": {
+    "tests_passed": 12,
+    "syntax_checks_passed": true,
+    "public_hub_url": "https://hub.kimi3d.com",
+    "deployed_version_prefix": "17fda",
+    "source_commit": "407ced2ecd6b271871436cf0f97016fa750f3ca8",
+    "direct_ap_requires_internet": false,
+    "motion_commands_available_from_gui": false
+  },
+  "firmware_ci": {
+    "source_commit": "81e8dff99a9706c911eb710bed36e5db66ee98ed",
+    "run_id": 44985819738,
+    "url": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware/actions/runs/44985819738",
+    "conclusion": "success",
+    "earlier_commit_prefix": "10c598",
+    "earlier_failure": "Nano C library 64-bit formatting problem; corrected in the succeeding build."
+  },
+  "archive": {
+    "includes_only_text_and_json": true,
+    "binary_captures_included": false,
+    "credentials_or_wifi_profile_xml_included": false,
+    "raw_originals_retained": true,
+    "line_endings_normalized_to_lf": true,
+    "trailing_horizontal_whitespace_removed": true,
+    "incomplete_final_line_preserved": true,
+    "copied_file_count": 15
+  }
+}

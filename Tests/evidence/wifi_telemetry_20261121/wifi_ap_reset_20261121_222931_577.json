@@ -1,0 +1,55 @@
+{
+  "started_utc": "2026-11-22T04:29:31.5801475Z",
+  "ended_utc": "2026-11-22T04:30:40.8489256Z",
+  "seconds": 69.1806888,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 274014,
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\manual_drive_20261121\\wifi_ap_reset_20261121_222931_577_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=207762 profile=4DRV8874_MANUAL target=manual-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=10c598c7e4f876d1b1378283dfc141dc2ede1891 git_dirty=1 source_sha256=eaa65d9f2d936485a06db2166b1452c96deaddd3f3e612bd9d5f12e0fb7f64c5"
+      ],
+      "manual_tail": [
+        "manual t=207166 session=1180909913 ackseq=146 state=0 faults=0 valid=15 reason=1 calibrated=1",
+        "manual t=207368 session=1180909913 ackseq=147 state=0 faults=0 valid=15 reason=1 calibrated=1",
+        "manual t=207572 session=1180909913 ackseq=148 state=0 faults=0 valid=15 reason=1 calibrated=1",
+        "manual t=207774 session=1180909913 ackseq=149 state=0 faults=0 valid=15 reason=1 calibrated=1"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM9",
+      "baud": 115200,
+      "bytes": 152097,
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\manual_drive_20261121\\wifi_ap_reset_20261121_222931_577_esp.log",
+      "events": [
+        "event=ready manual=disarmed",
+        "bt_guard t=674 safe=0 ble=0 verified=0 handle=65535 interval_units=0 latency=0 timeout_ms=0 attempts=0 request_result=0 update_status=255 invalidations=0",
+        "event=wifi_ap_ready ssid=A-CAR ip=192.168.4.1 telemetry=read_only"
+      ],
+      "identity_last": [
+        "identity profile=xbox-manual version=2 session=1180909913 max_rpm=80 uart2_rx=16 uart2_tx=17 led2_gpio=27"
+      ],
+      "manual_tail": [
+        "manual t=30083 connected=0 ble_guard=0 bt_loop_age=32 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 left=0 right=0 txseq=148 ackseq=147 ack_age=156 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=30183 connected=0 ble_guard=0 bt_loop_age=30 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 left=0 right=0 txseq=148 ackseq=148 ack_age=57 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=30283 connected=0 ble_guard=0 bt_loop_age=28 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 left=0 right=0 txseq=149 ackseq=148 ack_age=157 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=30383 connected=0 ble_guard=0 bt_loop_age=26 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 left=0 right=0 txseq=149 ackseq=149 ack_age=58 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0"
+      ],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

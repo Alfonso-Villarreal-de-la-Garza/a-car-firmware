@@ -1,0 +1,36 @@
+{
+  "profile": "xbox-manual",
+  "fqbn": "esp32-bluepad32:esp32:esp32:FlashSize=8M,PartitionScheme=huge_app",
+  "core_version": "4.1.0",
+  "flash_size": "8MB",
+  "build_partitions": "huge_app",
+  "uart2_baud": 115200,
+  "uart2_rx_gpio": 16,
+  "uart2_tx_gpio": 17,
+  "maximum_reference_rpm": 80,
+  "source_sha256": "97385108a1a346295f738e061fe768251a67bccc0cea80fe6d2f7c72b01acb16",
+  "source_bundle_sha256": "8ed83a57b789641807a8850e3cf22732e3f47efeaf285d4b752ef62fcb65eb03",
+  "source_files_sha256": {
+    "esp32/manual_drive/BtLinkGuard.cpp": "9bac17b24b2058c3f308568b9516510f27bee8d672e9a36da2edf08083ba3edc",
+    "esp32/manual_drive/BtLinkGuard.h": "5fc96d47d7e994beb5eeb4bdbf8a14336c0e3d79889cf72e1c1d5069732f0d25",
+    "esp32/manual_drive/build.ps1": "f8760267f0841b27c5c564214f9712025e71618135e39215c40109321aa34147",
+    "esp32/manual_drive/GuiAssets.h": "5e4f77d328bc6e18826f3fe121aff1ce961fff17d5e5c0447fc4841d9d41232c",
+    "esp32/manual_drive/manual_drive.ino": "97385108a1a346295f738e061fe768251a67bccc0cea80fe6d2f7c72b01acb16",
+    "esp32/manual_drive/ManualDriveLogic.h": "eaaa5bc1098f5b62428e26a5c29d28594454b07048f7a947944d2f84650273dd",
+    "esp32/manual_drive/NetworkCredentials.example.h": "dac274b209dd0c6624eeda853263b1b0acace0ac625e41b23c8d4763b130a6a0",
+    "esp32/manual_drive/NetworkCredentials.h": "3ac65fd071d17f443ca2abeea0d8fdcf5bc1d7c71a8a6b61151cdf3c200fa5a1",
+    "esp32/manual_drive/TelemetrySnapshot.h": "705e84164da4ba0b48721fc10655b620eeb9ae5ab07d6791f57dd76ff1187359",
+    "esp32/manual_drive/WifiTelemetry.cpp": "90c63bf5610430b00c0506daf48612523bbd05e124afd0c277475add582107d3",
+    "esp32/manual_drive/WifiTelemetry.h": "6e9ca2f7ccbcaca8a61ad33133f5cd0cbff41beffc54237d61c5db9350b79625",
+    "shared/AcManualProtocol/src/AcManualProtocol.h": "6a40757aca17bed61152ead661b5fbb9f13364572181e28ecc1b90b10bd0410d",
+    "shared/AcManualProtocol/library.properties": "1eb089ba71afd115d005b7f2254a3f28fe6bcc66ff82e5c2c66ac3979541abc1",
+    "shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h": "d8f46a9bc9c4df76b5abca90deb2b422bdd03d3444d8f75ca2dbf8a1c484d4eb",
+    "shared/AcTelemetryProtocol/library.properties": "2e9ea60a4f3dec6968c8e0db178430336c02cc9d332adf0b693ddb9513a7207f"
+  },
+  "source_pre_post_verified": true,
+  "binaries_sha256": {
+    "manual_drive.ino.bin": "9e8ad947f0e40dba68c0547c7a2d30588ddb75dcb3209fea9b6d1de9f4e0f09f",
+    "manual_drive.ino.bootloader.bin": "b61058ae1ecd791a372322a941baaa4e1f2f78c81dab71cd0f24cefb04ed45e6",
+    "manual_drive.ino.partitions.bin": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd"
+  }
+}

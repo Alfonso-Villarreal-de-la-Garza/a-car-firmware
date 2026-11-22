@@ -1,0 +1,107 @@
+[
+  {
+    "raw_source": "captures/wifi_telemetry_20261121/esp32_flash_wifi.log",
+    "raw_sha256": "aeeba28828faa1c97eaccff69159627dd9d5596b7f6ef2033756626ddffb370a",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/esp32_flash_wifi.log",
+    "repository_sha256_lf": "c4430a084dde7aa2f28f48dfe384aa335d98898220bb791aa6f36bac885e97f4",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/wifi_telemetry_20261121/stm32_flash_wifi.log",
+    "raw_sha256": "53468101376959ab949a6eae46e13a5d19cfcb9adff48a1a65ef93219ff6fb78",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/stm32_flash_wifi.log",
+    "repository_sha256_lf": "51cf669db979d5c27eb556c6f3d7c0227e812bbfcb2ca4c80e17cc88067973c7",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/wifi_telemetry_20261121/stm32_flash_wifi_corrected.log",
+    "raw_sha256": "b0fef8720126c889dfc68a23ba2cec02e555c04bc78b3f4f93bb5167f21c46f4",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/stm32_flash_wifi_corrected.log",
+    "repository_sha256_lf": "84efea2115fa133d8acf6525d7e7828e2ce7a34490937badba8a9e4f6ab9cd51",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_ap_reset_20261121_222931_577.json",
+    "raw_sha256": "63b76a57ac0fd71e5f7d71de4cca01173dafc4b71533dbdf970e0530d81c6147",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_ap_reset_20261121_222931_577.json",
+    "repository_sha256_lf": "405f259fc5babd0a856ae08219d9c96bae7e26063d4485c21792103f24a2c013",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_ap_reset_20261121_222931_577_esp.log",
+    "raw_sha256": "e10ac6dc1f95a822f3749adf5153ea73c8d8965ccd1c76063b36dbb505f1d56f",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_ap_reset_20261121_222931_577_esp.log",
+    "repository_sha256_lf": "f41795a803f0c589f7d90357654b0f668ffea2d53ac43a0d10081baee6d3dddd",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_ap_reset_20261121_222931_577_stm.log",
+    "raw_sha256": "17c06c7952d0683b47bccad398508e1f6afce09954b391a659901b89bc096396",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_ap_reset_20261121_222931_577_stm.log",
+    "repository_sha256_lf": "7962bf2e379e4db744defe45d22c931fef99047ea06b6b3ccf060ee31d473072",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_boot_20261121_222450_779.json",
+    "raw_sha256": "378f962ee06c2c946fe73c8c1ddfee6aa33c9e29ddfa1c80f189b070fb83fd22",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_boot_20261121_222450_779.json",
+    "repository_sha256_lf": "ddbdda1dc33ab4c7aa3d56c1e8f271842a10a67f29da39d1141704ecab08ca77",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_boot_20261121_222450_779_esp.log",
+    "raw_sha256": "e865b46b90edb8339a0ed7c034ab5203b8f99732414cab64948214da79d13d95",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_boot_20261121_222450_779_esp.log",
+    "repository_sha256_lf": "e865b46b90edb8339a0ed7c034ab5203b8f99732414cab64948214da79d13d95",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_boot_20261121_222450_779_stm.log",
+    "raw_sha256": "23e7a30693ab5d5ae18edb424401a0292852caffaf2266a0ecf2a098b768ee02",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_boot_20261121_222450_779_stm.log",
+    "repository_sha256_lf": "947bb9ba606c4512ca221d521ddc534189fa7a473834d90bd107da8c697ac333",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_corrected_20261121_222717_265.json",
+    "raw_sha256": "7b026f540fdba5b4eee7b195a76a937f43f57d2d323c1c3eca64bd4460b987af",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_corrected_20261121_222717_265.json",
+    "repository_sha256_lf": "e98427f723a43036c096321a8e6be85b450a5220640dba991a193a62c5f59995",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_corrected_20261121_222717_265_esp.log",
+    "raw_sha256": "40056243d6773e2e8b18140e70469867e231ff2d355a58c9d1464d5cf2419917",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_corrected_20261121_222717_265_esp.log",
+    "repository_sha256_lf": "40056243d6773e2e8b18140e70469867e231ff2d355a58c9d1464d5cf2419917",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_corrected_20261121_222717_265_stm.log",
+    "raw_sha256": "8a20c569dd21da18acce30eced4fa4ee32524d7a0e837f0baa68ab43de00c661",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_corrected_20261121_222717_265_stm.log",
+    "repository_sha256_lf": "6735bc474bebd2da30de62b232f17a54db47e6f120fcc7aa835c6377ece7b9ce",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_xbox_idle_20261121_223313_045.json",
+    "raw_sha256": "431d5d5f7af7976d626fa7745d22de7169097bea5c8297853d1eafc83b4a6a24",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_xbox_idle_20261121_223313_045.json",
+    "repository_sha256_lf": "cbdfe5e6dd8190d4669bf6813b761ca3659fb408c24a23690f16eb8f58d0a776",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_xbox_idle_20261121_223313_045_esp.log",
+    "raw_sha256": "ba8441ee404d30c27b2c64ac691014c565610fd15fd134275e08cdb3ee3acd53",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_xbox_idle_20261121_223313_045_esp.log",
+    "repository_sha256_lf": "ba8441ee404d30c27b2c64ac691014c565610fd15fd134275e08cdb3ee3acd53",
+    "original_final_newline_preserved": true
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/wifi_xbox_idle_20261121_223313_045_stm.log",
+    "raw_sha256": "de30937bd06c55c38903edc70b4590ed6884be7967b7c60429c9c9aaa8da6d10",
+    "repository_copy": "Tests/evidence/wifi_telemetry_20261121/wifi_xbox_idle_20261121_223313_045_stm.log",
+    "repository_sha256_lf": "79466917069196e5361a7b87ab1c68fa6ea532606f84372b75f247b68ded3979",
+    "original_final_newline_preserved": true
+  }
+]
