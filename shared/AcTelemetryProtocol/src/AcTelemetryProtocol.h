@@ -82,15 +82,35 @@ static inline bool AcTelemetry_Valid(const AcTelemetryWheel *value)
          value->drivers <= 15U && value->valid <= 15U && value->enabled <= 1U;
 }
 
+/* newlib-nano may omit both PRId64 and long-long printf conversion support.
+ * Encode the complete signed 64-bit domain without relying on either. */
+static inline void AcTelemetry_FormatCounts(char destination[21], int64_t counts)
+{
+  bool negative = counts < 0;
+  uint64_t magnitude = negative ? (uint64_t)(-(counts + 1)) + 1U : (uint64_t)counts;
+  char reverse[20];
+  unsigned digits = 0;
+  do {
+    reverse[digits++] = (char)('0' + magnitude % 10U);
+    magnitude /= 10U;
+  } while (magnitude != 0U);
+  unsigned used = 0;
+  if (negative) { destination[used++] = '-'; }
+  while (digits != 0U) { destination[used++] = reverse[--digits]; }
+  destination[used] = '\0';
+}
+
 static inline size_t AcTelemetry_FormatWheel(char *destination, size_t capacity,
                                                const AcTelemetryWheel *value)
 {
   if (destination == NULL || value == NULL || !AcTelemetry_Valid(value)) { return 0; }
+  char counts[21];
+  AcTelemetry_FormatCounts(counts, value->counts);
   int length = snprintf(destination, capacity,
-      "@T1,%" PRIu32 ",%" PRIu32 ",%u,%" PRId64 ",%u,%" PRIu32
+      "@T1,%" PRIu32 ",%" PRIu32 ",%u,%s,%u,%" PRIu32
       ",%" PRId32 ",%u,%" PRIu32 ",%d,%" PRId32 ",%" PRId32
       ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%u,%" PRIu32 ",%u,%u,%u",
-      value->seq, value->time, (unsigned)value->wheel, value->counts,
+      value->seq, value->time, (unsigned)value->wheel, counts,
       (unsigned)value->ab, value->errors, value->rpm_milli,
       (unsigned)value->duty_milli, value->cpr_milli, value->sign,
       value->ref_milli, value->ramp_milli, value->kp_bits, value->ki_bits,

@@ -1,3 +1,6 @@
+/* Compile with the same missing 64-bit printf macro as newlib-nano. */
+#include <inttypes.h>
+#undef PRId64
 #include "../../shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h"
 #include "../../shared/AcManualProtocol/src/AcManualProtocol.h"
 
@@ -15,6 +18,17 @@ static size_t Frame(char *out, const char *body)
 int main(void)
 {
   assert(AcTelemetry_Crc16("123456789", 9) == 0x29b1U);
+  char decimal[21];
+  AcTelemetry_FormatCounts(decimal, INT64_MIN);
+  assert(strcmp(decimal, "-9223372036854775808") == 0);
+  AcTelemetry_FormatCounts(decimal, INT64_MAX);
+  assert(strcmp(decimal, "9223372036854775807") == 0);
+  AcTelemetry_FormatCounts(decimal, 0);
+  assert(strcmp(decimal, "0") == 0);
+  AcTelemetry_FormatCounts(decimal, -1);
+  assert(strcmp(decimal, "-1") == 0);
+  AcTelemetry_FormatCounts(decimal, INT64_C(4294967296));
+  assert(strcmp(decimal, "4294967296") == 0);
   AcTelemetryWheel value = {0};
   value.seq = UINT32_MAX;
   value.time = UINT32_MAX;
