@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-11-22T16:00:09.610079-06:00",
+  "scope": "STM32 firmware deployment and physical manual LB encoder verification. Xbox off; battery plus ST-LINK USB; user confirmed JP2EXT and physical NUCLEO reset after programmer exit.",
+  "firmware": {
+    "target": "manual-imu",
+    "git_revision": "ecc7a3bc4dd3a6d42407038d05191fa8085058a7",
+    "git_dirty": true,
+    "source_sha256": "14ccd720caed6a75a2dcee715aca5ed37b425a9d535a06f2ef780a9434d6e3dc",
+    "hex_sha256": "5cd598e8be0a71ab034a30a3f93c52b894d913f262623e6d979de095df87c9d6"
+  },
+  "flash_verified": true,
+  "physical_reset_confirmed_by_user": true,
+  "commands_sent_during_captures": [],
+  "debugger_attached_during_captures": false,
+  "motor_actuation_requested": false,
+  "all_recorded_duty_zero": true,
+  "runs": {
+    "idle": {
+      "groups": 24,
+      "first_ms": 14055,
+      "last_ms": 18745,
+      "lb": {
+        "count_min": 0,
+        "count_max": 0,
+        "net_counts": 0,
+        "absolute_sampled_travel": 0,
+        "positive_changes": 0,
+        "negative_changes": 0,
+        "ab": [
+          "1/1"
+        ],
+        "errors": [
+          0
+        ],
+        "rpm_min": 0,
+        "rpm_max": 0
+      },
+      "latest_diagnostic": {
+        "boot_id": 2459494374,
+        "reset_flags": 4587520,
+        "event_seq": 0,
+        "present": 0,
+        "event_ms": 0,
+        "source": 0,
+        "manual_reason": 0,
+        "faults": 0,
+        "drivers": 0,
+        "bad_feedback": 0,
+        "no_response": 0,
+        "ref_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "live_drivers": 0,
+        "current_valid": 15,
+        "recovery_ready": 0
+      },
+      "raw_log_sha256": "ced8a917acdc0bf174d004a15b179302912a2c4353e6e33797c359b3f0355ae4",
+      "raw_binary_sha256": "6c4c1eeda0739353cf9e1f492e233b02086d3c0c866686022790f15d05967777",
+      "excluded_prefix_bytes": 0,
+      "uart_errors": [
+        1
+      ],
+      "uart_isr_bits": [
+        2
+      ]
+    },
+    "lb_first_direction": {
+      "groups": 49,
+      "first_ms": 65215,
+      "last_ms": 75005,
+      "lb": {
+        "count_min": 0,
+        "count_max": 1857,
+        "net_counts": 1857,
+        "absolute_sampled_travel": 1857,
+        "positive_changes": 25,
+        "negative_changes": 0,
+        "ab": [
+          "1/1",
+          "0/0",
+          "0/1",
+          "1/0"
+        ],
+        "errors": [
+          0
+        ],
+        "rpm_min": 0,
+        "rpm_max": 58.297
+      },
+      "latest_diagnostic": {
+        "boot_id": 2459494374,
+        "reset_flags": 4587520,
+        "event_seq": 0,
+        "present": 0,
+        "event_ms": 0,
+        "source": 0,
+        "manual_reason": 0,
+        "faults": 0,
+        "drivers": 0,
+        "bad_feedback": 0,
+        "no_response": 0,
+        "ref_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "live_drivers": 0,
+        "current_valid": 15,
+        "recovery_ready": 0
+      },
+      "raw_log_sha256": "25b49d7b63773803df387b630b8df74e5f7b2373ea1d54f4ee84c6db2972df8f",
+      "raw_binary_sha256": "25b49d7b63773803df387b630b8df74e5f7b2373ea1d54f4ee84c6db2972df8f",
+      "excluded_prefix_bytes": 6965,
+      "uart_errors": [
+        1
+      ],
+      "uart_isr_bits": [
+        2
+      ]
+    },
+    "lb_reverse_direction": {
+      "groups": 49,
+      "first_ms": 84775,
+      "last_ms": 94565,
+      "lb": {
+        "count_min": -1325,
+        "count_max": 1879,
+        "net_counts": -3202,
+        "absolute_sampled_travel": 3214,
+        "positive_changes": 5,
+        "negative_changes": 31,
+        "ab": [
+          "1/0",
+          "0/0",
+          "1/1",
+          "0/1"
+        ],
+        "errors": [
+          0
+        ],
+        "rpm_min": -105.996,
+        "rpm_max": 0
+      },
+      "latest_diagnostic": {
+        "boot_id": 2459494374,
+        "reset_flags": 4587520,
+        "event_seq": 0,
+        "present": 0,
+        "event_ms": 0,
+        "source": 0,
+        "manual_reason": 0,
+        "faults": 0,
+        "drivers": 0,
+        "bad_feedback": 0,
+        "no_response": 0,
+        "ref_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "live_drivers": 0,
+        "current_valid": 15,
+        "recovery_ready": 0
+      },
+      "raw_log_sha256": "7f529c30dfb6347356d9f587e270e676201bbb0151e95d70dd26e04ce9aaf8fb",
+      "raw_binary_sha256": "7f529c30dfb6347356d9f587e270e676201bbb0151e95d70dd26e04ce9aaf8fb",
+      "excluded_prefix_bytes": 6438,
+      "uart_errors": [
+        1
+      ],
+      "uart_isr_bits": [
+        2
+      ]
+    }
+  },
+  "conclusion": "LB provided useful accumulated quadrature counts in both manual rotation directions, all four sampled AB states and no encoder read errors. Earlier B-high failure was not reproduced after this flash/reset.",
+  "cause_of_change": "User confirmed moving or reseating the LB connector between the previous failed test and this test. Intermittent contact is plausible, but connector handling, firmware flash and physical reset all changed; no single cause was isolated and permanent repair is not established.",
+  "user_confirmed_connector_handling": true,
+  "limits": [
+    "Only LB was rotated in these captures; other wheels remaining still does not verify their encoders.",
+    "No motor driver power command, closed-loop PID trial, high-speed validation or sustained wireless test was performed.",
+    "One USB UART framing error was already present in the idle baseline and remained constant through both motion captures; no UART rearm failure.",
+    "Stale USB prefixes retained in raw source logs but excluded from final contiguous group summaries.",
+    "Encoder peripheral validity is separate from physical signal reliability. Intermittent contact remains possible."
+  ],
+  "artifacts_sha256": {
+    "analyze_encoder_capture.mjs": "fc7251e8be33f39677142cf2d26a0e265120cb3d9672fb83d70505e4245897bb",
+    "idle.log": "88709f57612b5bd700fde75b6f19fa6b8dddd388fb582141bbed7511c78ba14e",
+    "idle_capture.json": "bc9b00298e4db88b0dd5c993ee012616b17fee5c46dda13a69f22361026b9e8a",
+    "idle_encoders.json": "ba55d4b2c8b718dbdeed25e1d78a16218c04e756c02dfbd14d38a568be987fdc",
+    "lb_first_direction.log": "cfe40fd5e7ae97475583e9cf4970de3e6d4d7122351158f771ac5b44bd8cbcd6",
+    "lb_first_direction_capture.json": "d1ec74b30b491d127c6b922baf789f1a91594771095dd858fdee905c1554c966",
+    "lb_first_direction_encoders.json": "e5538e3e60b277d4963985f3a8dec2b35f85728293f45ef033d64fd2bcbd1970",
+    "lb_reverse_direction.log": "5ba5e9d3988bd66734adb32baa43db9cc4ab0404c740fd01d71553dd11c1d606",
+    "lb_reverse_direction_capture.json": "23302d1db4ff8201557b8b018df96074c8f1913322f3cdc035d416aea74e3048",
+    "lb_reverse_direction_encoders.json": "7472cc838ee3a027272d12dd5d79764151226ef396d91f1cd665e8a892a9615f",
+    "stm32_flash.log": "47f5572c4835dffd3e7ba613e6c9d56b68d53ac95798b1674cbb03a4f527c327"
+  },
+  "archive_normalization": "Archived text uses LF; trailing horizontal whitespace removed from copied logs. Original raw binary/log captures remain under captures/. Source hashes in runs refer to original captures; artifact hashes below refer to canonical archive files."
+}

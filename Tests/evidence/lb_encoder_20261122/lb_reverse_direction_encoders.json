@@ -1,0 +1,126 @@
+{
+  "file": "captures/bringup_20261120/passive_20261122_155838_783.log",
+  "sha256": "7f529c30dfb6347356d9f587e270e676201bbb0151e95d70dd26e04ce9aaf8fb",
+  "scope": "Final contiguous group segment; incomplete groups rejected; source log preserved",
+  "prefix_lines_excluded": 45,
+  "groups": 49,
+  "first_ms": 84775,
+  "last_ms": 94565,
+  "identity": "identity t=94609 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=ecc7a3bc4dd3a6d42407038d05191fa8085058a7 git_dirty=1 source_sha256=14ccd720caed6a75a2dcee715aca5ed37b425a9d535a06f2ef780a9434d6e3dc",
+  "latest_diagnostic": {
+    "boot_id": 2459494374,
+    "reset_flags": 4587520,
+    "event_seq": 0,
+    "present": 0,
+    "event_ms": 0,
+    "source": 0,
+    "manual_reason": 0,
+    "faults": 0,
+    "drivers": 0,
+    "bad_feedback": 0,
+    "no_response": 0,
+    "ref_milli": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rpm_milli": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "duty_milli": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "live_drivers": 0,
+    "current_valid": 15,
+    "recovery_ready": 0
+  },
+  "states": [
+    0
+  ],
+  "faults": [
+    0
+  ],
+  "drivers": [
+    0
+  ],
+  "valid": [
+    15
+  ],
+  "all_duty_zero": true,
+  "wheels": {
+    "lf": {
+      "count_min": 0,
+      "count_max": 0,
+      "net_counts": 0,
+      "absolute_sampled_travel": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "ab": [
+        "1/1"
+      ],
+      "errors": [
+        0
+      ],
+      "rpm_min": 0,
+      "rpm_max": 0
+    },
+    "rf": {
+      "count_min": 0,
+      "count_max": 0,
+      "net_counts": 0,
+      "absolute_sampled_travel": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "ab": [
+        "1/1"
+      ],
+      "errors": [
+        0
+      ],
+      "rpm_min": 0,
+      "rpm_max": 0
+    },
+    "lb": {
+      "count_min": -1325,
+      "count_max": 1879,
+      "net_counts": -3202,
+      "absolute_sampled_travel": 3214,
+      "positive_changes": 5,
+      "negative_changes": 31,
+      "ab": [
+        "1/0",
+        "0/0",
+        "1/1",
+        "0/1"
+      ],
+      "errors": [
+        0
+      ],
+      "rpm_min": -105.996,
+      "rpm_max": 0
+    },
+    "rb": {
+      "count_min": 0,
+      "count_max": 0,
+      "net_counts": 0,
+      "absolute_sampled_travel": 0,
+      "positive_changes": 0,
+      "negative_changes": 0,
+      "ab": [
+        "1/0"
+      ],
+      "errors": [
+        0
+      ],
+      "rpm_min": 0,
+      "rpm_max": 0
+    }
+  }
+}

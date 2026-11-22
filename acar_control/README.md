@@ -32,11 +32,19 @@ canal físico atascado.
 En la revisión del 22 de noviembre de 2026, RB recuperó el conteo tras
 reiniciar manualmente la NUCLEO y leer solo por USB. El acceso con
 CubeProgrammer parece interferir con su reloj, aunque no se confirmó
-en qué fase. LB sigue sin señal útil en B incluso después de reinsertar
-el conector; queda pendiente una prueba cruzada temporal LF/LB con todo
-apagado. La protección nueva está compilada y probada, todavía sin cargar.
-La evidencia y los límites del diagnóstico están en
+en qué fase. En esas capturas LB no tenía señal útil en B, incluso después
+de reinsertar el conector. La evidencia y los límites de ese diagnóstico están en
 [summary.json](../Tests/evidence/encoder_feedback_20261122/summary.json).
+
+Posteriormente se cargó y verificó `manual-imu` de `ecc7a3b`, seguido de
+RESET físico y captura únicamente por serie, con el mando apagado. LB
+acumuló 1857 cuentas en un sentido y un cambio neto de −3202 al invertirlo;
+se observaron los cuatro estados A/B y cero errores de lectura de encoder.
+Las salidas siguieron en cero. El usuario también había movido o reinsertado
+el conector: el fallo no se reprodujo y no se aisló cuál cambio lo eliminó.
+La prueba cruzada LF/LB queda como diagnóstico si reaparece. No se verificó
+todavía el PID con potencia ni se cargó la corrección del ESP32 en esta sesión.
+[Evidencia de la nueva prueba](../Tests/evidence/lb_encoder_20261122/summary.json).
 
 ## Compilar
 

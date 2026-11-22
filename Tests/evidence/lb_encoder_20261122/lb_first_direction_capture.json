@@ -1,0 +1,51 @@
+{
+  "started_utc": "2026-11-22T21:58:19.3888712Z",
+  "ended_utc": "2026-11-22T21:58:29.4767434Z",
+  "port": "COM8",
+  "baud_rate": 230400,
+  "framing": "8N1",
+  "handshake": "None",
+  "commands_sent": [],
+  "debugger_used": false,
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "seconds": 10.0086472,
+  "bytes_received": 66235,
+  "control_frames": 49,
+  "analysis_scope": "Final contiguous report-time segment; full raw capture is preserved.",
+  "prefix_bytes_excluded_from_summary": 6965,
+  "total_report_headers": 55,
+  "identity_lines": [
+    "identity t=75052 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=ecc7a3bc4dd3a6d42407038d05191fa8085058a7 git_dirty=1 source_sha256=14ccd720caed6a75a2dcee715aca5ed37b425a9d535a06f2ef780a9434d6e3dc"
+  ],
+  "state_values": [
+    0
+  ],
+  "faults_values": [
+    0
+  ],
+  "driver_fault_mask_values": [
+    0
+  ],
+  "valid_mask_values": [
+    15
+  ],
+  "duty_milli_values": [
+    "0,0,0,0"
+  ],
+  "uart_error_values": [
+    1
+  ],
+  "uart_isr_bits_values": [
+    2
+  ],
+  "rearm_failure_values": [
+    0
+  ],
+  "first_report_ms": 65215,
+  "last_report_ms": 75005,
+  "raw_binary": "D:\\Documents\\DC_Motor_Encoder\\captures\\bringup_20261120\\passive_20261122_155819_381.bin",
+  "decoded_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\bringup_20261120\\passive_20261122_155819_381.log",
+  "first_bytes_hex": "743D3138393535204C463D3020412F423D312F31206572723D30207C2052463D"
+}

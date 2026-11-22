@@ -69,9 +69,11 @@ La prueba con potencia depende de validar el consumo conjunto y la alimentación
 
 ## Diagnóstico y próxima prueba — 22 de noviembre de 2026
 
-Esta revisión se hizo sin conectar placas, abrir puertos ni accionar motores.
-**El código nuevo todavía no está cargado en el carrito.** Los siguientes
-resultados proceden de capturas anteriores:
+La investigación inicial se hizo sin conectar placas, abrir puertos ni accionar motores.
+El STM32 quedó cargado y verificado el 22 de noviembre con el perfil
+`manual-imu` de la revisión `ecc7a3b`. El ESP32 conserva su versión anterior;
+la corrección inalámbrica todavía requiere cargar ese procesador. Los
+resultados de esta tabla proceden de capturas anteriores:
 
 | Evidencia | Conclusión y límite |
 |---|---|
@@ -84,6 +86,16 @@ Fuentes: [captura de encoders y potencia](Tests/evidence/encoder_feedback_202611
 y [validación Wi-Fi anterior](Tests/evidence/wifi_telemetry_20261122/wifi_api_validation.json).
 El primer paro no quedó capturado antes de reiniciar el ESP32; no se midió
 corriente y su causa permanece sin confirmar.
+
+En la comprobación posterior a la carga y al RESET físico, LB acumuló 1857
+cuentas en un sentido y tuvo un cambio neto de −3202 en el contrario.
+Aparecieron los cuatro estados A/B, sin errores de lectura de encoder;
+las salidas permanecieron en cero y no hubo señales de fallo de driver.
+El usuario confirmó que había movido o reinsertado el conector. El fallo
+B-alto anterior no se reprodujo: un contacto intermitente es posible, pero
+conector, reinicio y firmware cambiaron entre ensayos, por lo que no se
+atribuye la recuperación a una sola causa. No fue una prueba PID con potencia.
+[Capturas y verificación de LB](Tests/evidence/lb_encoder_20261122/summary.json).
 
 **Recuperación.** Reiniciar el ESP32 no elimina un fallo enclavado en el
 STM32. La versión nueva permite solicitar recuperación manteniendo B un
@@ -117,15 +129,16 @@ STA, añadir `ACAR_WIFI_STA_SSID`, `ACAR_WIFI_STA_PASSWORD` y
 AP. No publicar contraseñas. El perfil se fija al arrancar y no cambia
 mientras se conduce. Detalles: [README del ESP32](esp32/manual_drive/README.md).
 
-Orden de prueba para mañana:
+Pendientes después de cargar el STM32 y comprobar LB a mano:
 
-1. Con batería y USB desconectados, intercambiar temporalmente LF y LB
-   completos para distinguir encoder/cable de PCB; registrar y restaurar
-   conexiones, siempre sin alimentación al cambiarlas.
-2. Cargar la revisión, cerrar el programador y reiniciar la NUCLEO. Con
-   Xbox apagado, verificar por serie cuentas y signo de cada rueda a mano.
-3. Con ruedas levantadas, comprobar diagnóstico, recuperación por B y que
-   recuperar, reconectar o reiniciar nunca arme motores.
+1. Si reaparece el fallo de LB, con batería y USB desconectados intercambiar
+   temporalmente LF y LB completos para distinguir encoder/cable de PCB;
+   registrar y restaurar conexiones, siempre sin alimentación al cambiarlas.
+2. Con Xbox apagado y sin depurador conectado, comprobar a mano las otras
+   ruedas por serie. La carga, RESET y prueba manual de LB ya se completaron.
+3. Cargar también la revisión del ESP32; con ruedas levantadas, comprobar
+   diagnóstico, recuperación por B y que recuperar, reconectar o reiniciar
+   nunca arme motores.
 4. Con realimentación resuelta, probar una rueda a baja referencia y luego
    las cuatro en modo normal; guardar cualquier paro antes de reiniciar.
 5. Comparar STA y AP desde teléfono y computadora con Xbox conectado:
