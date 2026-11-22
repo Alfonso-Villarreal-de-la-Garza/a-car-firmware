@@ -1,0 +1,13 @@
+{
+  "stage": "firmware_running_waiting_for_controller",
+  "port": "COM9",
+  "flash_bytes": 8388608,
+  "firmware_written": true,
+  "images_verified": 4,
+  "source_sha256": "c0f1e06265035b802aa88c384e7aae9dc04e26bbbcf9119222561fe1dbf01e3b",
+  "app_sha256": "da9194ba4756c4c1019e4ae2f65350661fdcba7a74e31e5c532f5d93f7006bc2",
+  "backup_sha256": "9f9b02f5ee6cbef5e018c1ee424095fc21a842ea6968c0d36114b5930dab2ba1",
+  "runtime_verified": true,
+  "controller_paired": false,
+  "led_blink_physically_verified_by_user": true
+}

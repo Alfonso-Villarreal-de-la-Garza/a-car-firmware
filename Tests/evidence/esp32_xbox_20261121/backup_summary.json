@@ -1,0 +1,6 @@
+{
+  "backup_bytes": 8388608,
+  "backup_sha256": "9f9b02f5ee6cbef5e018c1ee424095fc21a842ea6968c0d36114b5930dab2ba1",
+  "local_path": "captures/esp32_xbox_20261121/pcb_before_xbox_8mb.bin",
+  "committed_to_git": false
+}

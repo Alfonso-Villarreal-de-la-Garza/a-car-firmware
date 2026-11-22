@@ -1,10 +1,20 @@
 {
   "date": "2026-11-21",
-  "stage": "compile-only",
+  "stage": "flashed_and_runtime_verified_waiting_for_controller",
   "compile_passed": true,
-  "flashed": false,
+  "flashed": true,
+  "flash_images_verified": 4,
+  "runtime_identity_verified": true,
+  "led_blink_physically_verified_by_user": true,
+  "led_connected_physically_verified": false,
   "controller_paired": false,
-  "led_physically_verified": false,
+  "controller_inputs_verified": false,
+  "disconnect_verified": false,
   "motor_commands_enabled": false,
-  "hardware_status": "User reported neither ESP32 connected; programming bridge readiness pending"
+  "chip": "ESP32-D0WD-V3",
+  "chip_revision": "3.1",
+  "flash_bytes": 8388608,
+  "source_sha256": "c0f1e06265035b802aa88c384e7aae9dc04e26bbbcf9119222561fe1dbf01e3b",
+  "app_sha256": "da9194ba4756c4c1019e4ae2f65350661fdcba7a74e31e5c532f5d93f7006bc2",
+  "hardware_status": "Firmware running after manual PCB reset; LED2 blinking confirmed by user. Pairing pending."
 }

@@ -1,11 +1,14 @@
 {
   "profile": "xbox-connection",
-  "fqbn": "esp32-bluepad32:esp32:esp32:FlashSize=4M,PartitionScheme=huge_app",
+  "fqbn": "esp32-bluepad32:esp32:esp32:FlashSize=8M,PartitionScheme=huge_app",
   "core_version": "4.1.0",
+  "partition_scheme": "huge_app",
   "source_sha256": "c0f1e06265035b802aa88c384e7aae9dc04e26bbbcf9119222561fe1dbf01e3b",
   "binaries_sha256": {
-    "xbox_connection.ino.bin": "4c50b248cc1eabfa401a3a03528af7117db9c53f4637fe37ed80677395f94d9b",
-    "xbox_connection.ino.bootloader.bin": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563",
+    "xbox_connection.ino.bin": "da9194ba4756c4c1019e4ae2f65350661fdcba7a74e31e5c532f5d93f7006bc2",
+    "xbox_connection.ino.bootloader.bin": "b61058ae1ecd791a372322a941baaa4e1f2f78c81dab71cd0f24cefb04ed45e6",
     "xbox_connection.ino.partitions.bin": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd"
-  }
+  },
+  "flash_size": "8MB",
+  "build_partitions": "huge_app"
 }

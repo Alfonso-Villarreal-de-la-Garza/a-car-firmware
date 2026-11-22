@@ -1,0 +1,12 @@
+{
+  "stage": "waiting_for_controller",
+  "capture_seconds": 25,
+  "gamepad_records": 250,
+  "connected_records": 0,
+  "fresh_records": 0,
+  "events": [],
+  "runtime_errors": [],
+  "identity_last": [
+    "identity profile=xbox-connection version=1 t=174000 connected=0 led2=BLINK_2HZ"
+  ]
+}
