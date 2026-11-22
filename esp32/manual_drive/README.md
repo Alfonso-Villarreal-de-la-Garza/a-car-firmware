@@ -114,13 +114,20 @@ restablece al perderlo. Esto reduce la ocupación de radio sin modificar
 los plazos de supervisión ni las condiciones de armado. La visibilidad
 del punto de acceso y la conexión simultánea requieren prueba física.
 
-La versión 4 aplica ese orden en la entrada real de ESP-IDF mediante
+El perfil aplica ese orden en la entrada real de ESP-IDF mediante
 EarlyBootstrap.cpp. build.ps1 enlaza con --wrap=app_main y
 --wrap=initArduino: Arduino se inicializa una vez, después el punto de
 acceso y finalmente el arranque original de Bluepad32. El punto de acceso
 utiliza los búferes estáticos del SDK. El manifiesto registra estas opciones;
 se debe compilar con el script para conservarlas. El diagnóstico distingue
 el estado AP_STARTED de la mera lectura de la configuración Wi-Fi.
+
+Desde la versión 5, EarlyBootstrap.cpp define además btInUse() como verdadero.
+Esto impide que la implementación débil del núcleo libere la memoria BTDM
+durante la inicialización anticipada de Arduino. La versión 4 permitió esa
+liberación y no llegó a iniciar HCI; no debe usarse como versión funcional.
+La comprobación del ejecutable verifica tanto el orden de llamadas como
+la definición fuerte de este indicador.
 
 El STM32 envía instantáneas de cuatro ruedas por UART2 a cinco conjuntos
 por segundo. Cada rueda lleva CRC y el ESP32 publica únicamente conjuntos
