@@ -137,6 +137,13 @@ y ganancias. La GUI calcula vueltas, porcentaje y error contra referencia.
 El estado del mando, permiso, ACK y fallos también se publica. Los sensores
 sin adquisición implementada continúan sin lectura.
 
+La versión 6 limita a 500 ms el tiempo para encolar cada respuesta HTTP,
+compartido entre cabecera y cuerpo. Si el socket permanece bloqueado, se
+cierra la conexión incompleta y la GUI reintenta; el límite no mide ni
+garantiza la latencia de entrega por radio. Los diagnósticos incluyen
+tx_timeouts, tx_errors y el mayor bloque libre de memoria. Las rutas usan
+longitud conocida; añadir respuestas fragmentadas requiere revisar ese caso.
+
 Las respuestas de control preceden a la telemetría. HTTP se ejecuta en una
 tarea de menor prioridad que el manejo, sin acceso al actuador. La edad de
 las lecturas comienza con la primera rueda recibida, incluyendo el tiempo

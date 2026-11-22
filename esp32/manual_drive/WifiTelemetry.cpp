@@ -4,12 +4,88 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <esp_wifi.h>
+#include <lwip/sockets.h>
+#include <errno.h>
 #include <stdarg.h>
 #include "GuiAssets.h"
 #include "NetworkCredentials.h"
 
+// Keep the socket compatibility macro from replacing WebServer::send().
+#ifdef send
+#undef send
+#endif
+
 namespace WifiTelemetry {
 namespace {
+class BoundedHttpServer : public WebServer {
+ public:
+  explicit BoundedHttpServer(int port) : WebServer(port) {}
+
+  void BeginResponse() {
+    response_started_ms_ = millis();
+    response_started_ = true;
+    response_aborted_ = false;
+  }
+
+  uint32_t TxTimeouts() const { return tx_timeouts_; }
+  uint32_t TxErrors() const { return tx_errors_; }
+
+ protected:
+  size_t _currentClientWrite(const char *bytes, size_t length) override {
+    return WriteBounded(bytes, length);
+  }
+
+  size_t _currentClientWrite_P(PGM_P bytes, size_t length) override {
+    // ESP32 flash is memory mapped; the SDK's write_P also uses write().
+    return WriteBounded(bytes, length);
+  }
+
+ private:
+  static constexpr uint32_t kResponseTimeoutMs = 500;
+  uint32_t response_started_ms_ = 0;
+  uint32_t tx_timeouts_ = 0;
+  uint32_t tx_errors_ = 0;
+  bool response_started_ = false;
+  bool response_aborted_ = false;
+
+  size_t WriteBounded(const char *bytes, size_t length) {
+    if (length == 0 || response_aborted_) { return 0; }
+    if (!response_started_) { BeginResponse(); }
+    size_t written = 0;
+    while (written < length) {
+      if (millis() - response_started_ms_ >= kResponseTimeoutMs) {
+        ++tx_timeouts_;
+        response_aborted_ = true;
+        break;
+      }
+      int descriptor = _currentClient.fd();
+      if (descriptor < 0) {
+        ++tx_errors_;
+        response_aborted_ = true;
+        break;
+      }
+      // WiFiClient::write() retries ten one-second waits even when its read
+      // timeout is shorter. Use the nonblocking socket API instead, sharing
+      // one deadline across the response header and all body writes.
+      int result = lwip_send(descriptor, bytes + written, length - written, MSG_DONTWAIT);
+      if (result > 0) {
+        written += (size_t)result;
+        continue;
+      }
+      if (result < 0 && (errno == EAGAIN || errno == EWOULDBLOCK ||
+                         errno == EINTR || errno == ENOMEM || errno == ENOBUFS)) {
+        vTaskDelay(1);
+        continue;
+      }
+      ++tx_errors_;
+      response_aborted_ = true;
+      break;
+    }
+    if (response_aborted_) { _currentClient.stop(); }
+    return written;
+  }
+};
+
 struct Snapshot {
   AcTelemetryWheel wheels[4];
   ManualState manual;
@@ -18,13 +94,14 @@ struct Snapshot {
 };
 Snapshot shared = {};
 portMUX_TYPE snapshot_mux = portMUX_INITIALIZER_UNLOCKED;
-WebServer server(80);
+BoundedHttpServer server(80);
 volatile uint8_t network_state = 0;
 uint32_t api_requests = 0;
 bool early_attempted = false;
 bool early_ready = false;
 
 void Headers() {
+  server.BeginResponse();
   server.sendHeader("Cache-Control", "no-store");
   server.sendHeader("X-Content-Type-Options", "nosniff");
   server.sendHeader("Referrer-Policy", "same-origin");
@@ -154,12 +231,14 @@ void NetworkTask(void *) {
       esp_err_t mode_result = esp_wifi_get_mode(&mode);
       int8_t tx_power = 0;
       esp_err_t power_result = esp_wifi_get_max_tx_power(&tx_power);
-      Serial.printf("wifi t=%lu mode=%u mode_result=%d config_result=%d started=%u channel=%u hidden=%u beacon_ms=%u auth=%u tx_power_qdb=%d power_result=%d stations=%u requests=%lu heap=%u stack=%u\n",
+      Serial.printf("wifi t=%lu mode=%u mode_result=%d config_result=%d started=%u channel=%u hidden=%u beacon_ms=%u auth=%u tx_power_qdb=%d power_result=%d stations=%u requests=%lu tx_timeouts=%lu tx_errors=%lu heap=%u max_block=%u min_heap=%u stack=%u\n",
                     (unsigned long)now, (unsigned)mode, (int)mode_result, (int)configured,
                     (WiFi.getStatusBits() & AP_STARTED_BIT) != 0,
                     config.ap.channel, config.ap.ssid_hidden, config.ap.beacon_interval,
                     (unsigned)config.ap.authmode, tx_power, (int)power_result, WiFi.softAPgetStationNum(),
-                    (unsigned long)api_requests, ESP.getFreeHeap(),
+                    (unsigned long)api_requests, (unsigned long)server.TxTimeouts(),
+                    (unsigned long)server.TxErrors(), ESP.getFreeHeap(),
+                    ESP.getMaxAllocHeap(), ESP.getMinFreeHeap(),
                     (unsigned)uxTaskGetStackHighWaterMark(nullptr));
     }
     vTaskDelay(pdMS_TO_TICKS(2));
