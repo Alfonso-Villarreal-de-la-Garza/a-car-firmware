@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "analysis_generated_utc": "2026-11-21T20:35:07.689529-06:00",
+  "source_log": "captures/esp32_xbox_20261121/controller_inputs_01.log",
+  "source_sha256": "e2625c25fe736126d42d3aedab94e5dd735bc586611d82fda5e427783b92086a",
+  "methodology": {
+    "input": "Existing saved UART log only; no serial port, reset, flash or hardware operation.",
+    "selection": "Ranges and masks use only gamepad frames with connected=1, valid=1 and fresh=1.",
+    "count_meaning": "Counts are telemetry frames and distinct observed values or masks, not button presses, releases or physical activation counts.",
+    "button_interpretation": "Masks are preserved numerically without assigning bit indices or combinations to named physical buttons.",
+    "sampling_limit": "Telemetry snapshots are approximately 10 Hz; transitions and extrema between snapshots may be missed. Observed extrema do not establish calibration or complete mechanical travel.",
+    "error_scope": "Error count refers only to textual error indications present in this saved log, not unreported internal faults."
+  },
+  "frames": {
+    "parsed": 201,
+    "malformed_gamepad_line_numbers": [],
+    "connected": 201,
+    "valid": 201,
+    "fresh": 201,
+    "selected_for_input_statistics": 201,
+    "controller_indices": [
+      0
+    ]
+  },
+  "time": {
+    "first_ms": 701164,
+    "last_ms": 721164,
+    "duration_between_first_and_last_seconds": 20.0,
+    "strictly_increasing": true,
+    "nonincreasing_pairs": [],
+    "interval_count": 200,
+    "minimum_interval_ms": 100,
+    "maximum_interval_ms": 100,
+    "interval_histogram_ms": {
+      "100": 200
+    }
+  },
+  "fresh_input_ranges": {
+    "lx": {
+      "minimum": -512,
+      "maximum": 511,
+      "distinct_count": 119,
+      "negative_frames": 47,
+      "zero_frames": 0,
+      "positive_frames": 154
+    },
+    "ly": {
+      "minimum": -512,
+      "maximum": 511,
+      "distinct_count": 125,
+      "negative_frames": 105,
+      "zero_frames": 4,
+      "positive_frames": 92
+    },
+    "rx": {
+      "minimum": -426,
+      "maximum": 329,
+      "distinct_count": 43,
+      "negative_frames": 190,
+      "zero_frames": 0,
+      "positive_frames": 11
+    },
+    "ry": {
+      "minimum": -512,
+      "maximum": 446,
+      "distinct_count": 42,
+      "negative_frames": 20,
+      "zero_frames": 1,
+      "positive_frames": 180
+    },
+    "brake": {
+      "minimum": 0,
+      "maximum": 1023,
+      "distinct_count": 35,
+      "negative_frames": 0,
+      "zero_frames": 21,
+      "positive_frames": 180
+    },
+    "throttle": {
+      "minimum": 0,
+      "maximum": 1023,
+      "distinct_count": 102,
+      "negative_frames": 0,
+      "zero_frames": 29,
+      "positive_frames": 172
+    }
+  },
+  "fresh_input_masks": {
+    "buttons": {
+      "distinct_count": 45,
+      "observed_masks": [
+        "0x0000",
+        "0x0002",
+        "0x0020",
+        "0x0040",
+        "0x0060",
+        "0x0064",
+        "0x0065",
+        "0x0070",
+        "0x0080",
+        "0x0082",
+        "0x0085",
+        "0x00a0",
+        "0x00a2",
+        "0x00aa",
+        "0x00ac",
+        "0x00c0",
+        "0x00c1",
+        "0x00c2",
+        "0x00c3",
+        "0x00c4",
+        "0x00c5",
+        "0x00c8",
+        "0x00ca",
+        "0x00cb",
+        "0x00cc",
+        "0x00cd",
+        "0x00e0",
+        "0x00e1",
+        "0x00e2",
+        "0x00e4",
+        "0x00e5",
+        "0x00e8",
+        "0x00ea",
+        "0x00eb",
+        "0x00ec",
+        "0x00ed",
+        "0x00f5",
+        "0x00f8",
+        "0x00fa",
+        "0x0160",
+        "0x01c0",
+        "0x01e0",
+        "0x02c0",
+        "0x02e0",
+        "0x03e0"
+      ],
+      "frames_by_mask": {
+        "0x0000": 7,
+        "0x0002": 1,
+        "0x0020": 2,
+        "0x0040": 4,
+        "0x0060": 7,
+        "0x0064": 1,
+        "0x0065": 2,
+        "0x0070": 2,
+        "0x0080": 2,
+        "0x0082": 1,
+        "0x0085": 1,
+        "0x00a0": 3,
+        "0x00a2": 1,
+        "0x00aa": 4,
+        "0x00ac": 1,
+        "0x00c0": 50,
+        "0x00c1": 5,
+        "0x00c2": 4,
+        "0x00c3": 2,
+        "0x00c4": 4,
+        "0x00c5": 2,
+        "0x00c8": 6,
+        "0x00ca": 12,
+        "0x00cb": 3,
+        "0x00cc": 3,
+        "0x00cd": 1,
+        "0x00e0": 20,
+        "0x00e1": 3,
+        "0x00e2": 5,
+        "0x00e4": 4,
+        "0x00e5": 1,
+        "0x00e8": 2,
+        "0x00ea": 10,
+        "0x00eb": 1,
+        "0x00ec": 1,
+        "0x00ed": 2,
+        "0x00f5": 1,
+        "0x00f8": 1,
+        "0x00fa": 1,
+        "0x0160": 3,
+        "0x01c0": 3,
+        "0x01e0": 3,
+        "0x02c0": 1,
+        "0x02e0": 6,
+        "0x03e0": 2
+      },
+      "frames_with_nonzero_mask": 194,
+      "observed_mask_bitwise_or": "0x03ff"
+    },
+    "dpad": {
+      "distinct_count": 1,
+      "observed_masks": [
+        "0x00"
+      ],
+      "frames_by_mask": {
+        "0x00": 201
+      },
+      "frames_with_nonzero_mask": 0,
+      "observed_mask_bitwise_or": "0x00"
+    },
+    "misc": {
+      "distinct_count": 1,
+      "observed_masks": [
+        "0x00"
+      ],
+      "frames_by_mask": {
+        "0x00": 201
+      },
+      "frames_with_nonzero_mask": 0,
+      "observed_mask_bitwise_or": "0x00"
+    }
+  },
+  "input_age_ms": {
+    "minimum": 8,
+    "maximum": 79
+  },
+  "stale_data": {
+    "frames": 0,
+    "all_stale_inputs_zero": null,
+    "note": "No stale frame occurred in this capture; neutralization was observed in the earlier controller_connected_01.log, not retested here."
+  },
+  "reported_identity": {
+    "frames": 20,
+    "profiles": [
+      "xbox-connection"
+    ],
+    "versions": [
+      "1"
+    ],
+    "led2_values": [
+      "ON"
+    ]
+  },
+  "events": [],
+  "reported_error_line_count": 0,
+  "reported_error_lines": [],
+  "physical_observation": {
+    "led2_steady_confirmed_by_user": true,
+    "source": "User confirmation relayed in the task; this fact is separate from the recorded identity led2=ON fields."
+  },
+  "evidence_conclusion": {
+    "observed": [
+      "All four analog stick fields varied, including positive and negative values.",
+      "Both analog trigger fields reached 0 and 1023 in fresh reports.",
+      "Nonzero buttons masks and multiple mask combinations were received.",
+      "Every parsed frame was connected, valid and fresh, with timestamps increasing by 100 milliseconds.",
+      "LED2 was reported ON and independently confirmed steady by the user."
+    ],
+    "not_yet_demonstrated": [
+      "Nonzero dpad input.",
+      "Nonzero misc input.",
+      "Controller disconnection and automatic reconnection.",
+      "Named individual-button mapping or a physical press count.",
+      "Motor control, which is outside this receive-only connection stage."
+    ]
+  },
+  "repository_copy": {
+    "path": "Tests/evidence/esp32_xbox_20261121/controller_inputs_01.log",
+    "sha256_lf": "218c260efe782c3d4f2173baed37a5a07c03480da73d8c1ccb1420a4f4a370d1",
+    "normalization": "LF endings and whitespace normalization only; source_log/source_sha256 refer to original local capture."
+  }
+}

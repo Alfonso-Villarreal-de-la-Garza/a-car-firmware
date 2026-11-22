@@ -2,17 +2,17 @@
 
 Firmware para el ESP32 clásico WROOM-32 de PCB1 con Bluepad32 4.1.0. LED2 usa GPIO27 mediante R28. Parpadea dos veces por segundo mientras espera un control y permanece encendido cuando un gamepad está conectado y listo.
 
-Acepta un control de la familia Xbox a la vez, identificado por Bluepad32 como `CONTROLLER_TYPE_XBoxOneController`, que incluye Xbox Series X/S. Desconecta dispositivos adicionales y otros tipos de control. Conserva las claves Bluetooth al reiniciar para permitir la reconexión. Para el Xbox Series X/S con botón Share (modelo 1914), Bluepad32 indica firmware del mando 5.15 o posterior y conexión Bluetooth de baja energía: [compatibilidad oficial](https://bluepad32.readthedocs.io/en/latest/supported_gamepads/#xbox-wireless-model-1914-3-buttons).
+Acepta un control de la familia Xbox a la vez, identificado por Bluepad32 como `CONTROLLER_TYPE_XBoxOneController`, que incluye Xbox Series X/S. Desconecta dispositivos adicionales y otros tipos de control. Bluepad32 gestiona las claves Bluetooth para la reconexión. Para el Xbox Series X/S con botón Share (modelo 1914), Bluepad32 indica firmware del mando 5.15 o posterior y conexión Bluetooth de baja energía. [Compatibilidad oficial](https://bluepad32.readthedocs.io/en/latest/supported_gamepads/#xbox-wireless-model-1914-3-buttons).
 
 La consola serie predeterminada trabaja a 115200 baudios. Informa la dirección Bluetooth local y eventos de conexión. Publica estado, ejes, gatillos y botones como máximo diez veces por segundo, también desconectado con entradas en cero. `fresh` y `age_ms` indican la antigüedad de los datos recibidos. Después de 500 milisegundos sin datos nuevos, publica `valid=0` y entradas en cero. El LED representa la conexión, aunque el control deje de enviar cambios de entrada. La detección de pérdida física está sujeta al timeout Bluetooth; el estado de frescura no cambia el significado del LED.
 
-Para emparejar el Xbox Series X/S, encenderlo con el botón Xbox y mantener presionado su botón Pair durante aproximadamente tres segundos, hasta que el botón Xbox parpadee rápidamente. Con el firmware ejecutándose, LED2 permanece fijo al establecerse la conexión. El emparejamiento físico está pendiente de comprobarse en la placa.
+Para emparejar el Xbox Series X/S, encenderlo con el botón Xbox y mantener presionado su botón Pair durante aproximadamente tres segundos, hasta que el botón Xbox parpadee rápidamente. Con el firmware ejecutándose, LED2 permanece fijo al establecerse la conexión. El emparejamiento y el LED fijo se comprobaron físicamente el 21 de noviembre de 2026.
 
 Se configura GPIO27 y la consola serie predeterminada. La comunicación UART2 y el control de los motores requieren una implementación posterior.
 
 ## Carga en el ESP32 de PCB1
 
-El 21 de noviembre de 2026 se identificó el ESP32 de PCB1 como ESP32-D0WD-V3, revisión 3.1, con cristal de 40 MHz y flash de 8 MB. El firmware ya está cargado y ejecutándose. Después del reinicio manual con SW1, el usuario confirmó el parpadeo de LED2 y se capturó su estado por la consola serie. El emparejamiento con el Xbox sigue pendiente.
+El 21 de noviembre de 2026 se identificó el ESP32 de PCB1 como ESP32-D0WD-V3, revisión 3.1, con cristal de 40 MHz y flash de 8 MB. El firmware ya está cargado y ejecutándose. Después del reinicio manual con SW1, el usuario confirmó el parpadeo de LED2 y se capturó su estado por la consola serie. También se comprobaron la conexión del Xbox, las entradas y la reconexión al encender de nuevo el mando.
 
 Con las placas apagadas, usar la placa ESP32 extra únicamente como puente USB–serie:
 
@@ -40,14 +40,20 @@ La escritura de bootloader, tabla de particiones, `boot_app0` y aplicación fina
 
 La captura de seis segundos `captures/esp32_xbox_20261121/runtime_after_reset.log` muestra `identity profile=xbox-connection`, `connected=0`, `led2=BLINK_2HZ` y entradas de gamepad en cero. El usuario confirmó visualmente que LED2 parpadea. La compilación y sus huellas están también en `Tests/evidence/esp32_xbox_20261121/build_info.json` y `compile.log`.
 
-## Comprobación física pendiente
+## Resultados del receptor Xbox
 
-1. Poner el mando en modo de emparejamiento. Comprobar `event=connected`, `connected=1` y LED2 fijo.
-2. Mover las dos palancas y accionar gatillos y botones. Guardar los registros `gamepad` con entradas cambiantes y `fresh=1`.
-3. Apagar el mando. Tras detectar la desconexión Bluetooth, comprobar `event=disconnected`, `connected=0`, entradas en cero y LED2 parpadeando.
-4. Encender de nuevo el mando y comprobar la reconexión con las claves guardadas.
+Las capturas están en `captures/esp32_xbox_20261121`. El usuario confirmó LED2 fijo al conectar el mando y el regreso al parpadeo al apagarlo.
 
-La ejecución y el parpadeo de LED2 están comprobados. La conexión del mando, LED2 fijo, desconexión y reconexión siguen pendientes. Esta prueba no requiere activar los motores.
+| Prueba | Resultado | Registro |
+| --- | --- | --- |
+| Conexión | 121 tramas con `connected=1` | `controller_connected_01.log` |
+| Entradas durante 20 segundos | 201 de 201 tramas con `valid=1` y `fresh=1` | `controller_inputs_01.log` |
+| Apagado del mando | 81 tramas con `connected=0` y entradas en cero | `controller_disconnect_01.log` |
+| Encendido del mando sin pulsar Pair | 251 tramas con `connected=1` durante 25 segundos y LED2 fijo confirmado por el usuario | `controller_reconnect_01.log` |
+
+Las entradas alcanzaron `lx` y `ly` entre −512 y 511, `rx` entre −426 y 329, `ry` entre −512 y 446 y ambos gatillos entre 0 y 1023. Se registraron 45 máscaras de botones distintas. Las capturas no contienen mensajes de error.
+
+La reconexión comprobada consistió en apagar y encender el mando mientras el ESP32 permaneció encendido. Quedan pendientes la reconexión tras reiniciar el ESP32, las entradas `dpad` y `misc`, y la integración UART2 con el STM32 y el control de los motores.
 
 Para compilar con el core instalado localmente, ejecutar desde PowerShell.
 

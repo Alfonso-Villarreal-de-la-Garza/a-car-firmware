@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-21",
+  "capture_checks": {
+    "controller_connected_01.log": {
+      "frames": 121,
+      "connected_frames": 121,
+      "disconnected_frames": 0,
+      "fresh_frames": 70,
+      "stale_frames": 51,
+      "stale_neutral_violations": 0,
+      "first_t_ms": 621164,
+      "last_t_ms": 633164
+    },
+    "controller_inputs_01.log": {
+      "frames": 201,
+      "connected_frames": 201,
+      "disconnected_frames": 0,
+      "fresh_frames": 201,
+      "stale_frames": 0,
+      "stale_neutral_violations": 0,
+      "first_t_ms": 701164,
+      "last_t_ms": 721164
+    },
+    "controller_disconnect_01.log": {
+      "frames": 81,
+      "connected_frames": 0,
+      "disconnected_frames": 81,
+      "fresh_frames": 0,
+      "stale_frames": 81,
+      "stale_neutral_violations": 0,
+      "first_t_ms": 789364,
+      "last_t_ms": 797364
+    },
+    "controller_reconnect_01.log": {
+      "frames": 251,
+      "connected_frames": 251,
+      "disconnected_frames": 0,
+      "fresh_frames": 16,
+      "stale_frames": 235,
+      "stale_neutral_violations": 0,
+      "first_t_ms": 835664,
+      "last_t_ms": 860664
+    }
+  },
+  "controller_led_on_physically_confirmed_by_user": true,
+  "disconnected_led_blink_physically_confirmed_by_user": true,
+  "reconnection_without_pair_button_confirmed_by_user": true,
+  "reconnect_scope": "Controller powered off and on; ESP32 remained powered throughout.",
+  "raw_capture_directory": "captures/esp32_xbox_20261121",
+  "repository_copy_normalization": "LF endings, trailing horizontal whitespace removed, one final newline; raw local captures unchanged."
+}
