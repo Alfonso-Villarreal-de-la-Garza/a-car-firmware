@@ -4,6 +4,10 @@
 #include <string.h>
 extern "C" {
 #include <btstack.h>
+#include <bt/uni_bt.h>
+#include <bt/uni_bt_bredr.h>
+#include <bt/uni_bt_le.h>
+#include <bt/uni_bt_setup.h>
 #include <uni_hid_device.h>
 }
 
@@ -13,6 +17,8 @@ constexpr uint16_t kInvalidHandle = 0xffff;
 constexpr uint16_t kRequestedTimeoutUnits = 50;  // BLE supervision: 10 ms per unit.
 constexpr uint16_t kMinIntervalUnits = 12;      // Connection interval: 1.25 ms per unit.
 constexpr uint16_t kMaxIntervalUnits = 24;
+constexpr uint16_t kDiscoveryIntervalUnits = 160;  // BLE scan: 0.625 ms per unit.
+constexpr uint16_t kDiscoveryWindowUnits = 16;
 portMUX_TYPE mutex = portMUX_INITIALIZER_UNLOCKED;
 bool desired_attached = false;
 uint8_t desired_address[6] = {};
@@ -29,6 +35,34 @@ uint32_t last_request_ms = 0;
 btstack_packet_callback_registration_t event_registration = {};
 btstack_context_callback_registration_t init_registration = {};
 btstack_timer_source_t timer = {};
+bool discovery_configured = false;
+bool discovery_scanning = false;
+
+void UpdateDiscovery(bool attached) {
+  if (!uni_bt_setup_is_ready() || hci_get_state() != HCI_STATE_WORKING) { return; }
+  if (!discovery_configured || uni_bt_enable_new_connections_is_enabled()) {
+    // Bluepad32 4.1.0's general discovery starts both Classic inquiry and
+    // continuous BLE scanning. This vehicle accepts one BLE Xbox controller.
+    // Use only the BLE scanner and leave time for the Wi-Fi access point.
+    uni_bt_enable_new_connections_unsafe(false);
+    uni_bt_bredr_scan_stop();
+    gap_connectable_control(0);
+    gap_discoverable_control(0);
+    uni_bt_le_scan_stop();
+    gap_set_scan_parameters(0, kDiscoveryIntervalUnits, kDiscoveryWindowUnits);
+    discovery_configured = true;
+    discovery_scanning = false;
+    ++bt_state.event_counter;
+  }
+  bool should_scan = !attached;
+  if (should_scan == discovery_scanning) { return; }
+  // These calls also maintain Bluepad32's resume-scanning hint. Disabling
+  // discovery leaves the established controller link and bonding keys intact.
+  if (should_scan) { uni_bt_le_scan_start(); }
+  else { uni_bt_le_scan_stop(); }
+  discovery_scanning = should_scan;
+  ++bt_state.event_counter;
+}
 
 void Publish() {
   bt_state.generation = active_generation;
@@ -89,6 +123,7 @@ void Poll() {
   memcpy(address, desired_address, sizeof(address));
   generation = desired_generation;
   portEXIT_CRITICAL(&mutex);
+  UpdateDiscovery(attached);
   if (bt_state.bt_loop_ms != 0 && !LoopFresh(now, bt_state.bt_loop_ms) &&
       bt_state.parameters_verified) {
     ++bt_state.invalidation_counter;

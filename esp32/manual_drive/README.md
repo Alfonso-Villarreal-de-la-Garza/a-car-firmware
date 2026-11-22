@@ -107,6 +107,13 @@ El navegador consulta la API de solo lectura /api/telemetry cada 200 ms.
 No existen órdenes de armado o movimiento por Wi-Fi: Xbox conserva ese
 control y su supervisión Bluetooth/UART.
 
+Wi-Fi se inicializa antes del arranque de Bluepad32. Para este mando BLE,
+la búsqueda clásica se deshabilita en el hilo Bluetooth y la búsqueda BLE
+usa una ventana de 10 ms cada 100 ms. Se detiene al enlazar el mando y se
+restablece al perderlo. Esto reduce la ocupación de radio sin modificar
+los plazos de supervisión ni las condiciones de armado. La visibilidad
+del punto de acceso y la conexión simultánea requieren prueba física.
+
 El STM32 envía instantáneas de cuatro ruedas por UART2 a cinco conjuntos
 por segundo. Cada rueda lleva CRC y el ESP32 publica únicamente conjuntos
 completos con igual secuencia, tiempo y estado. Se incluyen cuentas, A/B,

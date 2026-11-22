@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <esp_wifi.h>
 #include <stdarg.h>
 #include "GuiAssets.h"
 #include "NetworkCredentials.h"
@@ -18,6 +19,8 @@ struct Snapshot {
 Snapshot shared = {};
 portMUX_TYPE snapshot_mux = portMUX_INITIALIZER_UNLOCKED;
 WebServer server(80);
+volatile uint8_t network_state = 0;
+uint32_t api_requests = 0;
 
 void Headers() {
   server.sendHeader("Cache-Control", "no-store");
@@ -80,6 +83,7 @@ bool FormatLines(const Snapshot &snapshot, char lines[3][512]) {
 }
 
 void Telemetry() {
+  ++api_requests;
   Snapshot snapshot;
   // The control task never waits for HTTP; only this bounded copy is shared.
   portENTER_CRITICAL(&snapshot_mux);
@@ -117,6 +121,7 @@ void NetworkTask(void *) {
   bool ready = WiFi.softAPConfig(ip, ip, IPAddress(255, 255, 255, 0)) &&
                WiFi.softAP(ACAR_WIFI_SSID, ACAR_WIFI_PASSWORD, 6, false, 2);
   if (!ready) {
+    __atomic_store_n(&network_state, 2, __ATOMIC_RELEASE);
     Serial.println("event=wifi_ap_failed");
     vTaskDelete(nullptr);
     return;
@@ -139,9 +144,24 @@ void NetworkTask(void *) {
   server.on("/api/telemetry", HTTP_GET, Telemetry);
   server.onNotFound([]() { Headers(); server.send(404, "text/plain", "Not found"); });
   server.begin();
-  Serial.println("event=wifi_ap_ready ssid=A-CAR ip=192.168.4.1 telemetry=read_only");
+  __atomic_store_n(&network_state, 1, __ATOMIC_RELEASE);
+  Serial.printf("event=wifi_ap_initialized ssid=A-CAR ip=192.168.4.1 telemetry=read_only heap=%u\n", ESP.getFreeHeap());
+  uint32_t last_diagnostic = 0;
   for (;;) {
     server.handleClient();
+    uint32_t now = millis();
+    if (now - last_diagnostic >= 3000) {
+      last_diagnostic = now;
+      wifi_config_t config = {};
+      wifi_mode_t mode = WIFI_MODE_NULL;
+      esp_err_t configured = esp_wifi_get_config(WIFI_IF_AP, &config);
+      esp_err_t mode_result = esp_wifi_get_mode(&mode);
+      Serial.printf("wifi t=%lu mode=%u mode_result=%d config_result=%d channel=%u hidden=%u stations=%u requests=%lu heap=%u stack=%u\n",
+                    (unsigned long)now, (unsigned)mode, (int)mode_result, (int)configured,
+                    config.ap.channel, config.ap.ssid_hidden, WiFi.softAPgetStationNum(),
+                    (unsigned long)api_requests, ESP.getFreeHeap(),
+                    (unsigned)uxTaskGetStackHighWaterMark(nullptr));
+    }
     vTaskDelay(pdMS_TO_TICKS(2));
   }
 }
@@ -150,7 +170,13 @@ void NetworkTask(void *) {
 bool Begin(uint32_t session) {
   shared.session = session;
   // Arduino control runs on core 1 at priority 1; HTTP stays below it.
-  return xTaskCreatePinnedToCore(NetworkTask, "acar-wifi", 8192, nullptr, 0, nullptr, 1) == pdPASS;
+  if (xTaskCreatePinnedToCore(NetworkTask, "acar-wifi", 8192, nullptr, 0, nullptr, 1) != pdPASS) { return false; }
+  // Startup only: initialize Wi-Fi before Bluepad32 starts discovery.
+  uint32_t started = millis();
+  while (__atomic_load_n(&network_state, __ATOMIC_ACQUIRE) == 0 && millis() - started < 3000) {
+    delay(10);
+  }
+  return __atomic_load_n(&network_state, __ATOMIC_ACQUIRE) == 1;
 }
 
 void Publish(const AcTelemetryWheel wheels[4], uint32_t now) {

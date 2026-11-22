@@ -209,10 +209,10 @@ void setup() {
   Serial2.begin(115200, SERIAL_8N1, 16, 17);
   session = esp_random();
   if (session == 0) { session = 1; }
+  if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
-  Serial.printf("identity profile=xbox-manual version=2 session=%lu max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+  Serial.printf("identity profile=xbox-manual version=3 session=%lu max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
                 (unsigned long)session, (unsigned)AC_MANUAL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
 }
