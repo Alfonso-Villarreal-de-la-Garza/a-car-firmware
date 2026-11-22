@@ -27,8 +27,9 @@ El ESP32 transmite referencias, no PWM de motor. La calibración de dirección,
 las ganancias provisionales y el límite de duty se aplican en el STM32.
 El modo máximo usa el bit 3 de las banderas del protocolo M1 y requiere
 actualizar ambos procesadores; los mensajes normales anteriores siguen
-siendo compatibles. La función Y está comprobada por pruebas de software;
-su carga y comprobación física en el mando están pendientes.
+siendo compatibles. La función Y está comprobada por pruebas de software.
+Ambos firmwares se cargaron y verificaron el 22 de noviembre de 2026;
+la comprobación física del botón Y sigue pendiente.
 
 ## Configuración de banco validada
 

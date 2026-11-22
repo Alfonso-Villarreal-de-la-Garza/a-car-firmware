@@ -22,16 +22,48 @@
     "ESP32 8MB Bluepad32 4.1.0",
     "STM32 manual-imu"
   ],
-  "hardware_flashed": false,
+  "hardware_flashed": true,
   "hardware_button_verified": false,
   "pending": [
-    "Load both processors when the ESP32 USB-serial bridge is connected.",
-    "Verify Y mode selection and stops physically with wheels raised."
+    "Restart ESP32 using SW1/RESET without BOOT and verify Xbox reconnection.",
+    "Verify Y selection and return to normal, initially with joystick centered.",
+    "Verify motion with wheels raised."
   ],
   "esp32_wifi": "Networking code unchanged by this feature; wireless validation remains pending.",
   "portable_tests_passed": [
     "manual protocol, ownership, power modes, reversal and watchdog",
     "Xbox gesture and permission logic",
     "PCB USB diagnostic owner guard"
-  ]
+  ],
+  "hardware_boot_verified": {
+    "stm32": true,
+    "esp32": false
+  },
+  "deployment": {
+    "stm32_source_sha256": "6e3b6c2b9c0d7bc0ef2ce7a3ed7772c5a5d9af714166978aa97a73d953471442",
+    "stm32_programmer_verify": true,
+    "stm32_idle_telemetry": {
+      "output_enabled": 0,
+      "faults": 0,
+      "valid_encoders": 15,
+      "full_power": 0,
+      "max_rpm": 80,
+      "imu_valid": true,
+      "imu_bias_valid": false
+    },
+    "esp32_flash_size_mb": 8,
+    "esp32_verified_regions": [
+      "0x1000 bootloader",
+      "0x8000 partition table",
+      "0xe000 boot_app0",
+      "0x10000 application"
+    ],
+    "nvs_region_0x9000_0xdfff_not_erased": true,
+    "notes": "ESP32 serial software-run attempt did not produce application telemetry; manual SW1 reset pending. All serial captures passive; no motor commands sent."
+  },
+  "deployment_log_sha256": {
+    "stm32_flash.log": "576046229650dfaf5c4eeaa85a51bb57486bba40ae580c234fe302fe3faa0a3e",
+    "esp32_flash_id.log": "9ed3c9413caebf5ded9757b9e8d73f5f9d6e24be650a36104284ffac16f1c188",
+    "esp32_flash.log": "a37d26b60c54c8e5e5d6b545355fdf65e629d576246ea2ae147a18e9773fe417"
+  }
 }
