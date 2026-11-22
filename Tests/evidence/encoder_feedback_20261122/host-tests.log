@@ -1,0 +1,6 @@
+encoder-peripheral-health: PASS
+Encoder peripheral health checks passed: healthy zero, reversing DIR, clock loss, disabled and drifted configuration.
+manual-drive: PASS
+Manual protocol, ownership, reversal and watchdog checks passed
+motor-supervisor: PASS
+Motor supervisor regression checks passed

@@ -1,0 +1,156 @@
+Original line 2944: t=813116 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=813116 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=813116 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=8919
+Original line 2952: t=813316 LF=-18 A/B=1/1 err=0 | RF=19 A/B=1/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=15900,21200,-5300,0 duty_milli=84,78,105,100 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=813316 ref_milli=42000,42000,42000,42000 ramp_milli=25000,25000,25000,25000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=813316 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=10267
+Original line 2960: t=813516 LF=-155 A/B=1/0 err=0 | RF=159 A/B=1/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=1/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=53049,53049,-5304,0 duty_milli=190,190,249,244 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=813516 ref_milli=61000,61000,61000,61000 ramp_milli=61000,61000,61000,61000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=813516 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=11530
+Original line 2968: t=813726 LF=-424 A/B=0/0 err=0 | RF=435 A/B=1/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74042,74042,5288,0 duty_milli=245,245,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=813726 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=813726 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=11530
+Original line 2976: t=813926 LF=-705 A/B=0/1 err=0 | RF=725 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74200,74200,0,0 duty_milli=245,245,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=813926 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=813926 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=11530
+Original line 2984: t=814136 LF=-1002 A/B=1/1 err=0 | RF=1030 A/B=1/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74197,74197,5299,0 duty_milli=245,245,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=814136 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=814136 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=11530
+Original line 2992: t=814336 LF=-1284 A/B=0/0 err=0 | RF=1320 A/B=0/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74198,74198,5299,0 duty_milli=245,245,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=814336 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=814336 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=11530
+Original line 3000: t=814546 LF=-1580 A/B=0/0 err=0 | RF=1625 A/B=0/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74203,74203,5300,0 duty_milli=245,245,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=814546 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=814546 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=12879
+Original line 3008: t=814746 LF=-1862 A/B=1/1 err=0 | RF=1916 A/B=0/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74198,79498,0,0 duty_milli=245,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=814746 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=814746 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=12879
+Original line 3016: t=814956 LF=-2159 A/B=1/0 err=0 | RF=2221 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74197,74197,-5299,0 duty_milli=245,245,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=814956 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=814956 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3024: t=815156 LF=-2442 A/B=1/1 err=0 | RF=2512 A/B=0/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74209,79510,5300,0 duty_milli=245,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=815156 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=815156 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3032: t=815366 LF=-2738 A/B=1/1 err=0 | RF=2817 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74166,74166,-5297,0 duty_milli=245,245,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=815366 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=815366 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3040: t=815566 LF=-3020 A/B=0/0 err=0 | RF=3109 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74114,79408,-5293,0 duty_milli=245,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=815566 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=815566 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3048: t=815776 LF=-3317 A/B=0/1 err=0 | RF=3414 A/B=1/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=79559,79559,-5303,0 duty_milli=240,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=815776 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=815776 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3056: t=815976 LF=-3600 A/B=0/0 err=0 | RF=3705 A/B=0/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74285,79591,0,0 duty_milli=245,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=815976 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=815976 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3064: t=816186 LF=-3896 A/B=0/0 err=0 | RF=4011 A/B=1/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74200,79501,0,0 duty_milli=245,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=816186 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=816186 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3072: t=816386 LF=-4178 A/B=1/1 err=0 | RF=4302 A/B=1/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74199,79499,0,0 duty_milli=245,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=816386 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=816386 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3080: t=816596 LF=-4475 A/B=1/0 err=0 | RF=4608 A/B=0/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=79497,79497,0,0 duty_milli=240,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=816596 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=816596 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3088: t=816796 LF=-4758 A/B=1/1 err=0 | RF=4899 A/B=1/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=74198,79498,5299,0 duty_milli=245,240,250,250 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=816796 ref_milli=80000,80000,80000,80000 ramp_milli=80000,80000,80000,80000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=816796 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3096: t=817006 LF=-5116 A/B=0/0 err=0 | RF=5268 A/B=0/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=111079,111079,0,0 duty_milli=368,368,479,479 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=817006 ref_milli=330000,330000,330000,330000 ramp_milli=119997,119997,119997,119997 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=817006 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3104: t=817206 LF=-5607 A/B=1/0 err=0 | RF=5774 A/B=1/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=153700,153700,0,0 duty_milli=486,486,639,639 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=817206 ref_milli=330000,330000,330000,330000 ramp_milli=159993,159993,159993,159993 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=817206 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3112: t=817416 LF=-6282 A/B=1/1 err=0 | RF=6469 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=190761,190761,0,0 duty_milli=617,617,807,807 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=817416 ref_milli=330000,330000,330000,330000 ramp_milli=201993,201993,201993,201993 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=817416 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3120: t=817616 LF=-7078 A/B=1/1 err=0 | RF=7288 A/B=0/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=227838,238435,-5298,0 duty_milli=740,729,973,967 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=817616 ref_milli=330000,330000,330000,330000 ramp_milli=241994,241994,241994,241994 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=817616 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3128: t=817826 LF=-8074 A/B=1/1 err=0 | RF=8313 A/B=0/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=270290,280890,0,0 duty_milli=865,855,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=817826 ref_milli=330000,330000,330000,330000 ramp_milli=283993,283993,283993,283993 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=817826 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3136: t=818026 LF=-9174 A/B=1/1 err=0 | RF=9445 A/B=0/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=307395,317995,5299,0 duty_milli=988,977,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=818026 ref_milli=330000,330000,330000,330000 ramp_milli=323993,323993,323993,323993 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=818026 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3144: t=818226 LF=-10386 A/B=1/1 err=0 | RF=10695 A/B=1/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=317990,333890,5299,0 duty_milli=1000,986,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=818226 ref_milli=330000,330000,330000,330000 ramp_milli=330000,330000,330000,330000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=818226 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3152: t=818436 LF=-11666 A/B=1/1 err=0 | RF=12015 A/B=1/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=318006,333906,-5300,0 duty_milli=1000,986,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=818436 ref_milli=330000,330000,330000,330000 ramp_milli=330000,330000,330000,330000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=818436 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13303
+Original line 3160: t=818636 LF=-12888 A/B=0/0 err=0 | RF=13273 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=328607,339208,-5300,0 duty_milli=991,980,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=818636 ref_milli=330000,330000,330000,330000 ramp_milli=330000,330000,330000,330000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=818636 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3168: t=818846 LF=-14170 A/B=1/1 err=0 | RF=14593 A/B=0/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=323292,333891,5299,0 duty_milli=996,986,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=818846 ref_milli=330000,330000,330000,330000 ramp_milli=330000,330000,330000,330000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=818846 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3176: t=819046 LF=-15390 A/B=1/1 err=0 | RF=15851 A/B=1/1 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=317992,333892,0,0 duty_milli=1000,986,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=819046 ref_milli=330000,330000,330000,330000 ramp_milli=330000,330000,330000,330000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=819046 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3184: t=819256 LF=-16672 A/B=0/0 err=0 | RF=17173 A/B=0/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=328593,339193,0,0 duty_milli=991,980,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=819256 ref_milli=330000,330000,330000,330000 ramp_milli=330000,330000,330000,330000 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=819256 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3192: t=819456 LF=-17889 A/B=0/1 err=0 | RF=18429 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=323378,328679,0,0 duty_milli=964,959,1000,1000 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=819456 ref_milli=188000,188000,188000,188000 ramp_milli=322001,322001,322001,322001 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=819456 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3200: t=819666 LF=-18932 A/B=0/0 err=0 | RF=19574 A/B=1/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=190785,233182,5299,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=819666 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=819666 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3208: t=819876 LF=-19416 A/B=0/0 err=0 | RF=20289 A/B=0/0 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=21197,132486,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=819876 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=819876 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3216: t=820076 LF=-19418 A/B=1/1 err=0 | RF=20633 A/B=0/0 err=0 | LB=-1 A/B=1/1 err=0 | RB=0 A/B=1/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,52994,5299,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=820076 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=820076 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3224: t=820276 LF=-19418 A/B=1/1 err=0 | RF=20715 A/B=1/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=820276 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=820276 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3232: t=820486 LF=-19418 A/B=1/1 err=0 | RF=20715 A/B=1/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=820486 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=820486 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3240: t=820686 LF=-19418 A/B=1/1 err=0 | RF=20715 A/B=1/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=820686 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=820686 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574
+Original line 3248: t=820886 LF=-19418 A/B=1/1 err=0 | RF=20715 A/B=1/1 err=0 | LB=0 A/B=0/1 err=0 | RB=0 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=820886 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=820886 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=13574

@@ -12,6 +12,8 @@ jobs:
           mkdir -p build
           gcc -std=c11 -Wall -Wextra -Werror Tests/encoder_math_test.c -lm -o build/encoder-test
           ./build/encoder-test
+          gcc -std=c11 -Wall -Wextra -Werror acar_control/tests/encoder_peripheral_health_test.c -o build/encoder-health-test
+          ./build/encoder-health-test
           gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/tests/speed_controller_test.c -lm -o build/speed-test
           ./build/speed-test
           gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/motor_supervisor.c acar_control/tests/motor_supervisor_test.c -lm -o build/supervisor-test

@@ -22,6 +22,22 @@ La adquisición de corriente IPROPI queda pendiente. Para invertir,
 usar STOP, esperar reposo y caída de corriente comprobada en banco y
 configurar la nueva consigna antes de ARM.
 
+La lectura de encoder comprueba ahora el reloj, la habilitación y la
+configuración del periférico antes de aceptar el contador. Si fallan,
+la muestra queda inválida; la ruta existente impide el armado o detiene
+el supervisor. Un contador cero válido sigue permitido. Esto no demuestra
+que ambos cables del encoder estén conectados ni detecta por sí solo un
+canal físico atascado.
+
+En la revisión del 22 de noviembre de 2026, RB recuperó el conteo tras
+reiniciar manualmente la NUCLEO y leer solo por USB. El acceso con
+CubeProgrammer parece interferir con su reloj, aunque no se confirmó
+en qué fase. LB sigue sin señal útil en B incluso después de reinsertar
+el conector; queda pendiente una prueba cruzada temporal LF/LB con todo
+apagado. La protección nueva está compilada y probada, todavía sin cargar.
+La evidencia y los límites del diagnóstico están en
+[summary.json](../Tests/evidence/encoder_feedback_20261122/summary.json).
+
 ## Compilar
 
 Ejecuta `python tools/build_firmware.py --target motor-control --toolchain-bin '<tools/bin>'`

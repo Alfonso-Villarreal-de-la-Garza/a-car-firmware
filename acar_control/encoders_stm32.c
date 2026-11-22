@@ -1,6 +1,7 @@
 #include "encoders_stm32.h"
 
 #include "encoder_math.h"
+#include "encoder_peripheral_health.h"
 #include "stm32h7xx_hal.h"
 #include <math.h>
 #include <stddef.h>
@@ -90,20 +91,53 @@ static bool StartLowPowerEncoder(void)
   return true;
 }
 
+static bool TimerClockEnabled(const TIM_TypeDef *timer)
+{
+  if (timer == TIM8) { return (RCC->APB2ENR & RCC_APB2ENR_TIM8EN) != 0U; }
+  if (timer == TIM3) { return (RCC->APB1LENR & RCC_APB1LENR_TIM3EN) != 0U; }
+  if (timer == TIM4) { return (RCC->APB1LENR & RCC_APB1LENR_TIM4EN) != 0U; }
+  return false;
+}
+
+static bool LowPowerClockEnabled(void)
+{
+  return (RCC->APB4ENR & RCC_APB4ENR_LPTIM2EN) != 0U;
+}
+
 static bool ReadCount(unsigned index, uint16_t *count)
 {
-  if (inputs[index].timer != NULL)
+  TIM_TypeDef *timer = inputs[index].timer;
+  if (timer != NULL)
   {
-    *count = (uint16_t)inputs[index].timer->CNT;
+    // Do not interpret a gated peripheral's zero bus reads as zero speed.
+    if (!TimerClockEnabled(timer)) { return false; }
+    const EncoderTimerSnapshot registers = {
+      .clock_enabled = true, .cr1 = timer->CR1, .smcr = timer->SMCR,
+      .ccmr1 = timer->CCMR1, .ccer = timer->CCER, .arr = timer->ARR,
+      .psc = timer->PSC, .cnt = timer->CNT
+    };
+    uint16_t candidate;
+    if (!EncoderTimer_ReadHealthy(&registers, &candidate) ||
+        !TimerClockEnabled(timer) || (timer->CR1 & TIM_CR1_CEN) == 0U) { return false; }
+    *count = candidate;
     return true;
   }
+  if (!LowPowerClockEnabled() || (LPTIM2->CR & LPTIM_CR_ENABLE) == 0U) { return false; }
   uint32_t previous = LPTIM2->CNT;
   for (unsigned attempt = 0; attempt < 8U; ++attempt)
   {
     uint32_t current = LPTIM2->CNT;
     if (current == previous)
     {
-      *count = (uint16_t)current;
+      const EncoderLowPowerSnapshot registers = {
+        .clock_enabled = LowPowerClockEnabled(), .cr = LPTIM2->CR,
+        .cfgr = LPTIM2->CFGR, .cfgr2 = LPTIM2->CFGR2,
+        .arr = LPTIM2->ARR, .cnt = current
+      };
+      uint16_t candidate;
+      if (!EncoderLowPower_ReadHealthy(&registers, &candidate) ||
+          !LowPowerClockEnabled() || (LPTIM2->CR & LPTIM_CR_ENABLE) == 0U) { return false; }
+      *count = candidate;
       return true;
     }
     previous = current;

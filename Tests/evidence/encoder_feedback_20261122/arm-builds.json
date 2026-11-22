@@ -1,0 +1,26 @@
+[
+  {
+    "target": "manual-imu",
+    "exit_code": 0,
+    "completed_utc": "2026-11-22T09:11:13.875625+00:00",
+    "build_info": {
+      "target": "manual-imu",
+      "git_revision": "2bfab5f40e5f234346d64315c1b520df686510f5",
+      "git_dirty": true,
+      "source_sha256": "e744347789b2e3b402383ce56a0569c708d5cec2619389e5304dc939a832870f",
+      "hex_sha256": "85d7e2d7d42a84aee51cc321e4e4d43f0e216fa43d4112817345bd39676d29cc"
+    }
+  },
+  {
+    "target": "motor-control",
+    "exit_code": 0,
+    "completed_utc": "2026-11-22T09:11:21.932993+00:00",
+    "build_info": {
+      "target": "motor-control",
+      "git_revision": "2bfab5f40e5f234346d64315c1b520df686510f5",
+      "git_dirty": true,
+      "source_sha256": "0759296021d89eef4cd70925d54906d07075cb101b3acd398ff05ca6a0a1ad0c",
+      "hex_sha256": "d005de6dcf33582677b55b6c357de7104a90c6df00b16dda173d42cf6700bd7d"
+    }
+  }
+]

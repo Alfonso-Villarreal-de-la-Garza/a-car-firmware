@@ -1,0 +1,123 @@
+{
+  "date_local": "2026-11-22",
+  "original_stop_cause": "Unconfirmed; user restarted ESP32 before diagnostic capture.",
+  "initial_state": {
+    "xbox_connected": false,
+    "manual_state": 0,
+    "faults": 0,
+    "drivers": 0,
+    "all_pwm_zero": true
+  },
+  "xbox_reconnection": {
+    "verified": true,
+    "ble_interval_ms": 30,
+    "ble_latency": 0,
+    "ble_supervision_ms": 500,
+    "uart_errors": 0
+  },
+  "raised_wheel_trial": {
+    "user_observed_all_four_wheels_rotating": true,
+    "normal_active_snapshot_span_ms": [
+      813316,
+      816796
+    ],
+    "full_active_snapshot_span_ms": [
+      817006,
+      819456
+    ],
+    "coherent_example_ms": 818636,
+    "reference_rpm": [
+      330,
+      330,
+      330,
+      330
+    ],
+    "measured_rpm": [
+      328.607,
+      339.208,
+      -5.3,
+      0
+    ],
+    "pwm_percent": [
+      99.1,
+      98,
+      100,
+      100
+    ],
+    "faults": 0,
+    "drivers": 0,
+    "stm32_reset_flags_before": 0,
+    "stm32_reset_flags_after": 0,
+    "stop_note": "Joystick reached zero before B; B then disarmed and returned to normal. This does not measure a moving-to-stop response caused solely by B."
+  },
+  "right_rear": {
+    "observation": "LPTIM2 bus clock was gated during SWD observations; GPIO A/B changed but timer reads were zero.",
+    "probe": "After APB4ENR=0x202, CFGR0x01000004, CR1 and ARR0xFFFF reappeared; next separate CubeProgrammer connection read APB4ENR0x2 again.",
+    "interpretation": "Debugger connection/disconnection interference strongly suspected, exact phase not proven. No post-init firmware writer found.",
+    "serial_only_after_manual_reset": {
+      "manual_rotation_count_range": [
+        0,
+        3800
+      ],
+      "ab_states": [
+        "00",
+        "01",
+        "10",
+        "11"
+      ],
+      "swd_attached_during_trial": false
+    }
+  },
+  "left_rear": {
+    "manual_rotation_initial_count_range": [
+      -1,
+      0
+    ],
+    "channel_b": "High throughout fresh captures.",
+    "connector_reseat_done_by_user": true,
+    "fresh_reseat_trial_ms": [
+      450292,
+      460252
+    ],
+    "fresh_reseat_count_range": [
+      -1385,
+      -1384
+    ],
+    "fresh_reseat_ab_states": [
+      "01",
+      "11"
+    ],
+    "status": "Not resolved; no useful quadrature velocity feedback."
+  },
+  "firmware_hardening": {
+    "compiled_not_flashed": true,
+    "check": "Reject gated, disabled or configuration-drifted encoder peripherals; never auto-reenable under motion.",
+    "portable_tests_passed": [
+      "encoder-peripheral-health",
+      "manual-drive",
+      "motor-supervisor"
+    ],
+    "arm_builds_passed": [
+      "manual-imu",
+      "motor-control"
+    ]
+  },
+  "capture_hardening": "Future captures preserve partial evidence after USB failures, omit incomplete summary lines and expose live raw files.",
+  "pending": [
+    "User postponed physical testing until tomorrow.",
+    "With all power removed, temporarily cross LF and LB connectors to distinguish the motor/encoder harness from the PCB LB signal path.",
+    "Restore connectors after the diagnostic cross-test.",
+    "Load the validated peripheral-health firmware, manually reset NUCLEO after the programmer exits, and verify through serial only.",
+    "No further high-power trial until LB feedback is resolved."
+  ],
+  "power_trace_source": {
+    "name": "stop_power_trace_20261122_025218_577_stm.log",
+    "sha256": "511dc520af6a05990bdd836fed3de161292dd2df0d2c9bdd8283b15fc87c49cb"
+  },
+  "limits": [
+    "No current measurement was taken.",
+    "Current reset/fault flags do not reconstruct the first stop after a later reboot.",
+    "valid15 in old firmware does not prove physical encoder signals are present.",
+    "Up to five stale USB-prefix snapshots were excluded from short-window analysis."
+  ]
+}
