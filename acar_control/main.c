@@ -6,6 +6,9 @@
 #include "control_profile.h"
 #include "rear_pair.h"
 #include "pcb_diagnostic_guard.h"
+#ifdef ACAR_BMI088
+#include "imu_stm32.h"
+#endif
 #ifdef ACAR_MANUAL_DRIVE
 #include "manual_config.h"
 #include "manual_drive.h"
@@ -20,7 +23,11 @@
 #define COMMAND_BYTES 192U
 #define RX_QUEUE_SIZE 8U
 
-#if defined(ACAR_MANUAL_DRIVE)
+#if defined(ACAR_BMI088)
+#define FIRMWARE_PROFILE "4DRV8874_MANUAL_IMU"
+#define FIRMWARE_TARGET "manual-imu"
+#define ACAR_PCB4_PROFILE 1
+#elif defined(ACAR_MANUAL_DRIVE)
 #define FIRMWARE_PROFILE "4DRV8874_MANUAL"
 #define FIRMWARE_TARGET "manual-control"
 #define ACAR_PCB4_PROFILE 1
@@ -72,7 +79,11 @@ static volatile uint32_t tick_max_cycles;
 static bool hardware_awake;
 static uint32_t previous_cycles;
 static volatile uint32_t sample_ms;
+#ifdef ACAR_BMI088
+static char tx_line[3072];
+#else
 static char tx_line[1536];
+#endif
 static char identity_line[384];
 _Static_assert(sizeof(FIRMWARE_PROFILE) + sizeof(FIRMWARE_TARGET) +
                sizeof(ACAR_BUILD_GIT_REVISION) + sizeof(ACAR_BUILD_GIT_DIRTY) +
@@ -316,7 +327,10 @@ static bool Number(const char *text, float *value)
   return *text != '\0' && *end == '\0' && isfinite(*value);
 }
 
-typedef enum { COMMAND_INVALID, COMMAND_STOP, COMMAND_CONFIG, COMMAND_SET, COMMAND_ARM } CommandType;
+typedef enum {
+  COMMAND_INVALID, COMMAND_STOP, COMMAND_CONFIG, COMMAND_SET, COMMAND_ARM,
+  COMMAND_IMU_STATUS, COMMAND_IMU_CALIBRATE, COMMAND_IMU_ZERO, COMMAND_IMU_RETRY
+} CommandType;
 typedef struct
 {
   CommandType type;
@@ -423,8 +437,42 @@ static ParsedCommand ParseCommand(char *line)
   {
     command.type = COMMAND_ARM;
   }
+#ifdef ACAR_BMI088
+  else if (strcmp(tokens[0], "IMU") == 0 && count == 2)
+  {
+    if (strcmp(tokens[1], "STATUS") == 0) { command.type = COMMAND_IMU_STATUS; }
+    else if (strcmp(tokens[1], "CAL") == 0) { command.type = COMMAND_IMU_CALIBRATE; }
+    else if (strcmp(tokens[1], "ZERO") == 0) { command.type = COMMAND_IMU_ZERO; }
+    else if (strcmp(tokens[1], "RETRY") == 0) { command.type = COMMAND_IMU_RETRY; }
+  }
+#endif
   return command;
 }
+
+#ifdef ACAR_BMI088
+static bool ImuCommand(CommandType type)
+{
+  if (type == COMMAND_IMU_STATUS) { return true; }
+  if (supervisor.enabled || supervisor.status != MOTOR_DISARMED || manual.authorized) {
+    return false;
+  }
+  if (type == COMMAND_IMU_CALIBRATE || type == COMMAND_IMU_ZERO) {
+    EncoderBankReading readings[4];
+    uint32_t mask = Lock();
+    memcpy(readings, encoder_readings, sizeof(readings));
+    uint32_t timestamp = sample_ms;
+    Unlock(mask);
+    if (HAL_GetTick() - timestamp > 50U) { return false; }
+    for (unsigned wheel = 0; wheel < 4; ++wheel) {
+      if (!readings[wheel].valid || fabsf(readings[wheel].rpm) > 2.0f) { return false; }
+    }
+  }
+  if (type == COMMAND_IMU_CALIBRATE) { return ImuStm32_Calibrate(); }
+  if (type == COMMAND_IMU_ZERO) { return ImuStm32_Zero(); }
+  if (type == COMMAND_IMU_RETRY) { return ImuStm32_Init(); }
+  return false;
+}
+#endif
 
 static bool Command(const ParsedCommand *command)
 {
@@ -514,6 +562,16 @@ static void ProcessCommand(void)
   }
   rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
   ParsedCommand command = ParseCommand(line);
+#ifdef ACAR_BMI088
+  if (command.type >= COMMAND_IMU_STATUS && command.type <= COMMAND_IMU_RETRY) {
+    // Sensor configuration may wait on I2C. Keep interrupts enabled, and
+    // never claim USB motor ownership or fault a motor on sensor rejection.
+    bool accepted = ImuCommand(command.type);
+    (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
+    reply_pending = true;
+    return;
+  }
+#endif
   uint32_t mask = Lock();
   bool accepted = Command(&command);
 #ifdef ACAR_MANUAL_DRIVE
@@ -846,6 +904,39 @@ static void Report(void)
       (unsigned long)link_tick_max_cycles);
   if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
   used += (size_t)length;
+#ifdef ACAR_BMI088
+  Bmi088Sample motion = ImuStm32_Sample();
+  ImuStm32Info bus_info = ImuStm32_Info();
+  length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      "imu t=%lu present=%u configured=%u valid=%u bias_valid=%u yaw_valid=%u cal=%u cal_n=%lu rejected=%lu acc_id=%u gyro_id=%u samples=%lu errors=%lu write_errors=%lu gaps=%lu fault=%u accel_milli=%ld,%ld,%ld gyro_milli=%ld,%ld,%ld bias_milli=%ld,%ld,%ld yaw_milli=%ld yaw_axis=2 yaw_sign=-1 bus=%u kernel=%lu bus_errors=%lu hal_error=%lu berr_cleared=%lu scl=%u sda=%u\r\n",
+      (unsigned long)motion.timestamp_ms, (unsigned)motion.present,
+      (unsigned)motion.configured, (unsigned)motion.sample_valid,
+      (unsigned)motion.bias_valid, (unsigned)motion.yaw_valid,
+      (unsigned)motion.calibration, (unsigned long)motion.calibration_samples,
+      (unsigned long)motion.calibration_rejections, motion.accel_id, motion.gyro_id,
+      (unsigned long)motion.samples, (unsigned long)motion.read_errors, (unsigned long)motion.write_errors,
+      (unsigned long)motion.discontinuities, (unsigned)motion.fault,
+      RpmMilli(motion.accel_mps2[0]), RpmMilli(motion.accel_mps2[1]), RpmMilli(motion.accel_mps2[2]),
+      RpmMilli(motion.gyro_dps[0]), RpmMilli(motion.gyro_dps[1]), RpmMilli(motion.gyro_dps[2]),
+      RpmMilli(motion.bias_dps[0]), RpmMilli(motion.bias_dps[1]), RpmMilli(motion.bias_dps[2]),
+      RpmMilli(motion.yaw_degrees), (unsigned)bus_info.bus_initialized,
+      (unsigned long)bus_info.kernel_hz, (unsigned long)bus_info.bus_errors,
+      (unsigned long)bus_info.last_hal_error, (unsigned long)bus_info.berr_cleared,
+      bus_info.scl, bus_info.sda);
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
+  char yaw[24] = "na";
+  if (motion.yaw_valid) {
+    long value = RpmMilli(motion.yaw_degrees);
+    unsigned long magnitude = (unsigned long)(value < 0 ? -value : value);
+    (void)snprintf(yaw, sizeof(yaw), "%s%lu.%03lu", value < 0 ? "-" : "",
+                   magnitude / 1000UL, magnitude % 1000UL);
+  }
+  length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      "sensor t=%lu yaw=%s front=na\r\n", (unsigned long)motion.timestamp_ms, yaw);
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
+#endif
   if (HAL_UART_Transmit_IT(&uart, (uint8_t *)tx_line, (uint16_t)used) == HAL_OK)
   {
     last_report = HAL_GetTick();
@@ -894,6 +985,9 @@ int main(void)
   HAL_NVIC_SetPriority(USART3_IRQn, 6, 0);
   HAL_NVIC_EnableIRQ(USART3_IRQn);
   if (HAL_UART_Receive_IT(&uart, &rx_byte, 1) != HAL_OK) { Error_Handler(); }
+#ifdef ACAR_BMI088
+  (void)ImuStm32_Init();
+#endif
   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
   DWT->LAR = 0xC5ACCE55U;
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
@@ -905,6 +999,9 @@ int main(void)
     ProcessCommand();
 #ifdef ACAR_MANUAL_DRIVE
     ProcessManual();
+#endif
+#ifdef ACAR_BMI088
+    ImuStm32_Process();
 #endif
     Report();
   }

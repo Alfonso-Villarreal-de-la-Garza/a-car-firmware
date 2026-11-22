@@ -1,0 +1,20 @@
+Portable firmware workflow host tests; started UTC 2026-11-22T07:44:26.826373+00:00
+Compiler: Zig 0.17.1 cc/c++ targeting x86_64-windows-gnu, C11/C++11, -Wall -Wextra -Werror
+PASS encoder-test
+PASS speed-test
+PASS supervisor-test
+PASS pcb-diagnostic-guard-test
+PASS profile-pcb-test
+PASS profile-single-test
+PASS profile-three-test
+PASS profile-pair-test
+PASS rear-pair-test
+PASS drv8871-three-test
+PASS drv8871-single-test
+PASS pcb-output-test
+PASS manual-drive-test
+PASS manual-intent-test
+PASS telemetry-protocol-test
+PASS telemetry-snapshot-test
+PASS bmi088-test
+Result: 17/17 passed; no serial or hardware access.

@@ -176,5 +176,77 @@ inversión 16, tiempo 32 y regulador 64. La máscara de drivers usa
 bits LF=1, RF=2, LB=4 y RB=8.
 
 La línea de control informa la velocidad calibrada que usa el lazo.
-El panel la utiliza cuando está disponible. La adquisición del LiDAR,
-la IMU y el ultrasónico requiere sus módulos respectivos.
+El panel la utiliza cuando está disponible. La adquisición del LiDAR y del
+ultrasónico queda pendiente. La IMU usa el perfil descrito a continuación.
+
+## IMU de PCB1: perfil manual-imu
+
+`manual-imu` conserva el control manual y añade la BMI088 de PCB1.
+Desde la raíz, compilar con
+`python tools/build_firmware.py --target manual-imu --toolchain-bin '<tools/bin>'`.
+Los resultados quedan en `build/manual-imu`; `manual-control` conserva
+la versión sin IMU.
+
+| Señal de la BMI088 | Conexión de PCB1 a la NUCLEO-H753ZI |
+|---|---|
+| SCL | PB8, I2C1, CN7 pin 2 |
+| SDA | PB9, I2C1, CN7 pin 4 |
+| VDD y VDDIO | 3.3 V de la NUCLEO, CN8 pin 7 |
+| GND | GND común de PCB1 |
+
+R21 y R22 son los pull-ups de SDA y SCL. Las direcciones I2C de siete
+bits son `0x18` (acelerómetro) y `0x68` (giróscopo), con identificadores
+`0x1E` y `0x0F`. El bus opera como máximo a 100 kHz, sin interrupciones
+del sensor. Se configuran ±6 g y ±500 grados/s, ambos a 100 Hz.
+Las lecturas se ejecutan en primer plano cada 10 ms; los encoders y
+motores conservan su interrupción de muestreo y control.
+
+El giro planar es un ángulo relativo, obtenido integrando el giróscopo Z.
+La BMI088 no tiene magnetómetro: no proporciona rumbo absoluto y acumula
+deriva. El signo inicial positivo horario requiere comprobar el montaje
+físico. La calibración estima el sesgo con el carrito inmóvil durante al
+menos 200 muestras y dos segundos; una rotación lenta y constante puede
+confundirse con sesgo. Mantener el mando sin autorización durante ella.
+
+Los comandos USB ST-LINK usan 230400 baudios, 8N1 y salto de línea:
+
+| Comando | Acción |
+|---|---|
+| `IMU STATUS` | Consulta aceptada en cualquier estado; datos en la telemetría periódica |
+| `IMU CAL` | Inicia calibración; al completarla correctamente fija el ángulo en cero |
+| `IMU ZERO` | Fija el cero actual conservando el sesgo válido |
+| `IMU RETRY` | Reinicia I2C1 y vuelve a identificar y configurar la BMI088 |
+
+CAL, ZERO y RETRY requieren motores desarmados y ninguna autorización
+del mando. CAL y ZERO exigen además lecturas recientes y las cuatro
+ruedas por debajo de 2 RPM. Errores de lectura, saturación o huecos de
+muestreo invalidan el ángulo hasta restablecer explícitamente su referencia.
+
+La línea `imu` publica validez, calibración, aceleración, velocidad angular,
+sesgo, ángulo y diagnósticos. Los campos `*_milli` se dividen entre 1000;
+las unidades son m/s², grados/s y grados. La línea de GUI es
+`sensor t=<ms> yaw=<grados|na> front=na`; `na` significa dato no válido.
+La adquisición es de 100 Hz y la publicación USB nominal de 5 Hz.
+Los datos de la IMU salen únicamente por USB; ESP32 y Wi-Fi siguen
+pausados y su firmware no se modifica en esta integración.
+
+La escritura aplica
+[ST ES0392, sección 2.19.4](https://www.st.com/resource/en/errata_sheet/es0392-stm32h742xig-and-stm32h743xig-device-limitations-stmicroelectronics.pdf):
+limpia y cuenta BERR mientras continúa la transferencia del controlador,
+con espera acotada, dos bytes transmitidos, STOP y bus libre obligatorios.
+NACK, pérdida de arbitraje, desbordamiento y timeout siguen siendo errores.
+La configuración se verifica por lectura de registros. `berr_cleared`
+conserva estos eventos; `bus_errors`, `errors` y `write_errors` conservan
+los fallos de transferencia. Una escritura abortada nunca se acepta.
+
+La captura inicial
+[`imu_none_20261122_014229_325.log`](../Tests/evidence/imu_20261122/imu_none_20261122_014229_325.log)
+confirmó ambas identificaciones, `configured=1`, `valid=1`, `fault=0`,
+lecturas a 100 Hz y cero errores de lectura, escritura y bus, con un BERR
+limpiado. La calibración posterior aceptó 200 muestras sin rechazos y
+activó `bias_valid=1` y `yaw_valid=1`. Durante los siguientes 5.717 s en
+reposo, el ángulo permaneció entre −0.064° y −0.004°, sin errores ni huecos
+de muestreo; los detalles están en
+[`summary.json`](../Tests/evidence/imu_20261122/summary.json).
+Es una observación corta en reposo, no una especificación de precisión.
+La comprobación con giros conocidos y la validación del signo siguen pendientes.

@@ -1,0 +1,64 @@
+{
+  "board": "NUCLEO-H753ZI / STM32H753ZIT6 revision V",
+  "sensor": "BMI088 on PCB1 U9",
+  "date_local": "2026-11-22",
+  "transport": {
+    "peripheral": "I2C1",
+    "scl": "PB8",
+    "sda": "PB9",
+    "kernel_hz": 64000000,
+    "accel_address_7bit": "0x18",
+    "gyro_address_7bit": "0x68"
+  },
+  "configuration": {
+    "accel_range_g": 6,
+    "gyro_range_degrees_per_second": 500,
+    "sensor_output_rate_hz": 100,
+    "poll_period_ms": 10,
+    "usb_report_rate_approx_hz": 5
+  },
+  "verified": {
+    "accel_id": "0x1E",
+    "gyro_id": "0x0F",
+    "configuration_readback": true,
+    "stationary_bias_calibration": true,
+    "calibration_samples": 200,
+    "calibration_rejections": 0,
+    "last_sample_counter": 3254,
+    "read_errors": 0,
+    "write_errors": 0,
+    "sample_gaps": 0,
+    "motor_outputs_enabled": false,
+    "motor_faults": 0
+  },
+  "stationary_after_calibration": {
+    "observed_span_seconds": 5.717,
+    "yaw_min_degrees": -0.064,
+    "yaw_max_degrees": -0.004,
+    "gyro_bias_degrees_per_second": [
+      0.106,
+      0.18,
+      0.096
+    ]
+  },
+  "controller_berr_workaround": {
+    "reference": "ST ES0392 revision 16 section 2.19.4",
+    "url": "https://www.st.com/resource/en/errata_sheet/es0392-stm32h742xig-and-stm32h743xig-device-limitations-stmicroelectronics.pdf",
+    "berr_flags_cleared": 1,
+    "failed_transactions": 0,
+    "acceptance": "Both data bytes supplied, no NACK/ARLO/OVR/timeout, STOP observed, bus and lines idle; initialization register readbacks matched."
+  },
+  "limitations": [
+    "Short stationary observation, not a heading accuracy specification.",
+    "Manual planar rotation/sign validation pending.",
+    "Yaw is relative gyro integration, not absolute compass heading.",
+    "Sensor axis Z and clockwise sign still require mounting validation.",
+    "ESP32 and Wi-Fi work paused; no sensor data sent over Wi-Fi in this change."
+  ],
+  "files_sha256": {
+    "stm32_flash_berr_workaround.log": "410cc63fe5ea56ea6c0cfb0d8ba10755db5af2ed3b91e642967f181e83ca007a",
+    "imu_none_20261122_014229_325.log": "566540f58e9aa1945aaa7dc41581378e11ae3fa506e4c84f590537a317f2ea00",
+    "imu_calibrate_20261122_014244_032.log": "9c09b67d57359b5602cacde69687feb4961bd7f118dd34babad9a8220b33866b"
+  },
+  "flash_log_normalization": "Trailing spaces removed; programmer messages preserved."
+}

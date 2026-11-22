@@ -42,6 +42,8 @@ jobs:
           ./build/telemetry-protocol-test
           g++ -std=c++11 -Wall -Wextra -Werror -Ishared/AcTelemetryProtocol/src esp32/manual_drive/tests/telemetry_snapshot_test.cpp -o build/telemetry-snapshot-test
           ./build/telemetry-snapshot-test
+          gcc -std=c11 -Wall -Wextra -Werror acar_control/bmi088.c acar_control/tests/bmi088_test.c -lm -o build/bmi088-test
+          ./build/bmi088-test
       - name: Install GNU Arm toolchain
         run: |
           sudo apt-get update -qq
@@ -58,3 +60,5 @@ jobs:
         run: python3 tools/build_firmware.py --target drv8871-rear-pair
       - name: Build Xbox manual control
         run: python3 tools/build_firmware.py --target manual-control
+      - name: Build Xbox manual control with BMI088
+        run: python3 tools/build_firmware.py --target manual-imu

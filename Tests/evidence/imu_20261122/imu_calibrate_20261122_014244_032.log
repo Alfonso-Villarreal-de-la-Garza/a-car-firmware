@@ -1,0 +1,393 @@
+t=23055 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=23055 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=23055 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=23054 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2283 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=156,492,9565 gyro_milli=213,396,106 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=23054 yaw=na front=na
+identity t=23100 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=23112 session=2902801321 ackseq=12590 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=23265 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=23265 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=23265 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=23256 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2303 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=154,490,9594 gyro_milli=152,274,45 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=23256 yaw=na front=na
+identity t=23303 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=23315 session=2902801321 ackseq=12591 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=23465 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=23465 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=23465 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=23469 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2324 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=143,490,9599 gyro_milli=167,152,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=23469 yaw=na front=na
+identity t=23511 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=23524 session=2902801321 ackseq=12593 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=23675 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=23675 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=23675 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=23669 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2344 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=158,492,9592 gyro_milli=137,91,228 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=23669 yaw=na front=na
+identity t=23712 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=23725 session=2902801321 ackseq=12594 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=23875 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=23875 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=23875 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=23870 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2364 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=154,495,9588 gyro_milli=45,244,91 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=23870 yaw=na front=na
+identity t=23916 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=23929 session=2902801321 ackseq=12595 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=24075 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=24075 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=24075 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=24073 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2384 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=158,502,9588 gyro_milli=-76,-61,15 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=24073 yaw=na front=na
+identity t=24120 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=24133 session=2902801321 ackseq=12596 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=24285 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=24285 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=24285 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=24276 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2404 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=152,470,9594 gyro_milli=137,228,213 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=24276 yaw=na front=na
+identity t=24323 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=24336 session=2902801321 ackseq=12597 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=24485 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=24485 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=24485 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=24489 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2425 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=131,470,9569 gyro_milli=183,305,15 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=24489 yaw=na front=na
+identity t=24532 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=24544 session=2902801321 ackseq=12598 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=24695 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=24695 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=24695 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=24689 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2445 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=152,497,9565 gyro_milli=228,167,122 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=24689 yaw=na front=na
+identity t=24732 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=24745 session=2902801321 ackseq=12599 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=24895 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=24895 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=24895 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=24889 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=2465 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=168,484,9599 gyro_milli=152,106,228 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=24889 yaw=na front=na
+identity t=24935 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=24947 session=2902801321 ackseq=12600 state=0 faults=0 valid=15 reason=1 calibrated=1
+ack OK
+t=25095 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=25095 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=25095 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=25091 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=8 rejected=0 acc_id=30 gyro_id=15 samples=2485 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=149,483,9585 gyro_milli=198,259,61 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=25091 yaw=na front=na
+identity t=25138 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=25150 session=2902801321 ackseq=12601 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=25305 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=25305 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=25305 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=25304 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=29 rejected=0 acc_id=30 gyro_id=15 samples=2506 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=145,479,9590 gyro_milli=167,183,-76 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=25304 yaw=na front=na
+identity t=25347 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=25359 session=2902801321 ackseq=12602 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=25505 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=25505 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=25505 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=25504 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=49 rejected=0 acc_id=30 gyro_id=15 samples=2526 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=122,497,9570 gyro_milli=228,259,-45 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=25504 yaw=na front=na
+identity t=25547 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=25559 session=2902801321 ackseq=12603 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=25705 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=25705 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=25705 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=25704 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=69 rejected=0 acc_id=30 gyro_id=15 samples=2546 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=165,479,9579 gyro_milli=122,213,167 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=25704 yaw=na front=na
+identity t=25750 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=25762 session=2902801321 ackseq=12604 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=25915 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=25915 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=25915 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=5794
+imu t=25906 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=89 rejected=0 acc_id=30 gyro_id=15 samples=2566 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=172,509,9588 gyro_milli=183,244,137 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=25906 yaw=na front=na
+identity t=25953 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=25965 session=2902801321 ackseq=12605 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=26115 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=26115 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=26115 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=26109 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=109 rejected=0 acc_id=30 gyro_id=15 samples=2586 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=166,486,9594 gyro_milli=137,335,198 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=26109 yaw=na front=na
+identity t=26156 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=26168 session=2902801321 ackseq=12606 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=26315 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=26315 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=26315 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=26322 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=130 rejected=0 acc_id=30 gyro_id=15 samples=2607 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=159,492,9604 gyro_milli=-30,167,-122 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=26322 yaw=na front=na
+identity t=26364 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=26377 session=2902801321 ackseq=12607 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=26525 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=26525 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=26525 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=26522 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=150 rejected=0 acc_id=30 gyro_id=15 samples=2627 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=152,477,9583 gyro_milli=106,137,-91 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=26522 yaw=na front=na
+identity t=26566 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=26578 session=2902801321 ackseq=12608 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=26725 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=26725 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=26725 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=26723 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=170 rejected=0 acc_id=30 gyro_id=15 samples=2647 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=150,472,9586 gyro_milli=0,183,91 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=26723 yaw=na front=na
+identity t=26768 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=26781 session=2902801321 ackseq=12609 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=26935 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=26935 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=26935 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=26926 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=1 cal_n=190 rejected=0 acc_id=30 gyro_id=15 samples=2667 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=147,520,9581 gyro_milli=167,122,15 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=26926 yaw=na front=na
+identity t=26974 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=26986 session=2902801321 ackseq=12610 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=27135 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=27135 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=27135 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=27130 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2687 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=166,506,9572 gyro_milli=198,15,183 bias_milli=106,180,96 yaw_milli=-8 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=27130 yaw=-0.008 front=na
+identity t=27178 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=27190 session=2902801321 ackseq=12611 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=27335 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=27335 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=27335 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=27335 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2707 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=165,518,9567 gyro_milli=30,-30,45 bias_milli=106,180,96 yaw_milli=-4 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=27335 yaw=-0.004 front=na
+identity t=27381 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=27394 session=2902801321 ackseq=12612 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=27545 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=27545 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=27545 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=27547 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2728 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=143,486,9565 gyro_milli=45,244,91 bias_milli=106,180,96 yaw_milli=-16 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=27547 yaw=-0.016 front=na
+identity t=27589 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=27602 session=2902801321 ackseq=12613 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=27745 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=27745 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=27745 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=6386
+imu t=27747 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2748 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=165,492,9606 gyro_milli=183,396,137 bias_milli=106,180,96 yaw_milli=-20 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=27747 yaw=-0.020 front=na
+identity t=27790 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=27803 session=2902801321 ackseq=12614 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=27955 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=27955 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=27955 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=27947 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2768 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=174,499,9583 gyro_milli=152,244,45 bias_milli=106,180,96 yaw_milli=-15 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=27947 yaw=-0.015 front=na
+identity t=27993 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=28006 session=2902801321 ackseq=12615 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=28155 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=28155 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=28155 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=28149 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2788 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=175,486,9585 gyro_milli=228,244,45 bias_milli=106,180,96 yaw_milli=-8 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=28149 yaw=-0.008 front=na
+identity t=28196 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=28209 session=2902801321 ackseq=12616 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=28355 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=28355 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=28355 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=28352 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2808 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=141,493,9590 gyro_milli=183,320,122 bias_milli=106,180,96 yaw_milli=-14 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=28352 yaw=-0.014 front=na
+identity t=28399 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=28412 session=2902801321 ackseq=12617 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=28565 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=28565 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=28565 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=28565 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2829 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=158,495,9569 gyro_milli=-137,15,152 bias_milli=106,180,96 yaw_milli=-20 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=28565 yaw=-0.020 front=na
+identity t=28608 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=28620 session=2902801321 ackseq=12618 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=28765 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=28765 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=28765 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=28765 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2849 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=158,483,9569 gyro_milli=45,106,396 bias_milli=106,180,96 yaw_milli=-38 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=28765 yaw=-0.038 front=na
+identity t=28808 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=28821 session=2902801321 ackseq=12619 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=28965 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=28965 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=28965 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=28965 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2869 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=147,472,9588 gyro_milli=61,91,-15 bias_milli=106,180,96 yaw_milli=-36 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=28965 yaw=-0.036 front=na
+identity t=29011 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=29024 session=2902801321 ackseq=12620 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=29175 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=29175 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=29175 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=29167 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2889 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=166,511,9576 gyro_milli=-15,289,-45 bias_milli=106,180,96 yaw_milli=-37 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=29167 yaw=-0.037 front=na
+identity t=29214 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=29227 session=2902801321 ackseq=12621 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=29375 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=29375 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=29375 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=29370 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2909 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=163,484,9599 gyro_milli=122,152,45 bias_milli=106,180,96 yaw_milli=-38 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=29370 yaw=-0.038 front=na
+identity t=29417 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=29430 session=2902801321 ackseq=12622 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=29585 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=29585 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=29585 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=29583 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2930 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=154,486,9576 gyro_milli=137,381,274 bias_milli=106,180,96 yaw_milli=-32 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=29583 yaw=-0.032 front=na
+identity t=29626 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=29638 session=2902801321 ackseq=12623 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=29785 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=29785 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=29785 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=29783 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2950 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=154,492,9563 gyro_milli=183,76,-213 bias_milli=106,180,96 yaw_milli=-30 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=29783 yaw=-0.030 front=na
+identity t=29828 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=29840 session=2902801321 ackseq=12624 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=29995 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=29995 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=29995 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=29994 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2971 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=152,483,9583 gyro_milli=61,335,167 bias_milli=106,180,96 yaw_milli=-34 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=29994 yaw=-0.034 front=na
+identity t=30037 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=30049 session=2902801321 ackseq=12625 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=30195 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=30195 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=30195 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=30194 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=2991 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=150,488,9594 gyro_milli=15,289,183 bias_milli=106,180,96 yaw_milli=-32 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=30194 yaw=-0.032 front=na
+identity t=30237 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=30250 session=2902801321 ackseq=12626 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=30395 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=30395 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=30395 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=30394 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3011 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=152,488,9563 gyro_milli=198,152,228 bias_milli=106,180,96 yaw_milli=-33 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=30394 yaw=-0.033 front=na
+identity t=30440 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=30453 session=2902801321 ackseq=12627 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=30605 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=30605 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=30605 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=30596 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3031 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=141,488,9569 gyro_milli=198,122,320 bias_milli=106,180,96 yaw_milli=-38 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=30596 yaw=-0.038 front=na
+identity t=30643 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=30656 session=2902801321 ackseq=12628 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=30805 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=30805 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=30805 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=30800 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3051 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=175,500,9579 gyro_milli=-45,213,61 bias_milli=106,180,96 yaw_milli=-50 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=30800 yaw=-0.050 front=na
+identity t=30846 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=30859 session=2902801321 ackseq=12629 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=31005 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=31005 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=31005 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=31012 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3072 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=143,500,9572 gyro_milli=152,-167,91 bias_milli=106,180,96 yaw_milli=-53 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=31012 yaw=-0.053 front=na
+identity t=31054 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=31067 session=2902801321 ackseq=12630 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=31215 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=31215 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=31215 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=31212 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3092 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=156,508,9572 gyro_milli=30,213,76 bias_milli=106,180,96 yaw_milli=-48 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=31212 yaw=-0.048 front=na
+identity t=31255 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=31268 session=2902801321 ackseq=12631 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=31415 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=31415 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=31415 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=31412 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3112 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=170,493,9581 gyro_milli=198,91,15 bias_milli=106,180,96 yaw_milli=-49 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=31412 yaw=-0.049 front=na
+identity t=31458 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=31471 session=2902801321 ackseq=12632 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=31625 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=31625 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=31625 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=31624 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3133 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=150,488,9579 gyro_milli=76,137,228 bias_milli=106,180,96 yaw_milli=-53 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=31624 yaw=-0.053 front=na
+identity t=31667 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=31679 session=2902801321 ackseq=12633 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=31825 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=31825 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=31825 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=31824 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3153 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=158,488,9569 gyro_milli=137,106,198 bias_milli=106,180,96 yaw_milli=-60 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=31824 yaw=-0.060 front=na
+identity t=31867 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=31880 session=2902801321 ackseq=12634 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=32025 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=32025 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=32025 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=32024 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3173 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=165,483,9592 gyro_milli=106,259,30 bias_milli=106,180,96 yaw_milli=-61 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=32024 yaw=-0.061 front=na
+identity t=32070 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=32083 session=2902801321 ackseq=12635 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=32235 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=32235 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=32235 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=32226 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3193 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=174,493,9578 gyro_milli=152,549,167 bias_milli=106,180,96 yaw_milli=-59 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=32226 yaw=-0.059 front=na
+identity t=32275 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=32288 session=2902801321 ackseq=12636 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=32435 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=32435 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=32435 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=32431 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3213 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=154,472,9556 gyro_milli=198,274,45 bias_milli=106,180,96 yaw_milli=-64 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=32431 yaw=-0.064 front=na
+identity t=32477 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=32489 session=2902801321 ackseq=12637 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=32635 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=32635 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=32635 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=32634 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3233 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=161,490,9585 gyro_milli=366,244,122 bias_milli=106,180,96 yaw_milli=-63 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=32634 yaw=-0.063 front=na
+identity t=32681 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=32694 session=2902801321 ackseq=12638 state=0 faults=0 valid=15 reason=1 calibrated=1
+t=32845 LF=0 A/B=1/1 err=0 | RF=0 A/B=0/0 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=32845 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=32845 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=7816
+imu t=32847 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=3254 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=163,508,9586 gyro_milli=76,183,30 bias_milli=106,180,96 yaw_milli=-62 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1
+sensor t=32847 yaw=-0.062 front=na
+identity t=32889 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=c9006fe7f78241facd625f70815b088c9c2281ae git_dirty=1 source_sha256=bd2c814a4afa1dc8eb0251174345549970f750787dcd673d0daf15d0d1302d78
+manual t=32902 session=2902801321 ackseq=12639 state=0 faults=0 valid=15 reason=1 calibrated=1

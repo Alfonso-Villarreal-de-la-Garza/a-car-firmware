@@ -37,7 +37,7 @@ def source_fingerprint(root, target, paths):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "manual-control", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"],
+    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "manual-control", "manual-imu", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"],
                         default="encoder-bench")
     parser.add_argument("--toolchain-bin", type=Path)
     args = parser.parse_args()
@@ -51,12 +51,16 @@ def main():
     output = root / "build" / args.target
     output.mkdir(parents=True, exist_ok=True)
     hal = root / "Drivers/STM32H7xx_HAL_Driver"
+    hal_sources = sorted((hal / "Src").glob("*.c"))
+    if args.target != "manual-imu":
+        hal_sources = [path for path in hal_sources
+                       if path.name not in {"stm32h7xx_hal_i2c.c", "stm32h7xx_hal_i2c_ex.c"}]
     sources = [
         root / "Core/Startup/startup_stm32h753zitx.s",
         root / "Core/Src/system_stm32h7xx.c",
         root / "Core/Src/syscalls.c",
         root / "Core/Src/sysmem.c",
-        *sorted((hal / "Src").glob("*.c")),
+        *hal_sources,
     ]
     if args.target == "encoder-bench":
         sources.append(root / "acar_encoder_bench/main.c")
@@ -65,6 +69,7 @@ def main():
         backend = {
             "motor-control": "motor_output_stm32.c",
             "manual-control": "motor_output_stm32.c",
+            "manual-imu": "motor_output_stm32.c",
             "drv8871-bench": "motor_output_drv8871.c",
             "drv8871-three": "motor_output_drv8871_three.c",
             "drv8871-rear-pair": "motor_output_drv8871_three.c",
@@ -78,8 +83,10 @@ def main():
         "--specs=nano.specs", "--specs=nosys.specs",
         f"-T{root / 'STM32H753ZITX_FLASH.ld'}", "-Wl,--gc-sections", "-static",
     ]
-    if args.target == "manual-control":
+    if args.target in {"manual-control", "manual-imu"}:
         flags.append("-DACAR_MANUAL_DRIVE")
+        if args.target == "manual-imu":
+            flags.append("-DACAR_BMI088")
     elif args.target == "drv8871-bench":
         flags.append("-DACAR_DRV8871_BENCH")
     elif args.target == "drv8871-three":
