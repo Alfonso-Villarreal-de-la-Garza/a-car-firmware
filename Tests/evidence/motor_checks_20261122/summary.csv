@@ -1,0 +1,5 @@
+wheel,plateau_mean_rpm,plateau_min_rpm,plateau_max_rpm,sampled_peak_rpm,raw_count_delta,stop_acknowledged
+LF,75.419,74.139,79.511,79.511,-4214,true
+RF,77.86823076923076,74.186,79.518,79.518,4360,true
+LB,77.87092307692306,74.191,84.799,84.799,-4278,true
+RB,78.30746153846154,74.198,79.645,79.645,4329,true

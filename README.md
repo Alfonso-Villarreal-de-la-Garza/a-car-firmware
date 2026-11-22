@@ -97,6 +97,17 @@ conector, reinicio y firmware cambiaron entre ensayos, por lo que no se
 atribuye la recuperación a una sola causa. No fue una prueba PID con potencia.
 [Capturas y verificación de LB](Tests/evidence/lb_encoder_20261122/summary.json).
 
+Después se accionaron individualmente los cuatro motores, con las ruedas
+levantadas y pulsos solicitados de tres segundos, limitados al 25 %. Los
+promedios de las muestras al 25 % fueron LF 75.4, RF 77.9, LB 77.9 y RB 78.3
+revoluciones por minuto. Cada encoder acumuló cuentas con el signo esperado;
+las cuentas de las ruedas no seleccionadas no cambiaron y sus salidas
+permanecieron en cero. Se
+confirmó STOP y reposo final en los cuatro ensayos, sin errores de lectura
+de encoder ni señales de fallo de driver. Fue una prueba de accionamiento
+y realimentación con Kp, Ki y Kd en cero, no una validación de seguimiento PID.
+[Capturas y resultados por motor](Tests/evidence/motor_checks_20261122/summary.json).
+
 **Recuperación.** Reiniciar el ESP32 no elimina un fallo enclavado en el
 STM32. La versión nueva permite solicitar recuperación manteniendo B un
 segundo, con palanca centrada y A/RB/Y sueltos. El STM32 exige salidas
@@ -134,8 +145,9 @@ Pendientes después de cargar el STM32 y comprobar LB a mano:
 1. Si reaparece el fallo de LB, con batería y USB desconectados intercambiar
    temporalmente LF y LB completos para distinguir encoder/cable de PCB;
    registrar y restaurar conexiones, siempre sin alimentación al cambiarlas.
-2. Con Xbox apagado y sin depurador conectado, comprobar a mano las otras
-   ruedas por serie. La carga, RESET y prueba manual de LB ya se completaron.
+2. La carga, RESET y prueba manual de LB ya se completaron, además de los
+   cuatro pulsos individuales al 25 % con lectura de sus encoders. Sigue
+   comprobar regulación PID y respuesta bajo carga por etapas.
 3. Cargar también la revisión del ESP32; con ruedas levantadas, comprobar
    diagnóstico, recuperación por B y que recuperar, reconectar o reiniciar
    nunca arme motores.
