@@ -1,0 +1,182 @@
+[
+  {
+    "raw_source": "captures/manual_drive_20261121/esp32_chip_id.log",
+    "raw_sha256": "6cb430c447dac32821c919505d2bfc398f8b9377763dd7ef4f01c08662b9f2d4",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/esp32_chip_id.log",
+    "repository_sha256_lf": "1fee9276073a7da77427f0c971316b77e651826054ff222ad9e86463638c981d"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/esp32_flash_manual.log",
+    "raw_sha256": "5ae10f861b28b43130a18a302ecfabe0ab6a317173f7710ce0557c749fb54229",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/esp32_flash_manual.log",
+    "repository_sha256_lf": "5d6a59003bc8897ef3f4a937c3650f6011af614f43bdd155cd447ca186d72202"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/esp32_nvs_backup.json",
+    "raw_sha256": "44f339afbc2be384d2481aa230248a57995011069c2a75f21863affee4f2b76c",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/esp32_nvs_backup.json",
+    "repository_sha256_lf": "daa54c9551fc5ecc2ab4f6a142081e8117b8bd81cec2f66b3d6b756a84051e35"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/esp32_nvs_backup.log",
+    "raw_sha256": "4c66852b50b4871acfb856bf7b84cfe5800f1db9c177b45710425f3ebd67f2d6",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/esp32_nvs_backup.log",
+    "repository_sha256_lf": "ad1ff2ec3fe565901fa27c8e9c503288d0b97999650d882f16b8577dbf44518c"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/four_motor_direction_20261121_211612.log",
+    "raw_sha256": "b63941a26ed74b4ae840480320b48beb09c3fdaced68f4186b6aa5556778151e",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/four_motor_direction_20261121_211612.log",
+    "repository_sha256_lf": "1a80e381ca7149c2e2c5c7f958d9a038c686f9968f343aa5d6b0863b94cf1ed5"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/four_motor_direction_20261121_211711.log",
+    "raw_sha256": "7e334250aa87567f396fd2b155f9c4f46b70191d8e5dafa6e99349f597ba4977",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/four_motor_direction_20261121_211711.log",
+    "repository_sha256_lf": "818e240ecf7cd8226faf57c004d6976d6fce1ff3adea607f297b7023e4cb338b"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/four_motor_direction_20261121_212010.log",
+    "raw_sha256": "7e7987cbb1647e6bdf4a4b2d61904c2524cc8bb074e5bb0d2dfd17e2e3d6a834",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/four_motor_direction_20261121_212010.log",
+    "repository_sha256_lf": "a0266d71747dc6ceaabfb7cbc988ca97fe7ac720006f8c48f07ce5d6793e75fd"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/held_input_baseline.log",
+    "raw_sha256": "2304175dd3fc4774650c97a954f36eb380fc4bfddd5b88bc378beda7a01fa5b9",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/held_input_baseline.log",
+    "repository_sha256_lf": "363d7b3e83da16a9299bf6def0352940733b2958e6a2a693246699db83bf71a4"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/link_idle_20261121_213420_399_esp.log",
+    "raw_sha256": "e689a0578c99237e7683bf45aff962ab181645d4a6a909f5f371010e4c4cc7af",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/link_idle_20261121_213420_399_esp.log",
+    "repository_sha256_lf": "e689a0578c99237e7683bf45aff962ab181645d4a6a909f5f371010e4c4cc7af"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/link_idle_20261121_213420_399_stm.log",
+    "raw_sha256": "612fb3094defb26354e10b1d639ed0860a65cffae463c5aa837a1661a7cf820b",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/link_idle_20261121_213420_399_stm.log",
+    "repository_sha256_lf": "1d7c7ea45c8ae731fd4d1150602c3890c3f8769a444112e2ea5bb14083bf956c"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/link_idle_20261121_213420_399.json",
+    "raw_sha256": "6c77fd318eaee4d39ba9eb194030cc120577fecf8d066ca8c79d26bfdfd501d7",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/link_idle_20261121_213420_399.json",
+    "repository_sha256_lf": "ff53e88f6411808677250c21108531bdd6ed7f8266504871eeeb191c3339e866"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_forward_deadman_20261121_213617_738_esp.log",
+    "raw_sha256": "b8551319c9e7fb4b7fb05ac5a107eb8613f7ef1ca6b2f9460ad1b451e450de86",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_forward_deadman_20261121_213617_738_esp.log",
+    "repository_sha256_lf": "6850995e0806a9eccd4f83613472b5fc358bb5591b5d24f9895c6db660a0ee2a"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_forward_deadman_20261121_213617_738_stm.log",
+    "raw_sha256": "b06b7d72a63af5b4e1a524c766fb4e21c43329b00ed01523389d77c8e4bcdc3f",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_forward_deadman_20261121_213617_738_stm.log",
+    "repository_sha256_lf": "45061c71317014cb1942d93e86b2a8e9b484ac3dcfd8f1e4ab9e47763b221973"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_forward_deadman_20261121_213617_738.json",
+    "raw_sha256": "24f68aab168f128433d368e4342883b7bc679ac4e5f3375fabb99acea3ff9aba",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_forward_deadman_20261121_213617_738.json",
+    "repository_sha256_lf": "5049658e1292021eb0beed4c971b81f6cffd835a3677e64c0eb0020d35964732"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_radio_stop_live_20261121_214901_254_esp.log",
+    "raw_sha256": "2a4bf3e86ab70701bc8378b9180ab445cdf4a02ee544378cc7cbaa674e8cac2e",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_radio_stop_live_20261121_214901_254_esp.log",
+    "repository_sha256_lf": "439ee071d3cf806ae74f08152c4b9730ec330fb5b144586e9dfa2c63d5d6d604"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_radio_stop_live_20261121_214901_254_stm.log",
+    "raw_sha256": "41a2bd279d2259f070e9ba00170d2aaa05c34eca77048bfce9cb540bfa8783de",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_radio_stop_live_20261121_214901_254_stm.log",
+    "repository_sha256_lf": "c22f869be690ce49763f9373b322c8927ee7e6634473395b959843d223076e97"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_radio_stop_live_20261121_214901_254.json",
+    "raw_sha256": "e6a4b11f29febed2b84e38a97ed3cf043f3a135cff603e358ab6cb6d8cacce3a",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_radio_stop_live_20261121_214901_254.json",
+    "repository_sha256_lf": "f0e14c057bca97903501e5c0726e8277ab0e494f83043d7163a1321a1f6aad98"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_reconnect_no_rearm_20261121_215323_241_esp.log",
+    "raw_sha256": "bc8dc54a53bbadfc278df905a1f6e83552a2d5c4317890228dc34218d89c8991",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_reconnect_no_rearm_20261121_215323_241_esp.log",
+    "repository_sha256_lf": "bc8dc54a53bbadfc278df905a1f6e83552a2d5c4317890228dc34218d89c8991"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_reconnect_no_rearm_20261121_215323_241_stm.log",
+    "raw_sha256": "a42a45e3e39f239b373a9d228af9cc8a0a9720bff58ca8fdff1f17603705d2d1",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_reconnect_no_rearm_20261121_215323_241_stm.log",
+    "repository_sha256_lf": "b5ff3c7d096f0d0ea11b88d1b3be2693c2160bfe73d7e019a8258d85f94166e6"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_reconnect_no_rearm_20261121_215323_241.json",
+    "raw_sha256": "566da419eae78b64e8d6e4a0c57f68f226cbea30e934616c303301384e97d39f",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_reconnect_no_rearm_20261121_215323_241.json",
+    "repository_sha256_lf": "34622ae4e3f04a023c300dbd83ac4979e0a6c89f9ddc1e9d6278157cf78f1f63"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_reverse_turn_b_20261121_213907_708_esp.log",
+    "raw_sha256": "4d330dc3c14f450573aea4176651dea2ff87e0054baf932ae677450ff09cd9f5",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_reverse_turn_b_20261121_213907_708_esp.log",
+    "repository_sha256_lf": "f53f1554f7be12a65a325f8f1d5aa8ad8d1a91ab6ecbec35e50eeb44e1bfe235"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_reverse_turn_b_20261121_213907_708_stm.log",
+    "raw_sha256": "3214bdc6b200595dd2fd1ac625cda7ade6a396dd67134fed6fb8a78f73998bf0",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_reverse_turn_b_20261121_213907_708_stm.log",
+    "repository_sha256_lf": "d7bef03ad7e70d56fc63d17f69a2d79fc309e2c70a2678e95c8e40862043a10a"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_reverse_turn_b_20261121_213907_708.json",
+    "raw_sha256": "6dad0aebc29c62c44d4b040dd4c5b88d0602aa1c59a605c7d04241bdde309946",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_reverse_turn_b_20261121_213907_708.json",
+    "repository_sha256_lf": "2d879cf4f5b0b57eff4d9073a936074337c1fe5808c55ff5becadd6dea4b2425"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_turn_radio_loss_20261121_214237_076_esp.log",
+    "raw_sha256": "b2aad3ae75a524ef3c35dc9e5d9a6f44870b981d8150cbe7a2003f8a88fc23f6",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_turn_radio_loss_20261121_214237_076_esp.log",
+    "repository_sha256_lf": "b2aad3ae75a524ef3c35dc9e5d9a6f44870b981d8150cbe7a2003f8a88fc23f6"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_turn_radio_loss_20261121_214237_076_stm.log",
+    "raw_sha256": "df855e4537156c2470f6d8ebe0b83c339e4b517758ea471ca7bd5692c457ab66",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_turn_radio_loss_20261121_214237_076_stm.log",
+    "repository_sha256_lf": "4b00621b280ff571b938b90ea24c16d59f2a39939c62aac2af574428d049f324"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_turn_radio_loss_20261121_214237_076.json",
+    "raw_sha256": "8414c1afc5bcfc8073918ca37054b4f9ea5a1298267c87dfdb88b74526e7ad0f",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_turn_radio_loss_20261121_214237_076.json",
+    "repository_sha256_lf": "57e8fc0aa43cee4b286a7e1f91edc7eedd7e124e5a899f9bc6a3894110fd1b16"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_turn_radio_loss_live_20261121_214443_395_esp.log",
+    "raw_sha256": "a6c8df463929ca969ffadd32483f80abfd7d7e3799a1fcec63134c7e4f78ee2a",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_turn_radio_loss_live_20261121_214443_395_esp.log",
+    "repository_sha256_lf": "a6c8df463929ca969ffadd32483f80abfd7d7e3799a1fcec63134c7e4f78ee2a"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_turn_radio_loss_live_20261121_214443_395_stm.log",
+    "raw_sha256": "83295c7821e11093762c12171c2cc81e4dbbb3d5b57b60f176586e2f5f9d44e9",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_turn_radio_loss_live_20261121_214443_395_stm.log",
+    "repository_sha256_lf": "3e36033e738017ab1b51450922189ef3872b3d67d15173442c5c31a2db8d4fff"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/manual_turn_radio_loss_live_20261121_214443_395.json",
+    "raw_sha256": "be7e5ca5a53e01c3ec7889b00f8a0b9e2410c88a9101f82bc51f54fc03dd1a46",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/manual_turn_radio_loss_live_20261121_214443_395.json",
+    "repository_sha256_lf": "2350d82949c8d55b5b8d2ca0bd7762c737cd5cc37fe2bfbaa010546487bf19e7"
+  },
+  {
+    "raw_source": "captures/manual_drive_20261121/stm32_flash_manual.log",
+    "raw_sha256": "fa88000d8d6f54455f59c7e9f7be7c4d138343d2b6e7b09cdd199943e6145c78",
+    "repository_copy": "Tests/evidence/manual_drive_20261121/stm32_flash_manual.log",
+    "repository_sha256_lf": "819c91622682bed255ba882ac8077679c92a794eda9bc10956fc3bbffc3385cd"
+  }
+]

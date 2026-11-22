@@ -1,0 +1,15 @@
+{
+  "tool": "Zig",
+  "version": "0.17.1",
+  "architecture": "x86_64-windows",
+  "index_url": "https://ziglang.org/download/index.json",
+  "archive_url": "https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip",
+  "expected_sha256": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e",
+  "actual_sha256": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e",
+  "archive_bytes": 100343666,
+  "compiler": "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+  "installed_utc": "2026-11-22T03:22:41.9096659Z",
+  "host_c11_execution": "passed",
+  "host_cpp11_execution": "passed",
+  "verified_cache": "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\cache-native"
+}

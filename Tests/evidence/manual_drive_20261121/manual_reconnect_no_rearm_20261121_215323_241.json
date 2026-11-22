@@ -1,0 +1,49 @@
+{
+  "started_utc": "2026-11-22T03:53:23.2457449Z",
+  "ended_utc": "2026-11-22T03:53:28.3662705Z",
+  "seconds": 5.0118565,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 24358,
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\manual_drive_20261121\\manual_reconnect_no_rearm_20261121_215323_241_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=1407230 profile=4DRV8874_MANUAL target=manual-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=1e6b08bb557dbf4015b5059abf1e87d2681c88e6 git_dirty=1 source_sha256=8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "manual_tail": [
+        "manual t=1406636 session=637039247 ackseq=6935 state=0 faults=0 valid=15 reason=1 calibrated=1",
+        "manual t=1406838 session=637039247 ackseq=6936 state=0 faults=0 valid=15 reason=1 calibrated=1",
+        "manual t=1407040 session=637039247 ackseq=6937 state=0 faults=0 valid=15 reason=1 calibrated=1",
+        "manual t=1407242 session=637039247 ackseq=6938 state=0 faults=0 valid=15 reason=1 calibrated=1"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM9",
+      "baud": 115200,
+      "bytes": 11597,
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\manual_drive_20261121\\manual_reconnect_no_rearm_20261121_215323_241_esp.log",
+      "events": [],
+      "identity_last": [],
+      "manual_tail": [
+        "manual t=1261895 connected=1 ble_guard=1 bt_loop_age=7 input=4005 input_age=11 permission=0 x=49 y=19 a=0 b=0 rb=0 left=0 right=0 txseq=6937 ackseq=6937 ack_age=141 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=1261995 connected=1 ble_guard=1 bt_loop_age=5 input=4007 input_age=51 permission=0 x=49 y=19 a=0 b=0 rb=0 left=0 right=0 txseq=6938 ackseq=6938 ack_age=41 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=1262095 connected=1 ble_guard=1 bt_loop_age=3 input=4007 input_age=151 permission=0 x=49 y=19 a=0 b=0 rb=0 left=0 right=0 txseq=6938 ackseq=6938 ack_age=141 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=1262195 connected=1 ble_guard=1 bt_loop_age=1 input=4007 input_age=251 permission=0 x=49 y=19 a=0 b=0 rb=0 left=0 right=0 txseq=6939 ackseq=6939 ack_age=42 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0"
+      ],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

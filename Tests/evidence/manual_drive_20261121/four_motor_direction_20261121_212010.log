@@ -1,0 +1,255 @@
+> STOP
+ack OK
+> CFG LF 1132.1 -1 1 0 0 0 0.001 0.15 0.03
+ack OK
+> CFG RF 1132.1 1 0 0 0 0 0.001 0.15 0.03
+ack OK
+> CFG LB 1132.1 -1 1 0 0 0 0.001 0.15 0.03
+ack OK
+> CFG RB 1132.1 1 0 0 0 0 0.001 0.15 0.03
+ack OK
+t=1813760 LF=7644 A/B=1/1 err=0 | RF=7402 A/B=0/1 err=0 | LB=7616 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1813760 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1813760 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1813788 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1813970 LF=7644 A/B=1/1 err=0 | RF=7402 A/B=0/1 err=0 | LB=7616 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1813970 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1813970 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1813990 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1814170 LF=7644 A/B=1/1 err=0 | RF=7402 A/B=0/1 err=0 | LB=7616 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1814170 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1814170 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1814192 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1814370 LF=7644 A/B=1/1 err=0 | RF=7402 A/B=0/1 err=0 | LB=7616 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1814370 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1814370 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1814394 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1814570 LF=7644 A/B=1/1 err=0 | RF=7402 A/B=0/1 err=0 | LB=7616 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1814570 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1814570 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1814596 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1814770 LF=7644 A/B=1/1 err=0 | RF=7402 A/B=0/1 err=0 | LB=7616 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1814770 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1814770 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1814798 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1814980 LF=7644 A/B=1/1 err=0 | RF=7402 A/B=0/1 err=0 | LB=7616 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1814980 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1814980 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1815000 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+> ARM
+ack OK
+> SET 150 150 150 150
+ack OK
+> SET 150 150 150 150
+ack OK
+t=1815180 LF=7640 A/B=1/1 err=0 | RF=7405 A/B=1/1 err=0 | LB=7612 A/B=1/1 err=0 | RB=7086 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=5299,5299,10599,0 duty_milli=34,34,34,34 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1815180 ref_milli=150000,150000,150000,150000 ramp_milli=34002,34002,34002,34002 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1815180 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1815205 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1815380 LF=7598 A/B=0/0 err=0 | RF=7445 A/B=1/1 err=0 | LB=7571 A/B=1/0 err=0 | RB=7120 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=15899,21199,15899,15899 duty_milli=74,74,74,74 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1815380 ref_milli=150000,150000,150000,150000 ramp_milli=74002,74002,74002,74002 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1815380 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1815407 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1815580 LF=7507 A/B=1/0 err=0 | RF=7535 A/B=0/0 err=0 | LB=7478 A/B=0/0 err=0 | RB=7209 A/B=0/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=26498,31798,31798,26498 duty_milli=114,114,114,114 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1815580 ref_milli=150000,150000,150000,150000 ramp_milli=114002,114002,114002,114002 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1815580 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1815609 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1815780 LF=7366 A/B=0/0 err=0 | RF=7675 A/B=0/0 err=0 | LB=7336 A/B=1/1 err=0 | RB=7350 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42400,42400,42400,42400 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1815780 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1815780 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1815811 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1815990 LF=7191 A/B=1/0 err=0 | RF=7851 A/B=0/0 err=0 | LB=7159 A/B=1/0 err=0 | RB=7520 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47699,42399,47699,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1815990 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1815990 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1816013 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1816190 LF=7024 A/B=1/1 err=0 | RF=8017 A/B=1/1 err=0 | LB=6990 A/B=0/0 err=0 | RB=7671 A/B=1/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42399,42399,42399,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1816190 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1816190 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1816215 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1816390 LF=6856 A/B=1/1 err=0 | RF=8178 A/B=0/1 err=0 | LB=6821 A/B=0/1 err=0 | RB=7817 A/B=0/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42399,42399,42399,37099 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1816390 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1816390 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1816417 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1816590 LF=6688 A/B=1/1 err=0 | RF=8338 A/B=0/1 err=0 | LB=6652 A/B=1/1 err=0 | RB=7966 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47699,47699,42399,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1816590 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1816590 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1816619 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+> SET 150 150 150 150
+ack OK
+t=1816790 LF=6522 A/B=0/0 err=0 | RF=8505 A/B=1/1 err=0 | LB=6483 A/B=1/0 err=0 | RB=8121 A/B=0/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42398,47698,47698,42398 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1816790 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1816790 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1816821 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1817000 LF=6346 A/B=0/0 err=0 | RF=8682 A/B=0/1 err=0 | LB=6306 A/B=0/0 err=0 | RB=8295 A/B=1/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42398,47698,42398,47698 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1817000 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1817000 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1817023 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1817200 LF=6178 A/B=0/0 err=0 | RF=8851 A/B=0/0 err=0 | LB=6136 A/B=1/1 err=0 | RB=8464 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42400,47700,42400,42400 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1817200 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1817200 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1817225 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1817400 LF=6009 A/B=0/1 err=0 | RF=9019 A/B=0/0 err=0 | LB=5966 A/B=0/0 err=0 | RB=8632 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47699,42399,47699,47699 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1817400 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1817400 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1817427 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1817600 LF=5840 A/B=1/1 err=0 | RF=9187 A/B=0/0 err=0 | LB=5797 A/B=0/1 err=0 | RB=8785 A/B=0/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47699,42399,47699,37099 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1817600 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1817600 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1817629 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1817800 LF=5672 A/B=1/1 err=0 | RF=9349 A/B=1/1 err=0 | LB=5628 A/B=1/1 err=0 | RB=8932 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42399,37099,42399,37099 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1817800 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1817800 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1817831 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1818010 LF=5496 A/B=1/1 err=0 | RF=9512 A/B=1/0 err=0 | LB=5450 A/B=0/0 err=0 | RB=9090 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47699,42399,47699,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1818010 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1818010 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1818033 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1818210 LF=5328 A/B=1/1 err=0 | RF=9678 A/B=0/1 err=0 | LB=5282 A/B=0/0 err=0 | RB=9244 A/B=1/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47699,47699,42399,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1818210 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1818210 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1818235 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1818410 LF=5160 A/B=1/1 err=0 | RF=9846 A/B=0/1 err=0 | LB=5112 A/B=1/1 err=0 | RB=9406 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47699,42399,42399,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1818410 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1818410 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1818437 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1818610 LF=4992 A/B=1/1 err=0 | RF=10015 A/B=0/0 err=0 | LB=4942 A/B=0/0 err=0 | RB=9574 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42399,42399,47699,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1818610 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1818610 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1818639 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1818810 LF=4824 A/B=1/1 err=0 | RF=10183 A/B=0/0 err=0 | LB=4773 A/B=0/1 err=0 | RB=9738 A/B=0/0 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=42399,42399,47698,42399 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1818810 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1818810 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1818841 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=1 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+> SET 150 150 150 150
+ack OK
+t=1819020 LF=4647 A/B=1/0 err=0 | RF=10360 A/B=1/0 err=0 | LB=4595 A/B=1/0 err=0 | RB=9897 A/B=0/1 err=0
+control state=2 faults=0 drivers=0 valid=15 rpm_milli=47700,47700,47700,37100 duty_milli=150,150,150,150 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+> STOP
+pid t=1819020 ref_milli=150000,150000,150000,150000 ramp_milli=150000,150000,150000,150000 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1819020 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+ack OK
+> CFG LF 1132.1 -1 1 0 0 0 0 0.15 0.03
+identity t=1819044 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+ack OK
+> CFG RF 1132.1 1 0 0 0 0 0 0.15 0.03
+ack OK
+> CFG LB 1132.1 -1 1 0 0 0 0 0.15 0.03
+ack OK
+> CFG RB 1132.1 1 0 0 0 0 0 0.15 0.03
+ack OK
+> STOP
+ack OK
+t=1819220 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1819220 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1819220 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1819244 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1819420 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1819420 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1819420 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1819444 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1819620 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1819620 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1819620 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1819646 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1819820 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1819820 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1819820 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1819848 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1820030 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1820030 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1820030 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1820050 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1820230 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1820230 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1820230 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1820252 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1820430 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1820430 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1820430 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1820454 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1820630 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1820630 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1820630 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1820656 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1820830 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1820830 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1820830 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1820858 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84
+t=1821040 LF=4571 A/B=1/0 err=0 | RF=10434 A/B=0/1 err=0 | LB=4514 A/B=0/0 err=0 | RB=9937 A/B=0/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=-1,1,-1,1
+pid t=1821040 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=1821040 uart_errors=1 isr_bits=2 rearm_failures=0 tick_max_cycles=15445
+identity t=1821060 profile=4DRV8874 target=motor-control motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7c456560bfe2f8965272027c794ebc886f3e8b63 git_dirty=1 source_sha256=ae6d9030c291a06af819357cbfe57644d714f1850139ee435bed2060f52c7e84

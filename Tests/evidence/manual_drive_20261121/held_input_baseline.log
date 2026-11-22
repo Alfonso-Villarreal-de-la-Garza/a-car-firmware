@@ -1,0 +1,89 @@
+identity profile=xbox-connection version=1 t=2895000 connected=1 led2=ON
+gamepad t=2895064 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=29 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895164 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=129 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895264 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=229 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895364 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=6 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895464 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=1 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895564 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=71 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895664 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=171 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895764 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=271 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895864 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=371 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2895964 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=471 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2896000 connected=1 led2=ON
+gamepad t=2896064 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=571 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2896164 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=671 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2896264 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=6 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2896364 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=1 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2896464 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=86 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2896564 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=6 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2896664 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=9 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2896764 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=86 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2896864 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=5 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2896964 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=1 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2897000 connected=1 led2=ON
+gamepad t=2897064 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=49 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897164 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=6 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897264 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=16 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897364 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=86 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897464 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=186 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897564 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=286 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897664 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=386 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897764 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=486 lx=-25 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2897864 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=586 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2897964 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=686 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2898000 connected=1 led2=ON
+gamepad t=2898064 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=786 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898164 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=886 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898264 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=986 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898364 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1086 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898464 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1186 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898564 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1286 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898664 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1386 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898764 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1486 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898864 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1586 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2898964 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1686 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2899000 connected=1 led2=ON
+gamepad t=2899064 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1786 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899164 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1886 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899264 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1986 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899364 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2086 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899464 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2186 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899564 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2286 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899664 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2386 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899764 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2486 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899864 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2586 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2899964 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2686 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2900000 connected=1 led2=ON
+gamepad t=2900064 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2786 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2900164 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2886 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2900264 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=2986 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2900364 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=3086 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2900464 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=6 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2900564 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=0 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2900664 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=64 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2900764 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=164 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2900864 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=264 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2900964 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=364 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2901000 connected=1 led2=ON
+gamepad t=2901064 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=464 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2901164 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=564 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901264 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=664 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901364 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=764 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901464 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=864 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901564 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=964 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901664 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1064 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901764 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1164 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901864 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1264 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2901964 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1364 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2902000 connected=1 led2=ON
+gamepad t=2902064 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1464 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2902164 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1564 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2902264 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1664 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2902364 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1764 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2902464 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1864 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2902564 index=0 connected=1 have_data=1 valid=0 fresh=0 age_ms=1964 lx=0 ly=0 rx=0 ry=0 brake=0 throttle=0 buttons=0x0000 dpad=0x00 misc=0x00
+gamepad t=2902664 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=1 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2902764 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=4 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2902864 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=104 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+gamepad t=2902964 index=0 connected=1 have_data=1 valid=1 fresh=1 age_ms=1 lx=-26 ly=-512 rx=4 ry=5 brake=0 throttle=0 buttons=0x0020 dpad=0x00 misc=0x00
+identity profile=xbox-connection version=1 t=2903000 connected=1 led2=ON

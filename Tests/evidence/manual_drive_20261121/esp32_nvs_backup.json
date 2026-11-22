@@ -1,0 +1,7 @@
+{
+  "backup_bytes": 20480,
+  "backup_sha256": "d2f79e2ab4475954a2c9f2246946d42f2d5bc7782ed1cab50f0c7d1c7bdb14a9",
+  "offset": "0x9000",
+  "local_path": "captures/manual_drive_20261121/esp32_nvs_before_manual.bin",
+  "uploaded_to_git": false
+}

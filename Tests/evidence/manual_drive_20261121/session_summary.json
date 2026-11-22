@@ -1,0 +1,119 @@
+{
+  "date_local": "2026-11-21",
+  "scope": "Manual Xbox control of four PCB1 motors; all physical tests with wheels lifted.",
+  "firmware_source_commit": "6a741cdd915dda235a16c8d84cdcb592bdc6954a",
+  "stm32": {
+    "board": "NUCLEO-H753ZI",
+    "target": "manual-control",
+    "flashed_and_readback_verified": true,
+    "source_sha256": "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b",
+    "hex_sha256": "47a0ae05b940eeaa1b49288baf47fdcfaa9c6bdfae0b1f8b55dc3a8f1a767fcf",
+    "build_reported_git_revision": "1e6b08bb557dbf4015b5059abf1e87d2681c88e6",
+    "build_reported_git_dirty": true,
+    "uart2_tx": "PD5 / CN9-6 -> ESP32 GPIO16 RX",
+    "uart2_rx": "PD6 / CN9-4 <- ESP32 GPIO17 TX",
+    "uart2_baud": 115200,
+    "diagnostics_port": "COM8, USART3, 230400 baud"
+  },
+  "esp32": {
+    "chip": "ESP32-D0WD-V3 revision 3.1",
+    "flash_bytes": 8388608,
+    "source_bundle_sha256": "3a01a97aca6aed37d11fdc51a70ac820b473e6f5012232f06ead5ad8b9392633",
+    "application_sha256": "7dbff945a0f678520b82f778dcd337e390ad3d9288a14717ba5bee0b44f12d18",
+    "four_flash_images_verified": true,
+    "bond_keys_preserved": true,
+    "nvs_backup": "Local ignored file captures/manual_drive_20261121/esp32_nvs_before_manual.bin",
+    "diagnostics_port": "COM9, UART0, 115200 baud"
+  },
+  "direction_calibration": {
+    "user_observed_phase_zero_left_side_backward": true,
+    "forward_phase_mask": 5,
+    "phase_forward": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "encoder_sign": [
+      -1,
+      1,
+      -1,
+      1
+    ],
+    "corrected_forward_pulse_log": "four_motor_direction_20261121_212010.log",
+    "corrected_four_wheels_forward_confirmed_by_user": true
+  },
+  "controller": {
+    "model": "Xbox Series X/S",
+    "left_stick": "Forward/reverse and differential steering",
+    "arm": "Hold RB, then press A while centered; new press required after a stop.",
+    "deadman": "RB",
+    "stop": "B or release RB",
+    "maximum_reference_rpm": 80,
+    "maximum_pwm_duty": 0.25,
+    "gains": "Kp=0.001, Ki=0, Kd=0, feedforward=0.003; provisional.",
+    "ble_supervision_confirmed_ms": 500,
+    "bluetooth_task_heartbeat_limit_ms": 200,
+    "uart_lease_ms": 300,
+    "actual_mechanical_stop_latency_measured": false
+  },
+  "test_results": {
+    "manual_forward_with_four_encoders": true,
+    "reverse_with_four_encoders": true,
+    "steering": "Confirmed by user; not quantitatively captured.",
+    "rb_release_stop": true,
+    "b_stop_while_rb_held": true,
+    "controller_power_off_stop": true,
+    "reconnect_without_automatic_rearm": true,
+    "inherited_cpr": 1132.1,
+    "per_wheel_cpr_recalibration_performed": false,
+    "floor_and_load_test_performed": false,
+    "usb_independent_power_test_performed": false,
+    "autonomous_navigation_implemented": false,
+    "hub_wifi_sensor_integration_performed": false
+  },
+  "final_captured_state": {
+    "source": "manual_reconnect_no_rearm_20261121_215323_241",
+    "xbox_connected": true,
+    "ble_guard_verified": true,
+    "local_drive_permission": 0,
+    "stm_state": 0,
+    "faults": 0,
+    "driver_fault_mask": 0,
+    "valid_mask": 15,
+    "output_enabled": false,
+    "pwm_milli": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rpm_milli": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "verification": {
+    "new_host_logic_tests_passed": [
+      "STM32 manual C11",
+      "ESP32 intent/mixer C++11"
+    ],
+    "legacy_host_regression_count": 12,
+    "ci_conclusion": "success",
+    "ci_firmware_commit": "6a741cdd915dda235a16c8d84cdcb592bdc6954a",
+    "ci_url": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware/actions/runs/44983184318",
+    "passed_arm_builds": [
+      "Build encoder bench",
+      "Build motor speed control",
+      "Build single-motor DRV8871 bench",
+      "Build three-motor DRV8871 bench",
+      "Build front motors and shared rear driver bench",
+      "Build Xbox manual control"
+    ],
+    "archived_log_reproduction_passed": true,
+    "incomplete_last_line_preserved": true,
+    "raw_originals_retained_in_ignored_captures": true
+  }
+}

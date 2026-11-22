@@ -1,0 +1,62 @@
+[
+  {
+    "name": "encoder-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "speed-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "supervisor-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "pcb-diagnostic-guard-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "profile-pcb-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "profile-single-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "profile-three-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "profile-pair-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "rear-pair-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "drv8871-three-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "drv8871-single-test",
+    "compile_pass": true,
+    "execution_pass": true
+  },
+  {
+    "name": "pcb-output-test",
+    "compile_pass": true,
+    "execution_pass": true
+  }
+]

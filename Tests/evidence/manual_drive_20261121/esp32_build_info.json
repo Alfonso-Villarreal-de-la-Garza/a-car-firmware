@@ -1,0 +1,28 @@
+{
+  "profile": "xbox-manual",
+  "fqbn": "esp32-bluepad32:esp32:esp32:FlashSize=8M,PartitionScheme=huge_app",
+  "core_version": "4.1.0",
+  "flash_size": "8MB",
+  "build_partitions": "huge_app",
+  "uart2_baud": 115200,
+  "uart2_rx_gpio": 16,
+  "uart2_tx_gpio": 17,
+  "maximum_reference_rpm": 80,
+  "source_sha256": "60921cf2f91812102b62e35725acca82f81b8db5adba3d7fc71627abe4f993ec",
+  "source_bundle_sha256": "3a01a97aca6aed37d11fdc51a70ac820b473e6f5012232f06ead5ad8b9392633",
+  "source_files_sha256": {
+    "esp32/manual_drive/BtLinkGuard.cpp": "ab6e916e159eb68d2c35476ccc2f2ca580aec43cc4a2f8fa5f8658639f0ef6da",
+    "esp32/manual_drive/BtLinkGuard.h": "5fc96d47d7e994beb5eeb4bdbf8a14336c0e3d79889cf72e1c1d5069732f0d25",
+    "esp32/manual_drive/build.ps1": "950a33ba9e5ff1821cde9b0ac187f9b896f855c8ea7b5235a59cb6470200fa51",
+    "esp32/manual_drive/manual_drive.ino": "60921cf2f91812102b62e35725acca82f81b8db5adba3d7fc71627abe4f993ec",
+    "esp32/manual_drive/ManualDriveLogic.h": "eaaa5bc1098f5b62428e26a5c29d28594454b07048f7a947944d2f84650273dd",
+    "shared/AcManualProtocol/src/AcManualProtocol.h": "6a40757aca17bed61152ead661b5fbb9f13364572181e28ecc1b90b10bd0410d",
+    "shared/AcManualProtocol/library.properties": "1eb089ba71afd115d005b7f2254a3f28fe6bcc66ff82e5c2c66ac3979541abc1"
+  },
+  "source_pre_post_verified": true,
+  "binaries_sha256": {
+    "manual_drive.ino.bin": "7dbff945a0f678520b82f778dcd337e390ad3d9288a14717ba5bee0b44f12d18",
+    "manual_drive.ino.bootloader.bin": "b61058ae1ecd791a372322a941baaa4e1f2f78c81dab71cd0f24cefb04ed45e6",
+    "manual_drive.ino.partitions.bin": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd"
+  }
+}

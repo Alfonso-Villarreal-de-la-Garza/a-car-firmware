@@ -1,0 +1,1068 @@
+{
+  "schema_version": 1,
+  "date_local": "2026-11-21",
+  "scope": "Lifted-wheel bench tests of Xbox/ESP32 UART2 manual control of four DRV8874 motors.",
+  "method": {
+    "stm_block": "Adjacent complete position/control/pid/link lines with identical STM uptime.",
+    "timeline": "Last continuous uptime segment per device; cuts at resets or gaps greater than 1000 ms.",
+    "clocks": "ESP, STM and host clocks are not synchronized. No end-to-end radio-loss latency is calculated.",
+    "console_sampling": "STM reports approximately every 200 ms; ESP manual status approximately every 100 ms.",
+    "hashes": "SHA-256 covers the original log and capture metadata bytes before parsing."
+  },
+  "configuration": {
+    "kp": 0.001,
+    "ki": 0,
+    "kd": 0,
+    "feedforward": 0.003,
+    "duty_limit": 0.25,
+    "reference_limit_rpm": 80,
+    "ramp_rpm_per_second": 200,
+    "forward_phase_mask": 5,
+    "encoder_sign": [
+      -1,
+      1,
+      -1,
+      1
+    ],
+    "counts_per_revolution": [
+      1132.1,
+      1132.1,
+      1132.1,
+      1132.1
+    ],
+    "status": "Provisional P/feedforward settings; CPR inherited from the earlier single-motor bench calibration."
+  },
+  "verified_behaviors": {
+    "uart_session_and_ack_roundtrip": {
+      "session": 637039247,
+      "ackseq_overlap_count": 39
+    },
+    "ble_hci_guard": {
+      "interval_units": 24,
+      "latency": 0,
+      "supervision_timeout_ms": 500,
+      "hci_update_status": 0,
+      "source": "link_idle_20261121_213420_399_esp.log"
+    },
+    "forward_four_wheels": true,
+    "rb_release_stop_final_zero": {
+      "post_motion_rb_released_rows": 78
+    },
+    "held_nonzero_input": {
+      "rows_older_than_500ms": 9,
+      "max_input_age_ms": 1330
+    },
+    "reverse_four_wheels": true,
+    "b_overrides_held_rb": {
+      "rows": 12
+    },
+    "controller_power_off": {
+      "prior_active_motion": true,
+      "event_order": [
+        "manual_arm_requested",
+        "manual_authorized",
+        "disconnected",
+        "manual_stop"
+      ],
+      "post_disconnect_permission_zero": true,
+      "final_stm_pwm_and_rpm_zero": true,
+      "physical_stop": "Confirmed by the user during the continuous 85-second capture."
+    },
+    "reconnect_without_rearming": true,
+    "steering": {
+      "evidence": "User-confirmed physical operation; the two intended steering capture windows were idle.",
+      "buffered_out_of_window_candidates": []
+    }
+  },
+  "limits": [
+    "Wheel-suspended bench operation does not establish behavior with the vehicle on the ground.",
+    "CPR is a shared inherited reference, not a new per-wheel calibration.",
+    "Console snapshots do not resolve exact physical power-off, PWM-stop or stopping-time latency.",
+    "The two nominal turn/radio-loss windows were idle and provide no steering or radio-stop measurement.",
+    "The reconnection test kept the ESP32 powered and does not test persistence across an ESP32 reset."
+  ],
+  "captures": {
+    "link_idle": {
+      "capture": "link_idle_20261121_213420_399",
+      "duration_host_seconds": 8.013668,
+      "sources": {
+        "link_idle_20261121_213420_399_stm.log": {
+          "bytes": 36435,
+          "sha256": "612fb3094defb26354e10b1d639ed0860a65cffae463c5aa837a1661a7cf820b"
+        },
+        "link_idle_20261121_213420_399_esp.log": {
+          "bytes": 18069,
+          "sha256": "e689a0578c99237e7683bf45aff962ab181645d4a6a909f5f371010e4c4cc7af"
+        },
+        "link_idle_20261121_213420_399.json": {
+          "bytes": 3438,
+          "sha256": "6c77fd318eaee4d39ba9eb194030cc120577fecf8d066ca8c79d26bfdfd501d7"
+        }
+      },
+      "selection": {
+        "stm": {
+          "segments_found": 2,
+          "buffered_prefix_records_excluded": 7,
+          "selected_uptime_ms": [
+            255140,
+            263020
+          ],
+          "maximum_selected_gap_ms": 210
+        },
+        "esp": {
+          "segments_found": 1,
+          "buffered_prefix_records_excluded": 0,
+          "selected_uptime_ms": [
+            114401,
+            122305
+          ],
+          "maximum_selected_gap_ms": 103
+        },
+        "incomplete_stm_blocks_excluded": 0,
+        "incomplete_tail_lines_excluded": {
+          "stm": 0,
+          "esp": 0
+        },
+        "malformed_auxiliary_rows_excluded": 0
+      },
+      "complete_stm_blocks": 40,
+      "esp_status_rows": 80,
+      "active_pwm_blocks": 0,
+      "nonzero_authorized_esp_rows": 0,
+      "peak_abs_measured_rpm": {
+        "LF": 0.0,
+        "RF": 0.0,
+        "LB": 0.0,
+        "RB": 0.0
+      },
+      "measured_rpm_range": {
+        "LF": [
+          0.0,
+          0.0
+        ],
+        "RF": [
+          0.0,
+          0.0
+        ],
+        "LB": [
+          0.0,
+          0.0
+        ],
+        "RB": [
+          0.0,
+          0.0
+        ]
+      },
+      "peak_duty_milli": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "peak_abs_reference_rpm": 0.0,
+      "max_input_age_ms_while_authorized_nonzero": null,
+      "vcp_uart": {
+        "uart_errors": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "new_isr_bits": 0
+      },
+      "esp_uart": {
+        "rx_bad": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "tx_failed": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        }
+      },
+      "encoder_read_error_increase": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "faults_observed": 0,
+      "driver_fault_mask_observed": 0,
+      "valid_mask_observed": [
+        15
+      ],
+      "stm_sessions": [
+        637039247
+      ],
+      "stm_source_sha256": [
+        "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "final": {
+        "stm_state": 0,
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "esp_connected": 1,
+        "esp_guard": 1,
+        "esp_permission": 0
+      }
+    },
+    "forward_deadman": {
+      "capture": "manual_forward_deadman_20261121_213617_738",
+      "duration_host_seconds": 20.016975,
+      "sources": {
+        "manual_forward_deadman_20261121_213617_738_stm.log": {
+          "bytes": 85810,
+          "sha256": "b06b7d72a63af5b4e1a524c766fb4e21c43329b00ed01523389d77c8e4bcdc3f"
+        },
+        "manual_forward_deadman_20261121_213617_738_esp.log": {
+          "bytes": 46031,
+          "sha256": "b8551319c9e7fb4b7fb05ac5a107eb8613f7ef1ca6b2f9460ad1b451e450de86"
+        },
+        "manual_forward_deadman_20261121_213617_738.json": {
+          "bytes": 2948,
+          "sha256": "24f68aab168f128433d368e4342883b7bc679ac4e5f3375fabb99acea3ff9aba"
+        }
+      },
+      "selection": {
+        "stm": {
+          "segments_found": 2,
+          "buffered_prefix_records_excluded": 7,
+          "selected_uptime_ms": [
+            372910,
+            392710
+          ],
+          "maximum_selected_gap_ms": 210
+        },
+        "esp": {
+          "segments_found": 1,
+          "buffered_prefix_records_excluded": 0,
+          "selected_uptime_ms": [
+            231713,
+            251615
+          ],
+          "maximum_selected_gap_ms": 101
+        },
+        "incomplete_stm_blocks_excluded": 2,
+        "incomplete_tail_lines_excluded": {
+          "stm": 1,
+          "esp": 1
+        },
+        "malformed_auxiliary_rows_excluded": 0
+      },
+      "complete_stm_blocks": 99,
+      "esp_status_rows": 200,
+      "active_pwm_blocks": 20,
+      "nonzero_authorized_esp_rows": 40,
+      "peak_abs_measured_rpm": {
+        "LF": 79.5,
+        "RF": 79.502,
+        "LB": 79.567,
+        "RB": 79.564
+      },
+      "measured_rpm_range": {
+        "LF": [
+          0.0,
+          79.5
+        ],
+        "RF": [
+          0.0,
+          79.502
+        ],
+        "LB": [
+          0.0,
+          79.567
+        ],
+        "RB": [
+          0.0,
+          79.564
+        ]
+      },
+      "peak_duty_milli": {
+        "LF": 245,
+        "RF": 245,
+        "LB": 245,
+        "RB": 250
+      },
+      "peak_abs_reference_rpm": 80.0,
+      "max_input_age_ms_while_authorized_nonzero": 1330,
+      "vcp_uart": {
+        "uart_errors": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "new_isr_bits": 0
+      },
+      "esp_uart": {
+        "rx_bad": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "tx_failed": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        }
+      },
+      "encoder_read_error_increase": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "faults_observed": 0,
+      "driver_fault_mask_observed": 0,
+      "valid_mask_observed": [
+        15
+      ],
+      "stm_sessions": [
+        637039247
+      ],
+      "stm_source_sha256": [
+        "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "final": {
+        "stm_state": 0,
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "esp_connected": 1,
+        "esp_guard": 1,
+        "esp_permission": 0
+      }
+    },
+    "reverse_b_stop": {
+      "capture": "manual_reverse_turn_b_20261121_213907_708",
+      "duration_host_seconds": 25.005238,
+      "sources": {
+        "manual_reverse_turn_b_20261121_213907_708_stm.log": {
+          "bytes": 105196,
+          "sha256": "3214bdc6b200595dd2fd1ac625cda7ade6a396dd67134fed6fb8a78f73998bf0"
+        },
+        "manual_reverse_turn_b_20261121_213907_708_esp.log": {
+          "bytes": 58102,
+          "sha256": "4d330dc3c14f450573aea4176651dea2ff87e0054baf932ae677450ff09cd9f5"
+        },
+        "manual_reverse_turn_b_20261121_213907_708.json": {
+          "bytes": 3299,
+          "sha256": "6dad0aebc29c62c44d4b040dd4c5b88d0602aa1c59a605c7d04241bdde309946"
+        }
+      },
+      "selection": {
+        "stm": {
+          "segments_found": 2,
+          "buffered_prefix_records_excluded": 7,
+          "selected_uptime_ms": [
+            543600,
+            568450
+          ],
+          "maximum_selected_gap_ms": 210
+        },
+        "esp": {
+          "segments_found": 1,
+          "buffered_prefix_records_excluded": 0,
+          "selected_uptime_ms": [
+            401729,
+            426631
+          ],
+          "maximum_selected_gap_ms": 101
+        },
+        "incomplete_stm_blocks_excluded": 0,
+        "incomplete_tail_lines_excluded": {
+          "stm": 0,
+          "esp": 0
+        },
+        "malformed_auxiliary_rows_excluded": 0
+      },
+      "complete_stm_blocks": 124,
+      "esp_status_rows": 250,
+      "active_pwm_blocks": 9,
+      "nonzero_authorized_esp_rows": 19,
+      "peak_abs_measured_rpm": {
+        "LF": 79.561,
+        "RF": 74.257,
+        "LB": 79.52,
+        "RB": 74.257
+      },
+      "measured_rpm_range": {
+        "LF": [
+          -79.561,
+          0.0
+        ],
+        "RF": [
+          -74.257,
+          0.0
+        ],
+        "LB": [
+          -79.52,
+          5.301
+        ],
+        "RB": [
+          -74.257,
+          5.301
+        ]
+      },
+      "peak_duty_milli": {
+        "LF": 245,
+        "RF": 245,
+        "LB": 245,
+        "RB": 250
+      },
+      "peak_abs_reference_rpm": 80.0,
+      "max_input_age_ms_while_authorized_nonzero": 247,
+      "vcp_uart": {
+        "uart_errors": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "new_isr_bits": 0
+      },
+      "esp_uart": {
+        "rx_bad": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "tx_failed": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        }
+      },
+      "encoder_read_error_increase": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "faults_observed": 0,
+      "driver_fault_mask_observed": 0,
+      "valid_mask_observed": [
+        15
+      ],
+      "stm_sessions": [
+        637039247
+      ],
+      "stm_source_sha256": [
+        "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "final": {
+        "stm_state": 0,
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "esp_connected": 1,
+        "esp_guard": 1,
+        "esp_permission": 2
+      }
+    },
+    "idle_turn_attempt_1": {
+      "capture": "manual_turn_radio_loss_20261121_214237_076",
+      "duration_host_seconds": 40.017529,
+      "sources": {
+        "manual_turn_radio_loss_20261121_214237_076_stm.log": {
+          "bytes": 164650,
+          "sha256": "df855e4537156c2470f6d8ebe0b83c339e4b517758ea471ca7bd5692c457ab66"
+        },
+        "manual_turn_radio_loss_20261121_214237_076_esp.log": {
+          "bytes": 92586,
+          "sha256": "b2aad3ae75a524ef3c35dc9e5d9a6f44870b981d8150cbe7a2003f8a88fc23f6"
+        },
+        "manual_turn_radio_loss_20261121_214237_076.json": {
+          "bytes": 3070,
+          "sha256": "8414c1afc5bcfc8073918ca37054b4f9ea5a1298267c87dfdb88b74526e7ad0f"
+        }
+      },
+      "selection": {
+        "stm": {
+          "segments_found": 2,
+          "buffered_prefix_records_excluded": 8,
+          "selected_uptime_ms": [
+            753690,
+            793690
+          ],
+          "maximum_selected_gap_ms": 210
+        },
+        "esp": {
+          "segments_found": 1,
+          "buffered_prefix_records_excluded": 0,
+          "selected_uptime_ms": [
+            611045,
+            650948
+          ],
+          "maximum_selected_gap_ms": 101
+        },
+        "incomplete_stm_blocks_excluded": 0,
+        "incomplete_tail_lines_excluded": {
+          "stm": 0,
+          "esp": 1
+        },
+        "malformed_auxiliary_rows_excluded": 0
+      },
+      "complete_stm_blocks": 199,
+      "esp_status_rows": 400,
+      "active_pwm_blocks": 0,
+      "nonzero_authorized_esp_rows": 0,
+      "peak_abs_measured_rpm": {
+        "LF": 0.0,
+        "RF": 0.0,
+        "LB": 0.0,
+        "RB": 0.0
+      },
+      "measured_rpm_range": {
+        "LF": [
+          0.0,
+          0.0
+        ],
+        "RF": [
+          0.0,
+          0.0
+        ],
+        "LB": [
+          0.0,
+          0.0
+        ],
+        "RB": [
+          0.0,
+          0.0
+        ]
+      },
+      "peak_duty_milli": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "peak_abs_reference_rpm": 0.0,
+      "max_input_age_ms_while_authorized_nonzero": null,
+      "vcp_uart": {
+        "uart_errors": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "new_isr_bits": 0
+      },
+      "esp_uart": {
+        "rx_bad": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "tx_failed": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        }
+      },
+      "encoder_read_error_increase": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "faults_observed": 0,
+      "driver_fault_mask_observed": 0,
+      "valid_mask_observed": [
+        15
+      ],
+      "stm_sessions": [
+        637039247
+      ],
+      "stm_source_sha256": [
+        "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "final": {
+        "stm_state": 0,
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "esp_connected": 1,
+        "esp_guard": 1,
+        "esp_permission": 0
+      },
+      "interpretation": "idle window; excluded as steering or radio-stop evidence"
+    },
+    "idle_turn_attempt_2": {
+      "capture": "manual_turn_radio_loss_live_20261121_214443_395",
+      "duration_host_seconds": 30.011601,
+      "sources": {
+        "manual_turn_radio_loss_live_20261121_214443_395_stm.log": {
+          "bytes": 125084,
+          "sha256": "83295c7821e11093762c12171c2cc81e4dbbb3d5b57b60f176586e2f5f9d44e9"
+        },
+        "manual_turn_radio_loss_live_20261121_214443_395_esp.log": {
+          "bytes": 69075,
+          "sha256": "a6c8df463929ca969ffadd32483f80abfd7d7e3799a1fcec63134c7e4f78ee2a"
+        },
+        "manual_turn_radio_loss_live_20261121_214443_395.json": {
+          "bytes": 3109,
+          "sha256": "be7e5ca5a53e01c3ec7889b00f8a0b9e2410c88a9101f82bc51f54fc03dd1a46"
+        }
+      },
+      "selection": {
+        "stm": {
+          "segments_found": 2,
+          "buffered_prefix_records_excluded": 8,
+          "selected_uptime_ms": [
+            880550,
+            910450
+          ],
+          "maximum_selected_gap_ms": 210
+        },
+        "esp": {
+          "segments_found": 1,
+          "buffered_prefix_records_excluded": 0,
+          "selected_uptime_ms": [
+            737454,
+            767357
+          ],
+          "maximum_selected_gap_ms": 101
+        },
+        "incomplete_stm_blocks_excluded": 0,
+        "incomplete_tail_lines_excluded": {
+          "stm": 0,
+          "esp": 0
+        },
+        "malformed_auxiliary_rows_excluded": 0
+      },
+      "complete_stm_blocks": 149,
+      "esp_status_rows": 300,
+      "active_pwm_blocks": 0,
+      "nonzero_authorized_esp_rows": 0,
+      "peak_abs_measured_rpm": {
+        "LF": 0.0,
+        "RF": 0.0,
+        "LB": 0.0,
+        "RB": 0.0
+      },
+      "measured_rpm_range": {
+        "LF": [
+          0.0,
+          0.0
+        ],
+        "RF": [
+          0.0,
+          0.0
+        ],
+        "LB": [
+          0.0,
+          0.0
+        ],
+        "RB": [
+          0.0,
+          0.0
+        ]
+      },
+      "peak_duty_milli": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "peak_abs_reference_rpm": 0.0,
+      "max_input_age_ms_while_authorized_nonzero": null,
+      "vcp_uart": {
+        "uart_errors": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "new_isr_bits": 0
+      },
+      "esp_uart": {
+        "rx_bad": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "tx_failed": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        }
+      },
+      "encoder_read_error_increase": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "faults_observed": 0,
+      "driver_fault_mask_observed": 0,
+      "valid_mask_observed": [
+        15
+      ],
+      "stm_sessions": [
+        637039247
+      ],
+      "stm_source_sha256": [
+        "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "final": {
+        "stm_state": 0,
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "esp_connected": 1,
+        "esp_guard": 1,
+        "esp_permission": 0
+      },
+      "interpretation": "idle window; excluded as steering or radio-stop evidence"
+    },
+    "radio_stop": {
+      "capture": "manual_radio_stop_live_20261121_214901_254",
+      "duration_host_seconds": 85.028375,
+      "sources": {
+        "manual_radio_stop_live_20261121_214901_254_stm.log": {
+          "bytes": 351827,
+          "sha256": "41a2bd279d2259f070e9ba00170d2aaa05c34eca77048bfce9cb540bfa8783de"
+        },
+        "manual_radio_stop_live_20261121_214901_254_esp.log": {
+          "bytes": 196913,
+          "sha256": "2a4bf3e86ab70701bc8378b9180ab445cdf4a02ee544378cc7cbaa674e8cac2e"
+        },
+        "manual_radio_stop_live_20261121_214901_254.json": {
+          "bytes": 3589,
+          "sha256": "e6a4b11f29febed2b84e38a97ed3cf043f3a135cff603e358ab6cb6d8cacce3a"
+        }
+      },
+      "selection": {
+        "stm": {
+          "segments_found": 2,
+          "buffered_prefix_records_excluded": 10,
+          "selected_uptime_ms": [
+            1139330,
+            1224580
+          ],
+          "maximum_selected_gap_ms": 210
+        },
+        "esp": {
+          "segments_found": 1,
+          "buffered_prefix_records_excluded": 0,
+          "selected_uptime_ms": [
+            995274,
+            1080181
+          ],
+          "maximum_selected_gap_ms": 101
+        },
+        "incomplete_stm_blocks_excluded": 0,
+        "incomplete_tail_lines_excluded": {
+          "stm": 0,
+          "esp": 0
+        },
+        "malformed_auxiliary_rows_excluded": 1
+      },
+      "complete_stm_blocks": 423,
+      "esp_status_rows": 850,
+      "active_pwm_blocks": 47,
+      "nonzero_authorized_esp_rows": 95,
+      "peak_abs_measured_rpm": {
+        "LF": 79.591,
+        "RF": 79.591,
+        "LB": 79.591,
+        "RB": 79.549
+      },
+      "measured_rpm_range": {
+        "LF": [
+          0.0,
+          79.591
+        ],
+        "RF": [
+          0.0,
+          79.591
+        ],
+        "LB": [
+          0.0,
+          79.591
+        ],
+        "RB": [
+          0.0,
+          79.549
+        ]
+      },
+      "peak_duty_milli": {
+        "LF": 245,
+        "RF": 245,
+        "LB": 245,
+        "RB": 250
+      },
+      "peak_abs_reference_rpm": 80.0,
+      "max_input_age_ms_while_authorized_nonzero": 1254,
+      "vcp_uart": {
+        "uart_errors": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "new_isr_bits": 0
+      },
+      "esp_uart": {
+        "rx_bad": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "tx_failed": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        }
+      },
+      "encoder_read_error_increase": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "faults_observed": 0,
+      "driver_fault_mask_observed": 0,
+      "valid_mask_observed": [
+        15
+      ],
+      "stm_sessions": [
+        637039247
+      ],
+      "stm_source_sha256": [
+        "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "final": {
+        "stm_state": 0,
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "esp_connected": 0,
+        "esp_guard": 0,
+        "esp_permission": 0
+      }
+    },
+    "reconnect_no_rearm": {
+      "capture": "manual_reconnect_no_rearm_20261121_215323_241",
+      "duration_host_seconds": 5.011857,
+      "sources": {
+        "manual_reconnect_no_rearm_20261121_215323_241_stm.log": {
+          "bytes": 24358,
+          "sha256": "a42a45e3e39f239b373a9d228af9cc8a0a9720bff58ca8fdff1f17603705d2d1"
+        },
+        "manual_reconnect_no_rearm_20261121_215323_241_esp.log": {
+          "bytes": 11597,
+          "sha256": "bc8dc54a53bbadfc278df905a1f6e83552a2d5c4317890228dc34218d89c8991"
+        },
+        "manual_reconnect_no_rearm_20261121_215323_241.json": {
+          "bytes": 3112,
+          "sha256": "566da419eae78b64e8d6e4a0c57f68f226cbea30e934616c303301384e97d39f"
+        }
+      },
+      "selection": {
+        "stm": {
+          "segments_found": 2,
+          "buffered_prefix_records_excluded": 5,
+          "selected_uptime_ms": [
+            1402360,
+            1407200
+          ],
+          "maximum_selected_gap_ms": 210
+        },
+        "esp": {
+          "segments_found": 1,
+          "buffered_prefix_records_excluded": 0,
+          "selected_uptime_ms": [
+            1257295,
+            1262195
+          ],
+          "maximum_selected_gap_ms": 100
+        },
+        "incomplete_stm_blocks_excluded": 1,
+        "incomplete_tail_lines_excluded": {
+          "stm": 0,
+          "esp": 0
+        },
+        "malformed_auxiliary_rows_excluded": 0
+      },
+      "complete_stm_blocks": 25,
+      "esp_status_rows": 50,
+      "active_pwm_blocks": 0,
+      "nonzero_authorized_esp_rows": 0,
+      "peak_abs_measured_rpm": {
+        "LF": 0.0,
+        "RF": 0.0,
+        "LB": 0.0,
+        "RB": 0.0
+      },
+      "measured_rpm_range": {
+        "LF": [
+          0.0,
+          0.0
+        ],
+        "RF": [
+          0.0,
+          0.0
+        ],
+        "LB": [
+          0.0,
+          0.0
+        ],
+        "RB": [
+          0.0,
+          0.0
+        ]
+      },
+      "peak_duty_milli": {
+        "LF": 0,
+        "RF": 0,
+        "LB": 0,
+        "RB": 0
+      },
+      "peak_abs_reference_rpm": 0.0,
+      "max_input_age_ms_while_authorized_nonzero": null,
+      "vcp_uart": {
+        "uart_errors": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "rearm_failures": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "new_isr_bits": 0
+      },
+      "esp_uart": {
+        "rx_bad": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        },
+        "tx_failed": {
+          "first": 0,
+          "last": 0,
+          "increase": 0
+        }
+      },
+      "encoder_read_error_increase": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "faults_observed": 0,
+      "driver_fault_mask_observed": 0,
+      "valid_mask_observed": [
+        15
+      ],
+      "stm_sessions": [
+        637039247
+      ],
+      "stm_source_sha256": [
+        "8f253a6332624860d7a6c862ecbd15e3ceb24e7adfb3a1773d1991f179a8ab2b"
+      ],
+      "final": {
+        "stm_state": 0,
+        "rpm_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_milli": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "esp_connected": 1,
+        "esp_guard": 1,
+        "esp_permission": 0
+      }
+    }
+  }
+}
