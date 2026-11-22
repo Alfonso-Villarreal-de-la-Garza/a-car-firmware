@@ -65,7 +65,8 @@ bool MayRequestArm(uint32_t now, const BtLinkGuard::State &guard) {
 uint8_t Flags(const BtLinkGuard::State &guard) {
   return (intent.HasInput() && intent.Input().rb ? 1U : 0U) |
          (IsConnected() && guard.safe ? 2U : 0U) |
-         (IsConnected() && intent.HasInput() ? 4U : 0U);
+         (IsConnected() && intent.HasInput() ? 4U : 0U) |
+         (intent.FullPower() ? AC_MANUAL_FLAG_FULL_POWER : 0U);
 }
 
 bool Send(char operation, int16_t left, int16_t right,
@@ -212,8 +213,9 @@ void setup() {
   if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=6 session=%lu max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
-                (unsigned long)session, (unsigned)AC_MANUAL_MAX_RPM);
+  Serial.printf("identity profile=xbox-manual version=7 session=%lu normal_rpm=%u max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+                (unsigned long)session, (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
+                (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
 }
 
@@ -240,7 +242,7 @@ void loop() {
     lastInputMs = now;
     ManualDriveInput input = {
         (int16_t)gamepad->axisX(), (int16_t)gamepad->axisY(),
-        gamepad->a(), gamepad->b(), gamepad->r1()};
+        gamepad->a(), gamepad->b(), gamepad->r1(), gamepad->y()};
     intent.NewInput(input, MayRequestArm(now, guard));
   }
   if (!IsConnected() || !guard.safe || !AckHealthy(now)) { intent.Cancel(); }
@@ -285,11 +287,12 @@ void loop() {
     WifiTelemetry::UpdateManual(wirelessState, now);
     ManualDriveTargets targets = intent.Targets();
     const ManualDriveInput &input = intent.Input();
-    Serial.printf("manual t=%lu connected=%u ble_guard=%u bt_loop_age=%lu input=%lu input_age=%lu permission=%u x=%d y=%d a=%u b=%u rb=%u left=%d right=%d txseq=%lu ackseq=%lu ack_age=%lu stm_state=%lu faults=%lu valid=%lu reason=%lu op=%c rx_bad=%lu tx_failed=%lu\n",
+    Serial.printf("manual t=%lu connected=%u ble_guard=%u bt_loop_age=%lu input=%lu input_age=%lu permission=%u x=%d y=%d a=%u b=%u rb=%u y_button=%u full_power=%u left=%d right=%d txseq=%lu ackseq=%lu ack_age=%lu stm_state=%lu faults=%lu valid=%lu reason=%lu op=%c rx_bad=%lu tx_failed=%lu\n",
                   (unsigned long)now, IsConnected(), guard.safe,
                   (unsigned long)(now - guard.bt_loop_ms), (unsigned long)inputSequence,
                   (unsigned long)(intent.HasInput() ? now - lastInputMs : 0),
                   (unsigned)intent.State(), input.x, input.y, input.a, input.b, input.rb,
+                  input.y_button, intent.FullPower(),
                   targets.left, targets.right,
                   (unsigned long)commandSequence, (unsigned long)lastAckSequence,
                   (unsigned long)(haveAck ? now - lastAckMs : 0),

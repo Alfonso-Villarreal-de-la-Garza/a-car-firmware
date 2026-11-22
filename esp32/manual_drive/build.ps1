@@ -89,7 +89,10 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     uart2_baud = 115200
     uart2_rx_gpio = 16
     uart2_tx_gpio = 17
-    maximum_reference_rpm = 80
+    normal_reference_rpm = 80
+    maximum_reference_rpm = 330
+    full_power_button = 'Y'
+    full_power_protocol_flag = 8
     source_sha256 = $sourcesBefore.hashes['esp32/manual_drive/manual_drive.ino']
     source_bundle_sha256 = $sourcesBefore.bundle_hash
     source_files_sha256 = $sourcesBefore.hashes

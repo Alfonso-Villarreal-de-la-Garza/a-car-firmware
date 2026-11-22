@@ -1,0 +1,9 @@
+Y power-mode affected portable tests after owner-guard integration fix; 2026-11-22T07:56:08.348900+00:00
+PASS manual-drive
+Manual protocol, ownership, reversal and watchdog checks passed
+PASS manual-drive-logic
+manual drive logic tests passed
+PASS pcb-diagnostic-guard
+PCB single-wheel diagnostic guard checks passed
+Result: 3/3 passed. No hardware access.
+Independent integration review PASS: SysTick uses the owner-aware helper after lease/fault revocation; USB diagnostic restrictions remain unchanged.

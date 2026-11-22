@@ -72,6 +72,10 @@ int main(void)
   const float zero_targets[4] = {0};
   assert(!PcbDiagnostic_TargetsAllowed(configs, zero_targets));
   assert(PcbDiagnostic_StopDue(configs, 100U, 101U));
+  assert(PcbDiagnostic_StopDueForOwner(configs, 100U, 101U, false, true, false));
+  assert(PcbDiagnostic_StopDueForOwner(configs, 100U, 101U, true, false, false));
+  assert(PcbDiagnostic_StopDueForOwner(configs, 100U, 101U, true, true, true));
+  assert(!PcbDiagnostic_StopDueForOwner(configs, 100U, 101U, true, true, false));
   puts("PCB single-wheel diagnostic guard checks passed");
   return 0;
 }

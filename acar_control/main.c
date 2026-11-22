@@ -194,8 +194,14 @@ void SysTick_Handler(void)
 #ifdef ACAR_PCB4_PROFILE
   /* Full-duty PCB diagnostics are single-wheel, feedforward-only, and have
    * an ARM-anchored deadline that SET zero/resume and heartbeats cannot extend. */
-  if (supervisor.enabled &&
-      PcbDiagnostic_StopDue(supervisor.config.speed, supervisor.armed_ms, now))
+  bool diagnostic_stop_due;
+#ifdef ACAR_MANUAL_DRIVE
+  diagnostic_stop_due = PcbDiagnostic_StopDueForOwner(supervisor.config.speed,
+      supervisor.armed_ms, now, manual.authorized, manual.full_power, manual.usb_owner);
+#else
+  diagnostic_stop_due = PcbDiagnostic_StopDue(supervisor.config.speed, supervisor.armed_ms, now);
+#endif
+  if (supervisor.enabled && diagnostic_stop_due)
   {
     Stop();
   }
@@ -754,16 +760,20 @@ static void Report(void)
     }
   }
 #ifdef ACAR_MANUAL_DRIVE
-  static char manual_line[192];
+  static char manual_line[256];
   static uint32_t last_manual_report;
   if (now - last_manual_report >= 200U) {
     AcManualStatus status = ManualStatus();
+    uint32_t mode_mask = Lock();
+    bool full_power = manual.full_power;
+    Unlock(mode_mask);
     int length = snprintf(manual_line, sizeof(manual_line),
-        "manual t=%lu session=%lu ackseq=%lu state=%lu faults=%lu valid=%lu reason=%lu calibrated=%u\r\n",
+        "manual t=%lu session=%lu ackseq=%lu state=%lu faults=%lu valid=%lu reason=%lu calibrated=%u full_power=%u max_rpm=%u\r\n",
         (unsigned long)status.uptime, (unsigned long)status.session,
         (unsigned long)status.ackseq, (unsigned long)status.state,
         (unsigned long)status.faults, (unsigned long)status.valid,
-        (unsigned long)status.reason, (unsigned)DIRECTION_CALIBRATED);
+        (unsigned long)status.reason, (unsigned)DIRECTION_CALIBRATED, (unsigned)full_power,
+        (unsigned)(full_power ? AC_MANUAL_FULL_MAX_RPM : AC_MANUAL_NORMAL_MAX_RPM));
     if (length > 0 && (size_t)length < sizeof(manual_line) &&
         HAL_UART_Transmit_IT(&uart, (uint8_t *)manual_line, (uint16_t)length) == HAL_OK) {
       last_manual_report = now;

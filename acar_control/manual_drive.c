@@ -1,5 +1,6 @@
 #include "manual_drive.h"
 
+#include <math.h>
 #include <string.h>
 
 void ManualDrive_Init(ManualDrive *manual)
@@ -26,10 +27,30 @@ void ManualDrive_ClaimUsb(ManualDrive *manual)
 static void Revoke(ManualDrive *manual, MotorSupervisor *motor, AcManualReason reason)
 {
   manual->authorized = false;
+  manual->full_power = false;
+  manual->configuration = manual->normal_configuration;
   memset(manual->requested, 0, sizeof(manual->requested));
   if (motor->status != MOTOR_FAULT) { MotorSupervisor_Stop(motor); }
   manual->state = motor->status == MOTOR_FAULT ? AC_MANUAL_FAULT : AC_MANUAL_DISARMED;
   manual->reason = reason;
+}
+
+static void SetPowerMode(ManualDrive *manual, MotorSupervisor *motor, bool full_power)
+{
+  if (manual->full_power == full_power) { return; }
+  manual->full_power = full_power;
+  manual->configuration = manual->normal_configuration;
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
+    float limit = full_power ? 1.0f : manual->normal_configuration.speed[wheel].output_limit;
+    manual->configuration.speed[wheel].output_limit = limit;
+    if (motor->enabled) {
+      // The manual power selector changes only the cap, not gains or phases.
+      // Reset accumulated PID state and apply a reduced cap immediately.
+      motor->config.speed[wheel].output_limit = limit;
+      motor->duty[wheel] = fminf(motor->duty[wheel], limit);
+      SpeedController_Reset(&motor->controller[wheel]);
+    }
+  }
 }
 
 void ManualDrive_LinkFault(ManualDrive *manual, MotorSupervisor *motor)
@@ -86,8 +107,10 @@ bool ManualDrive_Command(ManualDrive *manual, MotorSupervisor *motor,
                          const AcManualCommand *command, uint32_t now,
                          bool calibrated)
 {
-  if (command->left < -AC_MANUAL_MAX_RPM || command->left > AC_MANUAL_MAX_RPM ||
-      command->right < -AC_MANUAL_MAX_RPM || command->right > AC_MANUAL_MAX_RPM) {
+  int limit = command->op == 'D' && (command->flags & AC_MANUAL_FLAG_FULL_POWER) != 0U ?
+      AC_MANUAL_FULL_MAX_RPM : AC_MANUAL_NORMAL_MAX_RPM;
+  if (command->left < -limit || command->left > limit ||
+      command->right < -limit || command->right > limit) {
     manual->reason = AC_MANUAL_REASON_INPUT;
     return false;
   }
@@ -105,6 +128,9 @@ bool ManualDrive_Command(ManualDrive *manual, MotorSupervisor *motor,
       return command->seq == manual->sequence;
     }
     manual->authorized = false;
+    manual->full_power = false;
+    manual->normal_configuration = *configuration;
+    manual->configuration = *configuration;
     memset(manual->requested, 0, sizeof(manual->requested));
     manual->state = motor->status == MOTOR_FAULT ? AC_MANUAL_FAULT : AC_MANUAL_DISARMED;
     manual->reason = AC_MANUAL_REASON_HELLO;
@@ -131,7 +157,8 @@ bool ManualDrive_Command(ManualDrive *manual, MotorSupervisor *motor,
     Revoke(manual, motor, AC_MANUAL_REASON_STOPPED);
     return true;
   }
-  if (command->flags != AC_MANUAL_REQUIRED_FLAGS) {
+  if ((command->flags & AC_MANUAL_REQUIRED_FLAGS) != AC_MANUAL_REQUIRED_FLAGS ||
+      (command->flags & (uint8_t)~AC_MANUAL_KNOWN_FLAGS) != 0U) {
     Revoke(manual, motor, AC_MANUAL_REASON_FLAGS);
     return false;
   }
@@ -153,6 +180,8 @@ bool ManualDrive_Command(ManualDrive *manual, MotorSupervisor *motor,
       return false;
     }
     manual->configuration = *configuration;
+    manual->normal_configuration = *configuration;
+    manual->full_power = false;
     manual->authorized = true;
     manual->last_drive_ms = now;
     manual->input = command->input;
@@ -172,6 +201,7 @@ bool ManualDrive_Command(ManualDrive *manual, MotorSupervisor *motor,
   }
   manual->input = command->input;
   manual->have_input = true;
+  SetPowerMode(manual, motor, (command->flags & AC_MANUAL_FLAG_FULL_POWER) != 0U);
   float requested[4] = {command->left, command->right, command->left, command->right};
   bool reversal = false;
   bool neutral = command->left == 0 && command->right == 0;

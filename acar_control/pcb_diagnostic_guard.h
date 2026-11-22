@@ -69,4 +69,15 @@ static inline bool PcbDiagnostic_StopDue(const SpeedControllerConfig configs[4],
          now_ms - armed_ms >= PCB_DIAGNOSTIC_MAX_MS;
 }
 
+/* The USB diagnostic envelope is separate from live Xbox control. Full manual
+ * operation still requires its authorization, BLE/UART leases and supervisor. */
+static inline bool PcbDiagnostic_StopDueForOwner(const SpeedControllerConfig configs[4],
+                                                 uint32_t armed_ms, uint32_t now_ms,
+                                                 bool manual_authorized,
+                                                 bool manual_full_power, bool usb_owner)
+{
+  if (manual_authorized && manual_full_power && !usb_owner) { return false; }
+  return PcbDiagnostic_StopDue(configs, armed_ms, now_ms);
+}
+
 #endif

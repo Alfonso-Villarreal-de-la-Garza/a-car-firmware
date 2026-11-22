@@ -1,0 +1,17 @@
+{
+  "profile": "xbox-manual",
+  "fqbn": "esp32-bluepad32:esp32:esp32:FlashSize=8M,PartitionScheme=huge_app",
+  "core_version": "4.1.0",
+  "flash_size": "8MB",
+  "normal_reference_rpm": 80,
+  "maximum_reference_rpm": 330,
+  "full_power_button": "Y",
+  "full_power_protocol_flag": 8,
+  "source_bundle_sha256": "0b0969ff0f2955f6d7c9c033488d47b03124ce80feac3bbb51ab8673b6c9e446",
+  "source_pre_post_verified": true,
+  "binaries_sha256": {
+    "manual_drive.ino.bin": "ed9ee1383543b72a63a6b5624811cfabbdf888229cc906b0d15d7365e16c27ae",
+    "manual_drive.ino.bootloader.bin": "b61058ae1ecd791a372322a941baaa4e1f2f78c81dab71cd0f24cefb04ed45e6",
+    "manual_drive.ino.partitions.bin": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd"
+  }
+}

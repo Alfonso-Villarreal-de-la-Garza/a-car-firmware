@@ -9,7 +9,11 @@
 
 #define AC_MANUAL_FRAME_BYTES 192U
 #define AC_MANUAL_REQUIRED_FLAGS 7U
-#define AC_MANUAL_MAX_RPM 80
+#define AC_MANUAL_FLAG_FULL_POWER 8U
+#define AC_MANUAL_KNOWN_FLAGS 15U
+#define AC_MANUAL_NORMAL_MAX_RPM 80
+#define AC_MANUAL_FULL_MAX_RPM 330
+#define AC_MANUAL_MAX_RPM AC_MANUAL_FULL_MAX_RPM
 
 typedef enum {
   AC_MANUAL_DISARMED = 0, AC_MANUAL_READY = 1, AC_MANUAL_RUNNING = 2,
@@ -129,7 +133,7 @@ static inline bool AcManual_ParseCommand(const char *line, size_t length, AcManu
       !AcManual_ReadUnsigned(fields[1], sizes[1], &result.session) ||
       !AcManual_ReadUnsigned(fields[2], sizes[2], &result.seq) ||
       !AcManual_ReadUnsigned(fields[3], sizes[3], &result.input) ||
-      !AcManual_ReadUnsigned(fields[4], sizes[4], &flags) || flags > 7U ||
+      !AcManual_ReadUnsigned(fields[4], sizes[4], &flags) || flags > AC_MANUAL_KNOWN_FLAGS ||
       sizes[5] != 1U ||
       !AcManual_ReadRpm(fields[6], sizes[6], &result.left) ||
       !AcManual_ReadRpm(fields[7], sizes[7], &result.right)) { return false; }
@@ -138,6 +142,10 @@ static inline bool AcManual_ParseCommand(const char *line, size_t length, AcManu
   if (result.op != 'H' && result.op != 'A' && result.op != 'D' && result.op != 'S') {
     return false;
   }
+  int limit = result.op == 'D' && (result.flags & AC_MANUAL_FLAG_FULL_POWER) != 0U ?
+      AC_MANUAL_FULL_MAX_RPM : AC_MANUAL_NORMAL_MAX_RPM;
+  if (result.left < -limit || result.left > limit ||
+      result.right < -limit || result.right > limit) { return false; }
   *out = result;
   return true;
 }

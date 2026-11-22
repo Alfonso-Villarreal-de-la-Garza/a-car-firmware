@@ -1,0 +1,37 @@
+{
+  "date_local": "2026-11-22",
+  "feature": "Xbox Y rising edge toggles normal and full manual speed modes",
+  "normal": {
+    "maximum_reference_rpm": 80,
+    "maximum_pwm_fraction": 0.25
+  },
+  "full": {
+    "maximum_reference_rpm": 330,
+    "maximum_pwm_fraction": 1.0
+  },
+  "button_rules": [
+    "Authorization and RB required.",
+    "Held Y does not repeat; held at connection does not select full.",
+    "B, RB release, disconnect, BLE/UART timeout or fresh authorization restore normal."
+  ],
+  "controller": "PID, reference ramp, reversal standstill wait and fault/lease supervisors retained. Full is an allowed output cap, not fixed PWM.",
+  "protocol": "M1 shape and CRC unchanged; flag bit3 requests full. Legacy normal flags7 remain compatible.",
+  "integration": "Live authorized manual full-power operation uses its motor/lease supervisor; USB-only full-duty diagnostic limits remain enforced for USB ownership.",
+  "stm32_target": "manual-imu",
+  "builds_passed": [
+    "ESP32 8MB Bluepad32 4.1.0",
+    "STM32 manual-imu"
+  ],
+  "hardware_flashed": false,
+  "hardware_button_verified": false,
+  "pending": [
+    "Load both processors when the ESP32 USB-serial bridge is connected.",
+    "Verify Y mode selection and stops physically with wheels raised."
+  ],
+  "esp32_wifi": "Networking code unchanged by this feature; wireless validation remains pending.",
+  "portable_tests_passed": [
+    "manual protocol, ownership, power modes, reversal and watchdog",
+    "Xbox gesture and permission logic",
+    "PCB USB diagnostic owner guard"
+  ]
+}

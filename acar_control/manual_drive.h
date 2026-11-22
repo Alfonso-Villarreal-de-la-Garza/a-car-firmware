@@ -8,10 +8,11 @@
 
 typedef struct {
   uint32_t session, sequence, input, last_drive_ms;
-  bool have_sequence, have_input, authorized, usb_owner;
+  bool have_sequence, have_input, authorized, usb_owner, full_power;
   AcManualState state;
   AcManualReason reason;
   float requested[MOTOR_COUNT];
+  MotorSupervisorConfig normal_configuration;
   MotorSupervisorConfig configuration;
 } ManualDrive;
 
