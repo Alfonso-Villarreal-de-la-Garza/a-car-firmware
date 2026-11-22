@@ -21,6 +21,8 @@ portMUX_TYPE snapshot_mux = portMUX_INITIALIZER_UNLOCKED;
 WebServer server(80);
 volatile uint8_t network_state = 0;
 uint32_t api_requests = 0;
+bool early_attempted = false;
+bool early_ready = false;
 
 void Headers() {
   server.sendHeader("Cache-Control", "no-store");
@@ -115,19 +117,13 @@ void Telemetry() {
 }
 
 void NetworkTask(void *) {
-  WiFi.persistent(false);
-  WiFi.mode(WIFI_AP);
-  const IPAddress ip(192, 168, 4, 1);
-  bool ready = WiFi.softAPConfig(ip, ip, IPAddress(255, 255, 255, 0)) &&
-               WiFi.softAP(ACAR_WIFI_SSID, ACAR_WIFI_PASSWORD, 6, false, 2);
+  bool ready = EarlyInitialize() && (WiFi.getStatusBits() & AP_STARTED_BIT) != 0;
   if (!ready) {
     __atomic_store_n(&network_state, 2, __ATOMIC_RELEASE);
     Serial.println("event=wifi_ap_failed");
     vTaskDelete(nullptr);
     return;
   }
-  // Keep the initial bench link local and modest in power consumption.
-  WiFi.setTxPower(WIFI_POWER_11dBm);
   for (const AcarGuiAsset &asset : acar_gui_assets) {
     server.on(asset.path, HTTP_GET, [asset]() {
       Headers();
@@ -156,15 +152,36 @@ void NetworkTask(void *) {
       wifi_mode_t mode = WIFI_MODE_NULL;
       esp_err_t configured = esp_wifi_get_config(WIFI_IF_AP, &config);
       esp_err_t mode_result = esp_wifi_get_mode(&mode);
-      Serial.printf("wifi t=%lu mode=%u mode_result=%d config_result=%d channel=%u hidden=%u stations=%u requests=%lu heap=%u stack=%u\n",
+      int8_t tx_power = 0;
+      esp_err_t power_result = esp_wifi_get_max_tx_power(&tx_power);
+      Serial.printf("wifi t=%lu mode=%u mode_result=%d config_result=%d started=%u channel=%u hidden=%u beacon_ms=%u auth=%u tx_power_qdb=%d power_result=%d stations=%u requests=%lu heap=%u stack=%u\n",
                     (unsigned long)now, (unsigned)mode, (int)mode_result, (int)configured,
-                    config.ap.channel, config.ap.ssid_hidden, WiFi.softAPgetStationNum(),
+                    (WiFi.getStatusBits() & AP_STARTED_BIT) != 0,
+                    config.ap.channel, config.ap.ssid_hidden, config.ap.beacon_interval,
+                    (unsigned)config.ap.authmode, tx_power, (int)power_result, WiFi.softAPgetStationNum(),
                     (unsigned long)api_requests, ESP.getFreeHeap(),
                     (unsigned)uxTaskGetStackHighWaterMark(nullptr));
     }
     vTaskDelay(pdMS_TO_TICKS(2));
   }
 }
+}
+
+bool EarlyInitialize() {
+  if (early_attempted) { return early_ready; }
+  early_attempted = true;
+  WiFi.persistent(false);
+  WiFi.useStaticBuffers(true);
+  const IPAddress ip(192, 168, 4, 1);
+  early_ready = WiFi.mode(WIFI_AP) &&
+                WiFi.softAPConfig(ip, ip, IPAddress(255, 255, 255, 0)) &&
+                WiFi.softAP(ACAR_WIFI_SSID, ACAR_WIFI_PASSWORD, 6, false, 2);
+  uint32_t started = millis();
+  while (early_ready && (WiFi.getStatusBits() & AP_STARTED_BIT) == 0 && millis() - started < 3000) {
+    delay(10);
+  }
+  early_ready = early_ready && (WiFi.getStatusBits() & AP_STARTED_BIT) != 0;
+  return early_ready;
 }
 
 bool Begin(uint32_t session) {

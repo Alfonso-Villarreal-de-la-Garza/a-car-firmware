@@ -11,6 +11,7 @@ struct ManualState {
 };
 
 bool Begin(uint32_t session);
+bool EarlyInitialize();
 void Publish(const AcTelemetryWheel wheels[4], uint32_t now);
 void Invalidate();
 void UpdateManual(const ManualState &state, uint32_t now);

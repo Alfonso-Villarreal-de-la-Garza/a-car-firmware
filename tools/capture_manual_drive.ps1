@@ -3,13 +3,14 @@ param(
   [ValidateRange(1,180)][int]$Seconds=10,
   [string]$StmPort='COM8',
   [string]$EspPort='COM9',
-  [string]$StopFile=''
+  [string]$StopFile='',
+  [string]$OutputDirectory=''
 )
 
 # Passive capture of both consoles. No serial writes or reset requests.
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
-$folder=Join-Path $root 'captures/manual_drive_20261121'
+$folder=if($OutputDirectory -eq '') { Join-Path $root 'captures/manual_drive_20261121' } else { [IO.Path]::GetFullPath($OutputDirectory) }
 $null=New-Item -ItemType Directory -Path $folder -Force
 $stem=Join-Path $folder ($Label+'_'+(Get-Date -Format 'yyyyMMdd_HHmmss_fff'))
 $channels=@(

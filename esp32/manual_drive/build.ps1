@@ -13,6 +13,7 @@ $telemetryProtocol = Join-Path $sharedLibraries 'AcTelemetryProtocol\src\AcTelem
 $credentials = Join-Path $PSScriptRoot 'NetworkCredentials.h'
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
+$bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino'
 $platform = Join-Path $ArduinoData "packages\esp32-bluepad32\hardware\esp32\$coreVersion\platform.txt"
 if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform) -or
     !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol)) {
@@ -39,7 +40,7 @@ directories:
 function Get-SourceSnapshot {
     $sourceHashes = [ordered]@{}
     $fingerprint = [Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
-    $fingerprint.AppendData([Text.Encoding]::UTF8.GetBytes($fqbn + '|build.partitions=huge_app'))
+    $fingerprint.AppendData([Text.Encoding]::UTF8.GetBytes($fqbn + '|build.partitions=huge_app|compiler.c.elf.extra_flags=' + $bootstrapLinkerFlags))
     $fingerprint.AppendData([byte[]]@(0))
     $sourceFiles = @(Get-ChildItem -LiteralPath $PSScriptRoot -File |
         Where-Object { $_.Extension -in @('.ino', '.h', '.cpp', '.ps1') } | Sort-Object Name)
@@ -64,7 +65,7 @@ function Get-SourceSnapshot {
 $sourcesBefore = Get-SourceSnapshot
 $buildInfo = Join-Path $output 'build_info.json'
 if (Test-Path -LiteralPath $buildInfo) { Remove-Item -LiteralPath $buildInfo }
-& $ArduinoCli --config-file $config compile --fqbn $fqbn --libraries $sharedLibraries --build-property 'build.partitions=huge_app' --build-path (Join-Path $output 'cache') --output-dir $output $PSScriptRoot 2>&1 |
+& $ArduinoCli --config-file $config compile --fqbn $fqbn --libraries $sharedLibraries --build-property 'build.partitions=huge_app' --build-property "compiler.c.elf.extra_flags=$bootstrapLinkerFlags" --build-path (Join-Path $output 'cache') --output-dir $output $PSScriptRoot 2>&1 |
     Tee-Object -FilePath (Join-Path $output 'compile.log')
 if ($LASTEXITCODE -ne 0) { throw 'Manual drive sketch compilation failed.' }
 $sourcesAfter = Get-SourceSnapshot
@@ -81,6 +82,10 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     core_version = $coreVersion
     flash_size = $FlashSize.Replace('M', 'MB')
     build_partitions = 'huge_app'
+    linker_extra_flags = $bootstrapLinkerFlags
+    startup_order = 'Arduino initialization once, Wi-Fi access point, original Bluepad32 bootstrap'
+    arduino_initialization_wrapped_once = $true
+    original_bluepad32_bootstrap_preserved = $true
     uart2_baud = 115200
     uart2_rx_gpio = 16
     uart2_tx_gpio = 17
