@@ -111,7 +111,8 @@ bool ManualDrive_Command(ManualDrive *manual, MotorSupervisor *motor,
       AC_MANUAL_FULL_MAX_RPM : AC_MANUAL_NORMAL_MAX_RPM;
   if (command->left < -limit || command->left > limit ||
       command->right < -limit || command->right > limit) {
-    manual->reason = AC_MANUAL_REASON_INPUT;
+    manual->reason = command->op == 'R' ? AC_MANUAL_REASON_RECOVERY_REJECTED :
+                                         AC_MANUAL_REASON_INPUT;
     return false;
   }
   if (command->op == 'H') {
@@ -141,20 +142,43 @@ bool ManualDrive_Command(ManualDrive *manual, MotorSupervisor *motor,
     return true;
   }
   if (manual->usb_owner) {
-    manual->reason = AC_MANUAL_REASON_USB_OWNER;
+    manual->reason = command->op == 'R' ? AC_MANUAL_REASON_RECOVERY_REJECTED :
+                                         AC_MANUAL_REASON_USB_OWNER;
     return false;
   }
   if (command->session == 0U || command->session != manual->session ||
       !manual->have_sequence) {
-    manual->reason = AC_MANUAL_REASON_SESSION;
+    manual->reason = command->op == 'R' ? AC_MANUAL_REASON_RECOVERY_REJECTED :
+                                         AC_MANUAL_REASON_SESSION;
     return false;
   }
   if (!AcManual_SequenceNewer(command->seq, manual->sequence)) {
+    if (command->op == 'R') {
+      manual->reason = AC_MANUAL_REASON_RECOVERY_REJECTED;
+      return false;
+    }
     return command->seq == manual->sequence;
   }
   manual->sequence = command->seq;
   if (command->op == 'S') {
     Revoke(manual, motor, AC_MANUAL_REASON_STOPPED);
+    return true;
+  }
+  if (command->op == 'R') {
+    if (manual->authorized || motor->enabled ||
+        command->flags != AC_MANUAL_RECOVERY_FLAGS ||
+        command->left != 0 || command->right != 0 ||
+        !MotorSupervisor_Recover(motor, now)) {
+      manual->reason = AC_MANUAL_REASON_RECOVERY_REJECTED;
+      return false;
+    }
+    manual->full_power = false;
+    manual->normal_configuration = *configuration;
+    manual->configuration = *configuration;
+    memset(manual->requested, 0, sizeof(manual->requested));
+    manual->have_input = false;
+    manual->state = AC_MANUAL_DISARMED;
+    manual->reason = AC_MANUAL_REASON_RECOVERED;
     return true;
   }
   if ((command->flags & AC_MANUAL_REQUIRED_FLAGS) != AC_MANUAL_REQUIRED_FLAGS ||

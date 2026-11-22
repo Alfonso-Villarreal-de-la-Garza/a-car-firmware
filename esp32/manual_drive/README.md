@@ -28,8 +28,10 @@ las ganancias provisionales y el límite de duty se aplican en el STM32.
 El modo máximo usa el bit 3 de las banderas del protocolo M1 y requiere
 actualizar ambos procesadores; los mensajes normales anteriores siguen
 siendo compatibles. La función Y está comprobada por pruebas de software.
-Ambos firmwares se cargaron y verificaron el 22 de noviembre de 2026;
-la comprobación física del botón Y sigue pendiente.
+Una versión anterior se cargó y verificó el 22 de noviembre de 2026.
+El usuario confirmó después giro en ambos modos; la captura detectó
+realimentación trasera deficiente. La revisión offline posterior descrita
+abajo todavía no está cargada y no constituye una prueba física nueva.
 
 ## Configuración de banco validada
 
@@ -110,65 +112,149 @@ La rodadura en el suelo, el comportamiento bajo carga y la alimentación
 independiente de los USB siguen pendientes de prueba. Los sensores y la
 conducción automática pertenecen a las siguientes etapas.
 
-## GUI por Wi-Fi directo
+## Diagnóstico posterior y recuperación explícita
 
-El ESP32 crea la red protegida A-CAR y sirve la misma interfaz blanca en
-http://192.168.4.1/?source=esp32, sin internet. La GUI conserva las vistas
-Telemetría y PID, el diseño existente y el modo USB del sitio público.
-El navegador consulta la API de solo lectura /api/telemetry cada 200 ms.
-No existen órdenes de armado o movimiento por Wi-Fi: Xbox conserva ese
-control y su supervisión Bluetooth/UART.
+La captura de máxima referencia del 22 de noviembre informó 330 revoluciones
+por minuto en las cuatro referencias; LF/RF midieron 328.607/339.208 y
+LB/RB −5.3/0, con salida trasera al 100 %. El usuario vio girar las cuatro.
+La lectura trasera no demuestra parada mecánica: resultó insuficiente para
+regular. LB siguió con B alto tras reinsertar su conector. RB contó al
+girarlo a mano después de reiniciar y observar solo por serie. Fuente y
+límites: [encoder_feedback_20261122](../../Tests/evidence/encoder_feedback_20261122/summary.json).
 
-Wi-Fi se inicializa antes del arranque de Bluepad32. Para este mando BLE,
-la búsqueda clásica se deshabilita en el hilo Bluetooth y la búsqueda BLE
-usa una ventana de 10 ms cada 100 ms. Se detiene al enlazar el mando y se
-restablece al perderlo. Esto reduce la ocupación de radio sin modificar
-los plazos de supervisión ni las condiciones de armado. La visibilidad
-del punto de acceso y la conexión simultánea requieren prueba física.
+Un fallo del supervisor STM32 permanece enclavado aunque se reinicie el
+ESP32. La revisión nueva añade recuperación explícita: soltar B una vez
+y mantenerlo después un segundo, con palanca centrada, A/RB/Y sueltos y
+sin permiso activo. La petición requiere sesión y secuencia nuevas y una
+confirmación; un ACK repetido no acredita éxito. El STM32 exige cuatro
+sensores válidos y recientes, reposo y fallos de driver inactivos durante
+500 milisegundos. Recuperar deja referencias y salidas a cero, modo normal
+y permiso desactivado; se necesita RB+A de nuevo. Conserva el diagnóstico
+histórico y no ignora una avería vigente. Esta recuperación necesita aún
+validación física.
 
-El perfil aplica ese orden en la entrada real de ESP-IDF mediante
-EarlyBootstrap.cpp. build.ps1 enlaza con --wrap=app_main y
---wrap=initArduino: Arduino se inicializa una vez, después el punto de
-acceso y finalmente el arranque original de Bluepad32. El punto de acceso
-utiliza los búferes estáticos del SDK. El manifiesto registra estas opciones;
-se debe compilar con el script para conservarlas. El diagnóstico distingue
-el estado AP_STARTED de la mera lectura de la configuración Wi-Fi.
+El primer paro al máximo no se capturó antes del reinicio. No se demostró
+sobrecorriente, calentamiento ni caída de alimentación. TI documenta una
+posible interacción entre recorte ciclo por ciclo, nFAULT y entrada fija
+al 100 %, pero faltan los valores reales de IMODE/VREF/RIPROPI y señales.
+Es una hipótesis de banco, no una causa confirmada. Fuentes:
+[TI DRV8874, secciones 7.3.3.2 y 7.3.4](https://www.ti.com/lit/ds/symlink/drv8874.pdf)
+y [auditoría de PCB](../../hardware/pcb1_2026-11-11/pinout_audit.md).
 
-Desde la versión 5, EarlyBootstrap.cpp define además btInUse() como verdadero.
-Esto impide que la implementación débil del núcleo libere la memoria BTDM
-durante la inicialización anticipada de Arduino. La versión 4 permitió esa
-liberación y no llegó a iniciar HCI; no debe usarse como versión funcional.
-La comprobación del ejecutable verifica tanto el orden de llamadas como
-la definición fuerte de este indicador.
+Esta etapa se desarrolló sin placas conectadas. Mañana se comprueba primero
+LB intercambiando con LF sin alimentación; después se carga, se reinicia
+la NUCLEO y se verifica cada encoder manualmente por serie. Con sensores
+resueltos se prueban recuperación, modo normal y telemetría simultánea.
+La máxima potencia sigue pendiente de esa validación.
 
-El STM32 envía instantáneas de cuatro ruedas por UART2 a cinco conjuntos
-por segundo. Cada rueda lleva CRC y el ESP32 publica únicamente conjuntos
-completos con igual secuencia, tiempo y estado. Se incluyen cuentas, A/B,
-errores del encoder, velocidades, conversión, signo, salida, referencias
-y ganancias. La GUI calcula vueltas, porcentaje y error contra referencia.
-El estado del mando, permiso, ACK y fallos también se publica. Los sensores
-sin adquisición implementada continúan sin lectura.
+## GUI y telemetría inalámbrica (implementación sin prueba física nueva)
 
-La versión 6 limita a 500 ms el tiempo para encolar cada respuesta HTTP,
-compartido entre cabecera y cuerpo. Si el socket permanece bloqueado, se
-cierra la conexión incompleta y la GUI reintenta; el límite no mide ni
-garantiza la latencia de entrega por radio. Los diagnósticos incluyen
-tx_timeouts, tx_errors y el mayor bloque libre de memoria. Las rutas usan
-longitud conocida; añadir respuestas fragmentadas requiere revisar ese caso.
+La interfaz blanca conserva Telemetría, PID y conexión USB. El canal
+inalámbrico es exclusivamente de lectura: no hay rutas de armado, ajuste
+de ganancias ni órdenes de movimiento por HTTP o WebSocket. Xbox y los
+supervisores Bluetooth/UART mantienen el permiso de manejo.
 
-Las respuestas de control preceden a la telemetría. HTTP se ejecuta en una
-tarea de menor prioridad que el manejo, sin acceso al actuador. La edad de
-las lecturas comienza con la primera rueda recibida, incluyendo el tiempo
-de ensamblado. Consultar HTTP o repetir una muestra no renueva su frescura;
-la GUI borra datos con más de un segundo o al perder el enlace.
+**Perfiles al arrancar.** Sin ajustes adicionales, el ESP32 crea la red
+protegida A-CAR y sirve http://192.168.4.1/?source=esp32 sin internet.
+NetworkCredentials.h es local e ignorado por Git; su contraseña existente
+no se cambia. NetworkCredentials.example.h documenta los parámetros.
+Opcionalmente se definen ACAR_WIFI_STA_SSID y ACAR_WIFI_STA_PASSWORD para
+un router o hotspot de 2.4 GHz. El ESP32 intenta obtener dirección por DHCP
+hasta ACAR_WIFI_STA_TIMEOUT_MS (8 segundos por defecto, máximo 15).
+Si no la obtiene, inicia el AP protegido de siempre. El perfil se fija al
+arrancar: una caída posterior de STA solicita reconexión a la misma red,
+sin cambiar a AP durante el manejo. La IP elegida aparece en la consola
+y en el diagnóstico; en STA se abre esa IP, no 192.168.4.1.
+ACAR_WIFI_SSID, ACAR_WIFI_PASSWORD y ACAR_WIFI_AP_CHANNEL conservan la
+configuración del AP. No se copian credenciales reales al repositorio.
 
-build.ps1 genera una contraseña aleatoria en NetworkCredentials.h, archivo
-local excluido de Git. No cambiarla ni publicarla durante la compilación.
-NetworkCredentials.example.h muestra el formato. La GUI incrustada se
-actualiza con tools/embed_telemetry_gui.py desde telemetry_hub/public;
-GuiAssets.h y gui_assets.json conservan una copia reproducible sin internet.
+El perfil STA es la primera opción propuesta para comprobar estabilidad
+con Xbox. Espressif clasifica STA conectado junto con BLE conectado como
+soportado y estable; SoftAP con clientes junto con BLE está clasificado
+como soportado pero inestable en su tabla de coexistencia ESP32. Ambos
+comparten una sola radio. Esto justifica comparar perfiles; no demuestra
+la causa de los fallos anteriores ni garantiza el resultado de esta placa.
+[Referencia de coexistencia](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32/api-guides/coexist.html).
 
-La conexión Wi-Fi sustituye el canal USB de datos. Retirar un USB que
-actualmente alimente una placa requiere que esa placa reciba alimentación
-de la PCB. La coexistencia Wi-Fi/Xbox y la operación sin USB se deben
-verificar físicamente antes de declararlas probadas.
+**Transporte.** El servidor nativo esp_http_server ofrece /ws para
+WebSocket del mismo origen y /api/telemetry como alternativa HTTP.
+startWirelessTelemetry() intenta WebSocket y mantiene polling hasta
+recibir un mensaje válido. Si falla, tarda más de 2 segundos en iniciar
+o permanece 1.5 segundos sin mensajes, usa polling y vuelve a intentar
+WebSocket con espera de 1 a 10 segundos. El polling no superpone peticiones,
+consulta después de 200 ms y aborta una petición a los 1.2 segundos.
+startWirelessPolling() permanece disponible para los clientes anteriores.
+No se transmite ninguna orden desde estos dos transportes.
+
+Se admiten dos clientes WebSocket y cinco sockets HTTP en total, con
+expulsión de conexiones inactivas si falta capacidad. Hay un solo trabajo
+de publicación pendiente: toma la instantánea más reciente al ejecutarse;
+no guarda una cola de muestras ni una copia de carga por cliente.
+Cada 200 ms publica JSON de esquema 1 compatible con la GUI anterior.
+El cuerpo está limitado por un búfer fijo de 3072 bytes: el presupuesto
+máximo es aproximadamente 15.4 kilobytes por segundo por cliente a cinco
+mensajes por segundo, excluyendo cabeceras y retransmisiones. La carga
+actual es menor; no se implementa todavía el envío de nubes LiDAR.
+
+Las recepciones usan un plazo absoluto de un segundo por petición,
+compartido entre todas las lecturas de cabecera, y el SDK limita la
+cabecera a 1024 bytes. Las respuestas usan 500 ms compartidos entre
+cabecera y cuerpo; avanzar unos bytes no renueva el plazo. Las escrituras
+son no bloqueantes y cierran un cliente que no progrese. Los mensajes de
+aplicación entrantes por WebSocket se rechazan; únicamente se admiten
+tramas de control acotadas a 125 bytes. Estos plazos limitan el trabajo
+del servidor, no garantizan la latencia de entrega por radio.
+[Servidor nativo ESP-IDF 4.4](https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/protocols/esp_http_server.html).
+
+El servidor y su tarea de publicación están en prioridad cero del núcleo
+1, por debajo del manejo Arduino. Copian el estado bajo una sección
+crítica corta y liberan esa sección antes de usar red. No esperan al
+cliente desde el hilo de control. Wi-Fi sigue iniciándose antes de
+Bluepad32 mediante EarlyBootstrap.cpp y los enlaces --wrap=app_main y
+--wrap=initArduino. La definición fuerte btInUse() conserva la memoria
+BTDM; no se actualiza Bluepad32 ni se añade BluetoothSerial. Se conserva
+la búsqueda BLE de 10 ms cada 100 ms y su detención al conectar Xbox.
+
+**Datos y diagnóstico.** El STM32 comparte ranuras de 50 ms entre T1 y D1:
+un diagnóstico cada 500 ms sustituye una ranura de rueda. Esto produce
+aproximadamente 4–5 conjuntos de cuatro ruedas por segundo (algunos tardan
+250 ms). El publicador WebSocket envía a 5 Hz la última instantánea y puede
+repetirla; esas repeticiones no renuevan su frescura. El ESP32 acepta solo
+grupos coherentes con
+CRC, secuencia, tiempo y estado iguales. Se incluyen cuentas, canales A/B,
+errores, velocidades, calibración, signo, salida, referencias y ganancias.
+La edad comienza con la primera rueda recibida, incluyendo el ensamblado.
+La GUI calcula un vencimiento absoluto: un segundo menos la edad de
+origen y, para HTTP, menos el tiempo completo de petición como margen
+conservador de entrega. Repetir una secuencia nunca extiende su frescura.
+Un cambio de sesión reinicia la historia; se rechazan sesiones retiradas
+recientes. La GUI no presenta datos vencidos como actuales.
+
+El JSON añade campos opcionales network, boot y diagnostic sin cambiar
+el esquema 1. network informa perfil, IP, evento y causa de desconexión,
+clientes, memoria libre/mínima/mayor bloque, motivo de reinicio y errores
+de recepción/envío. Añade la pila libre mínima de HTTP y del publicador en
+bytes, la versión ESP-IDF y la opción de coexistencia compilada. boot
+identifica la sesión ESP32 y el arranque STM32.
+UpdateDiagnostic() recibe AcDiagnostic validado, conservando el evento
+histórico y las observaciones actuales live_drivers, current_valid y
+recovery_ready. Estos campos son observacionales; ninguno concede permiso
+ni elimina fallos. Un HTTP 503 por falta de ruedas todavía puede entregar
+el diagnóstico. La tarea de red no escribe en la consola compartida durante
+el manejo: así evita bloquear el lazo por el mutex de HardwareSerial. La IP
+se anuncia desde setup antes de habilitar el manejo; los indicadores continuos
+se consultan en JSON.
+
+**Verificación pendiente.** Las pruebas de software cubren vencimiento,
+replay, reinicio, reconexión, alternativa HTTP, tramas grandes, cancelación,
+plazos y carga pendiente acotada. Falta comprobar en la PCB real: unión
+desde teléfono y computadora, coexistencia con Xbox, perfil STA frente a
+AP, memoria mínima con dos clientes, clientes lentos y funcionamiento sin
+USB. Ninguna de estas pruebas físicas se declara realizada por este cambio.
+La disponibilidad de Web Bluetooth no es uniforme entre teléfonos y
+navegadores; no sustituye este transporte común para computadora y móvil.
+
+La GUI incrustada se regenera con tools/embed_telemetry_gui.py desde
+telemetry_hub/public. GuiAssets.h y gui_assets.json conservan la copia
+reproducible. Retirar el USB requiere que cada placa reciba alimentación
+de la PCB; el canal inalámbrico no sustituye su alimentación eléctrica.

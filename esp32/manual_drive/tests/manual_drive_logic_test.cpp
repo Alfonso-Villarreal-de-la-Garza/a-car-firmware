@@ -1,5 +1,6 @@
 #include "../ManualDriveLogic.h"
 #include "../BtLinkGuard.h"
+#include "../RecoveryRequest.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -151,12 +152,124 @@ static void TestBleGuardRules() {
   assert(BtLinkGuard::LoopFresh(50, UINT32_MAX - 49));  // Wrap-safe 100 ms.
 }
 
+static void TestRecoveryGesture() {
+  ManualDriveIntent intent;
+  intent.NewInput(Input(0, 0, false, true, false), false);
+  intent.TickRecovery(0, true);
+  intent.TickRecovery(2000, true);
+  assert(!intent.TakeRecoveryRequest());  // B held at connection is not consent.
+  intent.NewInput(Input(0, 0, false, false, false), false);
+  intent.NewInput(Input(0, 0, false, true, false), false);
+  intent.TickRecovery(2100, true);
+  intent.TickRecovery(3099, true);
+  assert(!intent.TakeRecoveryRequest());
+  intent.TickRecovery(3100, true);
+  assert(intent.TakeRecoveryRequest() && !intent.TakeRecoveryRequest());
+  intent.TickRecovery(6000, true);
+  assert(!intent.TakeRecoveryRequest());  // One request per deliberate hold.
+  assert(!intent.HasPermission() && intent.Targets().left == 0);
+  intent.NewInput(Input(0, 0, false, false, false), false);
+  intent.NewInput(Input(100, 0, false, true, false), false);
+  intent.TickRecovery(7000, true);
+  intent.TickRecovery(9000, true);
+  assert(!intent.TakeRecoveryRequest());  // Joystick must be neutral.
+  intent.NewInput(Input(0, 0, false, true, true), false);
+  intent.TickRecovery(10000, true);
+  intent.TickRecovery(12000, true);
+  assert(!intent.TakeRecoveryRequest());  // RB must be released.
+  intent.NewInput(Input(0, 0, false, false, false), false);
+  intent.NewInput(Input(0, 0, false, true, false), false);
+  intent.TickRecovery(13000, true);
+  intent.Cancel();  // A lost link invalidates a partially held gesture.
+  intent.TickRecovery(15000, true);
+  intent.TickRecovery(17000, true);
+  assert(!intent.TakeRecoveryRequest());
+  intent.NewInput(Input(0, 0, false, false, false), false);
+  intent.NewInput(Input(0, 0, false, true, false), false);
+  intent.TickRecovery(UINT32_MAX - 499U, true);
+  intent.TickRecovery(500U, true);
+  assert(intent.TakeRecoveryRequest());  // Wrap-safe one-second hold.
+  intent.ResetController();
+  assert(!intent.TakeRecoveryRequest() && !intent.HasPermission());
+
+  intent.NewInput(Input(0, 0, false, false, false), false);
+  intent.NewInput(Input(0, 0, false, true, false), false);
+  intent.TickRecovery(20000, true);
+  intent.StopMotion();
+  intent.TickRecovery(20500, true);
+  intent.StopMotion();  // Repeated FAULT status must not restart a safe B hold.
+  intent.TickRecovery(21000, true);
+  assert(intent.TakeRecoveryRequest());
+  intent.NewInput(Input(0, 0, false, false, false), false);
+  intent.NewInput(Input(0, 0, false, true, false), false);
+  intent.TickRecovery(22000, true);
+  intent.TickRecovery(22500, false);
+  intent.TickRecovery(23000, true);
+  intent.TickRecovery(23999, true);
+  assert(!intent.TakeRecoveryRequest());
+  intent.TickRecovery(24000, true);
+  // Releasing B before dispatch cancels an unsent request.
+  intent.NewInput(Input(0, 0, false, false, false), false);
+  assert(!intent.TakeRecoveryRequest());
+  intent.NewInput(Input(0, 0, true, true, false), false);
+  intent.TickRecovery(25000, true);
+  intent.TickRecovery(27000, true);
+  assert(!intent.TakeRecoveryRequest());  // A+B cannot recover or arm.
+  intent.NewInput(Input(0, 0, false, true, false, true), false);
+  intent.TickRecovery(28000, true);
+  intent.TickRecovery(30000, true);
+  assert(!intent.TakeRecoveryRequest());  // Y+B cannot recover either.
+}
+
+static void TestRecoveryAcknowledgement() {
+  RecoveryRequest request;
+  AcManualStatus status = {};
+  status.ackseq = 10;
+  status.state = AC_MANUAL_DISARMED;
+  status.valid = 15;
+  status.reason = AC_MANUAL_REASON_RECOVERED;
+  request.Begin(10, 0);
+  assert(request.Observe(status, 0) == RecoveryRequest::ACCEPTED);
+  assert(!request.Pending() && request.Observe(status, 0) == RecoveryRequest::NONE);
+  request.Begin(10, 0);
+  status.ackseq = 11;  // A later HELLO or USB reset cannot prove R was accepted.
+  assert(request.Observe(status, 0) == RecoveryRequest::UNCONFIRMED);
+  request.Begin(10, 0);
+  status.ackseq = 9;
+  assert(request.Observe(status, 0) == RecoveryRequest::NONE && request.Pending());
+  status.ackseq = 10;
+  status.reason = AC_MANUAL_REASON_HELLO;
+  assert(request.Observe(status, 0) == RecoveryRequest::UNCONFIRMED);
+  request.Begin(10, 0);
+  status.reason = AC_MANUAL_REASON_RECOVERY_REJECTED;
+  status.state = AC_MANUAL_FAULT;
+  assert(request.Observe(status, 0) == RecoveryRequest::REJECTED);
+  request.Begin(10, 0);
+  status.reason = AC_MANUAL_REASON_RECOVERED;
+  assert(request.Observe(status, 0) == RecoveryRequest::UNCONFIRMED);
+  request.Begin(10, 0);
+  status.state = AC_MANUAL_DISARMED;
+  status.reason = AC_MANUAL_REASON_RECOVERED;
+  assert(request.Observe(status, 300) == RecoveryRequest::TIMED_OUT);
+  assert(!request.Pending());  // A late exact ACK cannot confirm recovery.
+  request.Begin(10, 100);
+  assert(request.Expire(399) == RecoveryRequest::NONE && request.Pending());
+  assert(request.Expire(400) == RecoveryRequest::TIMED_OUT && !request.Pending());
+  request.Begin(10, UINT32_MAX - 99U);
+  assert(request.Expire(200) == RecoveryRequest::TIMED_OUT);
+  request.Begin(10, 0);
+  request.Cancel();
+  assert(request.Observe(status, 0) == RecoveryRequest::NONE);
+}
+
 int main() {
   TestMix();
   TestIntent();
   TestCancellation();
   TestPowerToggle();
   TestBleGuardRules();
+  TestRecoveryGesture();
+  TestRecoveryAcknowledgement();
   puts("manual drive logic tests passed");
   return 0;
 }

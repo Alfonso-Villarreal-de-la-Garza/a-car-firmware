@@ -72,6 +72,44 @@ static void protocol(void)
   command.op = 'A';
   length = AcManual_FormatCommand(frame, sizeof(frame), &command);
   assert(!AcManual_ParseCommand(frame, length, &parsed));
+  command.op = 'R';
+  command.flags = AC_MANUAL_RECOVERY_FLAGS;
+  command.left = command.right = 0;
+  length = AcManual_FormatCommand(frame, sizeof(frame), &command);
+  assert(AcManual_ParseCommand(frame, length, &parsed));
+  assert(parsed.op == 'R' && parsed.flags == 6 && parsed.left == 0 && parsed.right == 0);
+  // These frames have valid CRCs: recovery grammar must reject their payload,
+  // independently of the supervisor's additional authorization checks.
+  for (unsigned flags = 0; flags <= AC_MANUAL_KNOWN_FLAGS; ++flags) {
+    if (flags == AC_MANUAL_RECOVERY_FLAGS) { continue; }
+    command.flags = (uint8_t)flags;
+    length = AcManual_FormatCommand(frame, sizeof(frame), &command);
+    assert(length > 0 && !AcManual_ParseCommand(frame, length, &parsed));
+    assert(parsed.op == 'R' && parsed.flags == 6 && parsed.left == 0 && parsed.right == 0);
+  }
+  command.flags = AC_MANUAL_RECOVERY_FLAGS;
+  const int16_t nonzero[] = {-330, -80, -1, 1, 80, 330};
+  for (unsigned index = 0; index < sizeof(nonzero) / sizeof(nonzero[0]); ++index) {
+    command.left = nonzero[index];
+    command.right = 0;
+    length = AcManual_FormatCommand(frame, sizeof(frame), &command);
+    assert(length > 0 && !AcManual_ParseCommand(frame, length, &parsed));
+    command.left = 0;
+    command.right = nonzero[index];
+    length = AcManual_FormatCommand(frame, sizeof(frame), &command);
+    assert(length > 0 && !AcManual_ParseCommand(frame, length, &parsed));
+  }
+  command.left = command.right = 0;
+  command.session = command.seq = command.input = UINT32_MAX;
+  length = AcManual_FormatCommand(frame, sizeof(frame), &command);
+  assert(AcManual_ParseCommand(frame, length, &parsed));
+  assert(parsed.session == UINT32_MAX && parsed.seq == UINT32_MAX && parsed.input == UINT32_MAX);
+  status.reason = AC_MANUAL_REASON_RECOVERY_REJECTED;
+  length = AcManual_FormatStatus(frame, sizeof(frame), &status);
+  assert(AcManual_ParseStatus(frame, length, &received));
+  status.reason = AC_MANUAL_REASON_RECOVERY_REJECTED + 1U;
+  length = AcManual_FormatStatus(frame, sizeof(frame), &status);
+  assert(!AcManual_ParseStatus(frame, length, &received));
 }
 
 static void authorize(ManualDrive *manual, MotorSupervisor *motor,
@@ -328,6 +366,114 @@ static void full_power_reversal_and_timeout(void)
   assert(manual.configuration.speed[0].output_limit == 0.25f);
 }
 
+static void explicit_recovery_then_fresh_arm(void)
+{
+  ManualDrive manual;
+  MotorSupervisor motor;
+  MotorSupervisorConfig config = configuration();
+  authorize(&manual, &motor, &config);
+  AcManualCommand command = {123, 4, 1, 7, 'D', 80, 80};
+  assert(ManualDrive_Command(&manual, &motor, &config, &command, 610, true));
+  const float stopped[4] = {0};
+  const bool valid[4] = {true, true, true, true};
+  MotorSupervisor_Update(&motor, stopped, valid, 8, 620, 0.01f);
+  ManualDrive_Tick(&manual, &motor, 620);
+  assert(motor.faults == MOTOR_FAULT_DRIVER && !manual.authorized);
+
+  // Neither B/S nor reconnecting/restarting only the ESP32 clears a fault.
+  command = (AcManualCommand){123, 5, 2, 6, 'S', 0, 0};
+  assert(ManualDrive_Command(&manual, &motor, &config, &command, 630, true));
+  assert(motor.status == MOTOR_FAULT && motor.faults == MOTOR_FAULT_DRIVER);
+  command = (AcManualCommand){456, 1, 0, 0, 'H', 0, 0};
+  assert(ManualDrive_Command(&manual, &motor, &config, &command, 640, true));
+  command = (AcManualCommand){456, 2, 1, 7, 'A', 0, 0};
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 650, true));
+  assert(motor.status == MOTOR_FAULT);
+  command = (AcManualCommand){456, 3, 2, 6, 'R', 0, 0};
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 660, true));
+  assert(manual.reason == AC_MANUAL_REASON_RECOVERY_REJECTED);
+
+  // Once the cause has cleared, valid quiet feedback keeps accumulating while
+  // faulted. Recovery requires RB released and is separate from authorization.
+  for (uint32_t now = 670; now <= 1170; now += 10) { sample(&motor, now); }
+  command.seq = 4;
+  command.flags = 7;
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 1170, true));
+  assert(manual.reason == AC_MANUAL_REASON_RECOVERY_REJECTED);
+  command.seq = 5;
+  command.flags = 14;  // FULL must not be smuggled into a recovery frame.
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 1170, true));
+  command.seq = 6;
+  command.flags = 6;
+  command.left = 1;
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 1170, true));
+  command.seq = 7;
+  command.left = 0;
+  assert(ManualDrive_Command(&manual, &motor, &config, &command, 1170, true));
+  assert(manual.reason == AC_MANUAL_REASON_RECOVERED);
+  assert(manual.state == AC_MANUAL_DISARMED && !manual.authorized && !manual.full_power);
+  assert(motor.status == MOTOR_DISARMED && motor.faults == 0 && !motor.enabled);
+  for (unsigned wheel = 0; wheel < 4; ++wheel) {
+    assert(motor.targets[wheel] == 0 && motor.duty[wheel] == 0);
+  }
+
+  // Replaying the successful R after another fault cannot recover it again.
+  MotorSupervisor_Update(&motor, stopped, valid, 2, 1180, 0.01f);
+  for (uint32_t now = 1190; now <= 1690; now += 10) { sample(&motor, now); }
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 1690, true));
+  assert(manual.reason == AC_MANUAL_REASON_RECOVERY_REJECTED);
+  assert(motor.status == MOTOR_FAULT && motor.faults == MOTOR_FAULT_DRIVER);
+  command.seq = 6;
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 1690, true));
+  command.seq = 8;
+  assert(ManualDrive_Command(&manual, &motor, &config, &command, 1690, true));
+  command.seq = 9;
+  command.op = 'D'; command.flags = 7; command.left = command.right = 60;
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 1690, true));
+  assert(!motor.enabled && !manual.authorized);
+  command.seq = 10;
+  command.op = 'A'; command.left = command.right = 0;
+  assert(ManualDrive_Command(&manual, &motor, &config, &command, 1690, true));
+  assert(manual.authorized && !motor.enabled);
+  command.seq = 11;
+  command.op = 'D'; command.left = command.right = 60;
+  assert(ManualDrive_Command(&manual, &motor, &config, &command, 1700, true));
+  assert(motor.enabled);
+  command.seq = 12;
+  command.op = 'R'; command.flags = 6; command.left = command.right = 0;
+  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 1700, true));
+  assert(manual.reason == AC_MANUAL_REASON_RECOVERY_REJECTED && motor.enabled);
+}
+
+static void recovery_rejects_wrong_owner_and_stale_feedback(void)
+{
+  ManualDrive manual;
+  MotorSupervisor motor;
+  MotorSupervisorConfig config = configuration();
+  ManualDrive_Init(&manual);
+  MotorSupervisor_Init(&motor);
+  settle(&motor);
+  const float stopped[4] = {0};
+  const bool valid[4] = {true, true, true, true};
+  MotorSupervisor_Update(&motor, stopped, valid, 1, 610, 0.01f);
+  for (uint32_t now = 620; now <= 1120; now += 10) { sample(&motor, now); }
+  AcManualCommand hello = {123, 1, 0, 0, 'H', 0, 0};
+  assert(ManualDrive_Command(&manual, &motor, &config, &hello, 1120, true));
+  AcManualCommand recovery = {999, 2, 0, 6, 'R', 0, 0};
+  assert(!ManualDrive_Command(&manual, &motor, &config, &recovery, 1120, true));
+  assert(manual.reason == AC_MANUAL_REASON_RECOVERY_REJECTED);
+  assert(manual.session == 123 && !motor.enabled);
+  recovery.session = 123;
+  assert(MotorSupervisor_RecoveryReady(&motor, 1120));
+  assert(!ManualDrive_Command(&manual, &motor, &config, &recovery, 1171, true));
+  assert(manual.reason == AC_MANUAL_REASON_RECOVERY_REJECTED);
+  sample(&motor, 1180);
+  ManualDrive_ClaimUsb(&manual);
+  recovery.seq++;
+  assert(!ManualDrive_Command(&manual, &motor, &config, &recovery, 1180, true));
+  assert(manual.usb_owner && manual.reason == AC_MANUAL_REASON_RECOVERY_REJECTED);
+}
+
 int main(void)
 {
   protocol();
@@ -336,6 +482,8 @@ int main(void)
   authorization_edges_and_wrap();
   full_power_modes_and_replays();
   full_power_reversal_and_timeout();
+  explicit_recovery_then_fresh_arm();
+  recovery_rejects_wrong_owner_and_stale_feedback();
   puts("Manual protocol, ownership, reversal and watchdog checks passed");
   return 0;
 }

@@ -3,6 +3,7 @@
 #include "encoders_stm32.h"
 #include "motor_output_stm32.h"
 #include "motor_supervisor.h"
+#include "motor_diagnostics.h"
 #include "control_profile.h"
 #include "rear_pair.h"
 #include "pcb_diagnostic_guard.h"
@@ -58,6 +59,7 @@
 
 static UART_HandleTypeDef uart = {.Instance = USART3};
 static MotorSupervisor supervisor;
+static MotorDiagnostics diagnostics;
 static MotorSupervisorConfig configuration = {.ramp_rpm_per_second = 200.0f};
 static float counts_per_revolution[4] = {1132.1f, 1132.1f, 1132.1f, 1132.1f};
 static int8_t encoder_sign[4] = {1, 1, 1, 1};
@@ -125,8 +127,69 @@ static void Unlock(uint32_t previous)
   __set_PRIMASK(previous);
 }
 
+static long RpmMilli(float rpm);
+
+/* Capture before stop/fault paths zero the controller state. Call with the
+ * short control lock held, or from SysTick; no formatting or I/O occurs here. */
+static MotorDiagnosticEvent DiagnosticContext(uint8_t source, uint32_t now)
+{
+  MotorDiagnosticEvent event = {.timestamp_ms = now, .source = source};
+#ifdef ACAR_MANUAL_DRIVE
+  event.manual_reason = (uint8_t)manual.reason;
+#endif
+  event.faults = supervisor.faults;
+  event.drivers = supervisor.driver_fault_mask;
+  event.no_response = supervisor.response_fault_mask;
+  for (unsigned wheel = 0; wheel < 4; ++wheel) {
+    bool fresh = now - encoder_readings[wheel].sample_ms <= 50U;
+    if (ControlProfile_EncoderEnabled(wheel) &&
+        (!encoder_readings[wheel].valid || !fresh || !isfinite(encoder_readings[wheel].rpm))) {
+      event.bad_feedback |= (uint8_t)(1U << wheel);
+    }
+    event.ref_milli[wheel] = isfinite(supervisor.targets[wheel]) ?
+        (int32_t)RpmMilli(supervisor.targets[wheel]) : 0;
+    event.rpm_milli[wheel] = isfinite(encoder_readings[wheel].rpm) ?
+        (int32_t)RpmMilli(encoder_readings[wheel].rpm) : 0;
+    float duty = isfinite(supervisor.duty[wheel]) ? supervisor.duty[wheel] : 0.0f;
+    event.duty_milli[wheel] = (uint16_t)(fminf(1.0f, fmaxf(0.0f, duty)) * 1000.0f);
+  }
+  return event;
+}
+
+static void FinishDiagnostic(MotorDiagnosticEvent *event)
+{
+  event->faults = supervisor.faults;
+  event->drivers = supervisor.driver_fault_mask;
+  event->no_response = supervisor.response_fault_mask;
+#ifdef ACAR_MANUAL_DRIVE
+  event->manual_reason = (uint8_t)manual.reason;
+#endif
+  (void)MotorDiagnostics_Record(&diagnostics, event);
+}
+
+static void RecordDiagnostic(uint8_t source)
+{
+  uint32_t mask = Lock();
+  MotorDiagnosticEvent event = DiagnosticContext(source, HAL_GetTick());
+  FinishDiagnostic(&event);
+  Unlock(mask);
+}
+
+static AcDiagnostic DiagnosticSnapshot(uint32_t now)
+{
+  uint32_t mask = Lock();
+  AcDiagnostic record = MotorDiagnostics_Snapshot(&diagnostics);
+  record.live_drivers = supervisor.live_driver_fault_mask;
+  record.current_valid = supervisor.live_feedback_valid_mask;
+  if (now - supervisor.last_update_ms > 50U) { record.current_valid = 0; }
+  record.recovery_ready = MotorSupervisor_RecoveryReady(&supervisor, now) ? 1U : 0U;
+  Unlock(mask);
+  return record;
+}
+
 static void Stop(void)
 {
+  RecordDiagnostic(AC_DIAG_SOURCE_NONE);
   MotorOutput_Sleep();
   hardware_awake = false;
   MotorSupervisor_Stop(&supervisor);
@@ -153,12 +216,14 @@ static void ApplyOutputs(void)
     {
       if (!MotorOutput_SetDirection(wheel, supervisor.phase[wheel]))
       {
+        RecordDiagnostic(AC_DIAG_SOURCE_OUTPUT);
         Stop();
         return;
       }
     }
     if (!MotorOutput_Wake())
     {
+      RecordDiagnostic(AC_DIAG_SOURCE_OUTPUT);
       Stop();
       return;
     }
@@ -168,6 +233,7 @@ static void ApplyOutputs(void)
   {
     if (!MotorOutput_SetDuty(wheel, supervisor.duty[wheel]))
     {
+      RecordDiagnostic(AC_DIAG_SOURCE_OUTPUT);
       Stop();
       hardware_awake = false;
       return;
@@ -179,12 +245,16 @@ void SysTick_Handler(void)
 {
   HAL_IncTick();
   if (!ready) { return; }
+  uint32_t tick_started_cycles = DWT->CYCCNT;
   uint32_t now = HAL_GetTick();
 #ifdef ACAR_MANUAL_DRIVE
   bool was_enabled = supervisor.enabled;
   bool was_authorized = manual.authorized;
+  MotorDiagnosticEvent lease_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, now);
   ManualDrive_Tick(&manual, &supervisor, now);
   if (was_authorized && !manual.authorized) {
+    if (manual.reason == AC_MANUAL_REASON_TIMEOUT) { lease_event.source = AC_DIAG_SOURCE_MANUAL_TIMEOUT; }
+    FinishDiagnostic(&lease_event);
     uint32_t mask = Lock();
     ManualUart_Discard();
     Unlock(mask);
@@ -203,6 +273,7 @@ void SysTick_Handler(void)
 #endif
   if (supervisor.enabled && diagnostic_stop_due)
   {
+    RecordDiagnostic(AC_DIAG_SOURCE_DIAGNOSTIC_LIMIT);
     Stop();
   }
 #endif
@@ -217,6 +288,7 @@ void SysTick_Handler(void)
   if (supervisor.enabled && lf_speed->output_limit > 0.5f &&
       now - supervisor.armed_ms >= high_duty_limit_ms)
   {
+    RecordDiagnostic(AC_DIAG_SOURCE_DIAGNOSTIC_LIMIT);
     Stop();
   }
 #endif
@@ -227,14 +299,20 @@ void SysTick_Handler(void)
 #endif
   if (faults != 0U || vcp_fault)
   {
+    MotorDiagnosticEvent fault_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, now);
     if (vcp_fault) { (void)MotorSupervisor_Command(&supervisor, NULL, now); }
     if (faults != 0U)
     {
       MotorSupervisor_Update(&supervisor, NULL, NULL, faults, now, 0.001f);
     }
+    FinishDiagnostic(&fault_event);
     ApplyOutputs();
   }
-  if (now - sample_ms < 10U) { return; }
+  if (now - sample_ms < 10U) {
+    uint32_t tick_cycles = DWT->CYCCNT - tick_started_cycles;
+    if (tick_cycles > tick_max_cycles) { tick_max_cycles = tick_cycles; }
+    return;
+  }
   uint32_t cycles = DWT->CYCCNT;
   float elapsed = (float)(cycles - previous_cycles) / (float)SystemCoreClock;
   previous_cycles = cycles;
@@ -249,6 +327,7 @@ void SysTick_Handler(void)
     rpm[wheel] = selected ? encoder_readings[wheel].rpm : 0.0f;
     valid[wheel] = !selected || encoder_readings[wheel].valid;
   }
+  MotorDiagnosticEvent update_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, now);
 #ifdef ACAR_DRV8871_REAR_PAIR
   float control_rpm[4];
   bool control_valid[4];
@@ -257,8 +336,9 @@ void SysTick_Handler(void)
 #else
   MotorSupervisor_Update(&supervisor, rpm, valid, faults, now, elapsed);
 #endif
+  FinishDiagnostic(&update_event);
   ApplyOutputs();
-  uint32_t control_cycles = DWT->CYCCNT - cycles;
+  uint32_t control_cycles = DWT->CYCCNT - tick_started_cycles;
   if (control_cycles > tick_max_cycles) { tick_max_cycles = control_cycles; }
 }
 
@@ -335,7 +415,8 @@ static bool Number(const char *text, float *value)
 
 typedef enum {
   COMMAND_INVALID, COMMAND_STOP, COMMAND_CONFIG, COMMAND_SET, COMMAND_ARM,
-  COMMAND_IMU_STATUS, COMMAND_IMU_CALIBRATE, COMMAND_IMU_ZERO, COMMAND_IMU_RETRY
+  COMMAND_IMU_STATUS, COMMAND_IMU_CALIBRATE, COMMAND_IMU_ZERO, COMMAND_IMU_RETRY,
+  COMMAND_DIAG_STATUS, COMMAND_DIAG_CLEAR, COMMAND_RECOVER
 } CommandType;
 typedef struct
 {
@@ -443,6 +524,13 @@ static ParsedCommand ParseCommand(char *line)
   {
     command.type = COMMAND_ARM;
   }
+  else if (strcmp(tokens[0], "RECOVER") == 0 && count == 1) {
+    command.type = COMMAND_RECOVER;
+  }
+  else if (strcmp(tokens[0], "DIAG") == 0 && count == 2) {
+    if (strcmp(tokens[1], "STATUS") == 0) { command.type = COMMAND_DIAG_STATUS; }
+    else if (strcmp(tokens[1], "CLEAR") == 0) { command.type = COMMAND_DIAG_CLEAR; }
+  }
 #ifdef ACAR_BMI088
   else if (strcmp(tokens[0], "IMU") == 0 && count == 2)
   {
@@ -486,7 +574,22 @@ static bool Command(const ParsedCommand *command)
   if (command->type == COMMAND_STOP)
   {
     Stop();
+    MotorDiagnostics_EndEpisode(&diagnostics);
     rx_fault = false;
+    return true;
+  }
+  if (command->type == COMMAND_RECOVER) {
+#ifdef ACAR_MANUAL_DRIVE
+    if (manual.authorized) { return false; }
+#endif
+    if (!MotorSupervisor_Recover(&supervisor, now)) { return false; }
+    MotorOutput_Sleep();
+    hardware_awake = false;
+    rx_fault = false;
+    MotorDiagnostics_EndEpisode(&diagnostics);
+#ifdef ACAR_MANUAL_DRIVE
+    ManualDrive_UsbStop(&manual);
+#endif
     return true;
   }
   if (rx_fault) { return false; }
@@ -568,6 +671,19 @@ static void ProcessCommand(void)
   }
   rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
   ParsedCommand command = ParseCommand(line);
+  if (command.type == COMMAND_DIAG_STATUS || command.type == COMMAND_DIAG_CLEAR) {
+    uint32_t mask = Lock();
+    bool accepted = command.type == COMMAND_DIAG_STATUS ||
+        (supervisor.status == MOTOR_DISARMED && !supervisor.enabled);
+#ifdef ACAR_MANUAL_DRIVE
+    if (command.type == COMMAND_DIAG_CLEAR && manual.authorized) { accepted = false; }
+#endif
+    if (accepted && command.type == COMMAND_DIAG_CLEAR) { MotorDiagnostics_Clear(&diagnostics); }
+    Unlock(mask);
+    (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
+    reply_pending = true;
+    return;
+  }
 #ifdef ACAR_BMI088
   if (command.type >= COMMAND_IMU_STATUS && command.type <= COMMAND_IMU_RETRY) {
     // Sensor configuration may wait on I2C. Keep interrupts enabled, and
@@ -579,9 +695,10 @@ static void ProcessCommand(void)
   }
 #endif
   uint32_t mask = Lock();
+  MotorDiagnosticEvent command_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, HAL_GetTick());
   bool accepted = Command(&command);
 #ifdef ACAR_MANUAL_DRIVE
-  if (accepted && command.type != COMMAND_STOP) { ManualDrive_ClaimUsb(&manual); }
+  if (accepted && command.type != COMMAND_STOP && command.type != COMMAND_RECOVER) { ManualDrive_ClaimUsb(&manual); }
 #endif
   bool fault_rejected_command = !accepted && supervisor.enabled;
 #ifdef ACAR_MANUAL_DRIVE
@@ -592,6 +709,7 @@ static void ProcessCommand(void)
     (void)MotorSupervisor_Command(&supervisor, NULL, HAL_GetTick());
     ApplyOutputs();
   }
+  FinishDiagnostic(&command_event);
   Unlock(mask);
   (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
   reply_pending = true;
@@ -681,11 +799,24 @@ static AcManualStatus ManualStatus(void)
   return status;
 }
 
+static uint32_t ManualBootTag(uint32_t session, uint32_t first_sequence)
+{
+  // Link-scoped tag, not a security nonce. Uptime rollback also detects reset.
+  uint32_t tag = session ^ first_sequence ^ HAL_GetUIDw0() ^ HAL_GetUIDw1() ^ HAL_GetUIDw2();
+  tag ^= tag >> 16; tag *= UINT32_C(0x7feb352d);
+  tag ^= tag >> 15; tag *= UINT32_C(0x846ca68b);
+  tag ^= tag >> 16;
+  return tag == 0U ? 1U : tag;
+}
+
 static void ProcessManual(void)
 {
   uint32_t mask = Lock();
   if (ManualUart_TakeFault()) {
+    bool had_permission = manual.authorized;
+    MotorDiagnosticEvent link_event = DiagnosticContext(AC_DIAG_SOURCE_LINK, HAL_GetTick());
     ManualDrive_LinkFault(&manual, &supervisor);
+    if (had_permission) { FinishDiagnostic(&link_event); }
     ManualUart_Recover();
     ApplyOutputs();
   }
@@ -698,9 +829,24 @@ static void ProcessManual(void)
     if (AcManual_ParseCommand(line, length, &command)) {
       mask = Lock();
       bool was_authorized = manual.authorized;
+      MotorDiagnosticEvent manual_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, HAL_GetTick());
       bool accepted = ManualDrive_Command(&manual, &supervisor, &manual_configuration,
                                             &command, HAL_GetTick(), DIRECTION_CALIBRATED != 0);
-      if (was_authorized && !manual.authorized) { ManualUart_Discard(); }
+      if (was_authorized && !manual.authorized) {
+        ManualUart_Discard();
+        if (manual.reason != AC_MANUAL_REASON_STOPPED &&
+            manual.reason != AC_MANUAL_REASON_HELLO &&
+            supervisor.faults == 0U) {
+          manual_event.source = AC_DIAG_SOURCE_LINK;
+        }
+      }
+      FinishDiagnostic(&manual_event);
+      if (accepted && command.op == 'H') {
+        (void)MotorDiagnostics_Identify(&diagnostics, ManualBootTag(command.session, command.seq));
+      }
+      if (accepted && (command.op == 'R' || command.op == 'A')) {
+        MotorDiagnostics_EndEpisode(&diagnostics);
+      }
       if (accepted && command.op == 'A' && manual.authorized) {
         for (unsigned wheel = 0; wheel < 4; ++wheel) {
           counts_per_revolution[wheel] = MANUAL_COUNTS_PER_REVOLUTION;
@@ -716,11 +862,17 @@ static void ProcessManual(void)
     }
   }
   uint32_t now = HAL_GetTick();
+  static uint32_t last_diagnostic_report;
   if (ManualUart_ReportReady(now)) {
-    if (manual_telemetry_wheel == 0U) { CaptureManualTelemetry(); }
+    bool diagnostic_due = now - last_diagnostic_report >= 500U;
+    if (!diagnostic_due && manual_telemetry_wheel == 0U) { CaptureManualTelemetry(); }
     AcManualStatus status = ManualStatus();
-    if (ManualUart_Report(&status, &manual_telemetry[manual_telemetry_wheel], now)) {
-      manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U;
+    AcDiagnostic diagnostic = DiagnosticSnapshot(now);
+    if (ManualUart_Report(&status,
+        diagnostic_due ? NULL : &manual_telemetry[manual_telemetry_wheel],
+        diagnostic_due ? &diagnostic : NULL, now)) {
+      if (diagnostic_due) { last_diagnostic_report = now; }
+      else { manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U; }
     }
   }
 }
@@ -756,6 +908,17 @@ static void Report(void)
         HAL_UART_Transmit_IT(&uart, (uint8_t *)identity_line,
                              (uint16_t)identity_length) == HAL_OK)
     {
+      return;
+    }
+  }
+  static char diagnostic_line[AC_DIAGNOSTIC_FRAME_BYTES];
+  static uint32_t last_diagnostic_report;
+  if (now - last_diagnostic_report >= 500U) {
+    AcDiagnostic diagnostic = DiagnosticSnapshot(now);
+    size_t length = AcDiagnostic_Format(diagnostic_line, sizeof(diagnostic_line), &diagnostic);
+    if (length != 0U && HAL_UART_Transmit_IT(&uart, (uint8_t *)diagnostic_line,
+                                           (uint16_t)length) == HAL_OK) {
+      last_diagnostic_report = now;
       return;
     }
   }
@@ -955,6 +1118,9 @@ static void Report(void)
 
 int main(void)
 {
+  uint32_t reset_flags = RCC->RSR;
+  MotorDiagnostics_Init(&diagnostics, 0, reset_flags);
+  __HAL_RCC_CLEAR_RESET_FLAGS();
   SystemCoreClockUpdate();
   HAL_Init();
   if (HAL_InitTick(7U) != HAL_OK) { Error_Handler(); }
@@ -964,6 +1130,11 @@ int main(void)
 #ifdef ACAR_MANUAL_DRIVE
   ManualDrive_Init(&manual);
   manual_configuration.ramp_rpm_per_second = MANUAL_RAMP_RPM_PER_SECOND;
+  manual_configuration.response = (MotorResponseConfig){
+    .enabled = true, .min_target_rpm = MANUAL_RESPONSE_MIN_TARGET_RPM,
+    .min_ramped_rpm = MANUAL_RESPONSE_MIN_RAMPED_RPM, .min_duty = MANUAL_RESPONSE_MIN_DUTY,
+    .min_revolutions = MANUAL_RESPONSE_MIN_REVOLUTIONS, .window_ms = MANUAL_RESPONSE_WINDOW_MS
+  };
   for (unsigned wheel = 0; wheel < 4; ++wheel) {
     manual_configuration.speed[wheel] = (SpeedControllerConfig){
       .kp = MANUAL_KP, .feedforward_gain = MANUAL_FEEDFORWARD,
@@ -1019,6 +1190,7 @@ int main(void)
 
 void Error_Handler(void)
 {
+  RecordDiagnostic(AC_DIAG_SOURCE_INTERNAL);
   MotorOutput_Sleep();
   __disable_irq();
   while (1) {}

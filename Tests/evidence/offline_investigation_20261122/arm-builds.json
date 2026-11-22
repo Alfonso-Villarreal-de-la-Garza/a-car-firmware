@@ -1,0 +1,51 @@
+[
+  {
+    "target": "encoder-bench",
+    "git_revision": "943f378f3afe7d09471ad40f647dc394b0e5ceab",
+    "git_dirty": true,
+    "source_sha256": "fab57a44c7da4fa077ad35d52b0c421dee03a0e85810562ca5af1e910a433728",
+    "hex_sha256": "fccabd54714fa9143737a22ddd7a96ce8022d3b0e7625883ed7c71677ffebb53"
+  },
+  {
+    "target": "motor-control",
+    "git_revision": "943f378f3afe7d09471ad40f647dc394b0e5ceab",
+    "git_dirty": true,
+    "source_sha256": "1064213019be94c523c8bbd207e917a8597be80bebee96a6fc8b5a5d0a40561c",
+    "hex_sha256": "5313090ed4a96dd89eb2707e93236fdfaee5b3a4dd7d509032467e237ad8d150"
+  },
+  {
+    "target": "drv8871-bench",
+    "git_revision": "943f378f3afe7d09471ad40f647dc394b0e5ceab",
+    "git_dirty": true,
+    "source_sha256": "cfd30765565ecf917494f54933549343c6b8815d9040bc55c8bbaa5635c13614",
+    "hex_sha256": "256f79e9aab1e5c50cc59eeb4b8c71ed6d57da8df8eb369b35fab734018ad91b"
+  },
+  {
+    "target": "drv8871-three",
+    "git_revision": "943f378f3afe7d09471ad40f647dc394b0e5ceab",
+    "git_dirty": true,
+    "source_sha256": "533403328241edc0f610802e51f3ee0df2ab67a0a44982b62bd309e9e390028e",
+    "hex_sha256": "82cc59f843cd324b5e2225fb9a39a7948951ff611af6e55ed95b8d1cddf1b72e"
+  },
+  {
+    "target": "drv8871-rear-pair",
+    "git_revision": "943f378f3afe7d09471ad40f647dc394b0e5ceab",
+    "git_dirty": true,
+    "source_sha256": "0137b02a10ceef34c0ed54006c2c96b1dcf3910ee3f998008d42d3c057a9249a",
+    "hex_sha256": "93690ba827649e0a32229c9807fb878bea06bf91985521e71fb7274744c28918"
+  },
+  {
+    "target": "manual-control",
+    "git_revision": "943f378f3afe7d09471ad40f647dc394b0e5ceab",
+    "git_dirty": true,
+    "source_sha256": "cd4a3fe4f0dbafe5ff0fac945b697a852fc4ac3d973c8d47ddf1dd6c38c03f93",
+    "hex_sha256": "6e5f88a58829a53a5ab164141e9163ea34e029ef0be4cf390ec50e020219858f"
+  },
+  {
+    "target": "manual-imu",
+    "git_revision": "943f378f3afe7d09471ad40f647dc394b0e5ceab",
+    "git_dirty": true,
+    "source_sha256": "14ccd720caed6a75a2dcee715aca5ed37b425a9d535a06f2ef780a9434d6e3dc",
+    "hex_sha256": "bc43530d1103751d2c8dd1f27d40825fc5f1a070d4b118905b994105e9043068"
+  }
+]

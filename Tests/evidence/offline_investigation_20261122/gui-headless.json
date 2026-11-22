@@ -1,0 +1,93 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "browser": "157.0.8103.79",
+  "source_files_sha256": {
+    "index.html": "cba9b8fb68f2f6b18206c7bfe7910398b5e3b8c7a0cbe8bfcae330185fdeb7e3",
+    "app.js": "39e5724f13eb91b78735a02ad556ab0782924f75341c4b60802a4624d53712f9",
+    "telemetry.js": "78fac088bf0448077901e95e15eb237070afa85807810db16bcc0c8e79b17b42",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "wireless.js": "17e27f7970aa45b9ae78520075dd559307745bd21fe7d6f1d8e821d74ef64c3e",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1"
+  },
+  "script_sha256": "080cefa69c59dc28067b2ddf00df80cd3d91b1dd4f6bd7774d5270fd074f3065",
+  "data_source": "Synthetic local HTTP fixture; no physical connection, no board observation",
+  "checks": [
+    {
+      "name": "desktop-no-scroll",
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900
+    },
+    {
+      "name": "desktop-no-scroll",
+      "w": 1366,
+      "h": 768,
+      "sw": 1366,
+      "sh": 768
+    },
+    {
+      "name": "desktop-no-scroll",
+      "w": 1920,
+      "h": 1080,
+      "sw": 1920,
+      "sh": 1080
+    },
+    {
+      "name": "read-only-diagnostic-and-local-export",
+      "passed": true
+    },
+    {
+      "name": "stale-live-fields-hidden-history-retained",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/?source=esp32"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico"
+    },
+    {
+      "method": "GET",
+      "path": "/api/telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/ws"
+    },
+    {
+      "method": "GET",
+      "path": "/api/telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/telemetry"
+    }
+  ]
+}

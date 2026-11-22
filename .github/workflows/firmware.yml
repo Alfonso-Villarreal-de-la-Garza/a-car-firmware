@@ -7,45 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Test portable encoder and speed math
-        run: |
-          mkdir -p build
-          gcc -std=c11 -Wall -Wextra -Werror Tests/encoder_math_test.c -lm -o build/encoder-test
-          ./build/encoder-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/tests/encoder_peripheral_health_test.c -o build/encoder-health-test
-          ./build/encoder-health-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/tests/speed_controller_test.c -lm -o build/speed-test
-          ./build/speed-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/motor_supervisor.c acar_control/tests/motor_supervisor_test.c -lm -o build/supervisor-test
-          ./build/supervisor-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/tests/pcb_diagnostic_guard_test.c -lm -o build/pcb-diagnostic-guard-test
-          ./build/pcb-diagnostic-guard-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/tests/control_profile_test.c -lm -o build/profile-pcb-test
-          ./build/profile-pcb-test
-          gcc -std=c11 -Wall -Wextra -Werror -DACAR_DRV8871_BENCH acar_control/tests/control_profile_test.c -lm -o build/profile-single-test
-          ./build/profile-single-test
-          gcc -std=c11 -Wall -Wextra -Werror -DACAR_DRV8871_THREE acar_control/tests/control_profile_test.c -lm -o build/profile-three-test
-          ./build/profile-three-test
-          gcc -std=c11 -Wall -Wextra -Werror -DACAR_DRV8871_REAR_PAIR acar_control/tests/control_profile_test.c -lm -o build/profile-pair-test
-          ./build/profile-pair-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/motor_supervisor.c acar_control/rear_pair.c acar_control/tests/rear_pair_test.c -lm -o build/rear-pair-test
-          ./build/rear-pair-test
-          gcc -std=c11 -Wall -Wextra -Werror -Iacar_control/tests/fake_hal acar_control/motor_output_drv8871_three.c acar_control/tests/motor_output_drv8871_three_test.c -lm -o build/drv8871-three-test
-          ./build/drv8871-three-test
-          gcc -std=c11 -Wall -Wextra -Werror -DTEST_SINGLE_DRIVER -Iacar_control/tests/fake_hal acar_control/motor_output_drv8871.c acar_control/tests/motor_output_drv8871_three_test.c -lm -o build/drv8871-single-test
-          ./build/drv8871-single-test
-          gcc -std=c11 -Wall -Wextra -Werror -Iacar_control/tests/fake_hal acar_control/motor_output_stm32.c acar_control/tests/motor_output_pcb_test.c -lm -o build/pcb-output-test
-          ./build/pcb-output-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/speed_controller.c acar_control/motor_supervisor.c acar_control/manual_drive.c acar_control/tests/manual_drive_test.c -lm -o build/manual-drive-test
-          ./build/manual-drive-test
-          g++ -std=c++11 -Wall -Wextra -Werror -Ishared/AcManualProtocol/src esp32/manual_drive/tests/manual_drive_logic_test.cpp -o build/manual-intent-test
-          ./build/manual-intent-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/tests/telemetry_protocol_test.c -o build/telemetry-protocol-test
-          ./build/telemetry-protocol-test
-          g++ -std=c++11 -Wall -Wextra -Werror -Ishared/AcTelemetryProtocol/src esp32/manual_drive/tests/telemetry_snapshot_test.cpp -o build/telemetry-snapshot-test
-          ./build/telemetry-snapshot-test
-          gcc -std=c11 -Wall -Wextra -Werror acar_control/bmi088.c acar_control/tests/bmi088_test.c -lm -o build/bmi088-test
-          ./build/bmi088-test
+      - name: Test portable control, recovery, diagnostics and recorded replay
+        run: python3 tools/run_host_tests.py --compiler gcc --cxx g++
       - name: Install GNU Arm toolchain
         run: |
           sudo apt-get update -qq
@@ -64,3 +27,13 @@ jobs:
         run: python3 tools/build_firmware.py --target manual-control
       - name: Build Xbox manual control with BMI088
         run: python3 tools/build_firmware.py --target manual-imu
+      - name: Save offline regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-regression-evidence
+          path: |
+            build/host-tests/**/*.log
+            build/host-tests/**/*.json
+            build/host-tests/**/*.csv
+          if-no-files-found: warn

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "prepared_utc": "2026-11-22T11:22:57.367907+00:00",
+  "scope": "Offline investigation and development, using saved observations and native tests. No boards connected, serial/SWD/Wi-Fi association, flashing, or motor actuation in this work.",
+  "deployment": "Not flashed; compiled candidates only. Existing hardware firmware remains unchanged.",
+  "finding_status": {
+    "original_physical_stop_trigger": "Unconfirmed: ESP32 was restarted before original-stop capture.",
+    "confirmed_software_mechanism": "STM32 supervisor faults latch. Restarting ESP32, HELLO and ordinary Xbox STOP do not clear them; persistent physical faults can latch again after reset.",
+    "confirmed_saved_observation": "At t818636ms all references330RPM; LF/RF328.607/339.208RPM; LB/RB-5.3/0RPM despite rear duty100% and user observing all wheels rotating. Existing validity bits did not prove useful encoder feedback.",
+    "left_rear": "B stayed high after reseat; no useful count progress. Harness/encoder versus PCB input not isolated. Connector swap postponed by user.",
+    "right_rear": "Clock gating seen during debugger observations. Serial-only rotation after manual reset produced0..3800counts. Debugger involvement suspected; not proven.",
+    "driver_current_mode": "Hypothesis only: cycle-by-cycle DRV8874 IMODE needs input edges after chopping and may signal chopping on nFAULT. Assembled IMODE/VREF/RIPROPI values, current and transient voltages unmeasured.",
+    "wifi": "Earlier10coherent responses/24 and14failures did not pass continuity. SoftAP+Bluetooth radio coexistence, memory and request handling remain candidate contributors; phone join cause unconfirmed."
+  },
+  "implemented": [
+    "Provisional signed-progress response guard for manual profile; rejects near-zero chatter and wrong-direction feedback while demand/duty exceed thresholds.",
+    "First abnormal event per episode retained in current-boot RAM with pre-stop reference/speed/duty, fault masks and boot/reset metadata; explicit historical/current separation.",
+    "Deliberate neutral B hold1s recovery request, exact sequence/deadline acknowledgment, healthy fresh standstill/driver-clear gates500ms; recovery remains disarmed and requires new A+RB authorization.",
+    "Native bounded read-only HTTP/WebSocket, latest-only publication, optional boot-time STA-first and protected A-CAR AP fallback/default; Bluetooth bootstrap preserved.",
+    "Source-age freshness expiration and read-only GUI diagnostic history/export; no network motor command endpoints.",
+    "Removed network-task shared-console writes during operation to avoid cross-task UART mutex coupling."
+  ],
+  "wireless_recommendation": "Wi-Fi browser GUI, preferably ESP32 STA on shared2.4GHz LAN/hotspot for simultaneous Xbox, keeping user-preferred direct AP default/fallback. No internet needed. Do not add BluetoothSerial/NimBLE alongside Bluepad32 BTstack.",
+  "validation": {
+    "portable_suites_passed": 22,
+    "gui_node_tests_passed": 30,
+    "stm32_targets_built": [
+      "encoder-bench",
+      "motor-control",
+      "drv8871-bench",
+      "drv8871-three",
+      "drv8871-rear-pair",
+      "manual-control",
+      "manual-imu"
+    ],
+    "esp32_build_passed": true,
+    "esp32_program_bytes": 1185745,
+    "esp32_static_ram_bytes": 110692,
+    "esp32_build_note": "Static compilation totals are not runtime free heap; dynamic Bluetooth/Wi-Fi allocation and stack watermarks need physical validation.",
+    "replay": "Recorded5Hz observations held at10ms, not a physical motor model. Guard OFF keeps rear duty100%; ON faults128/wheelmask12 and zeros all outputs after1010ms in reconstructed inputs.",
+    "gui": "Synthetic localhost HTTP fixture in headless Chrome, not live car data. No page errors; no desktop scroll1366x768/1440x900/1920x1080; local export and stale/live separation verified."
+  },
+  "limits": [
+    "No claim of proving or repairing the first physical stop.",
+    "No new radio association, RF reliability, current, temperature, battery or IPROPI measurements.",
+    "No fault masking or silent full-duty reduction. Response guard thresholds are provisional and require bench validation.",
+    "STM32 incident RAM clears on reset; browser history clears on reload/close. Export before restarting. Boot tag is observation-scoped, not cryptographically unique.",
+    "Additional native-server static buffers/task RAM require minimum-heap/largest-block and stack-watermark measurements with Xbox plus two clients."
+  ],
+  "tomorrow": [
+    "With all power off, cross LF/LB complete connectors, rotate manually and record which side carries the B-high fault; restore power-off.",
+    "Flash validated candidates only with wheels raised; close programmer, manually reset NUCLEO and validate all encoders through serial only.",
+    "Check no automatic motion on startup, recovery, reconnection or reset. Validate first-event retention/export before restarting.",
+    "Only after feedback repair, run low-demand normal-mode wheel tests. Record any stop without resetting first.",
+    "Compare STA/AP, phone/computer, Xbox connected, two clients, slow/disconnected clients, USB-independent supply and runtime memory. Confirm driver current mode/current limits before full-power test."
+  ],
+  "source_evidence": [
+    "Tests/evidence/encoder_feedback_20261122/summary.json",
+    "Tests/evidence/encoder_feedback_20261122/power_trace_excerpt.log",
+    "Tests/evidence/wifi_telemetry_20261122/wifi_api_validation.json"
+  ],
+  "primary_sources": [
+    "https://www.ti.com/lit/ds/symlink/drv8874.pdf",
+    "https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32/api-guides/coexist.html",
+    "https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/protocols/esp_http_server.html",
+    "https://bluepad32.readthedocs.io/en/stable/developer_notes/"
+  ],
+  "artifacts_sha256": {
+    "arm-builds.json": "a044a5b26847614ab7fc5571d658e36ad267e0afca530f7f7f9bdc192fde9510",
+    "esp32-build.json": "0349f0642986746097c732e46893bac59c5038603d127b2d5434c1b6543e86f2",
+    "esp32-compile.log": "1b6c1a4fdae0ef4112550fda441aef2e1c70d6bfc56fdbbf5c85a1d00aa1aa67",
+    "gui-dashboard-synthetic.png": "130f46dda0e18da371a25c0edc52dd9981a937f01ef140ff798cd5a7c91217cc",
+    "gui-diagnostic-synthetic.png": "09f34a4d19737138342a5ff624fb1e19e8670550f5959dc30019525f45ea0e80",
+    "gui-headless.json": "09c92b35faee672f62a0cb510c14e329cb4ec9162c4886ee4e7885ca986bcc25",
+    "host-tests.json": "99daeda51a9852609a1dffe683a625768649504e83d71e3cce02bc0ff0e7d58e",
+    "replay.json": "01920e5d97b568792a2a2fa7cbc39c42ac94e46d0f014eccfe059c7a35f6e373"
+  }
+}

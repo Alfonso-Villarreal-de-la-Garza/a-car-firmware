@@ -2,6 +2,7 @@
 #define ACAR_WIFI_TELEMETRY_H
 
 #include <AcTelemetryProtocol.h>
+#include <AcDiagnosticProtocol.h>
 
 namespace WifiTelemetry {
 struct ManualState {
@@ -15,6 +16,7 @@ bool EarlyInitialize();
 void Publish(const AcTelemetryWheel wheels[4], uint32_t now);
 void Invalidate();
 void UpdateManual(const ManualState &state, uint32_t now);
+void UpdateDiagnostic(const AcDiagnostic &diagnostic, uint32_t now);
 }
 
 #endif

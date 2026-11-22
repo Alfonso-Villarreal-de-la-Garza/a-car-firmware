@@ -66,3 +66,86 @@ La distribución de dos delanteros independientes y dos traseros en un
 driver compartido usa `--target drv8871-rear-pair`: tres lazos y cuatro
 encoders. Consulta [DRV8871_REAR_PAIR.md](acar_control/DRV8871_REAR_PAIR.md).
 La prueba con potencia depende de validar el consumo conjunto y la alimentación.
+
+## Diagnóstico y próxima prueba — 22 de noviembre de 2026
+
+Esta revisión se hizo sin conectar placas, abrir puertos ni accionar motores.
+**El código nuevo todavía no está cargado en el carrito.** Los siguientes
+resultados proceden de capturas anteriores:
+
+| Evidencia | Conclusión y límite |
+|---|---|
+| Referencia de 330 revoluciones por minuto; medidas LF/RF de 328.607/339.208 y LB/RB de −5.3/0, con salida trasera al 100 %. | Las delanteras respondieron. El usuario vio girar las cuatro: faltaba realimentación trasera fiable, no se demostró una rueda detenida. |
+| LB después de reinsertar el conector: B alto, cuentas entre −1385 y −1384. | Falta distinguir encoder/cable de entrada LB de la PCB. |
+| RB después de reiniciar y observar solo por serie: de 0 a 3800 cuentas y cuatro estados A/B al girarlo a mano. | Puede contar; la interferencia de la depuración sobre LPTIM2 sigue como hipótesis, sin aislar completamente su origen. |
+| Wi-Fi anterior: 10 respuestas coherentes de 24, 14 fallos y separación máxima de 1.4 segundos entre muestras nuevas. | Hubo telemetría útil, pero no continuidad suficiente. |
+
+Fuentes: [captura de encoders y potencia](Tests/evidence/encoder_feedback_20261122/summary.json)
+y [validación Wi-Fi anterior](Tests/evidence/wifi_telemetry_20261122/wifi_api_validation.json).
+El primer paro no quedó capturado antes de reiniciar el ESP32; no se midió
+corriente y su causa permanece sin confirmar.
+
+**Recuperación.** Reiniciar el ESP32 no elimina un fallo enclavado en el
+STM32. La versión nueva permite solicitar recuperación manteniendo B un
+segundo, con palanca centrada y A/RB/Y sueltos. El STM32 exige salidas
+deshabilitadas, cuatro mediciones válidas y recientes, reposo y entradas de
+fallo de driver inactivas durante 500 milisegundos. Aceptarla deja el carro
+desarmado; se necesita RB+A de nuevo. Conserva el diagnóstico histórico.
+Esto explica cómo puede persistir un bloqueo, sin identificar el disparador
+del paro original ni sustituir la reparación de un sensor.
+
+**Hipótesis DRV8874.** TI documenta que la regulación ciclo por ciclo necesita
+otro flanco de entrada después de recortar corriente y no admite esa
+regulación con entrada fija al 100 %. En ese modo nFAULT también puede
+indicar recorte. La auditoría encuentra resistencias de IMODE hacia tierra,
+pero no confirma sus valores ensamblados. Comprobar IMODE, VREF, RIPROPI y
+señales antes de atribuirles el paro; se mantiene la supervisión de nFAULT.
+[TI, tabla 6 y sección 7.3.3.2.2](https://www.ti.com/lit/ds/symlink/drv8874.pdf).
+
+**Transmisión recomendada.** Primero probar ESP32 como estación de una red
+de 2.4 GHz compartida por computadora y teléfono. Abrir su IP local y usar
+`/ws`, con `/api/telemetry` como alternativa, ambos de solo lectura. Se
+conserva A-CAR directo por defecto y como alternativa al arranque. Espressif
+clasifica STA+BLE conectado como estable y SoftAP con clientes+BLE como
+soportado pero inestable; orienta la comparación, sin demostrar la causa
+de «Failed to join». [Coexistencia ESP32](https://docs.espressif.com/projects/esp-idf/en/v5.0/esp32/api-guides/coexist.html).
+
+Conservar `esp32/manual_drive/NetworkCredentials.h` local e ignorado. Para
+STA, añadir `ACAR_WIFI_STA_SSID`, `ACAR_WIFI_STA_PASSWORD` y
+`ACAR_WIFI_STA_TIMEOUT_MS`; SSID vacío mantiene el modo directo.
+`ACAR_WIFI_SSID`, `ACAR_WIFI_PASSWORD` y `ACAR_WIFI_AP_CHANNEL` configuran el
+AP. No publicar contraseñas. El perfil se fija al arrancar y no cambia
+mientras se conduce. Detalles: [README del ESP32](esp32/manual_drive/README.md).
+
+Orden de prueba para mañana:
+
+1. Con batería y USB desconectados, intercambiar temporalmente LF y LB
+   completos para distinguir encoder/cable de PCB; registrar y restaurar
+   conexiones, siempre sin alimentación al cambiarlas.
+2. Cargar la revisión, cerrar el programador y reiniciar la NUCLEO. Con
+   Xbox apagado, verificar por serie cuentas y signo de cada rueda a mano.
+3. Con ruedas levantadas, comprobar diagnóstico, recuperación por B y que
+   recuperar, reconectar o reiniciar nunca arme motores.
+4. Con realimentación resuelta, probar una rueda a baja referencia y luego
+   las cuatro en modo normal; guardar cualquier paro antes de reiniciar.
+5. Comparar STA y AP desde teléfono y computadora con Xbox conectado:
+   pérdidas, edad, memoria y pila mínimas; después probar sin USB. Dejar
+   máxima potencia pendiente hasta resolver sensores y corriente del driver.
+
+Verificación sin placas: los siete perfiles STM32 y el ESP32 compilan;
+pasaron 22 suites C/C++, la reproducción con entradas guardadas y 30 pruebas
+JavaScript. Chrome local con datos sintéticos comprobó el diagnóstico,
+exportación y conservación del historial al vencer los datos. El panel
+principal cabe sin desplazamiento en 1366×768, 1440×900 y 1920×1080.
+Esto verifica software, no estabilidad de radio ni corriente del motor.
+Los recibos y hashes están en
+[la evidencia de investigación](Tests/evidence/offline_investigation_20261122/investigation.json).
+
+Para repetir las regresiones: `python tools/run_host_tests.py --compiler gcc --cxx g++`.
+Con Zig instalado, usar `--compiler '<ruta a zig>'`; añadir
+`--gui-dir telemetry_hub` si también está disponible ese repositorio.
+La comprobación visual opcional es `node tools/check_gui_headless.cjs`,
+con Playwright y Chromium instalados. `ACAR_PLAYWRIGHT_MODULE` y
+`ACAR_CHROME_BINARY` permiten usar instalaciones existentes. Esa prueba
+crea únicamente un servidor en loopback y datos sintéticos; sus resultados
+quedan en `build/gui-qa/`.

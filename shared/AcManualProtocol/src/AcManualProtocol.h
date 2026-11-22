@@ -9,6 +9,7 @@
 
 #define AC_MANUAL_FRAME_BYTES 192U
 #define AC_MANUAL_REQUIRED_FLAGS 7U
+#define AC_MANUAL_RECOVERY_FLAGS 6U
 #define AC_MANUAL_FLAG_FULL_POWER 8U
 #define AC_MANUAL_KNOWN_FLAGS 15U
 #define AC_MANUAL_NORMAL_MAX_RPM 80
@@ -29,7 +30,8 @@ typedef enum {
   AC_MANUAL_REASON_FEEDBACK = 10, AC_MANUAL_REASON_USB_OWNER = 11,
   AC_MANUAL_REASON_FAULT = 12, AC_MANUAL_REASON_TIMEOUT = 13,
   AC_MANUAL_REASON_REVERSAL = 14, AC_MANUAL_REASON_INPUT = 15,
-  AC_MANUAL_REASON_FRAME = 16, AC_MANUAL_REASON_REPLAY = 17
+  AC_MANUAL_REASON_FRAME = 16, AC_MANUAL_REASON_REPLAY = 17,
+  AC_MANUAL_REASON_RECOVERED = 18, AC_MANUAL_REASON_RECOVERY_REJECTED = 19
 } AcManualReason;
 
 typedef struct {
@@ -139,13 +141,16 @@ static inline bool AcManual_ParseCommand(const char *line, size_t length, AcManu
       !AcManual_ReadRpm(fields[7], sizes[7], &result.right)) { return false; }
   result.flags = (uint8_t)flags;
   result.op = fields[5][0];
-  if (result.op != 'H' && result.op != 'A' && result.op != 'D' && result.op != 'S') {
+  if (result.op != 'H' && result.op != 'A' && result.op != 'D' &&
+      result.op != 'S' && result.op != 'R') {
     return false;
   }
   int limit = result.op == 'D' && (result.flags & AC_MANUAL_FLAG_FULL_POWER) != 0U ?
       AC_MANUAL_FULL_MAX_RPM : AC_MANUAL_NORMAL_MAX_RPM;
   if (result.left < -limit || result.left > limit ||
       result.right < -limit || result.right > limit) { return false; }
+  if (result.op == 'R' && (result.flags != AC_MANUAL_RECOVERY_FLAGS ||
+      result.left != 0 || result.right != 0)) { return false; }
   *out = result;
   return true;
 }
@@ -162,7 +167,7 @@ static inline bool AcManual_ParseStatus(const char *line, size_t length, AcManua
       !AcManual_ReadUnsigned(fields[3], sizes[3], &result.state) || result.state > 4U ||
       !AcManual_ReadUnsigned(fields[4], sizes[4], &result.faults) ||
       !AcManual_ReadUnsigned(fields[5], sizes[5], &result.valid) || result.valid > 15U ||
-      !AcManual_ReadUnsigned(fields[6], sizes[6], &result.reason) || result.reason > 17U ||
+      !AcManual_ReadUnsigned(fields[6], sizes[6], &result.reason) || result.reason > 19U ||
       !AcManual_ReadUnsigned(fields[7], sizes[7], &result.uptime)) { return false; }
   *out = result;
   return true;

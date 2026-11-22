@@ -12,6 +12,8 @@ static volatile char queue[MANUAL_RX_QUEUE_SIZE][AC_MANUAL_FRAME_BYTES];
 static volatile unsigned head, tail;
 static volatile bool fault, restart;
 static char transmitting[AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES];
+_Static_assert(AC_MANUAL_FRAME_BYTES + AC_DIAGNOSTIC_MAX_FORMATTED_BYTES <=
+               sizeof(transmitting), "status and diagnostic must fit one UART report");
 static uint32_t last_report;
 
 bool ManualUart_Init(void)
@@ -130,14 +132,19 @@ bool ManualUart_ReportReady(uint32_t now)
 }
 
 bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
-                         uint32_t now)
+                         const AcDiagnostic *diagnostic, uint32_t now)
 {
   if (!ManualUart_ReportReady(now)) { return false; }
   size_t length = AcManual_FormatStatus(transmitting, sizeof(transmitting), status);
   /* Status/ACK always precedes telemetry. The shared transfer is bounded to
    * less than 42 ms at 115200 baud, leaving room before the next 50 ms slot.
    * Formatting and HAL transmit startup run outside the control IRQ lock. */
-  if (length != 0U && telemetry != NULL) {
+  if (length != 0U && diagnostic != NULL) {
+    size_t extra = AcDiagnostic_Format(transmitting + length,
+                                       sizeof(transmitting) - length, diagnostic);
+    if (extra != 0U && length + extra <= 480U) { length += extra; }
+    else { return false; }
+  } else if (length != 0U && telemetry != NULL) {
     size_t extra = AcTelemetry_FormatWheel(transmitting + length,
                                              sizeof(transmitting) - length, telemetry);
     if (extra != 0U && length + extra <= 480U) { length += extra; }

@@ -1,13 +1,13 @@
 {
   "index.html": {
-    "sha256": "5dcca824f3cfb481166c6df1a95df7505162ad07955e8472cd21ea9a70dbb8aa",
-    "bytes": 15826,
-    "gzip_bytes": 4051
+    "sha256": "cba9b8fb68f2f6b18206c7bfe7910398b5e3b8c7a0cbe8bfcae330185fdeb7e3",
+    "bytes": 22761,
+    "gzip_bytes": 5796
   },
   "app.js": {
-    "sha256": "64ffe8b868b32cc77005419e0d65177d7ceb5b7ba9158d6753fb435bb80d9014",
-    "bytes": 12967,
-    "gzip_bytes": 4104
+    "sha256": "39e5724f13eb91b78735a02ad556ab0782924f75341c4b60802a4624d53712f9",
+    "bytes": 23777,
+    "gzip_bytes": 7046
   },
   "telemetry.js": {
     "sha256": "78fac088bf0448077901e95e15eb237070afa85807810db16bcc0c8e79b17b42",
@@ -20,8 +20,13 @@
     "gzip_bytes": 4747
   },
   "wireless.js": {
-    "sha256": "35fd48fc98afcb1e01112f0bacaa80ae3ddb17ae4b104a3e92073ec70b785ffd",
-    "bytes": 5708,
-    "gzip_bytes": 1988
+    "sha256": "17e27f7970aa45b9ae78520075dd559307745bd21fe7d6f1d8e821d74ef64c3e",
+    "bytes": 10924,
+    "gzip_bytes": 3389
+  },
+  "diagnostics.js": {
+    "sha256": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "bytes": 6490,
+    "gzip_bytes": 2424
   }
 }

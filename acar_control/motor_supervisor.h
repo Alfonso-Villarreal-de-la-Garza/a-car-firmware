@@ -29,14 +29,24 @@ enum
   MOTOR_FAULT_TIMEOUT = 1U << 3,
   MOTOR_FAULT_REVERSAL = 1U << 4,
   MOTOR_FAULT_TIMING = 1U << 5,
-  MOTOR_FAULT_CONTROLLER = 1U << 6
+  MOTOR_FAULT_CONTROLLER = 1U << 6,
+  MOTOR_FAULT_RESPONSE = 1U << 7
 };
+
+typedef struct
+{
+  /* Optional motion-response check, distinct from measured current limits. */
+  bool enabled;
+  float min_target_rpm, min_ramped_rpm, min_duty, min_revolutions;
+  uint32_t window_ms;
+} MotorResponseConfig;
 
 typedef struct
 {
   SpeedControllerConfig speed[MOTOR_COUNT];
   bool forward_phase[MOTOR_COUNT];
   float ramp_rpm_per_second;
+  MotorResponseConfig response;
 } MotorSupervisorConfig;
 
 typedef struct
@@ -48,6 +58,9 @@ typedef struct
   MotorSupervisorStatus status;
   uint32_t faults;
   uint8_t driver_fault_mask;
+  uint8_t live_driver_fault_mask;
+  uint8_t live_feedback_valid_mask;
+  uint8_t response_fault_mask;
 
   float targets[MOTOR_COUNT];
   float ramped_target[MOTOR_COUNT];
@@ -59,10 +72,22 @@ typedef struct
   uint32_t standstill_since_ms;
   uint32_t last_update_ms;
   bool tracking_standstill;
+  uint32_t last_driver_update_ms, driver_clear_since_ms;
+  bool tracking_driver_clear;
+  uint32_t response_started_ms[MOTOR_COUNT];
+  float response_revolutions[MOTOR_COUNT];
+  bool response_monitoring[MOTOR_COUNT];
 } MotorSupervisor;
 
 void MotorSupervisor_Init(MotorSupervisor *state);
 void MotorSupervisor_Stop(MotorSupervisor *state);
+
+/* Explicit acknowledgement only: requires disabled outputs, fresh valid
+ * stationary feedback and continuously clear live driver inputs for 500 ms.
+ * Operational fault latches are cleared; callers retain historical diagnostics
+ * separately. Success remains disarmed with zero targets and outputs. */
+bool MotorSupervisor_Recover(MotorSupervisor *state, uint32_t now_ms);
+bool MotorSupervisor_RecoveryReady(const MotorSupervisor *state, uint32_t now_ms);
 
 /* Signed targets use positive = vehicle forward. Send a negative target
  * while disarmed before arming to choose the reverse direction. */

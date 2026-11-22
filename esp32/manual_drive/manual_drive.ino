@@ -2,7 +2,9 @@
 #include <Bluepad32.h>
 #include <esp_system.h>
 #include <AcManualProtocol.h>
+#include <AcDiagnosticProtocol.h>
 #include "ManualDriveLogic.h"
+#include "RecoveryRequest.h"
 #include "BtLinkGuard.h"
 #include "TelemetrySnapshot.h"
 #include "WifiTelemetry.h"
@@ -29,6 +31,8 @@ uint32_t lastAckMs = 0;
 uint32_t lastAckSequence = 0;
 uint32_t lastStatusUptime = 0;
 uint32_t armSequence = 0;
+uint32_t recoverySequence = 0;
+RecoveryRequest recovery;
 uint32_t lastHelloMs = 0;
 uint32_t lastDriveMs = 0;
 bool haveAck = false;
@@ -41,6 +45,8 @@ uint32_t txFailedFrames = 0;
 TelemetrySnapshotAssembler telemetry;
 uint32_t telemetryBadFrames = 0;
 uint32_t telemetrySnapshots = 0;
+uint32_t diagnosticFrames = 0;
+uint32_t diagnosticBadFrames = 0;
 char rxLine[AC_TELEMETRY_FRAME_BYTES];
 size_t rxUsed = 0;
 bool rxOverflow = false;
@@ -60,6 +66,13 @@ bool MayRequestArm(uint32_t now, const BtLinkGuard::State &guard) {
          stmStatus.faults == 0 && stmStatus.valid == 15 &&
          stmStatus.reason != AC_MANUAL_REASON_CALIBRATION &&
          stmStatus.reason != AC_MANUAL_REASON_USB_OWNER;
+}
+
+bool MayRequestRecovery(uint32_t now, const BtLinkGuard::State &guard) {
+  return IsConnected() && guard.safe && intent.HasInput() && AckHealthy(now) &&
+         stmStatus.session == session && stmStatus.state == AC_MANUAL_FAULT &&
+         stmStatus.faults != 0 && stmStatus.valid == 15 &&
+         !intent.HasPermission() && !intent.ArmPending();
 }
 
 uint8_t Flags(const BtLinkGuard::State &guard) {
@@ -99,6 +112,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   if (status.session != session) {
     // A boot status (session zero) or changed owner revokes local permission.
     intent.Cancel();
+    recovery.Cancel();
     haveHandshake = false;
     haveAck = false;
     haveStatusUptime = false;
@@ -109,6 +123,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   }
   if (haveStatusUptime && status.uptime < lastStatusUptime) {
     intent.Cancel();
+    recovery.Cancel();
     haveHandshake = false;
     haveAck = false;
     telemetry.Reset();
@@ -118,7 +133,8 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   haveStatusUptime = true;
   if (status.faults != 0 || status.valid != 15 || status.state == AC_MANUAL_FAULT ||
       (intent.HasPermission() && status.state == AC_MANUAL_DISARMED)) {
-    intent.Cancel();
+    // Revoke motion, but allow an explicit B hold to request safe recovery.
+    intent.StopMotion();
   }
   // CRC-valid duplicate/replayed ACKs never renew the link deadline.
   if ((haveAck && !AcManual_SequenceNewer(status.ackseq, lastAckSequence)) ||
@@ -130,6 +146,12 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   lastAckMs = now;
   haveAck = true;
   haveHandshake = true;
+  RecoveryRequest::Result recoveryResult = recovery.Observe(status, now);
+  if (recoveryResult != RecoveryRequest::NONE) {
+    Serial.printf("event=manual_recovery_ack accepted=%u result=%u state=%lu reason=%lu\n",
+        recoveryResult == RecoveryRequest::ACCEPTED, (unsigned)recoveryResult,
+        (unsigned long)status.state, (unsigned long)status.reason);
+  }
   if (intent.ArmPending() &&
       (status.ackseq == armSequence || AcManual_SequenceNewer(status.ackseq, armSequence))) {
     if (status.state == AC_MANUAL_READY && status.faults == 0 && status.valid == 15) {
@@ -163,6 +185,14 @@ void ReceiveStatus(uint32_t now) {
             WifiTelemetry::Publish(telemetry.Wheels(), telemetry.StartedMs());
             ++telemetrySnapshots;
           }
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@D1,", 4) == 0) {
+          AcDiagnostic diagnostic;
+          if (AcDiagnostic_Parse(rxLine, rxUsed, &diagnostic)) {
+            ++diagnosticFrames;
+            WifiTelemetry::UpdateDiagnostic(diagnostic, now);
+            Serial.write((const uint8_t *)rxLine, rxUsed);
+            Serial.println();
+          } else { ++diagnosticBadFrames; }
         } else { OnStatus(rxLine, rxUsed, now); }
       }
       else if (rxOverflow) { ++rxBadFrames; }
@@ -186,6 +216,7 @@ void onConnectedController(ControllerPtr controller) {
   }
   gamepad = controller;
   intent.ResetController();
+  recovery.Cancel();
   const ControllerProperties properties = controller->getProperties();
   BtLinkGuard::SetOwner(properties.btaddr);
   Serial.printf("event=connected model=\"%s\" vid=0x%04x pid=0x%04x\n",
@@ -197,6 +228,7 @@ void onDisconnectedController(ControllerPtr controller) {
   if (index >= 0 && index < BP32_MAX_CONTROLLERS) { rejectedControllers[index] = nullptr; }
   if (controller != gamepad) { return; }
   intent.ResetController();
+  recovery.Cancel();
   BtLinkGuard::ClearOwner();
   gamepad = nullptr;
   Serial.println("event=disconnected");
@@ -213,8 +245,8 @@ void setup() {
   if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=7 session=%lu normal_rpm=%u max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
-                (unsigned long)session, (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
+  Serial.printf("identity profile=xbox-manual version=8 session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+                (unsigned long)session, (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
 }
@@ -234,6 +266,7 @@ void loop() {
   if (guard.invalidation_counter != lastGuardInvalidation) {
     // Recovery between two application iterations must not restore old permission.
     intent.Cancel();
+    recovery.Cancel();
     lastGuardInvalidation = guard.invalidation_counter;
   }
   ReceiveStatus(now);
@@ -245,9 +278,17 @@ void loop() {
         gamepad->a(), gamepad->b(), gamepad->r1(), gamepad->y()};
     intent.NewInput(input, MayRequestArm(now, guard));
   }
-  if (!IsConnected() || !guard.safe || !AckHealthy(now)) { intent.Cancel(); }
+  if (!IsConnected() || !guard.safe || !AckHealthy(now)) {
+    intent.Cancel();
+    recovery.Cancel();
+  }
+  if (recovery.Expire(now) == RecoveryRequest::TIMED_OUT) {
+    Serial.println("event=manual_recovery_timeout accepted=0");
+  }
+  intent.TickRecovery(now, MayRequestRecovery(now, guard));
 
   if (intent.TakeStopRequest()) {
+    recovery.Cancel();
     Send('S', 0, 0, guard, nullptr);
     lastHelloMs = now;
     Serial.println("event=manual_stop");
@@ -257,11 +298,17 @@ void loop() {
       intent.MarkArmSent();
       Serial.printf("event=manual_arm_requested seq=%lu\n", (unsigned long)armSequence);
     } else { intent.Cancel(); }
+  } else if (intent.TakeRecoveryRequest()) {
+    if (MayRequestRecovery(now, guard) &&
+        Send('R', 0, 0, guard, &recoverySequence)) {
+      recovery.Begin(recoverySequence, now);
+      Serial.printf("event=manual_recovery_requested seq=%lu\n", (unsigned long)recoverySequence);
+    }
   } else if (intent.HasPermission() && now - lastDriveMs >= drivePeriodMs) {
     ManualDriveTargets targets = intent.Targets();
     if (!Send('D', targets.left, targets.right, guard, nullptr)) { intent.Cancel(); }
     lastDriveMs = now;
-  } else if (!intent.HasPermission() && !intent.ArmPending() &&
+  } else if (!intent.HasPermission() && !intent.ArmPending() && !recovery.Pending() &&
              now - lastHelloMs >= helloPeriodMs) {
     Send('H', 0, 0, guard, nullptr);
     lastHelloMs = now;
@@ -303,8 +350,9 @@ void loop() {
   static uint32_t lastTelemetryReportMs;
   if (now - lastTelemetryReportMs >= 2000) {
     lastTelemetryReportMs = now;
-    Serial.printf("telemetry snapshots=%lu bad=%lu\n", (unsigned long)telemetrySnapshots,
-                  (unsigned long)telemetryBadFrames);
+    Serial.printf("telemetry snapshots=%lu bad=%lu diagnostics=%lu diagnostic_bad=%lu\n",
+                  (unsigned long)telemetrySnapshots, (unsigned long)telemetryBadFrames,
+                  (unsigned long)diagnosticFrames, (unsigned long)diagnosticBadFrames);
   }
   delay(1);
 }

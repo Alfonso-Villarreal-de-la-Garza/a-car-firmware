@@ -4,6 +4,7 @@
 #include "stm32h7xx_hal.h"
 #include "../shared/AcManualProtocol/src/AcManualProtocol.h"
 #include "../shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h"
+#include "../shared/AcDiagnosticProtocol/src/AcDiagnosticProtocol.h"
 
 bool ManualUart_Init(void);
 bool ManualUart_RxCallback(UART_HandleTypeDef *handle);
@@ -14,6 +15,6 @@ bool ManualUart_TakeFault(void);
 void ManualUart_Recover(void);
 bool ManualUart_ReportReady(uint32_t now);
 bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
-                         uint32_t now);
+                         const AcDiagnostic *diagnostic, uint32_t now);
 
 #endif

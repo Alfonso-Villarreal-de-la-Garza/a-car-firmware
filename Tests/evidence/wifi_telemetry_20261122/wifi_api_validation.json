@@ -1,0 +1,641 @@
+{
+  "schema": 1,
+  "source": "HTTP GET /api/telemetry responses; no serial access or actuator commands",
+  "endpoint": "http://192.168.4.1/api/telemetry",
+  "started_utc": "2026-11-22T06:37:03.645Z",
+  "ended_utc": "2026-11-22T06:37:34.863Z",
+  "requested_samples": 24,
+  "requested_interval_ms": 250,
+  "request_timeout_ms": 2000,
+  "acceptance": {
+    "minimum_fresh_samples": 10,
+    "minimum_observation_ms": 5000,
+    "maximum_age_ms": 1000,
+    "maximum_fresh_response_gap_ms": 1000,
+    "client_and_source_rates_are_diagnostic_only": true
+  },
+  "commands_sent": [],
+  "summary": {
+    "passed": false,
+    "checks": {
+      "all_requests_successful_and_coherent": false,
+      "all_samples_within_age_limit": true,
+      "one_esp32_boot_session": true,
+      "minimum_fresh_samples": true,
+      "minimum_five_second_observation": false,
+      "stm32_timestamps_progress": true,
+      "fresh_response_gaps_within_limit": false
+    },
+    "failed_checks": [
+      "all_requests_successful_and_coherent",
+      "minimum_five_second_observation",
+      "fresh_response_gaps_within_limit"
+    ],
+    "request_count": 24,
+    "coherent_responses": 10,
+    "fresh_samples": 10,
+    "duplicate_samples": 0,
+    "rejected_samples": 0,
+    "failed_requests": 14,
+    "observation_ms": 3459.8859999999995,
+    "observed_fresh_rate_hz": 2.6012417750180212,
+    "fresh_response_gap_ms": {
+      "minimum": 131.02070000000003,
+      "maximum": 1400.062
+    },
+    "source_sequence_delta": 20,
+    "source_elapsed_ms": 4000,
+    "source_sequence_rate_hz": 5,
+    "sample_age_ms": {
+      "minimum": 156,
+      "maximum": 342
+    },
+    "request_duration_ms": {
+      "minimum": 83.14989999999943,
+      "maximum": 2014.0259999999998
+    },
+    "esp32_sessions": [
+      521737450
+    ],
+    "observed": {
+      "control_states": [
+        0
+      ],
+      "fault_masks": [
+        0
+      ],
+      "driver_fault_masks": [
+        0
+      ],
+      "encoder_valid_masks": [
+        15
+      ],
+      "manual_states": [
+        0
+      ],
+      "manual_fault_masks": [
+        0
+      ],
+      "manual_permissions": [
+        0
+      ],
+      "xbox_connected": [
+        true
+      ],
+      "xbox_ble_guard": [
+        true
+      ],
+      "manual_ack_age_ms": {
+        "minimum": 56,
+        "maximum": 243
+      },
+      "wheels": {
+        "lf": {
+          "rpm": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "duty_milli": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "reference_rpm": {
+            "minimum": 0,
+            "maximum": 0
+          }
+        },
+        "rf": {
+          "rpm": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "duty_milli": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "reference_rpm": {
+            "minimum": 0,
+            "maximum": 0
+          }
+        },
+        "lb": {
+          "rpm": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "duty_milli": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "reference_rpm": {
+            "minimum": 0,
+            "maximum": 0
+          }
+        },
+        "rb": {
+          "rpm": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "duty_milli": {
+            "minimum": 0,
+            "maximum": 0
+          },
+          "reference_rpm": {
+            "minimum": 0,
+            "maximum": 0
+          }
+        }
+      }
+    },
+    "outcomes": [
+      {
+        "index": 0,
+        "kind": "failed"
+      },
+      {
+        "index": 1,
+        "kind": "failed"
+      },
+      {
+        "index": 2,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 3,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 4,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 5,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 6,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 7,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 8,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 9,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 10,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 11,
+        "kind": "fresh",
+        "reason": null
+      },
+      {
+        "index": 12,
+        "kind": "failed"
+      },
+      {
+        "index": 13,
+        "kind": "failed"
+      },
+      {
+        "index": 14,
+        "kind": "failed"
+      },
+      {
+        "index": 15,
+        "kind": "failed"
+      },
+      {
+        "index": 16,
+        "kind": "failed"
+      },
+      {
+        "index": 17,
+        "kind": "failed"
+      },
+      {
+        "index": 18,
+        "kind": "failed"
+      },
+      {
+        "index": 19,
+        "kind": "failed"
+      },
+      {
+        "index": 20,
+        "kind": "failed"
+      },
+      {
+        "index": 21,
+        "kind": "failed"
+      },
+      {
+        "index": 22,
+        "kind": "failed"
+      },
+      {
+        "index": 23,
+        "kind": "failed"
+      }
+    ]
+  },
+  "requests": [
+    {
+      "index": 0,
+      "started_utc": "2026-11-22T06:37:03.646Z",
+      "elapsed_ms": 2012.4548,
+      "duration_ms": 2012.4534,
+      "http_status": 200,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 1,
+      "started_utc": "2026-11-22T06:37:05.660Z",
+      "elapsed_ms": 2508.0851000000002,
+      "duration_ms": 494.24940000000015,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "index": 2,
+      "started_utc": "2026-11-22T06:37:06.165Z",
+      "elapsed_ms": 3350.0289000000002,
+      "duration_ms": 830.8705,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 572,
+        "age_ms": 173,
+        "lines": [
+          "t=1168080 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1168080 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 73
+        }
+      }
+    },
+    {
+      "index": 3,
+      "started_utc": "2026-11-22T06:37:07.002Z",
+      "elapsed_ms": 3652.1910000000003,
+      "duration_ms": 296.7563,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 576,
+        "age_ms": 186,
+        "lines": [
+          "t=1168880 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1168880 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 87
+        }
+      }
+    },
+    {
+      "index": 4,
+      "started_utc": "2026-11-22T06:37:07.298Z",
+      "elapsed_ms": 3992.2527,
+      "duration_ms": 339.8548999999998,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 577,
+        "age_ms": 285,
+        "lines": [
+          "t=1169080 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1169080 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 185
+        }
+      }
+    },
+    {
+      "index": 5,
+      "started_utc": "2026-11-22T06:37:07.651Z",
+      "elapsed_ms": 5392.3147,
+      "duration_ms": 1386.9058999999997,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 584,
+        "age_ms": 182,
+        "lines": [
+          "t=1170480 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1170480 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 83
+        }
+      }
+    },
+    {
+      "index": 6,
+      "started_utc": "2026-11-22T06:37:09.046Z",
+      "elapsed_ms": 5602.8826,
+      "duration_ms": 203.34239999999954,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 585,
+        "age_ms": 342,
+        "lines": [
+          "t=1170680 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1170680 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 243
+        }
+      }
+    },
+    {
+      "index": 7,
+      "started_utc": "2026-11-22T06:37:09.297Z",
+      "elapsed_ms": 5733.9033,
+      "duration_ms": 83.14989999999943,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 586,
+        "age_ms": 293,
+        "lines": [
+          "t=1170880 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1170880 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 194
+        }
+      }
+    },
+    {
+      "index": 8,
+      "started_utc": "2026-11-22T06:37:09.556Z",
+      "elapsed_ms": 6005.840200000001,
+      "duration_ms": 95.98780000000079,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 588,
+        "age_ms": 156,
+        "lines": [
+          "t=1171280 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1171280 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 56
+        }
+      }
+    },
+    {
+      "index": 9,
+      "started_utc": "2026-11-22T06:37:09.820Z",
+      "elapsed_ms": 6276.5109,
+      "duration_ms": 103.00510000000031,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 589,
+        "age_ms": 222,
+        "lines": [
+          "t=1171480 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1171480 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 123
+        }
+      }
+    },
+    {
+      "index": 10,
+      "started_utc": "2026-11-22T06:37:10.079Z",
+      "elapsed_ms": 6529.2254,
+      "duration_ms": 96.15440000000035,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 590,
+        "age_ms": 276,
+        "lines": [
+          "t=1171680 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1171680 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 177
+        }
+      }
+    },
+    {
+      "index": 11,
+      "started_utc": "2026-11-22T06:37:10.340Z",
+      "elapsed_ms": 6809.9149,
+      "duration_ms": 115.69560000000001,
+      "http_status": 200,
+      "body": {
+        "schema": 1,
+        "session": 521737450,
+        "sequence": 592,
+        "age_ms": 168,
+        "lines": [
+          "t=1172080 LF=1 A/B=0/1 err=0 | RF=0 A/B=1/1 err=0 | LB=0 A/B=0/0 err=0 | RB=0 A/B=0/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=1172080 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 1,
+          "ble_guard": 1,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 68
+        }
+      }
+    },
+    {
+      "index": 12,
+      "started_utc": "2026-11-22T06:37:10.591Z",
+      "elapsed_ms": 8958.7514,
+      "duration_ms": 2014.0259999999998,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 13,
+      "started_utc": "2026-11-22T06:37:12.620Z",
+      "elapsed_ms": 10980.274,
+      "duration_ms": 2006.5593000000008,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 14,
+      "started_utc": "2026-11-22T06:37:14.641Z",
+      "elapsed_ms": 13001.342499999999,
+      "duration_ms": 2006.4632000000001,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 15,
+      "started_utc": "2026-11-22T06:37:16.663Z",
+      "elapsed_ms": 15023.1961,
+      "duration_ms": 2005.9644000000008,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 16,
+      "started_utc": "2026-11-22T06:37:18.685Z",
+      "elapsed_ms": 17039.3546,
+      "duration_ms": 2000.2294000000002,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 17,
+      "started_utc": "2026-11-22T06:37:20.700Z",
+      "elapsed_ms": 19064.6138,
+      "duration_ms": 2010.3744000000006,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 18,
+      "started_utc": "2026-11-22T06:37:22.726Z",
+      "elapsed_ms": 21085.832899999998,
+      "duration_ms": 2006.3604999999989,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 19,
+      "started_utc": "2026-11-22T06:37:24.748Z",
+      "elapsed_ms": 23115.463,
+      "duration_ms": 2013.6785000000018,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 20,
+      "started_utc": "2026-11-22T06:37:26.777Z",
+      "elapsed_ms": 25144.9944,
+      "duration_ms": 2013.7809000000016,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 21,
+      "started_utc": "2026-11-22T06:37:28.807Z",
+      "elapsed_ms": 27168.102,
+      "duration_ms": 2007.191999999999,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 22,
+      "started_utc": "2026-11-22T06:37:30.830Z",
+      "elapsed_ms": 29191.736699999998,
+      "duration_ms": 2007.720599999997,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "index": 23,
+      "started_utc": "2026-11-22T06:37:32.853Z",
+      "elapsed_ms": 31217.0046,
+      "duration_ms": 2010.419600000001,
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    }
+  ]
+}

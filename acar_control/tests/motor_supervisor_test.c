@@ -43,7 +43,7 @@ static void AssertFaultClearsMotion(const MotorSupervisor *state,
   AssertOff(state);
   assert(state->status == MOTOR_FAULT);
   assert(state->faults == expected_faults);
-  assert(!state->tracking_standstill);
+  /* Fresh stationary observations may accumulate while a fault stays latched. */
   for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel)
   {
     assert(state->targets[wheel] == 0.0f);
@@ -193,11 +193,198 @@ static void CheckThreeIndependentPidStates(void)
   assert(state.duty[3] == 0.0f && !state.controller[3].initialized);
 }
 
+static MotorSupervisorConfig ResponseConfig(void)
+{
+  MotorSupervisorConfig config = TestConfig();
+  config.ramp_rpm_per_second = 2000.0f;
+  config.response = (MotorResponseConfig){
+    .enabled = true, .min_target_rpm = 40.0f, .min_ramped_rpm = 30.0f,
+    .min_duty = 0.2f, .min_revolutions = 0.1f, .window_ms = 1000U
+  };
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
+    config.speed[wheel].kp = 0.001f;
+    config.speed[wheel].feedforward_gain = 0.003f;
+    config.speed[wheel].output_limit = 1.0f;
+  }
+  return config;
+}
+
+static void StartResponse(MotorSupervisor *state, MotorSupervisorConfig *config,
+                           uint32_t start, float target)
+{
+  float targets[4] = {target, target, target, target};
+  MotorSupervisor_Init(state);
+  Standstill(state, start);
+  assert(MotorSupervisor_Command(state, targets, start + 500U));
+  assert(MotorSupervisor_Arm(state, config, start + 500U));
+}
+
+static bool RunResponse(MotorSupervisor *state, const float rpm[4], uint32_t start,
+                         uint32_t elapsed, float target)
+{
+  float targets[4] = {target, target, target, target};
+  uint32_t now = start + 500U + elapsed;
+  if (elapsed % 100U == 0U) { assert(MotorSupervisor_Command(state, targets, now)); }
+  MotorSupervisor_Update(state, rpm, valid_feedback, 0, now, 0.01f);
+  return state->status == MOTOR_FAULT;
+}
+
+static void CheckResponseGuard(void)
+{
+  // Replay the observed useful front feedback and missing-channel chatter:
+  // absolute speed is nonzero at the back, but signed net rotation is absent.
+  MotorSupervisor state;
+  MotorSupervisorConfig config = ResponseConfig();
+  StartResponse(&state, &config, 0, 330);
+  bool faulted = false;
+  for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+    float rpm[4] = {328.607f, 339.208f, elapsed % 20U ? -5.3f : 5.3f, 0};
+    if (RunResponse(&state, rpm, 0, elapsed, 330)) { faulted = true; break; }
+  }
+  assert(faulted && state.faults == MOTOR_FAULT_RESPONSE);
+  assert(state.response_fault_mask == 12U);
+  AssertOff(&state);
+
+  // Each individual wheel is identified, rather than reporting a generic stop.
+  for (unsigned failed = 0; failed < MOTOR_COUNT; ++failed) {
+    StartResponse(&state, &config, 0, 330);
+    faulted = false;
+    for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+      float rpm[4] = {330, 330, 330, 330};
+      rpm[failed] = 0;
+      if (RunResponse(&state, rpm, 0, elapsed, 330)) { faulted = true; break; }
+    }
+    assert(faulted && state.response_fault_mask == (uint8_t)(1U << failed));
+    AssertOff(&state);
+  }
+
+  // Healthy progress remains active across repeated windows and timer wrap.
+  uint32_t start = UINT32_MAX - 700U;
+  StartResponse(&state, &config, start, 330);
+  const float moving[4] = {330, 330, 330, 330};
+  for (uint32_t elapsed = 10; elapsed <= 3500; elapsed += 10) {
+    assert(!RunResponse(&state, moving, start, elapsed, 330));
+  }
+  assert(state.enabled && state.response_fault_mask == 0U);
+
+  StartResponse(&state, &config, start, 330);
+  faulted = false;
+  for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+    if (RunResponse(&state, stopped_rpm, start, elapsed, 330)) { faulted = true; break; }
+  }
+  assert(faulted && state.response_fault_mask == 15U);
+
+  // Correct reverse feedback is positive progress in the commanded direction.
+  const float reversing[4] = {-100, -100, -100, -100};
+  StartResponse(&state, &config, 0, -330);
+  for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+    assert(!RunResponse(&state, reversing, 0, elapsed, -330));
+  }
+  StartResponse(&state, &config, 0, 330);
+  faulted = false;
+  for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+    if (RunResponse(&state, reversing, 0, elapsed, 330)) { faulted = true; break; }
+  }
+  assert(faulted && state.response_fault_mask == 15U);
+
+  // Disabled/default profiles and genuinely low demand are not watched.
+  config.response.enabled = false;
+  StartResponse(&state, &config, 0, 330);
+  for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+    assert(!RunResponse(&state, stopped_rpm, 0, elapsed, 330));
+  }
+  config.response.enabled = true;
+  StartResponse(&state, &config, 0, 20);
+  for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+    assert(!RunResponse(&state, stopped_rpm, 0, elapsed, 20));
+  }
+  config.speed[0].output_limit = config.speed[1].output_limit = 0.1f;
+  config.speed[2].output_limit = config.speed[3].output_limit = 0.1f;
+  StartResponse(&state, &config, 0, 330);
+  for (uint32_t elapsed = 10; elapsed <= 2500; elapsed += 10) {
+    assert(!RunResponse(&state, stopped_rpm, 0, elapsed, 330));
+  }
+}
+
+static void CheckExplicitRecovery(void)
+{
+  MotorSupervisor state;
+  MotorSupervisorConfig config;
+  StartFourWheelPid(&state, &config);
+  assert(!MotorSupervisor_Recover(&state, 520));  // Active outputs cannot recover.
+  MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 4, 530, 0.01f);
+  assert(state.driver_fault_mask == 4 && state.live_driver_fault_mask == 4);
+  assert(!MotorSupervisor_Recover(&state, 530));
+  for (uint32_t now = 540; now < 1040; now += 10) {
+    MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 0, now, 0.01f);
+    assert(state.status == MOTOR_FAULT && !MotorSupervisor_Recover(&state, now));
+  }
+  MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 0, 1040, 0.01f);
+  assert(state.driver_fault_mask == 4 && state.live_driver_fault_mask == 0);
+  assert(state.live_feedback_valid_mask == 15U);
+  assert(MotorSupervisor_RecoveryReady(&state, 1040));
+  assert(MotorSupervisor_Recover(&state, 1040));
+  AssertOff(&state);
+  assert(state.status == MOTOR_DISARMED && state.faults == 0);
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) { assert(state.targets[wheel] == 0); }
+  assert(state.tracking_standstill && state.tracking_driver_clear);
+  assert(!MotorSupervisor_RecoveryReady(&state, 1040));
+  assert(!MotorSupervisor_Recover(&state, 1040));
+
+  // A cleared physical line does not clear the software latch by itself.
+  MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 2, 1050, 0.01f);
+  const float still_moving[4] = {0, 0, 15, 0};
+  for (uint32_t now = 1060; now <= 1700; now += 10) {
+    MotorSupervisor_Update(&state, still_moving, valid_feedback, 0, now, 0.01f);
+  }
+  assert(state.status == MOTOR_FAULT && !MotorSupervisor_Recover(&state, 1700));
+  Standstill(&state, 1710);
+  assert(!MotorSupervisor_Recover(&state, 2261));  // Last feedback is 51 ms old.
+  bool invalid[4] = {true, true, false, true};
+  MotorSupervisor_Update(&state, stopped_rpm, invalid, 0, 2270, 0.01f);
+  assert(state.live_feedback_valid_mask == 11U && !state.tracking_standstill);
+  assert(!MotorSupervisor_RecoveryReady(&state, 2270));
+  assert(!MotorSupervisor_Recover(&state, 2270));
+  Standstill(&state, 2280);
+  MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 1, 2790, 0.01f);
+  assert(!MotorSupervisor_Recover(&state, 2790));
+  Standstill(&state, 2800);
+  assert(MotorSupervisor_RecoveryReady(&state, 3300));
+  assert(MotorSupervisor_Recover(&state, 3300));
+
+  // Timing-invalid and nonfinite feedback cannot inherit an old ready state.
+  MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 0, 3310, 0.0f);
+  assert(state.live_feedback_valid_mask == 0U);
+  assert(!MotorSupervisor_RecoveryReady(&state, 3310));
+  Standstill(&state, 3320);
+  assert(MotorSupervisor_RecoveryReady(&state, 3820));
+  const float not_finite[4] = {0, NAN, 0, 0};
+  MotorSupervisor_Update(&state, not_finite, valid_feedback, 0, 3830, 0.01f);
+  assert(state.live_feedback_valid_mask == 13U);
+  assert(!MotorSupervisor_RecoveryReady(&state, 3830));
+  Standstill(&state, 3840);
+  assert(MotorSupervisor_RecoveryReady(&state, 4340));
+  MotorSupervisor_Update(&state, NULL, NULL, 0, 4350, 0.01f);
+  assert(state.live_feedback_valid_mask == 0U && !state.tracking_standstill);
+  assert(!MotorSupervisor_RecoveryReady(&state, 4350));
+
+  // The same dwell and freshness rules work through the millisecond wrap.
+  MotorSupervisor_Init(&state);
+  uint32_t first = UINT32_MAX - 200U;
+  MotorSupervisor_Update(&state, stopped_rpm, valid_feedback, 1, first, 0.01f);
+  Standstill(&state, first + 10U);
+  assert(MotorSupervisor_Recover(&state, first + 510U));
+  assert(!MotorSupervisor_Recover(NULL, 0));
+  assert(!MotorSupervisor_RecoveryReady(NULL, 0));
+}
+
 int main(void)
 {
   CheckTimeoutClearsFourWheelMotion();
   CheckFailedCommandClearsFourWheelMotion();
   CheckThreeIndependentPidStates();
+  CheckResponseGuard();
+  CheckExplicitRecovery();
   MotorSupervisor state;
   MotorSupervisorConfig config = TestConfig();
   MotorSupervisor_Init(&state);

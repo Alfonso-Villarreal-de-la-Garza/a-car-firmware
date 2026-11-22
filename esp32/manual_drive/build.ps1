@@ -10,14 +10,37 @@ $output = Join-Path $root 'build\esp32-manual-drive'
 $sharedLibraries = Join-Path $root 'shared'
 $protocol = Join-Path $sharedLibraries 'AcManualProtocol\src\AcManualProtocol.h'
 $telemetryProtocol = Join-Path $sharedLibraries 'AcTelemetryProtocol\src\AcTelemetryProtocol.h'
+$diagnosticProtocol = Join-Path $sharedLibraries 'AcDiagnosticProtocol\src\AcDiagnosticProtocol.h'
+$diagnosticProperties = Join-Path $sharedLibraries 'AcDiagnosticProtocol\library.properties'
 $credentials = Join-Path $PSScriptRoot 'NetworkCredentials.h'
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
 $bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino'
 $platform = Join-Path $ArduinoData "packages\esp32-bluepad32\hardware\esp32\$coreVersion\platform.txt"
 if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform) -or
-    !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol)) {
-    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual protocol are required.'
+    !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol) -or
+    !(Test-Path -LiteralPath $diagnosticProtocol) -or !(Test-Path -LiteralPath $diagnosticProperties)) {
+    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry and diagnostic libraries are required.'
+}
+$sdkRoot = Join-Path (Split-Path $platform) 'tools\sdk\esp32'
+$sdkVersionHeader = Join-Path $sdkRoot 'include\esp_common\include\esp_idf_version.h'
+$sdkVersionText = Get-Content -LiteralPath $sdkVersionHeader -Raw
+$sdkVersionParts = foreach ($part in @('MAJOR', 'MINOR', 'PATCH')) {
+    $match = [regex]::Match($sdkVersionText, "(?m)^#define ESP_IDF_VERSION_$part\s+(\d+)")
+    if (!$match.Success) { throw "Cannot identify installed ESP-IDF version component $part." }
+    $match.Groups[1].Value
+}
+$sdkVersion = $sdkVersionParts -join '.'
+$sdkConfigurations = @(Get-ChildItem -LiteralPath $sdkRoot -Filter sdkconfig.h -File -Recurse | Sort-Object FullName)
+if ($sdkConfigurations.Count -eq 0) { throw 'No installed ESP32 SDK configuration found.' }
+$coexistenceValues = @($sdkConfigurations | ForEach-Object {
+    [regex]::IsMatch((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^#define CONFIG_ESP32_WIFI_SW_COEXIST_ENABLE\s+1\s*$')
+} | Select-Object -Unique)
+if ($coexistenceValues.Count -ne 1) { throw 'Installed SDK variants disagree about Wi-Fi software coexistence; review the selected SDK configuration.' }
+$sdkConfigurationHashes = [ordered]@{}
+foreach ($sdkConfiguration in $sdkConfigurations) {
+    $sdkRelativePath = $sdkConfiguration.FullName.Substring($sdkRoot.Length + 1).Replace('\', '/')
+    $sdkConfigurationHashes[$sdkRelativePath] = (Get-FileHash -LiteralPath $sdkConfiguration.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 $null = New-Item -ItemType Directory -Path $output -Force
 if (!(Test-Path -LiteralPath $credentials)) {
@@ -48,6 +71,8 @@ function Get-SourceSnapshot {
     $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcManualProtocol\library.properties')
     $sourceFiles += Get-Item -LiteralPath $telemetryProtocol
     $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcTelemetryProtocol\library.properties')
+    $sourceFiles += Get-Item -LiteralPath $diagnosticProtocol
+    $sourceFiles += Get-Item -LiteralPath $diagnosticProperties
     foreach ($sourceFile in $sourceFiles) {
         $relativePath = $sourceFile.FullName.Substring($root.Length + 1).Replace('\', '/')
         $contents = [IO.File]::ReadAllBytes($sourceFile.FullName)
@@ -80,10 +105,15 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     profile = 'xbox-manual'
     fqbn = $fqbn
     core_version = $coreVersion
+    esp_idf_version = $sdkVersion
+    wifi_software_coexistence_enabled = [bool]$coexistenceValues[0]
+    sdk_configurations_checked = $sdkConfigurations.Count
+    sdk_version_header_sha256 = (Get-FileHash -LiteralPath $sdkVersionHeader -Algorithm SHA256).Hash.ToLowerInvariant()
+    sdk_configurations_sha256 = $sdkConfigurationHashes
     flash_size = $FlashSize.Replace('M', 'MB')
     build_partitions = 'huge_app'
     linker_extra_flags = $bootstrapLinkerFlags
-    startup_order = 'Arduino initialization once, Wi-Fi access point, original Bluepad32 bootstrap'
+    startup_order = 'Arduino initialization once, boot-time Wi-Fi STA-first when locally configured otherwise protected AP (STA timeout falls back to AP), original Bluepad32 bootstrap'
     arduino_initialization_wrapped_once = $true
     original_bluepad32_bootstrap_preserved = $true
     uart2_baud = 115200

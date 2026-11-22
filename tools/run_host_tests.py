@@ -1,0 +1,196 @@
+"""Build and run the portable firmware regressions without accessing hardware.
+
+Examples:
+    python tools/run_host_tests.py --compiler gcc --cxx g++
+    python tools/run_host_tests.py --compiler /path/to/zig.exe --gui-dir telemetry_hub
+
+Only native executables and recorded input files are used. No serial port,
+debugger, network connection, firmware build, or firmware upload is started.
+Each run replaces its receipt before work begins, so an interrupted/failed run
+cannot leave a previous passing receipt. Build products stay under build/.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CORE = ["acar_control/speed_controller.c", "acar_control/motor_supervisor.c"]
+TESTS = [
+    ("encoder-math", "c", ["Tests/encoder_math_test.c"], []),
+    ("encoder-health", "c", ["acar_control/tests/encoder_peripheral_health_test.c"], []),
+    ("speed-controller", "c", [CORE[0], "acar_control/tests/speed_controller_test.c"], []),
+    ("motor-supervisor", "c", CORE + ["acar_control/tests/motor_supervisor_test.c"], []),
+    ("pcb-diagnostic-guard", "c", ["acar_control/tests/pcb_diagnostic_guard_test.c"], []),
+    ("profile-pcb", "c", ["acar_control/tests/control_profile_test.c"], []),
+    ("profile-single", "c", ["acar_control/tests/control_profile_test.c"], ["-DACAR_DRV8871_BENCH"]),
+    ("profile-three", "c", ["acar_control/tests/control_profile_test.c"], ["-DACAR_DRV8871_THREE"]),
+    ("profile-rear-pair", "c", ["acar_control/tests/control_profile_test.c"], ["-DACAR_DRV8871_REAR_PAIR"]),
+    ("rear-pair", "c", CORE + ["acar_control/rear_pair.c", "acar_control/tests/rear_pair_test.c"], []),
+    ("output-three", "c", ["acar_control/motor_output_drv8871_three.c", "acar_control/tests/motor_output_drv8871_three_test.c"], ["-Iacar_control/tests/fake_hal"]),
+    ("output-single", "c", ["acar_control/motor_output_drv8871.c", "acar_control/tests/motor_output_drv8871_three_test.c"], ["-DTEST_SINGLE_DRIVER", "-Iacar_control/tests/fake_hal"]),
+    ("output-pcb", "c", ["acar_control/motor_output_stm32.c", "acar_control/tests/motor_output_pcb_test.c"], ["-Iacar_control/tests/fake_hal"]),
+    ("manual-drive", "c", CORE + ["acar_control/manual_drive.c", "acar_control/tests/manual_drive_test.c"], []),
+    # The intent suite includes RecoveryRequest acknowledgement and B-hold tests.
+    ("manual-intent-recovery", "cpp", ["esp32/manual_drive/tests/manual_drive_logic_test.cpp"], ["-Ishared/AcManualProtocol/src"]),
+    ("telemetry-protocol", "c", ["acar_control/tests/telemetry_protocol_test.c"], []),
+    ("telemetry-snapshot", "cpp", ["esp32/manual_drive/tests/telemetry_snapshot_test.cpp"], ["-Ishared/AcTelemetryProtocol/src"]),
+    ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
+    ("motor-diagnostics", "c", ["acar_control/motor_diagnostics.c", "acar_control/tests/motor_diagnostics_test.c"], []),
+    ("diagnostic-protocol-c", "c", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], []),
+    ("diagnostic-protocol-cpp", "cpp", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], ["-x", "c++"]),
+    ("network-policy", "cpp", ["esp32/manual_drive/tests/network_policy_test.cpp"], []),
+]
+
+
+def tool_path(value, candidates):
+    if value:
+        found = shutil.which(str(value))
+        path = Path(found or value)
+        if path.is_file():
+            return path.resolve()
+        raise ValueError(f"Executable not found: {value}")
+    for candidate in candidates:
+        found = shutil.which(candidate)
+        if found:
+            return Path(found).resolve()
+    raise ValueError(f"Executable not found; tried {', '.join(candidates)}")
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compiler", help="Native gcc, clang, cc or Zig executable")
+    parser.add_argument("--cxx", help="Native C++ compiler; not needed with Zig")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "build/host-tests")
+    parser.add_argument("--gui-dir", type=Path, help="Optional independent telemetry GUI checkout to validate")
+    parser.add_argument("--node", help="Node executable used with --gui-dir")
+    args = parser.parse_args()
+    try:
+        cc = tool_path(args.compiler, ("cc", "gcc", "clang", "zig"))
+        zig = cc.stem.lower() == "zig"
+        cxx = cc if zig else tool_path(args.cxx, (str(cc.with_name(cc.name.replace("gcc", "g++").replace("clang", "clang++")))
+                                                if cc.stem.startswith(("gcc", "clang")) else "c++", "g++", "clang++"))
+        node = tool_path(args.node, ("node",)) if args.gui_dir else None
+    except ValueError as error:
+        parser.error(str(error))
+    output = args.output_dir.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    receipt_path = output / "results.json"
+    receipt = {"checks_passed": False, "status": "running", "hardware_access": False,
+               "compiler": str(cc), "cxx": str(cxx), "tests": []}
+
+    def save():
+        receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+
+    def run(name, command, cwd=ROOT, environment=None):
+        print(f"[{name}]", flush=True)
+        started = time.monotonic()
+        result = subprocess.run(command, cwd=cwd, env=environment, capture_output=True,
+                                text=True, encoding="utf-8", errors="replace")
+        log_path = output / f"{name}.log"
+        log_path.write_text(result.stdout + result.stderr, encoding="utf-8")
+        record = {"name": name, "passed": result.returncode == 0, "returncode": result.returncode,
+                  "command": list(map(str, command)), "seconds": round(time.monotonic() - started, 3),
+                  "log": str(log_path.relative_to(output))}
+        receipt["tests"].append(record)
+        save()
+        if result.returncode:
+            sys.stderr.write(result.stdout + result.stderr)
+        return result.returncode == 0
+
+    save()
+    environment = os.environ.copy()
+    if zig:
+        environment.setdefault("ZIG_GLOBAL_CACHE_DIR", str(output / "cache-global"))
+        environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
+    source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
+    # Headers and fake HAL definitions form part of the portable code under test.
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src"):
+        source_paths.update((ROOT / directory).glob("*.h"))
+    # Only portable ESP headers are test inputs. Credentials and embedded GUI
+    # payloads are intentionally excluded from this source manifest.
+    source_paths.update(ROOT / "esp32/manual_drive" / name for name in (
+        "ManualDriveLogic.h", "BtLinkGuard.h", "RecoveryRequest.h",
+        "NetworkPolicy.h", "TelemetrySnapshot.h",
+    ))
+    source_paths.update((ROOT / name for name in ("tools/run_host_tests.py", "tools/replay_motor_response.py", "acar_control/tests/motor_response_replay.c")))
+    initial_hashes = {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_paths)}
+    receipt["source_sha256"] = initial_hashes
+    gui = args.gui_dir.resolve() if args.gui_dir else None
+    gui_paths = set()
+    if gui:
+        gui_paths.update((gui / "public").glob("*.js"))
+        gui_paths.update((gui / "tests").rglob("*.test.js"))
+        gui_paths.update(path for path in (gui / "tests/fixtures").rglob("*") if path.is_file())
+        gui_paths.add(gui / "package.json")
+    gui_hashes = {path.relative_to(gui).as_posix(): sha256(path) for path in sorted(gui_paths)}
+    receipt["gui_source_sha256"] = gui_hashes
+    save()
+    for name, language, sources, flags in TESTS:
+        executable = output / (name + (".exe" if os.name == "nt" else ""))
+        compiler = cc if language == "c" else cxx
+        command = [str(compiler)]
+        if zig:
+            command.append("cc" if language == "c" else "c++")
+            if os.name == "nt":
+                command.extend(["-target", "x86_64-windows-gnu"])
+        command.extend(["-std=c11" if language == "c" else "-std=c++11", "-Wall", "-Wextra", "-Werror"])
+        command.extend(flags + sources + ["-lm", "-o", str(executable)])
+        if run(name + "-compile", command, environment=environment):
+            run(name, [str(executable)])
+    replay = [sys.executable, str(ROOT / "tools/replay_motor_response.py"), "--compiler", str(cc),
+              "--output-dir", str(output / "replay")]
+    run("recorded-response-replay", replay, environment=environment)
+    if gui:
+        fixture = gui / "tests/fixtures/diagnostic_wire.c"
+        expected_fixture = gui / "tests/fixtures/diagnostic_wire.txt"
+        if fixture.is_file() and expected_fixture.is_file():
+            executable = output / ("gui-diagnostic-fixture" + (".exe" if os.name == "nt" else ""))
+            command = [str(cc)] + (["cc"] if zig else [])
+            if zig and os.name == "nt":
+                command.extend(["-target", "x86_64-windows-gnu"])
+            command.extend(["-std=c11", "-Wall", "-Wextra", "-Werror",
+                            "-I" + str(ROOT / "shared/AcDiagnosticProtocol/src"),
+                            str(fixture), "-o", str(executable)])
+            if run("gui-diagnostic-fixture-compile", command, environment=environment):
+                if run("gui-diagnostic-fixture", [str(executable)]):
+                    actual = (output / "gui-diagnostic-fixture.log").read_text(encoding="utf-8")
+                    expected = expected_fixture.read_text(encoding="utf-8")
+                    receipt["tests"].append({"name": "gui-diagnostic-fixture-match",
+                        "passed": actual == expected,
+                        "log": "gui-diagnostic-fixture.log"})
+                    save()
+        for source in sorted((gui / "public").glob("*.js")):
+            run("gui-syntax-" + source.stem, [str(node), "--check", str(source)], cwd=gui)
+        gui_tests = sorted((gui / "tests").rglob("*.test.js"))
+        if not gui_tests:
+            parser.error(f"No GUI test files found in {gui / 'tests'}")
+        run("gui-node-tests", [str(node), "--test", *map(str, gui_tests)], cwd=gui)
+    changed = [path.relative_to(ROOT).as_posix() for path in source_paths
+               if sha256(path) != initial_hashes[path.relative_to(ROOT).as_posix()]]
+    changed.extend("gui/" + path.relative_to(gui).as_posix() for path in gui_paths
+                   if sha256(path) != gui_hashes[path.relative_to(gui).as_posix()])
+    receipt["changed_during_run"] = sorted(changed)
+    receipt["checks_passed"] = not changed and all(test["passed"] for test in receipt["tests"])
+    receipt["status"] = "passed" if receipt["checks_passed"] else "failed"
+    receipt["portable_suites"] = len(TESTS)
+    receipt["gui_checked"] = bool(args.gui_dir)
+    save()
+    print(f"{receipt['status']}: {len(TESTS)} portable suites, recorded replay"
+          f"{' and GUI checks' if args.gui_dir else ''}; receipt: {receipt_path}", flush=True)
+    return 0 if receipt["checks_passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

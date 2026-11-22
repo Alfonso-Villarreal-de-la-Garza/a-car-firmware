@@ -61,6 +61,7 @@ class ManualDriveIntent {
     last_a_ = false;
     y_released_ = false;
     last_y_ = false;
+    b_released_ = false;
   }
 
   void NewInput(const ManualDriveInput &input, bool may_request_arm) {
@@ -72,8 +73,14 @@ class ManualDriveIntent {
     last_a_ = input.a;
     if (!input.y_button) { y_released_ = true; }
     last_y_ = input.y_button;
+    if (!input.b) {
+      b_released_ = true;
+      recovery_tracking_ = false;
+      recovery_sent_ = false;
+      recovery_request_ = false;
+    }
     if (input.b || !input.rb) {
-      Cancel();
+      StopMotion();
       return;
     }
     if (rising_y && HasPermission()) { full_power_ = !full_power_; }
@@ -86,10 +93,45 @@ class ManualDriveIntent {
   }
 
   void Cancel() {
+    StopMotion();
+    // A broken link invalidates a held recovery gesture as well as motion.
+    b_released_ = false;
+    recovery_tracking_ = false;
+    recovery_sent_ = false;
+    recovery_request_ = false;
+  }
+
+  void StopMotion() {
     if (remote_activity_) { stop_request_ = true; }
     permission_ = DISARMED;
     arm_request_ = false;
     full_power_ = false;
+  }
+
+  void TickRecovery(uint32_t now, bool may_request_recovery) {
+    bool eligible = may_request_recovery && have_input_ && b_released_ &&
+        input_.b && !input_.rb && !input_.a && !input_.y_button &&
+        ManualDrive_Centered(input_) && permission_ == DISARMED &&
+        !remote_activity_ && !stop_request_;
+    if (!eligible) {
+      recovery_tracking_ = false;
+      recovery_request_ = false;
+      return;
+    }
+    if (recovery_sent_) { return; }
+    if (!recovery_tracking_) {
+      recovery_tracking_ = true;
+      recovery_since_ms_ = now;
+    } else if (now - recovery_since_ms_ >= 1000U) {
+      recovery_request_ = true;
+      recovery_sent_ = true;
+    }
+  }
+
+  bool TakeRecoveryRequest() {
+    bool requested = recovery_request_;
+    recovery_request_ = false;
+    return requested;
   }
 
   bool TakeArmRequest() {
@@ -141,6 +183,11 @@ class ManualDriveIntent {
   bool arm_request_ = false;
   bool remote_activity_ = false;
   bool stop_request_ = false;
+  bool b_released_ = false;
+  bool recovery_tracking_ = false;
+  bool recovery_sent_ = false;
+  bool recovery_request_ = false;
+  uint32_t recovery_since_ms_ = 0;
 };
 
 #endif

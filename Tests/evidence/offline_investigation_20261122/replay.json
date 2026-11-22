@@ -1,0 +1,190 @@
+{
+  "coherent_observations": 39,
+  "active_observations": 31,
+  "snapshot_gap_ms": [
+    200,
+    210
+  ],
+  "selected_full_demand_observations": 12,
+  "selected_span_ms": [
+    817006,
+    819256
+  ],
+  "controller_config": {
+    "kp": 0.001,
+    "ki": 0,
+    "kd": 0,
+    "feedforward": 0.003,
+    "ramp_rpm_per_second": 200.0
+  },
+  "guard_disabled": {
+    "enabled_at_end": true,
+    "faults": 0,
+    "response_wheel_mask": 0,
+    "first_fault_ms": null,
+    "maximum_duty": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "final_duty": [
+      0.991407,
+      0.980807,
+      1.0,
+      1.0
+    ],
+    "duty_at_least_99_percent_ms": [
+      1270,
+      210,
+      1620,
+      1620
+    ],
+    "signed_progress_at_fault_rev": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "guard_enabled": {
+    "enabled_at_end": false,
+    "faults": 128,
+    "response_wheel_mask": 12,
+    "first_fault_ms": 818016,
+    "maximum_duty": [
+      1.0,
+      0.999098,
+      1.0,
+      1.0
+    ],
+    "final_duty": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "duty_at_least_99_percent_ms": [
+      30,
+      20,
+      370,
+      370
+    ],
+    "signed_progress_at_fault_rev": [
+      0.0,
+      0.0,
+      -0.018542999,
+      0.0
+    ]
+  },
+  "checks_passed": true,
+  "status": "passed",
+  "input_file": "D:\\Documents\\DC_Motor_Encoder\\Tests\\evidence\\encoder_feedback_20261122\\power_trace_excerpt.log",
+  "input_sha256": "016767bfd5745af397736597eed6ebcce319d34d81a5fe50159fa158293abe58",
+  "source_sha256": {
+    "acar_control\\speed_controller.c": "1546a360c9a3b7f46e5354cfc00701150e7de319bb0e2bf38ef30195736701a5",
+    "acar_control\\motor_supervisor.c": "eabdbe3c4d2ecd7731c72e4c8568dfe099a7fa706ae04827510c535878d8bd9d",
+    "acar_control\\tests\\motor_response_replay.c": "bae28b5ec19652c2f5c6a94f9e3432291542c9ac986a669a1af5241efba83696",
+    "acar_control\\motor_supervisor.h": "280e2d0391520af25003d3525cba142f6a5c9d9bcb5e93ec96d04b17e44c6054",
+    "acar_control\\speed_controller.h": "06c26ee12b7910e88ea385484c9b9e06a1ce6850f6d9fa8bae9b13d489f1304c",
+    "acar_control\\manual_config.h": "6d6a89ba6353efc993075dfd512f78983b911fb9c8243116f04659d961a40a1f",
+    "tools\\replay_motor_response.py": "ba1910dbcfdd1502723b2c312dfaf7938ee0584e87084e0b34016ffbe8ed212a"
+  },
+  "compile_command": [
+    "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+    "cc",
+    "-target",
+    "x86_64-windows-gnu",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "D:\\Documents\\DC_Motor_Encoder\\acar_control\\speed_controller.c",
+    "D:\\Documents\\DC_Motor_Encoder\\acar_control\\motor_supervisor.c",
+    "D:\\Documents\\DC_Motor_Encoder\\acar_control\\tests\\motor_response_replay.c",
+    "-lm",
+    "-o",
+    "D:\\Documents\\DC_Motor_Encoder\\build\\host-tests\\replay\\motor_response_replay.exe"
+  ],
+  "selected_original_line_span": [
+    3096,
+    3184
+  ],
+  "recorded_selected_observations": {
+    "LF": {
+      "counter_range": [
+        -16672,
+        -5116
+      ],
+      "rpm_range": [
+        111.079,
+        328.607
+      ],
+      "duty_range": [
+        0.368,
+        1.0
+      ],
+      "snapshots_at_100_percent_duty": 3
+    },
+    "RF": {
+      "counter_range": [
+        5268,
+        17173
+      ],
+      "rpm_range": [
+        111.079,
+        339.208
+      ],
+      "duty_range": [
+        0.368,
+        0.986
+      ],
+      "snapshots_at_100_percent_duty": 0
+    },
+    "LB": {
+      "counter_range": [
+        -1,
+        0
+      ],
+      "rpm_range": [
+        -5.3,
+        5.299
+      ],
+      "duty_range": [
+        0.479,
+        1.0
+      ],
+      "snapshots_at_100_percent_duty": 8
+    },
+    "RB": {
+      "counter_range": [
+        0,
+        0
+      ],
+      "rpm_range": [
+        0.0,
+        0.0
+      ],
+      "duty_range": [
+        0.479,
+        1.0
+      ],
+      "snapshots_at_100_percent_duty": 8
+    }
+  },
+  "method": {
+    "observation_type": "Coherent approximately 5 Hz snapshots; not raw 10 ms samples",
+    "reconstruction": "Latest RPM/validity/driver/reference observation held at 10 ms; synthetic 100 ms command refresh",
+    "initialization": "Synthetic 500 ms standstill/Arm; first recorded ramp seeds in-progress state; observed Ki=Kd=0",
+    "output_limit": 1.0,
+    "guard": {
+      "minimum_target_rpm": 40,
+      "minimum_ramped_rpm": 30,
+      "minimum_duty": 0.2,
+      "minimum_signed_revolutions": 0.1,
+      "window_ms": 1000
+    },
+    "limitations": "This is a counterfactual input replay, not a physical closed-loop simulation.\nHolding instantaneous low-rate RPM snapshots cannot reconstruct the actual\nintermediate count sequence. In particular, held LB chatter is not the exact\nnet-count trajectory. Recorded inputs continue even after virtual shutdown;\nthat continuation is deliberately not a prediction of post-stop wheel motion.\nIt validates protection against these reconstructed near-zero rear responses.\nHeld speed can create duty differences, especially on the front wheels; replay\nmaxima are not observed hardware maxima or a validation of the duty waveform.\nIt does not establish the physical cause of the original unrecorded first stop.",
+    "hardware_access": false
+  }
+}
