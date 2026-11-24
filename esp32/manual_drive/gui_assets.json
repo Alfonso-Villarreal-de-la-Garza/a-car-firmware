@@ -5,14 +5,14 @@
     "gzip_bytes": 6319
   },
   "app.js": {
-    "sha256": "4c12d03931e52ba15f15b8a7d3541dd2c5f4cde6d57d8c833cf26a704ff7986a",
-    "bytes": 24469,
-    "gzip_bytes": 7240
+    "sha256": "939f1430001b71bdec7df2912cef05ccf05a659ae4c2363457ef81dda466ffbb",
+    "bytes": 24583,
+    "gzip_bytes": 7313
   },
   "telemetry.js": {
-    "sha256": "78fac088bf0448077901e95e15eb237070afa85807810db16bcc0c8e79b17b42",
-    "bytes": 6162,
-    "gzip_bytes": 1888
+    "sha256": "78c68c9bc36195c55b23525a47973c238d521f3b95b8d3b2d0dffbccb002455a",
+    "bytes": 6265,
+    "gzip_bytes": 1925
   },
   "pid.js": {
     "sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
@@ -35,13 +35,13 @@
     "gzip_bytes": 1809
   },
   "navigation.js": {
-    "sha256": "b315d005ddf8b1214865e61d9926736b88513afaff2fd6fa303f3766fb75836b",
-    "bytes": 10827,
-    "gzip_bytes": 2998
+    "sha256": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "bytes": 10978,
+    "gzip_bytes": 3085
   },
   "waypoints.js": {
-    "sha256": "f50edb0b79f600c36479456b9b44afd513b303422b2fd7e8b4f41159e117dcac",
-    "bytes": 32442,
-    "gzip_bytes": 9189
+    "sha256": "eda27eac0a38768b984c383dd523bb01bb2a40d722177cbf04b811ff360b3347",
+    "bytes": 33130,
+    "gzip_bytes": 9336
   }
 }

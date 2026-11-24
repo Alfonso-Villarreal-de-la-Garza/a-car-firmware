@@ -6,6 +6,39 @@ Controlar las RPM de LF, RF, LB y RB con cuatro lazos independientes
 en el STM32. El ESP32 y el navegador serán supervisores de comandos y
 telemetría. El tiempo del lazo pertenece al STM32.
 
+## Estado y siguiente prioridad — 24 de noviembre de 2026
+
+El trabajo actual es **sin placas**: optimización, compilación, pruebas de
+software y preparación de ensayos. No se ejecuta navegación autónoma.
+
+- Los cuatro motores y encoders respondieron individualmente al 25 %, con
+  ganancias PID en cero. Esto confirma accionamiento y realimentación,
+  pero no ajuste ni seguimiento de velocidad bajo carga.
+  [Evidencia por rueda](../Tests/evidence/motor_checks_20261122/summary.json).
+- El STM32 nuevo publica una pose válida en reposo con geometría de
+  68 mm/200 mm. La carga fue verificada; X y el nuevo modo Y todavía no
+  tienen una prueba física de aceptación.
+  [Registro de carga](../Tests/evidence/firmware_load_20261124/load_status.json).
+- En el ESP32 instalado v12, `gap_connect` devolvió
+  `BTSTACK_MEMORY_ALLOC_FAILED` (86) antes de establecer el enlace Xbox.
+  La reserva HCI solicita 3732 bytes contiguos: 3724 de estructura y 8 de
+  seguimiento. El fallo comprobado es de asignación de memoria; el mensaje
+  posterior `Unknown GAP connection type: 0` aparece al limpiar el intento.
+  [Diagnóstico v12](../Tests/evidence/xbox_reconnect_20261124/v12_status.json).
+- La candidata v13 ya compila: cambia el perfil de búferes Wi-Fi, elimina
+  una copia intermedia de telemetría y añade diagnóstico/recuperación
+  acotada del fallo 86. Pasaron 29 suites portables, 15 pruebas Python,
+  63 pruebas de GUI y la reproducción con datos guardados. No se ha cargado
+  ni probado físicamente; conservar arranque, vínculos y protecciones del
+  mando es parte de la aceptación.
+  [Recibos offline y estado actual](../Tests/evidence/offline_optimization_20261124/summary.json).
+  El archivo `paused_state.json` del diagnóstico anterior conserva el estado
+  histórico de la pausa; no describe esta compilación posterior.
+
+La prioridad es recuperar **Xbox y telemetría simultáneos**, comprobar X/Y
+y después calibrar y cerrar los cuatro lazos. La interfaz dibujada no
+equivale a un sensor integrado ni a una función autónoma validada.
+
 ## Referencia de hardware
 
 La revisión de fabricación es `Gerber_PCB1_2026-11-11.zip`.
@@ -62,18 +95,34 @@ el cliente de ensayo y los límites de esta base están en su README.
 
 ## Etapas y criterios de cierre
 
-| Etapa | Trabajo | Criterio para avanzar |
+Estos son criterios propuestos de aceptación, no resultados ya obtenidos.
+Cada etapa registra su versión y conserva la evidencia antes de avanzar.
+
+| Etapa | Dependencia y trabajo | Criterio para avanzar |
 |---|---|---|
-| 1. Congelar conexiones | Auditar tabla final y medir continuidad | Correspondencia de PWM, PH, nFAULT y encoders por rueda |
-| 2. Encoders | Diez vueltas por rueda, ambos sentidos y rollover | CPR y signo propios, cuentas coherentes y canales independientes |
-| 3. Driver abierto | Una rueda levantada, fuente limitada, PWM de 20 kHz | PH correcto, duty independiente, nFAULT leído y parada comprobada |
-| 4. Identificar | Barrido de duty, ambas direcciones y carga representativa | Curva duty–RPM, zona muerta y respuesta temporal por rueda |
-| 5. Cerrar velocidad | P primero y comparación PD/PI | Error, tiempo de establecimiento y sobreimpulso registrados |
-| 6. Cuatro ruedas | Consignas individuales y conjuntas | Sin interferencia entre canales ni fallas de tiempo |
-| 7. Movimiento del carro | Velocidad lineal y giro a consignas de rueda | Dimensiones y cinemática medidas, control de rumbo validado |
-| 8. Editor de rutas | Marcar, editar, ordenar y guardar waypoints en coordenadas métricas | Guardar/cargar conserva puntos, orden, unidades y referencia del mapa |
-| 9. Pure Pursuit | Seguir la ruta usando posición, rumbo y referencias de rueda | Seguimiento medido a baja velocidad, límites y parada final comprobados |
-| 10. Autonomía y percepción | IMU, LiDAR y ultrasónico con tiempos y estados | Percepción y localización comprobadas antes de navegación |
+| 1. Xbox + Wi-Fi | ESP32 de PCB1, NUCLEO alimentada y UART; cargar la candidata de memoria y probar AP/STA sin modificar claves durante el ensayo | Conexión Xbox con `ble_guard=1`, sin error 86 ni reinicios; 10 minutos con telemetría y cinco ciclos de desconexión/reconexión. Datos nuevos cada menos de un segundo y ningún rearme automático. Registrar bloques libres compatibles con `malloc`, pila mínima y errores de red. |
+| 2. GUI y botones X/Y | Etapa 1; primero pruebas sin permiso de movimiento y después ruedas levantadas | El panel conserva las cuatro ruedas, PID y sensores sin scroll en escritorio. X genera un evento por pulsación, mantenerlo no repite y solo graba con origen compatible y **Grabar X** activo. Rechaza datos vencidos; reiniciar STM32 o hacer ZERO cambia el origen. Reiniciar ESP32 pausa la grabación y no inventa una pose. Y limita referencia a 264 RPM y salida a 0.8; volver al modo normal restaura 80 RPM y su límite de 0.25. Soltar RB, pulsar B o perder el mando deja salidas en cero; reconectar queda desarmado. |
+| 3. Calibración y PID por rueda | Encoders, cuatro DRV8874 y conexiones contrastadas con PCB1; medir tensión/corriente y mantener separadas las cuatro ruedas | Repetir diez vueltas en ambos sentidos por rueda, comprobar signos, rollover y canales independientes. Obtener CPR propio, curva duty–RPM y zona muerta. Empezar P y comparar PI/PD con la misma carga; registrar error estacionario, sobreimpulso, establecimiento, saturación y recuperación. No declarar ajuste con ganancias en cero. |
+| 4. IMU | BMI088 montada, I2C1 y eje/signo físicos comprobados; control desarmado al calibrar | IDs correctos, 200 muestras de calibración quieta, datos recientes sin fallos. Registrar deriva en grados/minuto y tres giros conocidos de 90° en ambos sentidos, con retorno al origen. Unificar el signo con navegación; transportar validez, tiempo y ángulo hasta la GUI por Wi-Fi. La fusión con encoders es una etapa separada. |
+| 5. Ultrasónico frontal | Confirmar modelo, alimentación, niveles y redes TRIG/ECHO de PCB1 antes de definir su driver | Capturar ECHO con tiempo y espera acotados, sin bloquear el lazo de 10 ms. Comparar al menos tres distancias conocidas dentro del rango del sensor. Mostrar distancia/validez/edad; ausencia de eco, sensor desconectado y dato vencido no se interpretan como camino libre. Definir y probar un umbral frontal de parada. |
+| 6. Odometría en el piso | CPR por rueda, etapas 3–5 y geometría; espacio de prueba medido | Repetir recta de 1 m, reversa y giro sobre el eje tres veces; comparar distancia y rumbo con referencias externas. Objetivo inicial propuesto: error de distancia ≤5 % y retorno angular ≤10°. Registrar deslizamiento y ajustar el ancho efectivo si los datos lo justifican. Fallo/tiempo inválido enclava pose inválida hasta ZERO explícito en reposo. |
+| 7. Pure Pursuit | Lazos y pose aceptados; ruta y estimador comparten origen; protocolo de transferencia y modo definidos | Validar algoritmo primero con entradas guardadas/simulación y después con ruta recta y curva a baja velocidad. Registrar error lateral, punto adelantado, progreso y llegada. Límites de velocidad/curvatura, parada final, cancelación manual, pérdida de pose y parada frontal comprobados. Cargar una ruta nunca arma motores. |
+| 8. LiDAR y navegación ampliada | Confirmar RPLIDAR C1 disponible, potencia/interfaz y transformación del sensor al carro; memoria y ancho de banda presupuestados | Validar un escaneo con ángulo, distancia, calidad y tiempo; trasladarlo a las dos vistas y comparar obstáculos de posición conocida. Separar lectura local de mapa acumulado. Solo después integrar localización/corrección de deriva y obstáculos en el seguidor, con pruebas nuevas. |
+
+En la etapa 3, realizar primero una rueda con referencias bajas dentro del
+modo normal y después las cuatro. Un objetivo inicial para comparar ajustes
+es error estable ≤máx(5 RPM, 5 % de la referencia), sin oscilación sostenida;
+documentar las condiciones y revisar el objetivo si la cuantización o la
+carga lo impiden. Las ganancias permanecen **provisionales** hasta medirlas.
+Para medir transitorios se necesita un registro con resolución suficiente;
+la telemetría actual de aproximadamente 5 Hz permite comparar mesetas,
+pero no demuestra el sobreimpulso máximo ni cada ejecución de 10 ms.
+Preparar una captura acotada de una rueda a la frecuencia del control,
+sin bloquearlo, antes de reportar tiempos o picos con esa precisión.
+
+Los 68 mm de diámetro y 200 mm entre centros son medidas informadas por el
+equipo. Falta comprobar diámetro de rodadura bajo carga y ancho cinemático
+efectivo: girar un carro de cuatro ruedas puede producir deslizamiento.
 
 El CPR de 1132.1 viene de 11321 cuentas en diez vueltas del motor de banco.
 Su uso compartido actual permite comparar pines con ese mismo motor.
@@ -84,6 +133,71 @@ esa cuantización, por lo que se evaluará su filtro con datos reales.
 El modelo del ensayo anterior sirve como punto de partida para simulación.
 Su prueba con tensión continua y rueda suspendida no determina las ganancias
 de los cuatro lazos con PWM y carga del vehículo.
+
+## Presupuesto de memoria y aceptación de la optimización
+
+La referencia v12 se obtuvo del ELF que produjo la aplicación con SHA-256
+`25edb4587b598ccebfca9a54a30c4314fa92485fbe5f8a49b5655e60acd39e51`.
+El tamaño de archivo/flash no representa memoria libre para conexiones.
+
+| Concepto comprobado en v12 | Bytes | Alcance |
+|---|---:|---|
+| `.dram0.data` + `.dram0.bss` | 25 836 + 87 000 = 112 836 | RAM estática del enlace; no incluye las reservas de ejecución |
+| Arreglo Bluepad32 `g_devices` | 23 376 | Ya incluido en BSS; no sumar otra vez |
+| Búfer BTstack `hci_ringbuffer_storage` | 22 324 | Ya incluido en BSS |
+| JSON + líneas + snapshot + conexiones de red | 4096 + 1536 + 896 + 100 = 6628 | Ya incluidos en RAM estática |
+| Pilas solicitadas HTTP y publicador | 8192 + 4096 = 12 288 | Reservas en ejecución; faltan TCB y estructuras del SDK |
+| Una conexión HCI | 3732 | Solicitud contigua a `malloc`, antes de otras reservas GATT/HID |
+
+La v13 compilada se identifica por SHA-256 de aplicación
+`7333c512b2c3c10ced8f768e302b4dcf9e662709d6bab2bba7e6ac3f509cdb04`.
+La comparación siguiente procede de los ELF y del recibo de compilación,
+no de una medida de heap en la PCB:
+
+| Concepto | v12 | v13 | Cambio |
+|---|---:|---:|---:|
+| Programa en flash | 1 205 533 B | 1 207 085 B | +1552 B |
+| `.dram0.data` | 25 836 B | 25 836 B | 0 |
+| `.dram0.bss` | 87 000 B | 85 576 B | −1424 B |
+| RAM estática total | 112 836 B | 111 412 B | −1424 B |
+| Copia intermedia de tres líneas | 1536 B | 0 B | −1536 B |
+| JSON + snapshot + conexiones | 5092 B | 5092 B | 0 |
+| Pilas solicitadas HTTP + publicador | 12 288 B | 12 288 B | 0 |
+
+Los 112 bytes adicionales de diagnóstico/recuperación compensan parte de
+los 1536 eliminados: el ahorro estático neto es **1424 bytes**. Los grandes
+búferes estáticos de Bluepad32 y BTstack permanecen iguales. No se suma
+este ahorro otra vez al total ni se interpreta como memoria libre medida.
+
+El perfil Wi-Fi dinámico evita reservar todos los TX al arrancar. En el
+núcleo instalado cambia RX estáticos de 8 a 4, TX estáticos de 8 a 0,
+TX dinámicos a un máximo de 32 y caché TX de 16 a 4. Esto cambia reservas
+de ejecución, por lo que un ELF de tamaño parecido puede mejorar el heap;
+el ahorro real y la fragmentación requieren medición, especialmente con
+dos clientes y durante reconexiones. No se reduce una pila únicamente por
+la cifra de memoria libre: conservar margen sobre su uso máximo medido.
+
+La comparación v12/v13 debe conservar `.data`, `.bss`, tamaños de pila,
+configuración Wi-Fi y hashes; en la PCB, medir antes de `gap_connect`, al
+conectar Xbox y durante tráfico GUI. Consultar bloque libre máximo y bytes
+libres con `MALLOC_CAP_DEFAULT` y `MALLOC_CAP_DEFAULT | MALLOC_CAP_INTERNAL`.
+`ESP.getMaxAllocHeap()` consulta solo memoria interna y no demuestra que
+un bloque sea compatible con `malloc`. Tener 3732 bytes asignables es una
+condición necesaria; no garantiza las reservas posteriores ni sustituye
+el ensayo continuo de la etapa 1. No borrar claves para resolver un fallo
+de memoria ni ampliar el timeout como sustituto de corregirlo.
+
+La recuperación de descubrimiento de v13 solo responde al error 86.
+Espera al menos cinco segundos desde la nueva observación y exige radio
+lista, ningún propietario del mando, cero dispositivos pendientes y cero
+dispositivos listos. Con `MALLOC_CAP_DEFAULT | MALLOC_CAP_INTERNAL`, pide
+al menos 16 384 bytes libres y un bloque de al menos 3732 + 2048 = 5780
+bytes. Los 16 KiB y el margen de 2 KiB son **provisionales**. Si falta
+memoria espera otros cinco segundos; si alcanza, permite una sola
+reanudación del escaneo por cada nuevo fallo de asignación. No fuerza una
+conexión ni cancela iniciadores; conserva dispositivos y claves y no arma motores.
+El ahorro de ejecución del perfil Wi-Fi y la suficiencia de esos márgenes
+todavía necesitan el ensayo físico de Xbox + GUI, incluidas reconexiones.
 
 ## Waypoints y seguimiento de rutas
 
@@ -139,9 +253,12 @@ HTTP/WebSocket actuales siguen siendo exclusivamente de telemetría.
 ## Fallas y cambio de sentido
 
 Una falla de driver, tiempo de muestra inválido o comando vencido lleva a
-duty cero y PE0 bajo, con rearme explícito. La desconexión del navegador
-se cubre con el timeout del STM32. Valor inicial de banco propuesto de 500 ms,
-que debe verificarse antes del movimiento del vehículo.
+duty cero y PE0 bajo, con rearme explícito. El mando renueva un lease
+de 300 ms y el supervisor de motores limita el comando a 500 ms. Son
+plazos de firmware: medir la parada completa, incluida la detección BLE.
+La GUI actual solo observa telemetría; cerrar el navegador no retira por
+sí mismo el permiso del mando. Desconectar/reconectar, recuperar un fallo,
+guardar waypoints o reiniciar un procesador nunca concede armado.
 
 Para invertir una rueda, bajar la consigna, llevar el duty a cero y comprobar
 que la velocidad y la corriente hayan bajado. Cambiar PH, reiniciar el estado
@@ -149,11 +266,21 @@ del regulador y aplicar la rampa nueva. El umbral de velocidad, el tiempo de
 espera y el criterio de corriente se determinan en la etapa de driver abierto.
 PE0 es común a los cuatro drivers y una falla deshabilita el conjunto.
 
+El firmware no mide todavía corriente de motor mediante IPROPI/ADC.
+Antiwindup limita la integral cuando se satura la salida; no es un límite
+de corriente ni comprueba el consumo de una rueda bloqueada. El modo Y al
+80 % limita duty y referencia, sin garantizar 264 RPM con cualquier carga.
+
 ## Registro y control de versiones
 
 Cada ensayo guarda fecha, revisión de placa, commit, rueda, CPR, signos,
 tensión real, carga, consigna, RPM, duty y fallas. Se comparan consigna y
 velocidad sobre el mismo eje temporal. Las ganancias se guardan por rueda.
+Para radio se añaden versión ESP32, resultado de conexión, memoria por
+capacidad, edad de datos y pilas mínimas. Para navegación se añaden
+identificador de arranque/origen, geometría, recorrido real y error de pose.
+Conservar CSV/log original, resumen de resultados y gráfica; una captura
+de pantalla aislada no demuestra continuidad ni tiempos de parada.
 
 Los commits conservan código, pinout y parámetros. La integración continua
 compila el banco y ejecuta pruebas del regulador. La energización de la placa

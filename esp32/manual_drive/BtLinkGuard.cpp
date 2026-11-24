@@ -1,10 +1,14 @@
 #include "BtLinkGuard.h"
+#include "BtAllocationRecovery.h"
 
 #include <Arduino.h>
+#include <esp_heap_caps.h>
 #include <string.h>
 extern "C" {
 #include <btstack.h>
+#include <ble/le_device_db.h>
 #include <bt/uni_bt.h>
+#include <bt/uni_bt_allowlist.h>
 #include <bt/uni_bt_bredr.h>
 #include <bt/uni_bt_le.h>
 #include <bt/uni_bt_setup.h>
@@ -37,6 +41,7 @@ btstack_context_callback_registration_t init_registration = {};
 btstack_timer_source_t timer = {};
 bool discovery_configured = false;
 bool discovery_scanning = false;
+AcarBluetooth::AllocationRecovery allocation_recovery;
 
 void UpdateDiscovery(bool attached) {
   if (!uni_bt_setup_is_ready() || hci_get_state() != HCI_STATE_WORKING) { return; }
@@ -82,10 +87,44 @@ void InvalidateHandle() {
   bt_state.timeout_units = 0;
 }
 
+void ObserveDiscoveryEvent(uint8_t type, const uint8_t *packet, uint16_t size) {
+  // Counting never changes the guard, permission, discovery requests or keys.
+  // The BT timer publishes this data; only the main task prints it at 0.5 Hz.
+  if (size < 2 || (uint16_t)packet[1] + 2U > size) { return; }
+  DiscoveryDiagnostics &diagnostic = bt_state.discovery;
+  if (type == GAP_EVENT_ADVERTISING_REPORT && size >= 12) {
+    ++diagnostic.advertisements;
+    diagnostic.last_advertisement_ms = millis();
+  } else if (type == HCI_EVENT_COMMAND_COMPLETE && size >= 6) {
+    uint16_t opcode = hci_event_command_complete_get_command_opcode(packet);
+    uint8_t status = hci_event_command_complete_get_return_parameters(packet)[0];
+    if (opcode == HCI_OPCODE_HCI_LE_SET_SCAN_PARAMETERS) {
+      ++diagnostic.scan_parameter_completions;
+      diagnostic.scan_parameter_status = status;
+    } else if (opcode == HCI_OPCODE_HCI_LE_SET_SCAN_ENABLE) {
+      ++diagnostic.scan_enable_completions;
+      diagnostic.scan_enable_status = status;
+    }
+  } else if (type == HCI_EVENT_COMMAND_STATUS && size >= 6 &&
+             hci_event_command_status_get_command_opcode(packet) == HCI_OPCODE_HCI_LE_CREATE_CONNECTION) {
+    ++diagnostic.create_command_statuses;
+    diagnostic.create_command_status = hci_event_command_status_get_status(packet);
+  } else if (type == HCI_EVENT_LE_META && size >= 21 &&
+             hci_event_le_meta_get_subevent_code(packet) == HCI_SUBEVENT_LE_CONNECTION_COMPLETE) {
+    ++diagnostic.connection_completions;
+    diagnostic.connection_status = hci_subevent_le_connection_complete_get_status(packet);
+    if (diagnostic.connection_status != 0) { ++diagnostic.connection_failures; }
+  } else if (type == HCI_EVENT_DISCONNECTION_COMPLETE && size >= 6) {
+    ++diagnostic.disconnections;
+    diagnostic.disconnect_reason = hci_event_disconnection_complete_get_reason(packet);
+  }
+}
+
 void HciEvent(uint8_t packet_type, uint16_t channel, uint8_t *packet, uint16_t size) {
   (void)channel;
   if (packet_type != HCI_EVENT_PACKET || size < 2) { return; }
   uint8_t type = hci_event_packet_get_type(packet);
+  ObserveDiscoveryEvent(type, packet, size);
   if (type == HCI_EVENT_DISCONNECTION_COMPLETE && size >= 6 &&
       hci_event_disconnection_complete_get_connection_handle(packet) == bt_state.handle) {
     InvalidateHandle();
@@ -124,6 +163,56 @@ void Poll() {
   generation = desired_generation;
   portEXIT_CRITICAL(&mutex);
   UpdateDiscovery(attached);
+  bt_state.discovery.setup_ready = uni_bt_setup_is_ready();
+  bt_state.discovery.hci_state = (uint8_t)hci_get_state();
+  bt_state.discovery.configured = discovery_configured;
+  bt_state.discovery.scan_requested = discovery_scanning;
+  bt_state.discovery.general_discovery = uni_bt_enable_new_connections_is_enabled();
+  bt_state.discovery.hid_pending = 0;
+  bt_state.discovery.hid_ready = 0;
+  bt_state.discovery.pending_state_mask = 0;
+  bt_state.discovery.pending_protocol_mask = 0;
+  for (int index = 0; index < CONFIG_BLUEPAD32_MAX_DEVICES; ++index) {
+    const uni_hid_device_t *device = uni_hid_device_get_instance_for_idx(index);
+    if (device == nullptr || device->conn.state == UNI_BT_CONN_STATE_DEVICE_NONE) { continue; }
+    if (device->conn.state == UNI_BT_CONN_STATE_DEVICE_READY) {
+      ++bt_state.discovery.hid_ready;
+      continue;
+    }
+    ++bt_state.discovery.hid_pending;
+    unsigned state = (unsigned)device->conn.state;
+    unsigned protocol = (unsigned)device->conn.protocol;
+    if (state < 32U) { bt_state.discovery.pending_state_mask |= UINT32_C(1) << state; }
+    if (protocol < 8U) { bt_state.discovery.pending_protocol_mask |= (uint8_t)(1U << protocol); }
+  }
+  // Bluepad32 stops scanning before gap_connect and leaves a failed malloc's
+  // HID record until its own timeout. Never interfere with that pending record.
+  // Once it is gone, one memory-gated scan reassertion can recover discovery.
+  allocation_recovery.Observe(bt_state.discovery.gap_connect_calls,
+                             bt_state.discovery.gap_connect_result, now);
+  if (attached || bt_state.discovery.hid_ready != 0) { allocation_recovery.Cancel(); }
+  const AcarBluetooth::DiscoveryConditions conditions = {
+      bt_state.discovery.setup_ready && hci_get_state() == HCI_STATE_WORKING &&
+          bt_state.discovery.ble_enabled && discovery_configured,
+      attached, bt_state.discovery.hid_pending, bt_state.discovery.hid_ready};
+  if (allocation_recovery.Due(now, conditions)) {
+    const uint32_t capabilities = MALLOC_CAP_DEFAULT | MALLOC_CAP_INTERNAL;
+    uint32_t available = heap_caps_get_free_size(capabilities);
+    uint32_t largest = heap_caps_get_largest_free_block(capabilities);
+    bt_state.discovery.recovery_heap_free = available;
+    bt_state.discovery.recovery_heap_largest = largest;
+    // This pinned BTstack malloc backend adds an eight-byte tracking header.
+    if (allocation_recovery.Check(now, conditions, sizeof(hci_connection_t) + 8U,
+                                  available, largest)) {
+      uni_bt_le_scan_start();
+      discovery_scanning = true;
+      ++bt_state.event_counter;
+    }
+  }
+  bt_state.discovery.recovery_waiting = allocation_recovery.Waiting();
+  bt_state.discovery.recovery_checks = allocation_recovery.Checks();
+  bt_state.discovery.recovery_memory_waits = allocation_recovery.MemoryWaits();
+  bt_state.discovery.recovery_resumes = allocation_recovery.Resumes();
   if (bt_state.bt_loop_ms != 0 && !LoopFresh(now, bt_state.bt_loop_ms) &&
       bt_state.parameters_verified) {
     ++bt_state.invalidation_counter;
@@ -188,6 +277,35 @@ void InitOnBtThread(void *context) {
   hci_add_event_handler(&event_registration);
   bt_state.handle = kInvalidHandle;
   bt_state.update_status = 0xff;
+  DiscoveryDiagnostics &diagnostic = bt_state.discovery;
+  diagnostic.scan_parameter_status = 0xff;
+  diagnostic.scan_enable_status = 0xff;
+  diagnostic.create_command_status = 0xff;
+  diagnostic.connection_status = 0xff;
+  diagnostic.disconnect_reason = 0xff;
+  // The wrapper can observe the original discovery before Arduino setup.
+  // Preserve those early results rather than replacing them with "unseen".
+  if (diagnostic.gap_connect_calls == 0) {
+    diagnostic.gap_connect_result = 0xff;
+    diagnostic.gap_connect_address_type = 0xff;
+  }
+  // Sample persisted configuration once at startup, without changing it or
+  // exposing addresses, bonding keys, advertising payloads or other contents.
+  diagnostic.ble_enabled = uni_bt_le_is_enabled();
+  diagnostic.allowlist_enabled = uni_bt_allowlist_is_enabled();
+  const bd_addr_t *addresses = nullptr;
+  int total = 0;
+  uni_bt_allowlist_get_all(&addresses, &total);
+  const bd_addr_t empty_address = {};
+  if (addresses != nullptr) {
+    for (int index = 0; index < total && index < 4; ++index) {
+      if (memcmp(addresses[index], empty_address, sizeof(empty_address)) != 0) {
+        ++diagnostic.allowlist_entries;
+      }
+    }
+  }
+  diagnostic.ble_bonds_boot = diagnostic.ble_enabled ? le_device_db_count() : -1;
+  diagnostic.properties_sampled = true;
   btstack_run_loop_set_timer_handler(&timer, Timer);
   Poll();
   btstack_run_loop_set_timer(&timer, 50);
@@ -233,4 +351,31 @@ State Read(uint32_t now) {
                 LoopFresh(now, result.bt_loop_ms);
   return result;
 }
+
+// Called only by the BTstack task's wrapped gap_connect. No input address is
+// retained, and the observation never changes discovery, link or motor state.
+void ObserveGapConnectMemory() {
+  DiscoveryDiagnostics &diagnostic = bt_state.discovery;
+  diagnostic.connect_heap_default_free = heap_caps_get_free_size(MALLOC_CAP_DEFAULT);
+  diagnostic.connect_heap_default_largest = heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT);
+  diagnostic.connect_heap_internal_free =
+      heap_caps_get_free_size(MALLOC_CAP_DEFAULT | MALLOC_CAP_INTERNAL);
+  diagnostic.connect_heap_internal_largest =
+      heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT | MALLOC_CAP_INTERNAL);
+  diagnostic.hci_connection_bytes = sizeof(hci_connection_t);
+}
+
+void ObserveGapConnectResult(uint8_t result, uint8_t address_type) {
+  ++bt_state.discovery.gap_connect_calls;
+  bt_state.discovery.gap_connect_result = result;
+  bt_state.discovery.gap_connect_address_type = address_type;
+}
+}
+
+extern "C" uint8_t __real_gap_connect(const bd_addr_t addr, bd_addr_type_t addr_type);
+extern "C" uint8_t __wrap_gap_connect(const bd_addr_t addr, bd_addr_type_t addr_type) {
+  BtLinkGuard::ObserveGapConnectMemory();
+  uint8_t result = __real_gap_connect(addr, addr_type);
+  BtLinkGuard::ObserveGapConnectResult(result, (uint8_t)addr_type);
+  return result;
 }

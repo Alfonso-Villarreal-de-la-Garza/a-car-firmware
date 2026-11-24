@@ -286,33 +286,40 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   await injectCapture(captureWire());
   await expectPointCount(navigationPage, 0);
   await navigationPage.locator('#wp-record').click();
+  assert.match(await navigationPage.locator('#wp-status').textContent(), /siguiente muestra/);
   await injectPose(poseWire({ seq: 11, time: 1010, x: 9000, y: 9000 }));
   await injectCapture(captureWire({ seq: 2 }));
+  await expectPointCount(navigationPage, 0);
+  assert.match(await navigationPage.locator('#wp-status').textContent(), /muestra posterior/);
+  await injectCapture(captureWire({ seq: 3, poseSeq: 11, poseTime: 1010 }));
   await expectPointCount(navigationPage, 1);
   assert.deepEqual((await currentRoute()).points, [{ x: 1.5, y: .5 }]);
   assert.deepEqual((await currentRoute()).frame.pose_origin, { boot_id: 91, frame_seq: 1 });
   await navigationPage.evaluate(({ pose, event }) => globalThis.__waypointEditorQA.acceptNavigation({
     pose, pose_age_ms: 0, events: [event], dropped: 0,
-  }, { source: 'usb' }), { pose: poseWire({ seq: 12, time: 1020, x: 9000, y: 9000 }), event: captureWire({ seq: 2 }) });
+  }, { source: 'usb' }), { pose: poseWire({ seq: 12, time: 1020, x: 9000, y: 9000 }), event: captureWire({ seq: 3, poseSeq: 11, poseTime: 1010 }) });
   await expectPointCount(navigationPage, 1);
-  await injectCapture(captureWire({ seq: 3 }));
+  await injectCapture(captureWire({ seq: 4, poseSeq: 11, poseTime: 1010 }));
   await expectPointCount(navigationPage, 1);
   assert.match(await navigationPage.locator('#wp-status').textContent(), /consecutivos|posición/i);
   await injectPose(poseWire({ seq: 13, time: 1030, x: 2500, y: 500 }));
-  await injectCapture(captureWire({ seq: 4, poseSeq: 13, poseTime: 1030, x: 2500 }));
+  await injectCapture(captureWire({ seq: 5, poseSeq: 13, poseTime: 1030, x: 2500 }));
   await expectPointCount(navigationPage, 2);
   check('x-capture-uses-frozen-car-position-with-cross-transport-deduplication');
 
   await navigationPage.waitForFunction(() => document.querySelector('#wp-record').getAttribute('aria-pressed') === 'false');
   assert.equal(await navigationPage.locator('#wp-car').count(), 0);
-  await injectCapture(captureWire({ seq: 5, poseSeq: 13, poseTime: 1030, x: 3500 }));
+  await injectCapture(captureWire({ seq: 6, poseSeq: 13, poseTime: 1030, x: 3500 }));
   await expectPointCount(navigationPage, 2);
   await injectPose(poseWire({ seq: 20, time: 2000, x: 3500 }));
   assert.equal(await navigationPage.locator('#wp-record').getAttribute('aria-pressed'), 'false');
   await navigationPage.locator('#wp-record').click();
-  await injectCapture(captureWire({ seq: 6, poseSeq: 12, poseTime: 1020, x: 3500 }));
+  await injectCapture(captureWire({ seq: 7, poseSeq: 12, poseTime: 1020, x: 3500 }));
   await expectPointCount(navigationPage, 2);
-  await injectCapture(captureWire({ seq: 7, poseSeq: 20, poseTime: 2000, x: 3500 }));
+  await injectCapture(captureWire({ seq: 8, poseSeq: 20, poseTime: 2000, x: 3500 }));
+  await expectPointCount(navigationPage, 2);
+  await injectPose(poseWire({ seq: 21, time: 2010, x: 3500 }));
+  await injectCapture(captureWire({ seq: 9, poseSeq: 21, poseTime: 2010, x: 3500 }));
   await expectPointCount(navigationPage, 3);
   check('stale-pose-pauses-x-recording-and-old-retained-events-are-not-backfilled');
 
@@ -328,14 +335,15 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   assert.equal(await navigationPage.locator('#wp-record').getAttribute('aria-pressed'), 'false');
   await injectPose(poseWire({ frame: 2, seq: 2, time: 20, x: 4500 }));
   await navigationPage.locator('#wp-record').click();
-  await injectCapture(captureWire({ frame: 2, seq: 8, poseSeq: 2, poseTime: 20, x: 4500 }));
+  await injectPose(poseWire({ frame: 2, seq: 3, time: 30, x: 4500 }));
+  await injectCapture(captureWire({ frame: 2, seq: 10, poseSeq: 3, poseTime: 30, x: 4500 }));
   await expectPointCount(navigationPage, 4);
   check('origin-reset-pauses-capture-and-requires-explicit-route-alignment');
 
-  await injectPose(poseWire({ frame: 2, seq: 3, time: 30, x: 4500 }), 'wifi');
+  await injectPose(poseWire({ frame: 2, seq: 4, time: 40, x: 4500 }), 'wifi');
   assert.equal(await navigationPage.locator('#wp-record').getAttribute('aria-pressed'), 'false');
   await navigationPage.locator('#wp-record').click();
-  await injectCapture(captureWire({ frame: 2, seq: 9, poseSeq: 3, poseTime: 30, accepted: 0, reason: 2, x: 0, y: 0 }));
+  await injectCapture(captureWire({ frame: 2, seq: 11, poseSeq: 4, poseTime: 40, accepted: 0, reason: 2, x: 0, y: 0 }));
   await expectPointCount(navigationPage, 4);
   assert.match(await navigationPage.locator('#wp-status').textContent(), /vencida/);
   await navigationPage.evaluate(() => globalThis.__waypointEditorQA.acceptDrops(1));
@@ -346,8 +354,31 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   assert.deepEqual(capturedExport.frame.pose_origin, { boot_id: 91, frame_seq: 2 });
   assert.deepEqual(capturedExport.points.map(point => point.x), [1.5, 2.5, 3.5, 4.5]);
   for (const [width, height] of [[1366, 768], [1280, 720], [1440, 900]]) await assertNoScroll(navigationPage, width, height, 'x-capture-controls');
-  await injectPose(poseWire({ frame: 2, seq: 4, time: 40, x: 4500 }), 'wifi');
+  await injectPose(poseWire({ frame: 2, seq: 5, time: 50, x: 4500 }), 'wifi');
   await navigationPage.screenshot({ path: path.join(output, 'waypoint-x-capture.png') });
+  await navigationPage.evaluate(() => {
+    globalThis.__staticGridQA = document.querySelector('#wp-map .waypoint-grid');
+    globalThis.__staticPointQA = document.querySelector('#wp-map [data-index="0"]');
+    globalThis.__movingCarQA = document.querySelector('#wp-car');
+    globalThis.__carTransformQA = globalThis.__movingCarQA.getAttribute('transform');
+  });
+  await injectPose(poseWire({ frame: 2, seq: 6, time: 60, x: 4600, heading: 45000 }), 'wifi');
+  assert.equal(await navigationPage.evaluate(() =>
+    globalThis.__staticGridQA === document.querySelector('#wp-map .waypoint-grid') &&
+    globalThis.__staticPointQA === document.querySelector('#wp-map [data-index="0"]') &&
+    globalThis.__movingCarQA === document.querySelector('#wp-car') &&
+    globalThis.__carTransformQA !== document.querySelector('#wp-car').getAttribute('transform') &&
+    document.querySelector('#wp-car').getAttribute('transform').includes('rotate(-45)')), true);
+  await navigationPage.waitForFunction(() => !document.querySelector('#wp-car'));
+  await navigationPage.waitForTimeout(250);
+  assert.equal(await navigationPage.evaluate(() =>
+    globalThis.__staticGridQA === document.querySelector('#wp-map .waypoint-grid') &&
+    globalThis.__staticPointQA === document.querySelector('#wp-map [data-index="0"]')), true);
+  await injectPose(poseWire({ frame: 2, seq: 7, time: 70, x: 4700 }), 'wifi');
+  assert.equal(await navigationPage.locator('#wp-car').count(), 1);
+  assert.equal(await navigationPage.evaluate(() =>
+    globalThis.__staticGridQA === document.querySelector('#wp-map .waypoint-grid')), true);
+  check('live-pose-only-updates-car-marker-and-stale-ticks-preserve-static-svg-nodes');
   await navigationPage.evaluate(() => globalThis.__waypointEditorQA.onSourceDisconnect());
   assert.equal(await navigationPage.locator('#wp-record').isDisabled(), true);
   assert.equal(await navigationPage.locator('#wp-car').count(), 0);

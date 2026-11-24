@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-24",
+  "scope": "Offline software optimization and integration planning",
+  "hardware_access": false,
+  "ports_enumerated": false,
+  "ports_opened": false,
+  "upload_attempted": false,
+  "installed_esp32_version": 12,
+  "candidate_version": 13,
+  "candidate_loaded": false,
+  "candidate_app_sha256": "7333c512b2c3c10ced8f768e302b4dcf9e662709d6bab2bba7e6ac3f509cdb04",
+  "checks": {
+    "portable_c_cpp_suites": 29,
+    "python_preflight_tests": 15,
+    "gui_node_tests": 63,
+    "browser_checks": 33,
+    "esp32_compile": true,
+    "artifact_preflight": true
+  },
+  "static_ram_bytes": {
+    "v12": 112836,
+    "v13": 111412,
+    "net_saved": 1424
+  },
+  "interpretation": "Static RAM measured from linked images. Wi-Fi runtime heap and successful Xbox reconnection require physical acceptance testing. Browser checks use synthetic telemetry.",
+  "preserved": {
+    "maximum_mode_percent": 80,
+    "nvs_write_regions_avoided": true,
+    "manual_arming_required": true,
+    "motor_safety_timeouts_unchanged": true
+  },
+  "next_physical_steps": [
+    "Flash candidate preserving NVS after verifying board and disarmed state",
+    "Measure Bluetooth default-heap free and largest block with Wi-Fi traffic",
+    "Verify reconnection, stop behavior and GUI X/Y acceptance",
+    "Calibrate encoders per wheel and tune RPM loops under measured load"
+  ],
+  "plan": "docs/CONTROL_PLAN.md"
+}

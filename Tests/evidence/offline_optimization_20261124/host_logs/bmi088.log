@@ -1,0 +1,1 @@
+BMI088 tests passed: identity/configuration, SI conversion, stationary bias, relative yaw, sign, clock wrap, movement rejection and dropout invalidation.

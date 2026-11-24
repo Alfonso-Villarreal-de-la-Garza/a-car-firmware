@@ -1,0 +1,2 @@
+Diagnostic maximum formatted size: 205 bytes including LF.
+Diagnostic protocol passed: integer limits, empty history, CRC, malformed/truncated fields, bounded formatting and 2000 roundtrips.

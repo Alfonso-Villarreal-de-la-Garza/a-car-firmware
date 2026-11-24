@@ -1,0 +1,2 @@
+Worst-value UART slot: 237 bytes, below 42 ms at 115200 baud
+Telemetry protocol CRC, bounds, atomic rejection, int64 and bandwidth tests passed

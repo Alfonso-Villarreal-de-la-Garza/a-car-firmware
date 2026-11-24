@@ -1,4 +1,5 @@
 #include "WifiTelemetry.h"
+#include "TelemetryLinesJson.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_http_server.h>
@@ -61,7 +62,6 @@ static constexpr size_t kNavigationJsonBound =
     (ACAR_NAV_CAPTURE_HISTORY + 1U) * AC_NAVIGATION_FRAME_BYTES + 128U;
 static_assert(1919U + kNavigationJsonBound < 4096U, "navigation JSON must fit fixed server buffer");
 char json_buffer[4096];
-char line_buffer[3][512];
 void Count(uint32_t &counter) { __atomic_add_fetch(&counter, 1U, __ATOMIC_RELAXED); }
 Connection *FindConnection(int fd) {
   for (Connection &c : connections) if (c.fd == fd) return &c;
@@ -136,48 +136,6 @@ bool Append(char *destination, size_t capacity, size_t &used, const char *format
   used += (size_t)length;
   return true;
 }
-bool FormatLines(const Snapshot &snapshot, char lines[3][512]) {
-  const char *names[] = {"LF", "RF", "LB", "RB"};
-  size_t used = 0;
-  if (!Append(lines[0], 512, used, "t=%lu ", (unsigned long)snapshot.wheels[0].time)) { return false; }
-  for (unsigned i = 0; i < 4; ++i) {
-    const AcTelemetryWheel &wheel = snapshot.wheels[i];
-    if (!Append(lines[0], 512, used, "%s%s=%lld A/B=%u/%u err=%lu",
-                i == 0 ? "" : " | ", names[i], (long long)wheel.counts,
-                (wheel.ab >> 1) & 1, wheel.ab & 1, (unsigned long)wheel.errors)) { return false; }
-  }
-  const AcTelemetryWheel &first = snapshot.wheels[0];
-  used = 0;
-  if (!Append(lines[1], 512, used, "control state=%u faults=%lu drivers=%u valid=%u",
-              first.state, (unsigned long)first.faults, first.drivers, first.valid)) { return false; }
-  const char *control_names[] = {"rpm_milli", "duty_milli", "cpr_milli", "sign"};
-  for (unsigned field = 0; field < 4; ++field) {
-    if (!Append(lines[1], 512, used, " %s=", control_names[field])) { return false; }
-    for (unsigned i = 0; i < 4; ++i) {
-      const AcTelemetryWheel &wheel = snapshot.wheels[i];
-      long value = field == 0 ? wheel.rpm_milli : field == 1 ? wheel.duty_milli : field == 2 ? (long)wheel.cpr_milli : wheel.sign;
-      if (!Append(lines[1], 512, used, "%s%ld", i == 0 ? "" : ",", value)) { return false; }
-    }
-  }
-  used = 0;
-  if (!Append(lines[2], 512, used, "pid t=%lu", (unsigned long)first.time)) { return false; }
-  const char *pid_names[] = {"ref_milli", "ramp_milli", "kp_bits", "ki_bits", "kd_bits"};
-  for (unsigned field = 0; field < 5; ++field) {
-    if (!Append(lines[2], 512, used, " %s=", pid_names[field])) { return false; }
-    for (unsigned i = 0; i < 4; ++i) {
-      const AcTelemetryWheel &wheel = snapshot.wheels[i];
-      if (field < 2) {
-        long value = field == 0 ? wheel.ref_milli : wheel.ramp_milli;
-        if (!Append(lines[2], 512, used, "%s%ld", i == 0 ? "" : ",", value)) { return false; }
-      } else {
-        unsigned long value = field == 2 ? wheel.kp_bits : field == 3 ? wheel.ki_bits : wheel.kd_bits;
-        if (!Append(lines[2], 512, used, "%s%lu", i == 0 ? "" : ",", value)) { return false; }
-      }
-    }
-  }
-  return true;
-}
-
 bool FormatPayload(uint32_t now, size_t &used, bool &ready) {
   Snapshot snapshot;
   portENTER_CRITICAL(&snapshot_mux);
@@ -188,13 +146,13 @@ bool FormatPayload(uint32_t now, size_t &used, bool &ready) {
   if (!Append(json_buffer, sizeof(json_buffer), used, "{\"schema\":1,\"session\":%lu,\"sequence\":%lu,\"age_ms\":%lu",
               (unsigned long)snapshot.session, (unsigned long)snapshot.sequence, (unsigned long)(now - snapshot.received_ms))) return false;
   if (ready) {
-    if (!FormatLines(snapshot, line_buffer)) return false;
+    if (!AcarTelemetryJson::AppendLines(json_buffer, sizeof(json_buffer), used, snapshot.wheels)) return false;
     const ManualState &m = snapshot.manual;
     uint64_t ack_age = (uint64_t)m.ack_age + (uint32_t)(now - snapshot.manual_ms);
     if (ack_age > UINT32_MAX) ack_age = UINT32_MAX;
     if (!Append(json_buffer, sizeof(json_buffer), used,
-        ",\"lines\":[\"%s\",\"%s\",\"%s\"],\"manual\":{\"connected\":%u,\"ble_guard\":%u,\"permission\":%u,\"stm_state\":%lu,\"faults\":%lu,\"valid\":%lu,\"reason\":%lu,\"ack_age\":%lu}",
-        line_buffer[0], line_buffer[1], line_buffer[2], m.connected, m.ble_guard, m.permission,
+        ",\"manual\":{\"connected\":%u,\"ble_guard\":%u,\"permission\":%u,\"stm_state\":%lu,\"faults\":%lu,\"valid\":%lu,\"reason\":%lu,\"ack_age\":%lu}",
+        m.connected, m.ble_guard, m.permission,
         (unsigned long)m.stm_state, (unsigned long)m.faults, (unsigned long)m.valid, (unsigned long)m.reason, (unsigned long)ack_age)) return false;
   } else if (!Append(json_buffer, sizeof(json_buffer), used, ",\"error\":\"waiting_for_stm32\"")) return false;
   const NavigationCaptureSnapshot &navigation = snapshot.navigation;
@@ -373,7 +331,10 @@ void NetworkTask(void *) {
 bool EarlyInitialize() {
   if (early_attempted) return early_ready;
   early_attempted = true;
-  WiFi.persistent(false); WiFi.useStaticBuffers(true);
+  // Use Arduino's dynamic-buffer profile. Reserving all Wi-Fi TX buffers at
+  // boot left no malloc-capable 3732-byte block for a BTstack connection.
+  // Existing socket limits, queue bounds and deadlines still limit traffic.
+  WiFi.persistent(false); WiFi.useStaticBuffers(false);
   WiFi.onEvent([](arduino_event_id_t event, arduino_event_info_t info) {
     __atomic_store_n(&last_wifi_event, (uint32_t)event, __ATOMIC_RELAXED);
     __atomic_store_n(&wifi_event_ms, millis(), __ATOMIC_RELAXED);

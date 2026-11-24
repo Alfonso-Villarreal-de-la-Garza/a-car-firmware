@@ -1,0 +1,20 @@
+{
+  "status": "paused_by_user",
+  "client_date": "2026-11-24",
+  "installed_esp32_version": 12,
+  "installed_esp32_app_sha256": "25edb4587b598ccebfca9a54a30c4314fa92485fbe5f8a49b5655e60acd39e51",
+  "installed_stm32_source_sha256": "c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846",
+  "current_source_candidate_version": 13,
+  "candidate_compiled": false,
+  "candidate_loaded": false,
+  "finding": "gap_connect returned86 BTSTACK_MEMORY_ALLOC_FAILED. Actual allocator request3732bytes (3724struct+8tracking), no successfulLEconnection. Windows paired but disconnected. No keys erased.",
+  "candidate_changes": "WiFi.useStaticBuffers(false), allocator-aware preconnection memory metrics, existing observational gap_connect wrapper. Same80percent mode andXcapture.",
+  "hardware_motion_commands_sent": [],
+  "resume_steps": [
+    "Compile and verify v13 source/binary fingerprint",
+    "Reconnect boards and verify disarmed state",
+    "Load v13 using manual BOOT+RESET with NVS preserved",
+    "Verify Xbox connected and BLE guard safe; measure memory headroom with GUI HTTP traffic",
+    "Then resume original GUI tests of X at rest and Y80percent with four wheels lifted and confirmed"
+  ]
+}

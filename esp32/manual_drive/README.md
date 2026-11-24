@@ -5,6 +5,33 @@ Usa Bluepad32 4.1.0, ESP32 clásico con flash de 8 MB y LED2 en GPIO27.
 La consola USB-serie permanece en 115200 baudios. UART2 usa RX GPIO16
 y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
+## Candidata de memoria y recuperación
+
+El diagnóstico físico de la revisión 12 registró `gap_connect_result=86`:
+BTstack no pudo asignar 3732 bytes contiguos para la conexión. La revisión
+13 es una candidata offline; sigue pendiente su prueba con el mando y la GUI.
+Usa el perfil de búferes dinámicos de Arduino y elimina las tres líneas
+intermedias de 512 bytes al generar el JSON. Conserva el búfer JSON de 4096 bytes,
+pilas, límites de conexiones y plazos de red.
+
+La recuperación solo se prepara tras el error 86. Espera a que Bluepad32
+elimine su registro pendiente, requiere radio lista, ningún propietario ni
+dispositivo listo/pendiente, al menos 16 KiB libres y un bloque contiguo de
+la asignación más 2 KiB. Estos márgenes son provisionales. Revisa como máximo
+cada cinco segundos y solicita una búsqueda por cada fallo nuevo; no cancela
+conexiones, borra claves ni arma motores. `resumes` cuenta solicitudes de
+búsqueda, no conexiones exitosas. Un intento de conexión nuevo o un mando
+listo deja sin efecto la recuperación anterior.
+
+La GUI incrustada corrige los finales de línea USB, exige una pose posterior
+al activar Grabar X, conserva la vigencia de navegación independientemente
+de las otras ruedas y actualiza la flecha sin reconstruir el mapa completo.
+Tras activar Grabar X, espera la siguiente muestra antes de pulsar X.
+
+Antes de programar, ejecutar `tools/verify_esp32_build.py` con la imagen
+`boot_app0.bin` del SDK instalado. Verifica hashes actuales, cabeceras,
+particiones y rangos de borrado; genera un recibo y no accede a hardware.
+
 ## Manejo
 
 - La palanca izquierda controla avance, retroceso y giro diferencial.

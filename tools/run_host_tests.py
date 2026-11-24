@@ -53,6 +53,8 @@ TESTS = [
     ("navigation-protocol-cpp", "cpp", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], ["-x", "c++"]),
     ("navigation-capture", "cpp", ["esp32/manual_drive/tests/navigation_capture_test.cpp"], ["-Ishared/AcNavigationProtocol/src"]),
     ("manual-uart-budget", "c", ["acar_control/tests/manual_uart_budget_test.c"], []),
+    ("bt-allocation-recovery", "cpp", ["esp32/manual_drive/tests/bt_allocation_recovery_test.cpp"], []),
+    ("telemetry-lines-json", "cpp", ["esp32/manual_drive/tests/telemetry_lines_json_test.cpp"], ["-Ishared/AcTelemetryProtocol/src"]),
 ]
 
 
@@ -129,8 +131,13 @@ def main():
     source_paths.update(ROOT / "esp32/manual_drive" / name for name in (
         "ManualDriveLogic.h", "BtLinkGuard.h", "RecoveryRequest.h",
         "NetworkPolicy.h", "TelemetrySnapshot.h", "NavigationCapture.h",
+        "BtAllocationRecovery.h", "TelemetryLinesJson.h",
     ))
-    source_paths.update((ROOT / name for name in ("tools/run_host_tests.py", "tools/replay_motor_response.py", "acar_control/tests/motor_response_replay.c", "acar_control/manual_uart_stm32.c")))
+    source_paths.update((ROOT / name for name in (
+        "tools/run_host_tests.py", "tools/replay_motor_response.py",
+        "acar_control/tests/motor_response_replay.c", "acar_control/manual_uart_stm32.c",
+        "tools/verify_esp32_build.py", "Tests/test_verify_esp32_build.py",
+    )))
     initial_hashes = {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_paths)}
     receipt["source_sha256"] = initial_hashes
     gui = args.gui_dir.resolve() if args.gui_dir else None
@@ -162,6 +169,8 @@ def main():
         command.extend(flags + sources + ["-lm", "-o", str(executable)])
         if run(name + "-compile", command, environment=environment):
             run(name, [str(executable)])
+    run("firmware-preflight-tests", [sys.executable, "-m", "unittest", "discover",
+        "-s", "Tests", "-p", "test_verify_esp32_build.py", "-v"], environment=environment)
     replay = [sys.executable, str(ROOT / "tools/replay_motor_response.py"), "--compiler", str(cc),
               "--output-dir", str(output / "replay")]
     run("recorded-response-replay", replay, environment=environment)

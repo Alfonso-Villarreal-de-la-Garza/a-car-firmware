@@ -1,0 +1,1 @@
+PASS: 17 encoder checks (wrap, direction, units, cycle rollover, 64-bit CSV)

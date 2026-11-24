@@ -6,16 +6,43 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
+- Actualización offline del 24 de noviembre: el ESP32 instalado conserva la
+  revisión de diagnóstico 12. Se observó error 86 al reservar los 3732 bytes
+  de una conexión Bluetooth. La candidata 13 usa el perfil Wi-Fi dinámico,
+  reduce memoria duplicada y prepara recuperación de búsqueda tras ese fallo.
+  Su validación con Xbox y tráfico GUI sigue pendiente; el trabajo actual
+  se realiza íntegramente sin placas.
 - La práctica inicial usa un solo motor delantero izquierdo con el perfil
   `drv8871-bench`. Su PID, conexiones y prueba están en
   [DRV8871_BENCH.md](acar_control/DRV8871_BENCH.md).
 - El usuario comprobó los cuatro pares de encoder con el mismo motor.
 - La base de banco muestra cuentas, vueltas y velocidad por USB ST-LINK.
-- El panel blanco incluye los cuatro encoders, rumbo, ultrasónico y dos vistas LiDAR.
-- Las mediciones reales disponibles en esta base son las de los encoders.
+- El panel blanco incluye los cuatro encoders, una vista de rumbo y espacios
+  para ultrasónico y LiDAR; estos dos últimos siguen pendientes de integración.
+- Se conservan mediciones reales de encoders y comprobaciones del BMI088;
+  la precisión de la navegación integrada todavía requiere ensayos.
 - El archivo de fabricación de referencia es PCB1 del 11 de noviembre de 2026.
 - La regulación de velocidad requiere caracterizar y ajustar cada conjunto en banco.
 - La base `acar_control` integra los cuatro lazos, PWM, armado y timeout por USB.
+
+El orden de integración y los criterios de aceptación están en
+[CONTROL_PLAN.md](docs/CONTROL_PLAN.md). Primero se comprobarán Bluetooth y
+Wi-Fi simultáneos; después X/Y, calibración y PID por rueda, IMU,
+ultrasónico, odometría en el piso, Pure Pursuit y LiDAR.
+
+La candidata conserva el JSON de telemetría con menos almacenamiento
+intermedio. Después de un error de asignación, solo permite solicitar de
+nuevo la búsqueda si no hay dispositivos pendientes/listos ni propietario,
+la radio está preparada y existe margen de memoria. Las comprobaciones se
+espacian cinco segundos; esto no concede permiso a motores ni modifica claves.
+
+Antes de una futura carga, `tools/verify_esp32_build.py` comprueba fuentes,
+binarios, imagen del SDK y particiones y genera un plan local de cuatro
+regiones que conserva NVS. La herramienta no abre puertos ni programa placas:
+
+```text
+python tools/verify_esp32_build.py --build-dir build/esp32-manual-drive --boot-app0 <SDK>/tools/partitions/boot_app0.bin --receipt build/esp32-manual-drive/preflight.json
+```
 
 ## Archivos
 

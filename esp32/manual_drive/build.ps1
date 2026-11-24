@@ -20,12 +20,14 @@ $guiPublic = Join-Path $root 'telemetry_hub\public'
 $guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js')
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
-$bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino'
+$bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino,--wrap=gap_connect'
 $platform = Join-Path $ArduinoData "packages\esp32-bluepad32\hardware\esp32\$coreVersion\platform.txt"
+$sdkBootApp0 = Join-Path (Split-Path $platform) 'tools\partitions\boot_app0.bin'
 if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform) -or
     !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol) -or
     !(Test-Path -LiteralPath $diagnosticProtocol) -or !(Test-Path -LiteralPath $diagnosticProperties) -or
-    !(Test-Path -LiteralPath $navigationProtocol) -or !(Test-Path -LiteralPath $navigationProperties)) {
+    !(Test-Path -LiteralPath $navigationProtocol) -or !(Test-Path -LiteralPath $navigationProperties) -or
+    !(Test-Path -LiteralPath $sdkBootApp0)) {
     throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry, diagnostic and navigation libraries are required.'
 }
 $sdkRoot = Join-Path (Split-Path $platform) 'tools\sdk\esp32'
@@ -71,16 +73,20 @@ function Get-SourceSnapshot {
     $fingerprint = [Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
     $fingerprint.AppendData([Text.Encoding]::UTF8.GetBytes($fqbn + '|build.partitions=huge_app|compiler.c.elf.extra_flags=' + $bootstrapLinkerFlags))
     $fingerprint.AppendData([byte[]]@(0))
+    $productionExtensions = @('.ino', '.h', '.hpp', '.c', '.cpp', '.cc', '.cxx', '.s', '.ps1')
     $sourceFiles = @(Get-ChildItem -LiteralPath $PSScriptRoot -File |
-        Where-Object { $_.Extension -in @('.ino', '.h', '.cpp', '.ps1') } | Sort-Object Name)
-    $sourceFiles += Get-Item -LiteralPath $protocol
-    $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcManualProtocol\library.properties')
-    $sourceFiles += Get-Item -LiteralPath $telemetryProtocol
-    $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcTelemetryProtocol\library.properties')
-    $sourceFiles += Get-Item -LiteralPath $diagnosticProtocol
-    $sourceFiles += Get-Item -LiteralPath $diagnosticProperties
-    $sourceFiles += Get-Item -LiteralPath $navigationProtocol
-    $sourceFiles += Get-Item -LiteralPath $navigationProperties
+        Where-Object { $_.Extension -in $productionExtensions })
+    $sketchSources = Join-Path $PSScriptRoot 'src'
+    if (Test-Path -LiteralPath $sketchSources -PathType Container) {
+        $sourceFiles += Get-ChildItem -LiteralPath $sketchSources -Recurse -File |
+            Where-Object { $_.Extension -in $productionExtensions }
+    }
+    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol')) {
+        $libraryRoot = Join-Path $sharedLibraries $libraryName
+        $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $libraryRoot 'src') -Recurse -File |
+            Where-Object { $_.Extension -in $productionExtensions }
+        $sourceFiles += Get-Item -LiteralPath (Join-Path $libraryRoot 'library.properties')
+    }
     $sourceFiles += Get-Item -LiteralPath $guiManifest
     $guiAssets = Get-Content -LiteralPath $guiManifest -Raw | ConvertFrom-Json
     if (@($guiAssets.PSObject.Properties).Count -ne $guiAssetNames.Count) {
@@ -95,7 +101,7 @@ function Get-SourceSnapshot {
         }
         $sourceFiles += $assetFile
     }
-    foreach ($sourceFile in $sourceFiles) {
+    foreach ($sourceFile in ($sourceFiles | Sort-Object FullName -Unique)) {
         $relativePath = $sourceFile.FullName.Substring($root.Length + 1).Replace('\', '/')
         $contents = [IO.File]::ReadAllBytes($sourceFile.FullName)
         $sourceHashes[$relativePath] = (Get-FileHash -LiteralPath $sourceFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -105,9 +111,18 @@ function Get-SourceSnapshot {
         $fingerprint.AppendData([BitConverter]::GetBytes([long]$contents.Length))
         $fingerprint.AppendData($contents)
     }
+    # The deployment also writes this SDK image, so include it without storing
+    # a machine-specific external path in the workspace source-file manifest.
+    $sdkBootBytes = [IO.File]::ReadAllBytes($sdkBootApp0)
+    $sdkBootLabel = [Text.Encoding]::UTF8.GetBytes('@sdk/boot_app0.bin')
+    $fingerprint.AppendData([BitConverter]::GetBytes([long]$sdkBootLabel.Length))
+    $fingerprint.AppendData($sdkBootLabel)
+    $fingerprint.AppendData([BitConverter]::GetBytes([long]$sdkBootBytes.Length))
+    $fingerprint.AppendData($sdkBootBytes)
+    $sdkBootHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($sdkBootBytes)).ToLowerInvariant()
     $bundleHash = [Convert]::ToHexString($fingerprint.GetHashAndReset()).ToLowerInvariant()
     $fingerprint.Dispose()
-    [pscustomobject]@{ hashes = $sourceHashes; bundle_hash = $bundleHash }
+    [pscustomobject]@{ hashes = $sourceHashes; bundle_hash = $bundleHash; sdk_boot_hash = $sdkBootHash; sdk_boot_bytes = $sdkBootBytes.Length }
 }
 $sourcesBefore = Get-SourceSnapshot
 $buildInfo = Join-Path $output 'build_info.json'
@@ -129,8 +144,11 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     core_version = $coreVersion
     esp_idf_version = $sdkVersion
     wifi_software_coexistence_enabled = [bool]$coexistenceValues[0]
+    wifi_buffer_profile = 'Arduino dynamic default (static buffers disabled)'
     sdk_configurations_checked = $sdkConfigurations.Count
     sdk_version_header_sha256 = (Get-FileHash -LiteralPath $sdkVersionHeader -Algorithm SHA256).Hash.ToLowerInvariant()
+    sdk_boot_app0_sha256 = $sourcesBefore.sdk_boot_hash
+    sdk_boot_app0_bytes = $sourcesBefore.sdk_boot_bytes
     sdk_configurations_sha256 = $sdkConfigurationHashes
     flash_size = $FlashSize.Replace('M', 'MB')
     build_partitions = 'huge_app'
@@ -138,6 +156,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     startup_order = 'Arduino initialization once, boot-time Wi-Fi STA-first when locally configured otherwise protected AP (STA timeout falls back to AP), original Bluepad32 bootstrap'
     arduino_initialization_wrapped_once = $true
     original_bluepad32_bootstrap_preserved = $true
+    gap_connect_observer_preserves_arguments_and_result = $true
     uart2_baud = 115200
     uart2_rx_gpio = 16
     uart2_tx_gpio = 17

@@ -1,0 +1,64 @@
+{
+  "checks_passed": true,
+  "results": "D:\\Documents\\DC_Motor_Encoder\\build\\offline_20261124\\host-tests\\replay\\results.json",
+  "guard_disabled": {
+    "enabled_at_end": true,
+    "faults": 0,
+    "response_wheel_mask": 0,
+    "first_fault_ms": null,
+    "maximum_duty": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "final_duty": [
+      0.991407,
+      0.980807,
+      1.0,
+      1.0
+    ],
+    "duty_at_least_99_percent_ms": [
+      1270,
+      210,
+      1620,
+      1620
+    ],
+    "signed_progress_at_fault_rev": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "guard_enabled": {
+    "enabled_at_end": false,
+    "faults": 128,
+    "response_wheel_mask": 12,
+    "first_fault_ms": 818016,
+    "maximum_duty": [
+      1.0,
+      0.999098,
+      1.0,
+      1.0
+    ],
+    "final_duty": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "duty_at_least_99_percent_ms": [
+      30,
+      20,
+      370,
+      370
+    ],
+    "signed_progress_at_fault_rev": [
+      0.0,
+      0.0,
+      -0.018542999,
+      0.0
+    ]
+  }
+}

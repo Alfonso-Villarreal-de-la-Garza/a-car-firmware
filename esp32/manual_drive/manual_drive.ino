@@ -288,7 +288,7 @@ void setup() {
   if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=10 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+  Serial.printf("identity profile=xbox-manual version=13 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
                 (unsigned long)session, (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
@@ -403,11 +403,38 @@ void loop() {
   static uint32_t lastTelemetryReportMs;
   if (now - lastTelemetryReportMs >= 2000) {
     lastTelemetryReportMs = now;
+    const BtLinkGuard::DiscoveryDiagnostics &diagnostic = guard.discovery;
+    Serial.printf("bt_discovery t=%lu setup_ready=%u hci_state=%u properties_sampled=%u ble_enabled=%u allowlist_enabled=%u allowlist_entries=%u ble_bonds_boot=%d configured=%u scan_requested=%u general_discovery=%u advertisements=%lu advert_age_ms=%lu scan_params_count=%lu scan_params_status=%u scan_enable_count=%lu scan_enable_status=%u create_count=%lu create_status=%u connection_count=%lu connection_failures=%lu connection_status=%u disconnect_count=%lu disconnect_reason=%u gap_connect_calls=%lu gap_connect_result=%u gap_address_type=%u hid_pending=%u hid_ready=%u pending_states=0x%lx pending_protocols=0x%x connect_default_free=%lu connect_default_largest=%lu connect_internal_free=%lu connect_internal_largest=%lu hci_connection_bytes=%lu\n",
+        (unsigned long)now, diagnostic.setup_ready, diagnostic.hci_state,
+        diagnostic.properties_sampled, diagnostic.ble_enabled, diagnostic.allowlist_enabled,
+        diagnostic.allowlist_entries, diagnostic.ble_bonds_boot,
+        diagnostic.configured, diagnostic.scan_requested, diagnostic.general_discovery,
+        (unsigned long)diagnostic.advertisements,
+        (unsigned long)(diagnostic.advertisements ? now - diagnostic.last_advertisement_ms : UINT32_MAX),
+        (unsigned long)diagnostic.scan_parameter_completions, diagnostic.scan_parameter_status,
+        (unsigned long)diagnostic.scan_enable_completions, diagnostic.scan_enable_status,
+        (unsigned long)diagnostic.create_command_statuses, diagnostic.create_command_status,
+        (unsigned long)diagnostic.connection_completions, (unsigned long)diagnostic.connection_failures,
+        diagnostic.connection_status, (unsigned long)diagnostic.disconnections, diagnostic.disconnect_reason,
+        (unsigned long)diagnostic.gap_connect_calls, diagnostic.gap_connect_result,
+        diagnostic.gap_connect_address_type, diagnostic.hid_pending, diagnostic.hid_ready,
+        (unsigned long)diagnostic.pending_state_mask, (unsigned)diagnostic.pending_protocol_mask,
+        (unsigned long)diagnostic.connect_heap_default_free,
+        (unsigned long)diagnostic.connect_heap_default_largest,
+        (unsigned long)diagnostic.connect_heap_internal_free,
+        (unsigned long)diagnostic.connect_heap_internal_largest,
+        (unsigned long)diagnostic.hci_connection_bytes);
     Serial.printf("telemetry snapshots=%lu bad=%lu diagnostics=%lu diagnostic_bad=%lu poses=%lu navigation_bad=%lu captures=%lu capture_relay_dropped=%lu\n",
                   (unsigned long)telemetrySnapshots, (unsigned long)telemetryBadFrames,
                   (unsigned long)diagnosticFrames, (unsigned long)diagnosticBadFrames,
                   (unsigned long)navigationPoseFrames, (unsigned long)navigationBadFrames,
                   (unsigned long)navigationCaptureEvents, (unsigned long)navigationRelayDropped);
+    Serial.printf("bt_memory_recovery waiting=%u checks=%lu waits=%lu resumes=%lu free=%lu largest=%lu\n",
+        diagnostic.recovery_waiting, (unsigned long)diagnostic.recovery_checks,
+        (unsigned long)diagnostic.recovery_memory_waits,
+        (unsigned long)diagnostic.recovery_resumes,
+        (unsigned long)diagnostic.recovery_heap_free,
+        (unsigned long)diagnostic.recovery_heap_largest);
   }
   delay(1);
 }
