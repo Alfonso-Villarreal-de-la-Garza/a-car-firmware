@@ -156,6 +156,10 @@ Pendientes después de cargar el STM32 y comprobar LB a mano:
 5. Comparar STA y AP desde teléfono y computadora con Xbox conectado:
    pérdidas, edad, memoria y pila mínimas; después probar sin USB. Dejar
    máxima potencia pendiente hasta resolver sensores y corriente del driver.
+6. Implementar el editor de waypoints del mapa: añadir, mover, ordenar y
+   guardar/cargar rutas en metros, con exportación JSON. Integrar después
+   Pure Pursuit con posición/rumbo válidos, límites y activación explícita.
+   Los requisitos están en [el plan de navegación](docs/CONTROL_PLAN.md#waypoints-y-seguimiento-de-rutas).
 
 Verificación sin placas: los siete perfiles STM32 y el ESP32 compilan;
 pasaron 22 suites C/C++, la reproducción con entradas guardadas y 30 pruebas

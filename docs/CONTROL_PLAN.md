@@ -71,7 +71,9 @@ el cliente de ensayo y los límites de esta base están en su README.
 | 5. Cerrar velocidad | P primero y comparación PD/PI | Error, tiempo de establecimiento y sobreimpulso registrados |
 | 6. Cuatro ruedas | Consignas individuales y conjuntas | Sin interferencia entre canales ni fallas de tiempo |
 | 7. Movimiento del carro | Velocidad lineal y giro a consignas de rueda | Dimensiones y cinemática medidas, control de rumbo validado |
-| 8. Autonomía | IMU, LiDAR y ultrasónico con tiempos y estados | Percepción y localización comprobadas antes de navegación |
+| 8. Editor de rutas | Marcar, editar, ordenar y guardar waypoints en coordenadas métricas | Guardar/cargar conserva puntos, orden, unidades y referencia del mapa |
+| 9. Pure Pursuit | Seguir la ruta usando posición, rumbo y referencias de rueda | Seguimiento medido a baja velocidad, límites y parada final comprobados |
+| 10. Autonomía y percepción | IMU, LiDAR y ultrasónico con tiempos y estados | Percepción y localización comprobadas antes de navegación |
 
 El CPR de 1132.1 viene de 11321 cuentas en diez vueltas del motor de banco.
 Su uso compartido actual permite comparar pines con ese mismo motor.
@@ -82,6 +84,43 @@ esa cuantización, por lo que se evaluará su filtro con datos reales.
 El modelo del ensayo anterior sirve como punto de partida para simulación.
 Su prueba con tensión continua y rueda suspendida no determina las ganancias
 de los cuatro lazos con PWM y carga del vehículo.
+
+## Waypoints y seguimiento de rutas
+
+Requisito añadido el 23 de noviembre de 2026; pendiente de implementación.
+La GUI debe permitir crear y guardar una ruta para Pure Pursuit. El editor
+puede comenzar con una cuadrícula local en metros. El mapa y la ruta deben
+compartir la misma referencia que la posición estimada del carrito.
+
+- Añadir puntos con clic o toque, numerarlos y unirlos según su orden.
+- Mover, borrar y reordenar puntos; distinguir el borrador de la ruta activa.
+- Guardar y cargar rutas en el navegador, y exportar/importar archivos JSON.
+- Conservar versión, identificador de referencia, unidades, origen y puntos
+  `(x, y)`. La conversión entre pantalla y metros debe funcionar con zoom y
+  desplazamiento. Un reinicio de odometría exige confirmar de nuevo la
+  alineación con el origen de una ruta guardada.
+- Mostrar posición y rumbo del carrito, trayectoria recorrida, ruta deseada,
+  progreso y punto de seguimiento adelantado. Su distancia será configurable.
+- Validar al menos dos puntos distintos, coordenadas finitas y segmentos de
+  longitud positiva; definir límites de puntos y extensión del mapa.
+- Configurar velocidad, tolerancia de llegada y parada en el último punto.
+  Repetir una ruta cerrada requiere seleccionarlo explícitamente.
+
+Pure Pursuit utilizará posición y rumbo válidos para generar consignas de
+avance y giro, que se convertirán a referencias de velocidad de las ruedas.
+El seguimiento requiere odometría calibrada y lazos de velocidad comprobados.
+Se probará primero con rutas simples y baja velocidad, registrando el error
+respecto a la trayectoria y la llegada al objetivo.
+
+La transferencia de una ruta al controlador debe confirmar su recepción
+completa, identificación y versión. Guardar, cargar o transferir una ruta no
+autoriza movimiento. La activación será explícita, con límites de velocidad,
+curvatura y RPM. Mientras se ejecuta, los cambios del editor afectan solo al
+borrador; la versión activa se mantiene fija hasta su cancelación.
+La pérdida de posición/rumbo vigentes, un fallo o una cancelación del mando
+debe detener el seguimiento sin rearme automático. El protocolo de carga y
+la selección de modo manual/automático todavía están por definir; las rutas
+HTTP/WebSocket actuales siguen siendo exclusivamente de telemetría.
 
 ## Fallas y cambio de sentido
 
