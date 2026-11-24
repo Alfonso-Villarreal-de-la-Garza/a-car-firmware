@@ -64,11 +64,11 @@ static void protocol(void)
   command.right = AC_MANUAL_FULL_MAX_RPM;
   length = AcManual_FormatCommand(frame, sizeof(frame), &command);
   assert(AcManual_ParseCommand(frame, length, &parsed));
-  assert(parsed.flags == 15 && parsed.left == -330 && parsed.right == 330);
-  command.left = -331;
+  assert(parsed.flags == 15 && parsed.left == -264 && parsed.right == 264);
+  command.left = -265;
   length = AcManual_FormatCommand(frame, sizeof(frame), &command);
   assert(!AcManual_ParseCommand(frame, length, &parsed));
-  command.left = 330;
+  command.left = 264;
   command.op = 'A';
   length = AcManual_FormatCommand(frame, sizeof(frame), &command);
   assert(!AcManual_ParseCommand(frame, length, &parsed));
@@ -88,7 +88,7 @@ static void protocol(void)
     assert(parsed.op == 'R' && parsed.flags == 6 && parsed.left == 0 && parsed.right == 0);
   }
   command.flags = AC_MANUAL_RECOVERY_FLAGS;
-  const int16_t nonzero[] = {-330, -80, -1, 1, 80, 330};
+  const int16_t nonzero[] = {-264, -80, -1, 1, 80, 264};
   for (unsigned index = 0; index < sizeof(nonzero) / sizeof(nonzero[0]); ++index) {
     command.left = nonzero[index];
     command.right = 0;
@@ -259,7 +259,7 @@ static void full_power_modes_and_replays(void)
   config.speed[2].output_limit = 0.15f;
   authorize(&manual, &motor, &config);
   assert(!manual.full_power);
-  AcManualCommand command = {123, 4, 1, 15, 'D', 330, 300};
+  AcManualCommand command = {123, 4, 1, 15, 'D', 264, 240};
   assert(ManualDrive_Command(&manual, &motor, &config, &command, 610, true));
   assert(manual.full_power && motor.enabled);
   // Exercise the same owner-aware guard used by the actual SysTick path.
@@ -270,8 +270,9 @@ static void full_power_modes_and_replays(void)
   assert(PcbDiagnostic_StopDueForOwner(motor.config.speed, motor.armed_ms, 611,
       manual.authorized, manual.full_power, true));
   for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
-    assert(motor.config.speed[wheel].output_limit == 1.0f);
-    assert(manual.configuration.speed[wheel].output_limit == 1.0f);
+    assert(motor.config.speed[wheel].output_limit == AC_MANUAL_HIGH_OUTPUT_LIMIT);
+    assert(manual.configuration.speed[wheel].output_limit == AC_MANUAL_HIGH_OUTPUT_LIMIT);
+    assert(motor.duty[wheel] <= 0.8f);
     assert(manual.normal_configuration.speed[wheel].output_limit == config.speed[wheel].output_limit);
   }
   motor.controller[0].integral = 0.123f;
@@ -294,8 +295,8 @@ static void full_power_modes_and_replays(void)
     assert(!motor.controller[wheel].initialized && motor.controller[wheel].integral == 0.0f);
   }
   command.flags = 15;
-  command.left = 330;
-  command.right = 300;
+  command.left = 264;
+  command.right = 240;
   command.seq = 4;
   assert(!ManualDrive_Command(&manual, &motor, &config, &command, 640, true));
   assert(!manual.full_power && manual.last_drive_ms == 630);
@@ -306,6 +307,11 @@ static void full_power_modes_and_replays(void)
   command.input = 3;
   assert(ManualDrive_Command(&manual, &motor, &config, &command, 650, true));
   assert(manual.full_power);
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
+    assert(motor.config.speed[wheel].output_limit == 0.8f);
+    assert(motor.duty[wheel] <= 0.8f);
+    assert(!motor.controller[wheel].initialized && motor.controller[wheel].integral == 0.0f);
+  }
   command.seq = 7;
   command.op = 'S';
   command.left = command.right = 0;
@@ -316,9 +322,17 @@ static void full_power_modes_and_replays(void)
   }
 
   authorize(&manual, &motor, &config);
-  command = (AcManualCommand){123, 4, 1, 15, 'D', 331, 0};
-  assert(!ManualDrive_Command(&manual, &motor, &config, &command, 610, true));
-  assert(!manual.full_power && !motor.enabled && manual.last_drive_ms == 600);
+  command = (AcManualCommand){123, 4, 1, 15, 'D', 0, 0};
+  const int16_t excessive[] = {265, -265, 330, -330};
+  for (unsigned index = 0; index < sizeof(excessive) / sizeof(excessive[0]); ++index) {
+    command.left = excessive[index];
+    assert(!ManualDrive_Command(&manual, &motor, &config, &command, 610, true));
+    command.left = 0;
+    command.right = excessive[index];
+    assert(!ManualDrive_Command(&manual, &motor, &config, &command, 610, true));
+    command.right = 0;
+    assert(!manual.full_power && !motor.enabled && manual.last_drive_ms == 600);
+  }
   command.left = 81;
   command.flags = 7;
   assert(!ManualDrive_Command(&manual, &motor, &config, &command, 610, true));
@@ -333,13 +347,17 @@ static void full_power_reversal_and_timeout(void)
   ManualDrive manual;
   MotorSupervisor motor;
   MotorSupervisorConfig config = configuration();
+  config.ramp_rpm_per_second = 100000.0f;
   authorize(&manual, &motor, &config);
-  AcManualCommand command = {123, 4, 1, 15, 'D', 300, 300};
+  AcManualCommand command = {123, 4, 1, 15, 'D', 240, 240};
   assert(ManualDrive_Command(&manual, &motor, &config, &command, 610, true));
   sample(&motor, 620);
+  for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
+    assert(motor.duty[wheel] == 0.8f);
+  }
   command.seq++;
   command.input++;
-  command.left = command.right = -300;
+  command.left = command.right = -240;
   assert(ManualDrive_Command(&manual, &motor, &config, &command, 630, true));
   assert(!motor.enabled && manual.full_power && manual.state == AC_MANUAL_WAITING_REVERSAL);
   for (uint32_t now = 640; now <= 1150; now += 10) {
@@ -349,11 +367,15 @@ static void full_power_reversal_and_timeout(void)
       assert(ManualDrive_Command(&manual, &motor, &config, &command, now, true));
     }
     ManualDrive_Tick(&manual, &motor, now);
+    for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
+      assert(motor.duty[wheel] <= 0.8f);
+    }
   }
   assert(motor.enabled && manual.full_power);
   for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
-    assert(motor.config.speed[wheel].output_limit == 1.0f);
-    assert(motor.targets[wheel] == -300.0f);
+    assert(motor.config.speed[wheel].output_limit == 0.8f);
+    assert(motor.targets[wheel] == -240.0f);
+    assert(motor.duty[wheel] == 0.8f);
   }
   ManualDrive_Tick(&manual, &motor, 1400);
   assert(!manual.authorized && !manual.full_power && !motor.enabled);

@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-23",
+  "base_commit": "91ca83196e7cb921c71cc535e7f0a027baa9b713",
+  "request": "Reduce the former Xbox Y 100 percent mode to 80 percent after a reported halt",
+  "normal_mode": {
+    "maximum_rpm": 80,
+    "maximum_duty": 0.25
+  },
+  "high_mode": {
+    "maximum_rpm": 264,
+    "maximum_duty": 0.8
+  },
+  "wire_flag_unchanged": 8,
+  "esp32_identity_version": 10,
+  "stm32_builds": [
+    {
+      "target": "manual-control",
+      "git_revision": "91ca83196e7cb921c71cc535e7f0a027baa9b713",
+      "git_dirty": true,
+      "source_sha256": "725af13373259637068631fcaf642882f675b65d8d8045f290d4aa10e100af5e",
+      "hex_sha256": "e1ce6b3c958be80637e0469597cec233f5acf60321d448a5ef39b31164af752d"
+    },
+    {
+      "target": "manual-imu",
+      "git_revision": "91ca83196e7cb921c71cc535e7f0a027baa9b713",
+      "git_dirty": true,
+      "source_sha256": "c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846",
+      "hex_sha256": "c8b043dad22e98d8feb00028a9a733d375ced0988057f0ca8bb6246817c94b2a"
+    }
+  ],
+  "portable_suites": 27,
+  "gui_tests": 59,
+  "test_scope": "Reference boundaries, excess rejection, forward/reverse saturation, Y edge/hold, restoration of normal caps, stop/lease/recovery and waypoint regressions",
+  "hardware_access": false,
+  "firmware_upload": "Deferred by user; physical boards retain their previous firmware",
+  "prior_halt_root_cause": "Not confirmed; reducing the limits has not yet been physically tested"
+}

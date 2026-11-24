@@ -16,15 +16,18 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
   80 unidades sobre los ejes de aproximadamente 512 unidades.
 - Con el permiso activo y RB mantenido, cada pulsación de Y alterna entre
   el modo normal (80 revoluciones por minuto y hasta 25 % de PWM) y el modo
-  máximo (330 revoluciones por minuto y hasta 100 % de PWM). Mantener Y
+  alto limitado al 80 % (264 revoluciones por minuto y hasta 80 % de PWM). Mantener Y
   pulsado no repite el cambio; conectarlo con Y pulsado tampoco lo activa.
 - B, soltar RB, una desconexión o perder la supervisión devuelven el modo
-  normal. Y no arma los motores. El PID y la rampa siguen activos: 100 %
+  normal. Y no arma los motores. El PID y la rampa siguen activos: 80 %
   es el límite permitido, no una orden de PWM fijo.
 - La inversión de sentido y el accionamiento final corresponden al supervisor STM32.
 
 El ESP32 transmite referencias, no PWM de motor. La calibración de dirección,
 las ganancias provisionales y el límite de duty se aplican en el STM32.
+El límite del modo alto se redujo del 100 % al 80 % el 23 de noviembre por
+solicitud del equipo. Requiere actualizar ambos procesadores; todavía no se
+ha probado físicamente ni se ha confirmado la causa del paro anterior.
 El modo máximo usa el bit 3 de las banderas del protocolo M1 y requiere
 actualizar ambos procesadores; los mensajes normales anteriores siguen
 siendo compatibles. La función Y está comprobada por pruebas de software.

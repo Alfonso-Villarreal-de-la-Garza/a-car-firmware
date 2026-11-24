@@ -288,7 +288,7 @@ void setup() {
   if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=9 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+  Serial.printf("identity profile=xbox-manual version=10 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
                 (unsigned long)session, (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");

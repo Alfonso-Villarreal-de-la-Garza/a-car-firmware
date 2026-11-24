@@ -67,7 +67,8 @@ int main(void)
   high.output_limit = 1.01f;
   assert(!PcbDiagnostic_ConfigAllowed(&high));
 
-  configs[0] = (SpeedControllerConfig){.feedforward_gain = 1.0f, .output_limit = 1.0f};
+  /* Xbox high mode is capped at 80%; its live owner retains the exemption. */
+  configs[0] = (SpeedControllerConfig){.feedforward_gain = 1.0f, .output_limit = 0.8f};
   configs[2] = configs[0];
   const float zero_targets[4] = {0};
   assert(!PcbDiagnostic_TargetsAllowed(configs, zero_targets));

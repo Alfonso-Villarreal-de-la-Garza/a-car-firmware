@@ -189,3 +189,8 @@ Chrome comprobó 32 casos del editor y de captura con X, sin errores de página
 y sin scroll en 1280×720, 1366×768, 1440×900 y 1920×1080. Los siete perfiles
 STM32 y el ESP32 compilan. Esta validación usa datos sintéticos; todavía no
 comprueba la precisión de navegación física ni ejecuta Pure Pursuit.
+
+El modo alto de Y se limitó después al 80 %: referencia máxima ±264 RPM y
+PWM máximo 0.8, mientras el modo normal conserva ±80 RPM y PWM 0.25.
+La carga a ambos procesadores sigue pospuesta. Este cambio no sustituye el
+diagnóstico del paro observado al 100 %; requiere una prueba física posterior.

@@ -142,7 +142,9 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     uart2_rx_gpio = 16
     uart2_tx_gpio = 17
     normal_reference_rpm = 80
-    maximum_reference_rpm = 330
+    maximum_reference_rpm = 264
+    high_mode_percent = 80
+    high_mode_output_limit = 0.8
     full_power_button = 'Y'
     full_power_protocol_flag = 8
     waypoint_capture_button = 'X'

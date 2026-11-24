@@ -1,0 +1,1154 @@
+{
+  "checks_passed": true,
+  "status": "passed",
+  "hardware_access": false,
+  "compiler": "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+  "cxx": "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+  "tests": [
+    {
+      "name": "manual-uart-producer-budget-guards",
+      "passed": true,
+      "guards_bytes": [
+        "480",
+        "480",
+        "480"
+      ],
+      "buffer_expression": "AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES"
+    },
+    {
+      "name": "encoder-math-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "Tests/encoder_math_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\encoder-math.exe"
+      ],
+      "seconds": 48.641,
+      "log": "encoder-math-compile.log"
+    },
+    {
+      "name": "encoder-math",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\encoder-math.exe"
+      ],
+      "seconds": 0.218,
+      "log": "encoder-math.log"
+    },
+    {
+      "name": "encoder-health-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/encoder_peripheral_health_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\encoder-health.exe"
+      ],
+      "seconds": 0.485,
+      "log": "encoder-health-compile.log"
+    },
+    {
+      "name": "encoder-health",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\encoder-health.exe"
+      ],
+      "seconds": 0.187,
+      "log": "encoder-health.log"
+    },
+    {
+      "name": "speed-controller-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/tests/speed_controller_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\speed-controller.exe"
+      ],
+      "seconds": 0.734,
+      "log": "speed-controller-compile.log"
+    },
+    {
+      "name": "speed-controller",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\speed-controller.exe"
+      ],
+      "seconds": 0.235,
+      "log": "speed-controller.log"
+    },
+    {
+      "name": "motor-supervisor-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/motor_supervisor.c",
+        "acar_control/tests/motor_supervisor_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\motor-supervisor.exe"
+      ],
+      "seconds": 0.672,
+      "log": "motor-supervisor-compile.log"
+    },
+    {
+      "name": "motor-supervisor",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\motor-supervisor.exe"
+      ],
+      "seconds": 0.188,
+      "log": "motor-supervisor.log"
+    },
+    {
+      "name": "pcb-diagnostic-guard-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/pcb_diagnostic_guard_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\pcb-diagnostic-guard.exe"
+      ],
+      "seconds": 0.468,
+      "log": "pcb-diagnostic-guard-compile.log"
+    },
+    {
+      "name": "pcb-diagnostic-guard",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\pcb-diagnostic-guard.exe"
+      ],
+      "seconds": 0.203,
+      "log": "pcb-diagnostic-guard.log"
+    },
+    {
+      "name": "profile-pcb-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-pcb.exe"
+      ],
+      "seconds": 0.438,
+      "log": "profile-pcb-compile.log"
+    },
+    {
+      "name": "profile-pcb",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-pcb.exe"
+      ],
+      "seconds": 0.219,
+      "log": "profile-pcb.log"
+    },
+    {
+      "name": "profile-single-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DACAR_DRV8871_BENCH",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-single.exe"
+      ],
+      "seconds": 0.422,
+      "log": "profile-single-compile.log"
+    },
+    {
+      "name": "profile-single",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-single.exe"
+      ],
+      "seconds": 0.187,
+      "log": "profile-single.log"
+    },
+    {
+      "name": "profile-three-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DACAR_DRV8871_THREE",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-three.exe"
+      ],
+      "seconds": 0.453,
+      "log": "profile-three-compile.log"
+    },
+    {
+      "name": "profile-three",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-three.exe"
+      ],
+      "seconds": 0.203,
+      "log": "profile-three.log"
+    },
+    {
+      "name": "profile-rear-pair-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DACAR_DRV8871_REAR_PAIR",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-rear-pair.exe"
+      ],
+      "seconds": 0.422,
+      "log": "profile-rear-pair-compile.log"
+    },
+    {
+      "name": "profile-rear-pair",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\profile-rear-pair.exe"
+      ],
+      "seconds": 0.188,
+      "log": "profile-rear-pair.log"
+    },
+    {
+      "name": "rear-pair-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/motor_supervisor.c",
+        "acar_control/rear_pair.c",
+        "acar_control/tests/rear_pair_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\rear-pair.exe"
+      ],
+      "seconds": 0.468,
+      "log": "rear-pair-compile.log"
+    },
+    {
+      "name": "rear-pair",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\rear-pair.exe"
+      ],
+      "seconds": 0.172,
+      "log": "rear-pair.log"
+    },
+    {
+      "name": "output-three-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/motor_output_drv8871_three.c",
+        "acar_control/tests/motor_output_drv8871_three_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\output-three.exe"
+      ],
+      "seconds": 0.5,
+      "log": "output-three-compile.log"
+    },
+    {
+      "name": "output-three",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\output-three.exe"
+      ],
+      "seconds": 0.187,
+      "log": "output-three.log"
+    },
+    {
+      "name": "output-single-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DTEST_SINGLE_DRIVER",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/motor_output_drv8871.c",
+        "acar_control/tests/motor_output_drv8871_three_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\output-single.exe"
+      ],
+      "seconds": 0.454,
+      "log": "output-single-compile.log"
+    },
+    {
+      "name": "output-single",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\output-single.exe"
+      ],
+      "seconds": 0.218,
+      "log": "output-single.log"
+    },
+    {
+      "name": "output-pcb-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/motor_output_stm32.c",
+        "acar_control/tests/motor_output_pcb_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\output-pcb.exe"
+      ],
+      "seconds": 0.469,
+      "log": "output-pcb-compile.log"
+    },
+    {
+      "name": "output-pcb",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\output-pcb.exe"
+      ],
+      "seconds": 0.219,
+      "log": "output-pcb.log"
+    },
+    {
+      "name": "manual-drive-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/motor_supervisor.c",
+        "acar_control/manual_drive.c",
+        "acar_control/tests/manual_drive_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\manual-drive.exe"
+      ],
+      "seconds": 0.594,
+      "log": "manual-drive-compile.log"
+    },
+    {
+      "name": "manual-drive",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\manual-drive.exe"
+      ],
+      "seconds": 0.187,
+      "log": "manual-drive.log"
+    },
+    {
+      "name": "manual-intent-recovery-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcManualProtocol/src",
+        "esp32/manual_drive/tests/manual_drive_logic_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\manual-intent-recovery.exe"
+      ],
+      "seconds": 24.906,
+      "log": "manual-intent-recovery-compile.log"
+    },
+    {
+      "name": "manual-intent-recovery",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\manual-intent-recovery.exe"
+      ],
+      "seconds": 0.188,
+      "log": "manual-intent-recovery.log"
+    },
+    {
+      "name": "telemetry-protocol-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/telemetry_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\telemetry-protocol.exe"
+      ],
+      "seconds": 0.531,
+      "log": "telemetry-protocol-compile.log"
+    },
+    {
+      "name": "telemetry-protocol",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\telemetry-protocol.exe"
+      ],
+      "seconds": 0.219,
+      "log": "telemetry-protocol.log"
+    },
+    {
+      "name": "telemetry-snapshot-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcTelemetryProtocol/src",
+        "esp32/manual_drive/tests/telemetry_snapshot_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\telemetry-snapshot.exe"
+      ],
+      "seconds": 0.594,
+      "log": "telemetry-snapshot-compile.log"
+    },
+    {
+      "name": "telemetry-snapshot",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\telemetry-snapshot.exe"
+      ],
+      "seconds": 0.203,
+      "log": "telemetry-snapshot.log"
+    },
+    {
+      "name": "bmi088-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/bmi088.c",
+        "acar_control/tests/bmi088_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\bmi088.exe"
+      ],
+      "seconds": 0.562,
+      "log": "bmi088-compile.log"
+    },
+    {
+      "name": "bmi088",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\bmi088.exe"
+      ],
+      "seconds": 0.203,
+      "log": "bmi088.log"
+    },
+    {
+      "name": "motor-diagnostics-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/motor_diagnostics.c",
+        "acar_control/tests/motor_diagnostics_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\motor-diagnostics.exe"
+      ],
+      "seconds": 0.547,
+      "log": "motor-diagnostics-compile.log"
+    },
+    {
+      "name": "motor-diagnostics",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\motor-diagnostics.exe"
+      ],
+      "seconds": 0.187,
+      "log": "motor-diagnostics.log"
+    },
+    {
+      "name": "diagnostic-protocol-c-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\diagnostic-protocol-c.exe"
+      ],
+      "seconds": 0.532,
+      "log": "diagnostic-protocol-c-compile.log"
+    },
+    {
+      "name": "diagnostic-protocol-c",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\diagnostic-protocol-c.exe"
+      ],
+      "seconds": 0.265,
+      "log": "diagnostic-protocol-c.log"
+    },
+    {
+      "name": "diagnostic-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-x",
+        "c++",
+        "shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\diagnostic-protocol-cpp.exe"
+      ],
+      "seconds": 0.594,
+      "log": "diagnostic-protocol-cpp-compile.log"
+    },
+    {
+      "name": "diagnostic-protocol-cpp",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\diagnostic-protocol-cpp.exe"
+      ],
+      "seconds": 0.281,
+      "log": "diagnostic-protocol-cpp.log"
+    },
+    {
+      "name": "network-policy-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "esp32/manual_drive/tests/network_policy_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\network-policy.exe"
+      ],
+      "seconds": 0.61,
+      "log": "network-policy-compile.log"
+    },
+    {
+      "name": "network-policy",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\network-policy.exe"
+      ],
+      "seconds": 0.203,
+      "log": "network-policy.log"
+    },
+    {
+      "name": "odometry-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/odometry.c",
+        "acar_control/tests/odometry_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\odometry.exe"
+      ],
+      "seconds": 0.547,
+      "log": "odometry-compile.log"
+    },
+    {
+      "name": "odometry",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\odometry.exe"
+      ],
+      "seconds": 0.234,
+      "log": "odometry.log"
+    },
+    {
+      "name": "navigation-protocol-c-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "shared/AcNavigationProtocol/tests/navigation_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\navigation-protocol-c.exe"
+      ],
+      "seconds": 0.578,
+      "log": "navigation-protocol-c-compile.log"
+    },
+    {
+      "name": "navigation-protocol-c",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\navigation-protocol-c.exe"
+      ],
+      "seconds": 0.219,
+      "log": "navigation-protocol-c.log"
+    },
+    {
+      "name": "navigation-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-x",
+        "c++",
+        "shared/AcNavigationProtocol/tests/navigation_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\navigation-protocol-cpp.exe"
+      ],
+      "seconds": 0.562,
+      "log": "navigation-protocol-cpp-compile.log"
+    },
+    {
+      "name": "navigation-protocol-cpp",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\navigation-protocol-cpp.exe"
+      ],
+      "seconds": 0.203,
+      "log": "navigation-protocol-cpp.log"
+    },
+    {
+      "name": "navigation-capture-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcNavigationProtocol/src",
+        "esp32/manual_drive/tests/navigation_capture_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\navigation-capture.exe"
+      ],
+      "seconds": 0.547,
+      "log": "navigation-capture-compile.log"
+    },
+    {
+      "name": "navigation-capture",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\navigation-capture.exe"
+      ],
+      "seconds": 0.188,
+      "log": "navigation-capture.log"
+    },
+    {
+      "name": "manual-uart-budget-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/manual_uart_budget_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\manual-uart-budget.exe"
+      ],
+      "seconds": 0.515,
+      "log": "manual-uart-budget-compile.log"
+    },
+    {
+      "name": "manual-uart-budget",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\manual-uart-budget.exe"
+      ],
+      "seconds": 0.188,
+      "log": "manual-uart-budget.log"
+    },
+    {
+      "name": "recorded-response-replay",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Users\\alfon\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "D:\\Documents\\DC_Motor_Encoder\\tools\\replay_motor_response.py",
+        "--compiler",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "--output-dir",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\replay"
+      ],
+      "seconds": 54.156,
+      "log": "recorded-response-replay.log"
+    },
+    {
+      "name": "gui-navigation-fixture",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\navigation-protocol-c.exe",
+        "--emit-fixtures"
+      ],
+      "seconds": 1.188,
+      "log": "gui-navigation-fixture.log"
+    },
+    {
+      "name": "gui-navigation-fixture-match",
+      "passed": true,
+      "log": "gui-navigation-fixture.log"
+    },
+    {
+      "name": "gui-diagnostic-fixture-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ID:\\Documents\\DC_Motor_Encoder\\shared\\AcDiagnosticProtocol\\src",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\fixtures\\diagnostic_wire.c",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\gui-diagnostic-fixture.exe"
+      ],
+      "seconds": 0.5,
+      "log": "gui-diagnostic-fixture-compile.log"
+    },
+    {
+      "name": "gui-diagnostic-fixture",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\manual-80-tests\\gui-diagnostic-fixture.exe"
+      ],
+      "seconds": 0.203,
+      "log": "gui-diagnostic-fixture.log"
+    },
+    {
+      "name": "gui-diagnostic-fixture-match",
+      "passed": true,
+      "log": "gui-diagnostic-fixture.log"
+    },
+    {
+      "name": "gui-syntax-app",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\app.js"
+      ],
+      "seconds": 0.11,
+      "log": "gui-syntax-app.log"
+    },
+    {
+      "name": "gui-syntax-diagnostics",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\diagnostics.js"
+      ],
+      "seconds": 0.125,
+      "log": "gui-syntax-diagnostics.log"
+    },
+    {
+      "name": "gui-syntax-navigation",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\navigation.js"
+      ],
+      "seconds": 0.125,
+      "log": "gui-syntax-navigation.log"
+    },
+    {
+      "name": "gui-syntax-pid",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\pid.js"
+      ],
+      "seconds": 0.109,
+      "log": "gui-syntax-pid.log"
+    },
+    {
+      "name": "gui-syntax-routes",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\routes.js"
+      ],
+      "seconds": 0.094,
+      "log": "gui-syntax-routes.log"
+    },
+    {
+      "name": "gui-syntax-telemetry",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\telemetry.js"
+      ],
+      "seconds": 0.109,
+      "log": "gui-syntax-telemetry.log"
+    },
+    {
+      "name": "gui-syntax-waypoints",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\waypoints.js"
+      ],
+      "seconds": 0.141,
+      "log": "gui-syntax-waypoints.log"
+    },
+    {
+      "name": "gui-syntax-wireless",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\wireless.js"
+      ],
+      "seconds": 0.11,
+      "log": "gui-syntax-wireless.log"
+    },
+    {
+      "name": "gui-node-tests",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--test",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\app-diagnostics.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\diagnostics.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\navigation.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\routes.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\telemetry.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\waypoints.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\wireless.test.js"
+      ],
+      "seconds": 0.515,
+      "log": "gui-node-tests.log"
+    }
+  ],
+  "source_sha256": {
+    "acar_control/bmi088.c": "4b1f090552d78e84f3026f54f608df3bd14aae7c9d19e1e03a50644ef1c912fe",
+    "acar_control/bmi088.h": "493889f1cbff648674e0919a41b351fd2c7d52738213a64322edd925a241ba30",
+    "acar_control/control_profile.h": "1eb67be730e6a11d9401d576b389769087b6f3677c4f9b2ebdcd960e1b2d72d9",
+    "acar_control/encoder_peripheral_health.h": "34b0697811c968da3c8079b596f794047c500d5211b8e1c2632d9115ff2ab673",
+    "acar_control/encoders_stm32.h": "e07c5e80da37aae19f0f481923313d807f93cf678654bc8f519fdd1a2a5d3e79",
+    "acar_control/imu_stm32.h": "1eab97df3c6c68fbe94f746c760f81b3bc6164e9eb5980d56a60bf1ab9ede74d",
+    "acar_control/manual_config.h": "6d6a89ba6353efc993075dfd512f78983b911fb9c8243116f04659d961a40a1f",
+    "acar_control/manual_drive.c": "9229bef702045ae424711e64e611a565bfe3dc33d32dc115883af348de0027d8",
+    "acar_control/manual_drive.h": "49142c39e1df068210674856ef00a36875cca3459bdf3581b85b13173c129e50",
+    "acar_control/manual_uart_stm32.c": "66a1e6e5efc5851fff393ed556d763f66f3e7466f7e8882ba250c685adb4c217",
+    "acar_control/manual_uart_stm32.h": "d6b566958c612551e4fdc4897b90eda4afd8cf0eb7782cef56ecb950a020f890",
+    "acar_control/motor_diagnostics.c": "5f24e94a4a8b052c3447fb42a99400cb2d75905841d0be60d8d2f10fece6077a",
+    "acar_control/motor_diagnostics.h": "b010325efefa1b30417982e15e95428cee82a4cbc1d353219e6a3cf0be88c5c1",
+    "acar_control/motor_output_drv8871.c": "1fe66123db87facaefb391c47285e2dc3d74d58146b312c59c280535945d57f3",
+    "acar_control/motor_output_drv8871_three.c": "a10435dd4480be15d1cb2da66551ecfcfe1ffa0ddb6ffc70af83e61a5e3cb5dc",
+    "acar_control/motor_output_stm32.c": "6eaa292376650287f323af2aa2c4322cb821c733d748f69577d1710b58764874",
+    "acar_control/motor_output_stm32.h": "f7083ec518701fc2b7be7971a23b581c510c3f290ff98b501e0b0348211af471",
+    "acar_control/motor_supervisor.c": "eabdbe3c4d2ecd7731c72e4c8568dfe099a7fa706ae04827510c535878d8bd9d",
+    "acar_control/motor_supervisor.h": "280e2d0391520af25003d3525cba142f6a5c9d9bcb5e93ec96d04b17e44c6054",
+    "acar_control/odometry.c": "ff4c6408b7d8731a2d31d73ca404848f05a42d5e8b621a331d61d09cd8baca5c",
+    "acar_control/odometry.h": "8b8eebd6949c639f8786c1393444e4b5c911695555a21fec23ed82bacb8e1181",
+    "acar_control/pcb_diagnostic_guard.h": "7cd2c34a4d2a1605e74d22326fcc13086a45b2d5ff1f976cd38cd66d9797ff24",
+    "acar_control/rear_pair.c": "08518b7f20fe9c0be4ef11c76df379cd56704cec2ec2620c8ab2dc88289726f8",
+    "acar_control/rear_pair.h": "aa7d0d6e5517def6ced057e02ffc03be51456a05d884c99f7c4d6a8364d4b250",
+    "acar_control/speed_controller.c": "1546a360c9a3b7f46e5354cfc00701150e7de319bb0e2bf38ef30195736701a5",
+    "acar_control/speed_controller.h": "06c26ee12b7910e88ea385484c9b9e06a1ce6850f6d9fa8bae9b13d489f1304c",
+    "acar_control/tests/bmi088_test.c": "863317a7bb28f6afe97ed0f0291c8e91c9e1b8f959a3c276d86e6e860354f0d0",
+    "acar_control/tests/control_profile_test.c": "6cef5af899b80c56c3faa2faca1b81006681b8d7fe17830ff4bd31ba061bd2c5",
+    "acar_control/tests/encoder_peripheral_health_test.c": "b1c3d82e212148e32ab60973663af53a523e45f78febcdd391fe2270cb4d8526",
+    "acar_control/tests/fake_hal/stm32h7xx_hal.h": "0adad0884d511c84185ed7f7f580eb1f69f0cba263e984144bfd84183899e1ae",
+    "acar_control/tests/manual_drive_test.c": "7d1f609f7aecb5289bce3c60c080941f0e35a0ff729e4a40c3e8b8525b4105e5",
+    "acar_control/tests/manual_uart_budget_test.c": "e69dd3bf68f71eb5f25a6c78cc52f72cb93efdbd4117ae60f9bc05b1ca43e983",
+    "acar_control/tests/motor_diagnostics_test.c": "7e23977d9ee06f88e52069ad00bfe767cf781637d6ce4063c13aa0e675b1882a",
+    "acar_control/tests/motor_output_drv8871_three_test.c": "acfbe57e611087785ba0ebcc4aa15c48df8de4b3281fe228b691a15db551ba4e",
+    "acar_control/tests/motor_output_pcb_test.c": "f8ae3d69dc26871d5ec09914303e2d0a587cb4e9f6c5f8e019aa44a3647b9317",
+    "acar_control/tests/motor_response_replay.c": "bae28b5ec19652c2f5c6a94f9e3432291542c9ac986a669a1af5241efba83696",
+    "acar_control/tests/motor_supervisor_test.c": "8934aefafa4165ff0587563f5b32667fb04ebe8cc3759bd520d4b2552f0b0363",
+    "acar_control/tests/odometry_test.c": "643264e69e14702db40c4fa0e8994502738cac5498d48dc7503f8d4777ddfd76",
+    "acar_control/tests/pcb_diagnostic_guard_test.c": "978d191e6c62f2f039d21f8ebc7f1cef3163fbe565a5898481d50c4949ba3526",
+    "acar_control/tests/rear_pair_test.c": "50c8b06d641b10388bdd0015af00581f3dab7f838d2f75cefb9d3485a1c143fb",
+    "acar_control/tests/speed_controller_test.c": "08391766ce0e115d568d29e2d2179d552af7cf7215f00b3021beaf631607837d",
+    "acar_control/tests/telemetry_protocol_test.c": "997c4be0e552f6cc6085e066ffd192823071dce673fd2dfc732fb7dcd4f9e7b8",
+    "acar_control/vehicle_geometry.h": "19734dd073b260961b2bf27856a90d210d5aef459bc68d653b31e2f23f1fe577",
+    "esp32/manual_drive/BtLinkGuard.h": "5fc96d47d7e994beb5eeb4bdbf8a14336c0e3d79889cf72e1c1d5069732f0d25",
+    "esp32/manual_drive/ManualDriveLogic.h": "84a78a0605c712d7916c15426f5c98f12bad159d811af127bcfe4c42b2f5cdf1",
+    "esp32/manual_drive/NavigationCapture.h": "46f77ce7d8b86020e7c54b385e5187370ce28d5de1727ba9fa8044e914d29753",
+    "esp32/manual_drive/NetworkPolicy.h": "f46d26afc71894c678a33cd0a36e1889f950b7d4f1918da129128206c5b12e07",
+    "esp32/manual_drive/RecoveryRequest.h": "04af386c2c1685fc212d46204ef604e084cbe34211148dae1b75ff23ecd5315a",
+    "esp32/manual_drive/TelemetrySnapshot.h": "705e84164da4ba0b48721fc10655b620eeb9ae5ab07d6791f57dd76ff1187359",
+    "esp32/manual_drive/tests/manual_drive_logic_test.cpp": "b69956b31afde63836285c80f9635f5acba310c8bd94c68717f3e14a92a88f34",
+    "esp32/manual_drive/tests/navigation_capture_test.cpp": "c830afb7e9b2540b874906760675c20941e137d82e611827be14d6e1cefb2700",
+    "esp32/manual_drive/tests/network_policy_test.cpp": "20eb9925f2a933cab185c5e72b768229f9e97d9026f558699e7102c9f6a1549d",
+    "esp32/manual_drive/tests/telemetry_snapshot_test.cpp": "de2fc4477fd34f20656eba95154c17317a0926f50d8889453a02f8c4d105bd86",
+    "shared/AcDiagnosticProtocol/src/AcDiagnosticProtocol.h": "6720857d941a3c5151dd7122551cdb5f2b2366a5e457af3ee0e803f68ad682fe",
+    "shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c": "7b8e751dfc5e273b7576b4bd4153ec406f884791ffcddee2be992b98be3f32ad",
+    "shared/AcManualProtocol/src/AcManualProtocol.h": "c558068ed8862412a310b583f07bf6d7c12a4afe442e57965668c32aa4092460",
+    "shared/AcNavigationProtocol/src/AcNavigationProtocol.h": "abb15ad2eba52b1352ee4c22ecd3cf2f5b61764a162c33b4da8cea0ecd368015",
+    "shared/AcNavigationProtocol/tests/navigation_protocol_test.c": "453c8a8033905f5c42612eb4b6a54b3edf0d09d5a85403cebc3abd064fc7ed83",
+    "shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h": "d8f46a9bc9c4df76b5abca90deb2b422bdd03d3444d8f75ca2dbf8a1c484d4eb",
+    "Tests/encoder_math_test.c": "5e0b5b569609cbd0a968d6b1f7b644b7013a36c003716f469bede1f7e0104c7f",
+    "tools/replay_motor_response.py": "ba1910dbcfdd1502723b2c312dfaf7938ee0584e87084e0b34016ffbe8ed212a",
+    "tools/run_host_tests.py": "afdd977c5f26e991834d2669cdee86e508cf6f537c4abddfb106a38d81cae76a"
+  },
+  "gui_source_sha256": {
+    "package.json": "b18bdbf784203938d71d9cc61a978918c34bc32d0ea961f9b20615942c9a125c",
+    "public/app.js": "4c12d03931e52ba15f15b8a7d3541dd2c5f4cde6d57d8c833cf26a704ff7986a",
+    "public/diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "public/navigation.js": "b315d005ddf8b1214865e61d9926736b88513afaff2fd6fa303f3766fb75836b",
+    "public/pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "public/routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "public/telemetry.js": "78fac088bf0448077901e95e15eb237070afa85807810db16bcc0c8e79b17b42",
+    "public/waypoints.js": "f50edb0b79f600c36479456b9b44afd513b303422b2fd7e8b4f41159e117dcac",
+    "public/wireless.js": "026d042a2b2d8563650d9ec75cb428ab254f88fce866e62614b6845f275332e1",
+    "tests/app-diagnostics.test.js": "1e75f54051168e8526fe9e13d0dd1b297652a26033a62f593fdab723aae0c668",
+    "tests/diagnostics.test.js": "795bea7cebef6dcc0bec6163e41541081de438589d453d88114731c91ebf7a03",
+    "tests/fixtures/diagnostic_wire.c": "9e75fa0ac6d28115760c314aa100275a2985eeae2761873c8cb001f629d7ec81",
+    "tests/fixtures/diagnostic_wire.txt": "1981bba0a2120910cce084c29a379b3b0b2c8e484d9e978d934b1e64070cce83",
+    "tests/fixtures/navigation_wire.txt": "a6cb8b3f39baa4aa9df4e17074af93848bea567924e8a9e436086a3e45f46ed3",
+    "tests/navigation.test.js": "4a70fad67e9d01591f3987d9df9d05b2ed9010fe61c1d3a6124a84e42b3df3cb",
+    "tests/routes.test.js": "de5a5eb2c335907f710fe5ecb1107ad57b808282201ae464c20b75afe1a2d727",
+    "tests/telemetry.test.js": "02281a9d621a6c13fbf1e149338f8f9ff16f90b2cc816b479e360d65301d3270",
+    "tests/waypoints.test.js": "cb18936abf3d8a68919e17a13f2f575a9c63b654dce39cf118619c2801c92de6",
+    "tests/wireless.test.js": "1564186d5e873793b491c8cdf8a85482bcaf3138d261f620a6b35ebf737b72d1"
+  },
+  "changed_during_run": [],
+  "portable_suites": 27,
+  "gui_checked": true
+}

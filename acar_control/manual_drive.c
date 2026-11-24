@@ -41,7 +41,8 @@ static void SetPowerMode(ManualDrive *manual, MotorSupervisor *motor, bool full_
   manual->full_power = full_power;
   manual->configuration = manual->normal_configuration;
   for (unsigned wheel = 0; wheel < MOTOR_COUNT; ++wheel) {
-    float limit = full_power ? 1.0f : manual->normal_configuration.speed[wheel].output_limit;
+    float limit = full_power ? AC_MANUAL_HIGH_OUTPUT_LIMIT :
+                               manual->normal_configuration.speed[wheel].output_limit;
     manual->configuration.speed[wheel].output_limit = limit;
     if (motor->enabled) {
       // The manual power selector changes only the cap, not gains or phases.

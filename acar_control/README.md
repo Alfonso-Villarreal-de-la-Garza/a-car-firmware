@@ -69,11 +69,11 @@ STOP por USB prevalece sobre el mando.
 La configuración provisional está en `manual_config.h`: Kp 0.001, Ki y Kd
 cero, feedforward 0.003, salida normal máxima 0.25 y referencias de hasta
 ±80 RPM. Con el mando autorizado y RB mantenido, Y alterna entre ese modo
-y referencias de hasta ±330 RPM con salida máxima 1.0. El PID, la rampa,
+y referencias de hasta ±264 RPM con salida máxima 0.8 (80 %). El PID, la rampa,
 la supervisión y las paradas siguen activos. Cada pulsación cambia una vez;
 B, soltar RB o perder la comunicación restablecen el modo normal. Actualizar
-ambos procesadores para usar Y; la versión previa del ESP32 conserva el
-funcionamiento normal con este STM32. La prueba física de Y sigue pendiente.
+ambos procesadores para aplicar el límite nuevo de Y. La prueba física del
+modo limitado al 80 % sigue pendiente; no confirma la causa del paro al 100 %.
 Se confirmó físicamente la máscara de dirección `0x05`: LF y LB usan
 PH=1 y signo de encoder -1 para avanzar; RF y RB usan PH=0 y signo +1.
 Las 1132.1 cuentas/vuelta se conservan como calibración de banco heredada.
