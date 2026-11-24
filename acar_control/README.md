@@ -280,3 +280,29 @@ de muestreo; los detalles están en
 [`summary.json`](../Tests/evidence/imu_20261122/summary.json).
 Es una observación corta en reposo, no una especificación de precisión.
 La comprobación con giros conocidos y la validación del signo siguen pendientes.
+
+## Odometría y captura de waypoints
+
+Los perfiles PCB calculan posición relativa cada 10 ms a partir de los
+incrementos de los cuatro encoders, con signos físicos LF/LB negativos y
+RF/RB positivos. Se promedian las dos ruedas por lado y se integra el arco
+diferencial. `vehicle_geometry.h` define 68 mm de diámetro, 200 mm entre
+ruedas y la calibración provisional de 1132.1 cuentas/vuelta por rueda.
+No se aplica todavía fusión con la IMU ni corrección de deslizamiento.
+
+`ODOM STATUS` solicita el estado; `ODOM ZERO` fija la pose actual como
+origen y `ODOM CFG 68 200` configura la geometría y crea un origen nuevo.
+ZERO/CFG requieren motores desarmados, permiso manual revocado, cuatro
+lecturas válidas y al menos 500 ms de reposo. No arman ni reclaman control
+USB. Un fallo de realimentación, respuesta o temporización invalida la
+posición hasta un ZERO explícito en reposo. El perfil PCB rechaza un CFG
+de CPR distinto del calibrado en navegación para impedir escalas divergentes;
+la recalibración se incorpora en `vehicle_geometry.h` antes de recompilar.
+
+La trama CRC `P1` publica pose, geometría, tiempo, validez e identificadores
+de arranque/origen a 10 Hz. El ESP32 devuelve `W1` al pulsar X, con una
+posición congelada y su antigüedad. El STM32 solo valida y retransmite ese
+metadato al USB; no modifica armado, consignas ni lease manual. Cambiar de
+origen requiere volver a alinear las rutas guardadas. Las pruebas de host
+verifican rectas, reversa, arcos, giro, reinicios y datos inválidos; no
+constituyen una validación física de precisión de navegación.

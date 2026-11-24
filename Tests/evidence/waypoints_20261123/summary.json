@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-23",
+  "scope": "Waypoint editor and Xbox X capture of frozen wheel-odometry pose",
+  "geometry_reported_by_team": {
+    "wheel_diameter_mm": 68,
+    "track_width_mm": 200
+  },
+  "inherited_cpr": 1132.1,
+  "pose_method": "Four wheel encoders; relative differential-drive odometry; no IMU fusion; physical accuracy not yet validated",
+  "hub_url": "https://hub.kimi3d.com",
+  "hub_commit": "6279361cf2b34c3c2d9a08aab984828bbeecc494",
+  "cloudflare_version": "a42f0c96-fb3f-4b88-a61f-754aec4fdfd8",
+  "stm32_builds": [
+    {
+      "target": "encoder-bench",
+      "git_revision": "a35e2c38221296b43079ba086168bac92feb400a",
+      "git_dirty": true,
+      "source_sha256": "41309fc8e8f046108a1b9d9961eaf43efb2e36d35b37c52bab5a33d9a250a187",
+      "hex_sha256": "fccabd54714fa9143737a22ddd7a96ce8022d3b0e7625883ed7c71677ffebb53"
+    },
+    {
+      "target": "motor-control",
+      "git_revision": "a35e2c38221296b43079ba086168bac92feb400a",
+      "git_dirty": true,
+      "source_sha256": "7676197c938f09afdc922839a4c8584c5787306b81d771e78de4c121dd97581e",
+      "hex_sha256": "fd3e6851d1c5135ad0ff664b870ad5594657c415017c74820c0425dee1ed5dc7"
+    },
+    {
+      "target": "drv8871-bench",
+      "git_revision": "a35e2c38221296b43079ba086168bac92feb400a",
+      "git_dirty": true,
+      "source_sha256": "2193eb2ede4d1d39a00ad83fdb4243667a0ae5ff2772b41b758956746a63b201",
+      "hex_sha256": "4da9c9075929a69e707fda07d2717d3d3252df7aa8f3a441627a47cebe7a1fdf"
+    },
+    {
+      "target": "drv8871-three",
+      "git_revision": "a35e2c38221296b43079ba086168bac92feb400a",
+      "git_dirty": true,
+      "source_sha256": "3e52563339ee25b826d689549a34baba6c4cc444df0ffcce8bdb3f485c0a2140",
+      "hex_sha256": "aae2a8963a48f1532e6cd927d03c0cb6c07fc4e7d244a11189fb39979726b72b"
+    },
+    {
+      "target": "drv8871-rear-pair",
+      "git_revision": "a35e2c38221296b43079ba086168bac92feb400a",
+      "git_dirty": true,
+      "source_sha256": "7525d4c28ccc77476590f7c1b8a9c6936e8986621641b2c765f0a227b27b61c4",
+      "hex_sha256": "09eb7afc20e6bc6f03f237879bd20903aaf4083aeab9e008d479db3cdbb3bd66"
+    },
+    {
+      "target": "manual-control",
+      "git_revision": "a35e2c38221296b43079ba086168bac92feb400a",
+      "git_dirty": true,
+      "source_sha256": "47065d4304c80f7c1a4431640d3d0337c636bee355a7ad2d4c308e8b0731c2aa",
+      "hex_sha256": "e543865fa4e33d3a08f2c5b93748ee3450f168c41a233d31521711b810ec85fd"
+    },
+    {
+      "target": "manual-imu",
+      "git_revision": "a35e2c38221296b43079ba086168bac92feb400a",
+      "git_dirty": true,
+      "source_sha256": "e0cb418ec92143f262dca0da890eb4d0831b988cdd284ec9e6cd54244afd2587",
+      "hex_sha256": "0b82814e19cffdba05ecdfa987ba5f3c92f31372aac683501b36a9ed4dfabfb4"
+    }
+  ],
+  "hardware_access": "Port inventory only; no serial opening, firmware upload or motor actuation",
+  "firmware_upload": "Deferred by user",
+  "pure_pursuit_execution": false,
+  "validation": {
+    "portable_suites": 27,
+    "node_tests": 59,
+    "browser_checks": 32,
+    "browser_page_errors": 0,
+    "nine_deployed_assets_match_local": true
+  },
+  "pending": [
+    "Load both firmware images later",
+    "Validate Xbox X capture on the physical car",
+    "Calibrate encoder CPR per wheel and compare known floor distances and turns",
+    "Implement and validate Pure Pursuit execution separately"
+  ]
+}

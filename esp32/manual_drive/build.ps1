@@ -12,15 +12,21 @@ $protocol = Join-Path $sharedLibraries 'AcManualProtocol\src\AcManualProtocol.h'
 $telemetryProtocol = Join-Path $sharedLibraries 'AcTelemetryProtocol\src\AcTelemetryProtocol.h'
 $diagnosticProtocol = Join-Path $sharedLibraries 'AcDiagnosticProtocol\src\AcDiagnosticProtocol.h'
 $diagnosticProperties = Join-Path $sharedLibraries 'AcDiagnosticProtocol\library.properties'
+$navigationProtocol = Join-Path $sharedLibraries 'AcNavigationProtocol\src\AcNavigationProtocol.h'
+$navigationProperties = Join-Path $sharedLibraries 'AcNavigationProtocol\library.properties'
 $credentials = Join-Path $PSScriptRoot 'NetworkCredentials.h'
+$guiManifest = Join-Path $PSScriptRoot 'gui_assets.json'
+$guiPublic = Join-Path $root 'telemetry_hub\public'
+$guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js')
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
 $bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino'
 $platform = Join-Path $ArduinoData "packages\esp32-bluepad32\hardware\esp32\$coreVersion\platform.txt"
 if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform) -or
     !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol) -or
-    !(Test-Path -LiteralPath $diagnosticProtocol) -or !(Test-Path -LiteralPath $diagnosticProperties)) {
-    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry and diagnostic libraries are required.'
+    !(Test-Path -LiteralPath $diagnosticProtocol) -or !(Test-Path -LiteralPath $diagnosticProperties) -or
+    !(Test-Path -LiteralPath $navigationProtocol) -or !(Test-Path -LiteralPath $navigationProperties)) {
+    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry, diagnostic and navigation libraries are required.'
 }
 $sdkRoot = Join-Path (Split-Path $platform) 'tools\sdk\esp32'
 $sdkVersionHeader = Join-Path $sdkRoot 'include\esp_common\include\esp_idf_version.h'
@@ -73,6 +79,22 @@ function Get-SourceSnapshot {
     $sourceFiles += Get-Item -LiteralPath (Join-Path $sharedLibraries 'AcTelemetryProtocol\library.properties')
     $sourceFiles += Get-Item -LiteralPath $diagnosticProtocol
     $sourceFiles += Get-Item -LiteralPath $diagnosticProperties
+    $sourceFiles += Get-Item -LiteralPath $navigationProtocol
+    $sourceFiles += Get-Item -LiteralPath $navigationProperties
+    $sourceFiles += Get-Item -LiteralPath $guiManifest
+    $guiAssets = Get-Content -LiteralPath $guiManifest -Raw | ConvertFrom-Json
+    if (@($guiAssets.PSObject.Properties).Count -ne $guiAssetNames.Count) {
+        throw 'Embedded GUI manifest must contain all nine expected assets.'
+    }
+    foreach ($assetName in $guiAssetNames) {
+        $assetFile = Get-Item -LiteralPath (Join-Path $guiPublic $assetName)
+        $assetText = [IO.File]::ReadAllText($assetFile.FullName).Replace("`r`n", "`n")
+        $assetHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($assetText))).ToLowerInvariant()
+        if ($null -eq $guiAssets.$assetName -or $guiAssets.$assetName.sha256 -ne $assetHash) {
+            throw "Embedded GUI manifest is stale for $assetName; regenerate the GUI assets before building."
+        }
+        $sourceFiles += $assetFile
+    }
     foreach ($sourceFile in $sourceFiles) {
         $relativePath = $sourceFile.FullName.Substring($root.Length + 1).Replace('\', '/')
         $contents = [IO.File]::ReadAllBytes($sourceFile.FullName)
@@ -123,6 +145,10 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     maximum_reference_rpm = 330
     full_power_button = 'Y'
     full_power_protocol_flag = 8
+    waypoint_capture_button = 'X'
+    waypoint_capture_pose_max_age_ms = 150
+    waypoint_capture_history = 8
+    waypoint_capture_is_motion_command = $false
     source_sha256 = $sourcesBefore.hashes['esp32/manual_drive/manual_drive.ino']
     source_bundle_sha256 = $sourcesBefore.bundle_hash
     source_files_sha256 = $sourcesBefore.hashes

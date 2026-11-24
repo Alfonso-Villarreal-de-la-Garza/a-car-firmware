@@ -132,7 +132,7 @@ bool ManualUart_ReportReady(uint32_t now)
 }
 
 bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
-                         const AcDiagnostic *diagnostic, uint32_t now)
+                         const AcDiagnostic *diagnostic, const AcNavigationPose *pose, uint32_t now)
 {
   if (!ManualUart_ReportReady(now)) { return false; }
   size_t length = AcManual_FormatStatus(transmitting, sizeof(transmitting), status);
@@ -148,6 +148,12 @@ bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *tel
     size_t extra = AcTelemetry_FormatWheel(transmitting + length,
                                              sizeof(transmitting) - length, telemetry);
     if (extra != 0U && length + extra <= 480U) { length += extra; }
+  }
+  if (length != 0U && pose != NULL) {
+    size_t extra = AcNavigation_FormatPose(transmitting + length,
+                                           sizeof(transmitting) - length, pose);
+    if (extra == 0U || length + extra > 480U) { return false; }
+    length += extra;
   }
   if (length != 0U &&
       HAL_UART_Transmit_IT(&link, (uint8_t *)transmitting, (uint16_t)length) == HAL_OK) {

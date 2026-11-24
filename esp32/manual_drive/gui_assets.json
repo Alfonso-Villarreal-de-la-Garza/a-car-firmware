@@ -1,13 +1,13 @@
 {
   "index.html": {
-    "sha256": "cba9b8fb68f2f6b18206c7bfe7910398b5e3b8c7a0cbe8bfcae330185fdeb7e3",
-    "bytes": 22761,
-    "gzip_bytes": 5796
+    "sha256": "e502ce5dbdacc4080e907f3a0685ecdfd993bab391908f44c713d60c4c3505e2",
+    "bytes": 25341,
+    "gzip_bytes": 6319
   },
   "app.js": {
-    "sha256": "39e5724f13eb91b78735a02ad556ab0782924f75341c4b60802a4624d53712f9",
-    "bytes": 23777,
-    "gzip_bytes": 7046
+    "sha256": "4c12d03931e52ba15f15b8a7d3541dd2c5f4cde6d57d8c833cf26a704ff7986a",
+    "bytes": 24469,
+    "gzip_bytes": 7240
   },
   "telemetry.js": {
     "sha256": "78fac088bf0448077901e95e15eb237070afa85807810db16bcc0c8e79b17b42",
@@ -20,13 +20,28 @@
     "gzip_bytes": 4747
   },
   "wireless.js": {
-    "sha256": "17e27f7970aa45b9ae78520075dd559307745bd21fe7d6f1d8e821d74ef64c3e",
-    "bytes": 10924,
-    "gzip_bytes": 3389
+    "sha256": "026d042a2b2d8563650d9ec75cb428ab254f88fce866e62614b6845f275332e1",
+    "bytes": 11065,
+    "gzip_bytes": 3413
   },
   "diagnostics.js": {
     "sha256": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
     "bytes": 6490,
     "gzip_bytes": 2424
+  },
+  "routes.js": {
+    "sha256": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "bytes": 5134,
+    "gzip_bytes": 1809
+  },
+  "navigation.js": {
+    "sha256": "b315d005ddf8b1214865e61d9926736b88513afaff2fd6fa303f3766fb75836b",
+    "bytes": 10827,
+    "gzip_bytes": 2998
+  },
+  "waypoints.js": {
+    "sha256": "f50edb0b79f600c36479456b9b44afd513b303422b2fd7e8b4f41159e117dcac",
+    "bytes": 32442,
+    "gzip_bytes": 9189
   }
 }

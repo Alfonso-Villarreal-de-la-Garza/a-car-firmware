@@ -87,24 +87,38 @@ de los cuatro lazos con PWM y carga del vehículo.
 
 ## Waypoints y seguimiento de rutas
 
-Requisito añadido el 23 de noviembre de 2026; pendiente de implementación.
-La GUI debe permitir crear y guardar una ruta para Pure Pursuit. El editor
-puede comenzar con una cuadrícula local en metros. El mapa y la ruta deben
-compartir la misma referencia que la posición estimada del carrito.
+Editor de GUI implementado el 23 de noviembre de 2026. Permite crear y guardar
+rutas sobre una cuadrícula local en metros. El seguimiento Pure Pursuit y
+su transferencia al controlador siguen pendientes. Al integrarlos, el mapa,
+la ruta y la posición estimada del carrito deben compartir referencia.
 
 - Añadir puntos con clic o toque, numerarlos y unirlos según su orden.
-- Mover, borrar y reordenar puntos; distinguir el borrador de la ruta activa.
+- Mover, borrar, reordenar puntos y deshacer cambios; la edición solo modifica
+  el borrador, sin activar movimiento.
 - Guardar y cargar rutas en el navegador, y exportar/importar archivos JSON.
 - Conservar versión, identificador de referencia, unidades, origen y puntos
   `(x, y)`. La conversión entre pantalla y metros debe funcionar con zoom y
   desplazamiento. Un reinicio de odometría exige confirmar de nuevo la
   alineación con el origen de una ruta guardada.
-- Mostrar posición y rumbo del carrito, trayectoria recorrida, ruta deseada,
-  progreso y punto de seguimiento adelantado. Su distancia será configurable.
 - Validar al menos dos puntos distintos, coordenadas finitas y segmentos de
-  longitud positiva; definir límites de puntos y extensión del mapa.
-- Configurar velocidad, tolerancia de llegada y parada en el último punto.
-  Repetir una ruta cerrada requiere seleccionarlo explícitamente.
+  longitud positiva. El editor admite 256 puntos, coordenadas entre ±1000 m
+  y archivos de hasta 256 KiB; informa si el navegador no puede guardar.
+
+Se añadió odometría relativa calculada a 10 ms con los cuatro encoders:
+diámetro de 68 mm y separación de 200 mm medidos por el equipo. Las 1132.1
+cuentas/vuelta siguen siendo una calibración heredada del banco; falta
+verificarla por rueda y comprobar distancia y rumbo en el piso. El rumbo
+de este mapa se obtiene de las ruedas; aún no fusiona la IMU.
+
+X captura una posición congelada en el ESP32, con origen y secuencia,
+CRC y antigüedad máxima de 150 ms. La GUI exige posición vigente, grabación
+explícita y origen compatible; elimina duplicados de USB/Wi-Fi y pausa
+ante reinicio, datos vencidos, pérdida de eventos o edición. Guardar con
+X no concede permiso de movimiento ni cambia las consignas.
+
+Queda por integrar trayectoria recorrida, progreso y punto de seguimiento adelantado con distancia
+configurable. También faltan velocidad, tolerancia de llegada y parada en
+el último punto; repetir una ruta cerrada requerirá seleccionarlo explícitamente.
 
 Pure Pursuit utilizará posición y rumbo válidos para generar consignas de
 avance y giro, que se convertirán a referencias de velocidad de las ruedas.

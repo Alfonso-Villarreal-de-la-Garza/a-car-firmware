@@ -258,3 +258,18 @@ La GUI incrustada se regenera con tools/embed_telemetry_gui.py desde
 telemetry_hub/public. GuiAssets.h y gui_assets.json conservan la copia
 reproducible. Retirar el USB requiere que cada placa reciba alimentación
 de la PCB; el canal inalámbrico no sustituye su alimentación eléctrica.
+
+## X: guardar posición como waypoint
+
+X genera un evento por transición suelto→pulsado. No modifica A/B/RB/Y,
+consignas, armado ni supervisión del mando. La captura usa la última pose
+CRC P1 del STM32, congelada al pulsar y válida durante un máximo de 150 ms;
+sin posición o enlace vigente se informa rechazo. Después de conectar o
+invalidar el enlace hay que soltar X antes de una nueva pulsación.
+
+Se conservan ocho eventos W1 con sesión/secuencia, origen y coordenadas.
+El JSON `navigation` los entrega junto con pose y antigüedad; los clientes
+deduplican los eventos. Un envío no bloqueante por UART permite que el STM32
+los retransmita a la GUI USB. La GUI debe tener **Grabar X** activo, datos
+vigentes y el mismo origen; los eventos retenidos no rellenan una ruta al
+activar la grabación. No hay ejecución de Pure Pursuit en este firmware.

@@ -3,11 +3,13 @@
 #include <esp_system.h>
 #include <AcManualProtocol.h>
 #include <AcDiagnosticProtocol.h>
+#include <AcNavigationProtocol.h>
 #include "ManualDriveLogic.h"
 #include "RecoveryRequest.h"
 #include "BtLinkGuard.h"
 #include "TelemetrySnapshot.h"
 #include "WifiTelemetry.h"
+#include "NavigationCapture.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -23,6 +25,7 @@ constexpr uint32_t helloPeriodMs = 200;
 ControllerPtr gamepad = nullptr;
 ControllerPtr rejectedControllers[BP32_MAX_CONTROLLERS] = {};
 ManualDriveIntent intent;
+NavigationCapture navigation;
 uint32_t session;
 uint32_t commandSequence = 0;
 uint32_t inputSequence = 0;
@@ -47,6 +50,10 @@ uint32_t telemetryBadFrames = 0;
 uint32_t telemetrySnapshots = 0;
 uint32_t diagnosticFrames = 0;
 uint32_t diagnosticBadFrames = 0;
+uint32_t navigationPoseFrames = 0;
+uint32_t navigationBadFrames = 0;
+uint32_t navigationCaptureEvents = 0;
+uint32_t navigationRelayDropped = 0;
 char rxLine[AC_TELEMETRY_FRAME_BYTES];
 size_t rxUsed = 0;
 bool rxOverflow = false;
@@ -103,6 +110,31 @@ bool Send(char operation, int16_t left, int16_t right,
   return true;
 }
 
+const char *CaptureReason(uint8_t reason) {
+  switch (reason) {
+    case AC_NAV_CAPTURE_OK: return "ok";
+    case AC_NAV_CAPTURE_NO_POSE: return "pose_missing";
+    case AC_NAV_CAPTURE_STALE: return "pose_stale";
+    default: return "pose_or_link_invalid";
+  }
+}
+
+void RelayCapture(const AcNavigationCapture &capture) {
+  char frame[AC_NAVIGATION_FRAME_BYTES];
+  size_t length = AcNavigation_FormatCapture(frame, sizeof(frame), &capture);
+  bool sent = false;
+  // Metadata uses its own sequence and never calls Send(), renews a manual
+  // lease, or waits for UART room. Wi-Fi history retains even an unsent event.
+  if (length && Serial2.availableForWrite() >= (int)length) {
+    sent = Serial2.write((const uint8_t *)frame, length) == length;
+  }
+  if (!sent) { ++navigationRelayDropped; }
+  ++navigationCaptureEvents;
+  Serial.printf("event=waypoint_capture accepted=%u reason=%s seq=%lu usb_relay=%u\n",
+      (unsigned)capture.accepted, CaptureReason(capture.reason), (unsigned long)capture.seq, (unsigned)sent);
+  WifiTelemetry::UpdateNavigation(navigation.Snapshot(), millis());
+}
+
 void OnStatus(const char *line, size_t length, uint32_t now) {
   AcManualStatus status;
   if (!AcManual_ParseStatus(line, length, &status)) {
@@ -113,6 +145,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
     // A boot status (session zero) or changed owner revokes local permission.
     intent.Cancel();
     recovery.Cancel();
+    navigation.Invalidate();
     haveHandshake = false;
     haveAck = false;
     haveStatusUptime = false;
@@ -124,6 +157,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   if (haveStatusUptime && status.uptime < lastStatusUptime) {
     intent.Cancel();
     recovery.Cancel();
+    navigation.Invalidate();
     haveHandshake = false;
     haveAck = false;
     telemetry.Reset();
@@ -146,6 +180,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   lastAckMs = now;
   haveAck = true;
   haveHandshake = true;
+  navigation.ObserveStmStatus(status.uptime, now);
   RecoveryRequest::Result recoveryResult = recovery.Observe(status, now);
   if (recoveryResult != RecoveryRequest::NONE) {
     Serial.printf("event=manual_recovery_ack accepted=%u result=%u state=%lu reason=%lu\n",
@@ -178,7 +213,12 @@ void ReceiveStatus(uint32_t now) {
     rxLastByteMs = now;
     if (value == '\n') {
       if (!rxOverflow && rxUsed != 0) {
-        if (rxUsed >= 4 && memcmp(rxLine, "@T1,", 4) == 0) {
+        if (rxUsed >= 4 && memcmp(rxLine, "@P1,", 4) == 0) {
+          AcNavigationPose pose;
+          if (AcNavigation_ParsePose(rxLine, rxUsed, &pose)) {
+            if (navigation.AcceptPose(pose, now)) { ++navigationPoseFrames; }
+          } else { ++navigationBadFrames; }
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@T1,", 4) == 0) {
           AcTelemetryWheel wheel;
           if (!AcTelemetry_ParseWheel(rxLine, rxUsed, &wheel)) { ++telemetryBadFrames; }
           else if (telemetry.Accept(wheel, now)) {
@@ -217,6 +257,7 @@ void onConnectedController(ControllerPtr controller) {
   gamepad = controller;
   intent.ResetController();
   recovery.Cancel();
+  navigation.Invalidate();
   const ControllerProperties properties = controller->getProperties();
   BtLinkGuard::SetOwner(properties.btaddr);
   Serial.printf("event=connected model=\"%s\" vid=0x%04x pid=0x%04x\n",
@@ -229,6 +270,7 @@ void onDisconnectedController(ControllerPtr controller) {
   if (controller != gamepad) { return; }
   intent.ResetController();
   recovery.Cancel();
+  navigation.Invalidate();
   BtLinkGuard::ClearOwner();
   gamepad = nullptr;
   Serial.println("event=disconnected");
@@ -242,10 +284,11 @@ void setup() {
   Serial2.begin(115200, SERIAL_8N1, 16, 17);
   session = esp_random();
   if (session == 0) { session = 1; }
+  navigation.SetSession(session);
   if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=8 session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+  Serial.printf("identity profile=xbox-manual version=9 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
                 (unsigned long)session, (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
@@ -261,12 +304,15 @@ void loop() {
     break;
   }
   uint32_t now = millis();
+  AcNavigationCapture pendingCapture = {};
+  bool captureReady = false;
   BtLinkGuard::State guard = BtLinkGuard::Read(now);
   static uint32_t lastGuardInvalidation;
   if (guard.invalidation_counter != lastGuardInvalidation) {
     // Recovery between two application iterations must not restore old permission.
     intent.Cancel();
     recovery.Cancel();
+    navigation.Invalidate();
     lastGuardInvalidation = guard.invalidation_counter;
   }
   ReceiveStatus(now);
@@ -277,11 +323,14 @@ void loop() {
         (int16_t)gamepad->axisX(), (int16_t)gamepad->axisY(),
         gamepad->a(), gamepad->b(), gamepad->r1(), gamepad->y()};
     intent.NewInput(input, MayRequestArm(now, guard));
+    captureReady = navigation.Input(gamepad->x(), guard.safe,
+        AckHealthy(now) && stmStatus.session == session, now, &pendingCapture);
   }
   if (!IsConnected() || !guard.safe || !AckHealthy(now)) {
     intent.Cancel();
     recovery.Cancel();
   }
+  if (!IsConnected() || !guard.safe) { navigation.ResetInput(); }
   if (recovery.Expire(now) == RecoveryRequest::TIMED_OUT) {
     Serial.println("event=manual_recovery_timeout accepted=0");
   }
@@ -314,6 +363,9 @@ void loop() {
     lastHelloMs = now;
   }
 
+  // STOP/drive/authorization traffic wins UART priority over observational X.
+  if (captureReady) { RelayCapture(pendingCapture); }
+
   digitalWrite(led2Pin, IsConnected() || ((now / 250U) & 1U) ? HIGH : LOW);
   static uint32_t lastGuardEvent = UINT32_MAX;
   if (guard.event_counter != lastGuardEvent) {
@@ -332,6 +384,7 @@ void loop() {
         stmStatus.faults, stmStatus.valid, stmStatus.reason,
         haveAck ? now - lastAckMs : UINT32_C(1000000)};
     WifiTelemetry::UpdateManual(wirelessState, now);
+    WifiTelemetry::UpdateNavigation(navigation.Snapshot(), now);
     ManualDriveTargets targets = intent.Targets();
     const ManualDriveInput &input = intent.Input();
     Serial.printf("manual t=%lu connected=%u ble_guard=%u bt_loop_age=%lu input=%lu input_age=%lu permission=%u x=%d y=%d a=%u b=%u rb=%u y_button=%u full_power=%u left=%d right=%d txseq=%lu ackseq=%lu ack_age=%lu stm_state=%lu faults=%lu valid=%lu reason=%lu op=%c rx_bad=%lu tx_failed=%lu\n",
@@ -350,9 +403,11 @@ void loop() {
   static uint32_t lastTelemetryReportMs;
   if (now - lastTelemetryReportMs >= 2000) {
     lastTelemetryReportMs = now;
-    Serial.printf("telemetry snapshots=%lu bad=%lu diagnostics=%lu diagnostic_bad=%lu\n",
+    Serial.printf("telemetry snapshots=%lu bad=%lu diagnostics=%lu diagnostic_bad=%lu poses=%lu navigation_bad=%lu captures=%lu capture_relay_dropped=%lu\n",
                   (unsigned long)telemetrySnapshots, (unsigned long)telemetryBadFrames,
-                  (unsigned long)diagnosticFrames, (unsigned long)diagnosticBadFrames);
+                  (unsigned long)diagnosticFrames, (unsigned long)diagnosticBadFrames,
+                  (unsigned long)navigationPoseFrames, (unsigned long)navigationBadFrames,
+                  (unsigned long)navigationCaptureEvents, (unsigned long)navigationRelayDropped);
   }
   delay(1);
 }

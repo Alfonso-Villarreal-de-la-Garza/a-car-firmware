@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '../telemetry_hub/public');
 const output = path.resolve(__dirname, '../build/gui-qa');
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'results.json'), JSON.stringify({ passed: false, status: 'running', hardware_access: false }));
-const sourceHashes = Object.fromEntries(['index.html','app.js','telemetry.js','pid.js','wireless.js','diagnostics.js'].map(name =>
+const sourceHashes = Object.fromEntries(['index.html','app.js','telemetry.js','pid.js','wireless.js','diagnostics.js','routes.js','navigation.js','waypoints.js'].map(name =>
   [name, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, name))).digest('hex')]));
 const requests = [], errors = [], checks = [];
 let sequence = 0, stale = false;

@@ -29,7 +29,9 @@ struct Snapshot {
   AcTelemetryWheel wheels[4];
   ManualState manual;
   AcDiagnostic diagnostic;
+  NavigationCaptureSnapshot navigation;
   uint32_t session, sequence, received_ms, manual_ms, diagnostic_ms;
+  uint32_t navigation_ms;
   bool have_telemetry, have_manual, have_diagnostic;
 };
 struct Connection {
@@ -53,7 +55,12 @@ static constexpr unsigned kSoftwareCoexistence = 0;
 #endif
 bool early_attempted = false, early_ready = false, station_profile = false;
 // Accessed only by the HTTP task; queued jobs contain no payload copies.
-char json_buffer[3072];
+// Existing bounded schema <=1919 bytes. Navigation adds at most nine bounded
+// CRC wire strings plus JSON keys/quotes; retain room for the NUL terminator.
+static constexpr size_t kNavigationJsonBound =
+    (ACAR_NAV_CAPTURE_HISTORY + 1U) * AC_NAVIGATION_FRAME_BYTES + 128U;
+static_assert(1919U + kNavigationJsonBound < 4096U, "navigation JSON must fit fixed server buffer");
+char json_buffer[4096];
 char line_buffer[3][512];
 void Count(uint32_t &counter) { __atomic_add_fetch(&counter, 1U, __ATOMIC_RELAXED); }
 Connection *FindConnection(int fd) {
@@ -190,6 +197,24 @@ bool FormatPayload(uint32_t now, size_t &used, bool &ready) {
         line_buffer[0], line_buffer[1], line_buffer[2], m.connected, m.ble_guard, m.permission,
         (unsigned long)m.stm_state, (unsigned long)m.faults, (unsigned long)m.valid, (unsigned long)m.reason, (unsigned long)ack_age)) return false;
   } else if (!Append(json_buffer, sizeof(json_buffer), used, ",\"error\":\"waiting_for_stm32\"")) return false;
+  const NavigationCaptureSnapshot &navigation = snapshot.navigation;
+  if (!Append(json_buffer, sizeof(json_buffer), used, ",\"navigation\":{\"pose\":")) return false;
+  char navigation_wire[AC_NAVIGATION_FRAME_BYTES];
+  if (navigation.have_pose) {
+    size_t length = AcNavigation_FormatPose(navigation_wire, sizeof(navigation_wire), &navigation.pose);
+    if (length == 0) return false;
+    while (length && (navigation_wire[length - 1] == '\r' || navigation_wire[length - 1] == '\n')) --length;
+    if (!Append(json_buffer, sizeof(json_buffer), used, "\"%.*s\"", (int)length, navigation_wire)) return false;
+  } else if (!Append(json_buffer, sizeof(json_buffer), used, "null")) return false;
+  if (!Append(json_buffer, sizeof(json_buffer), used, ",\"pose_age_ms\":%lu,\"events\":[",
+      (unsigned long)NavigationCapture_PoseAge(navigation, now))) return false;
+  for (unsigned index = 0; index < navigation.event_count; ++index) {
+    size_t length = AcNavigation_FormatCapture(navigation_wire, sizeof(navigation_wire), &navigation.events[index]);
+    if (length == 0) return false;
+    while (length && (navigation_wire[length - 1] == '\r' || navigation_wire[length - 1] == '\n')) --length;
+    if (!Append(json_buffer, sizeof(json_buffer), used, "%s\"%.*s\"", index ? "," : "", (int)length, navigation_wire)) return false;
+  }
+  if (!Append(json_buffer, sizeof(json_buffer), used, "],\"dropped\":%lu}", (unsigned long)navigation.dropped)) return false;
   if (snapshot.have_diagnostic) {
     const AcDiagnostic &d = snapshot.diagnostic;
     if (!Append(json_buffer, sizeof(json_buffer), used,
@@ -394,7 +419,10 @@ void Publish(const AcTelemetryWheel wheels[4], uint32_t now) {
   portEXIT_CRITICAL(&snapshot_mux);
 }
 void Invalidate() {
-  portENTER_CRITICAL(&snapshot_mux); shared.have_telemetry = false; portEXIT_CRITICAL(&snapshot_mux);
+  portENTER_CRITICAL(&snapshot_mux);
+  shared.have_telemetry = false;
+  shared.navigation.have_pose = false;
+  portEXIT_CRITICAL(&snapshot_mux);
 }
 void UpdateManual(const ManualState &state, uint32_t now) {
   portENTER_CRITICAL(&snapshot_mux);
@@ -405,6 +433,17 @@ void UpdateDiagnostic(const AcDiagnostic &diagnostic, uint32_t now) {
   if (!AcDiagnostic_Valid(&diagnostic)) return;
   portENTER_CRITICAL(&snapshot_mux);
   shared.diagnostic = diagnostic; shared.diagnostic_ms = now; shared.have_diagnostic = true;
+  portEXIT_CRITICAL(&snapshot_mux);
+}
+void UpdateNavigation(const NavigationCaptureSnapshot &navigation, uint32_t now) {
+  if (navigation.event_count > ACAR_NAV_CAPTURE_HISTORY ||
+      (navigation.have_pose && !AcNavigation_ValidPose(&navigation.pose))) return;
+  for (unsigned index = 0; index < navigation.event_count; ++index) {
+    if (!AcNavigation_ValidCapture(&navigation.events[index])) return;
+  }
+  portENTER_CRITICAL(&snapshot_mux);
+  shared.navigation = navigation;
+  shared.navigation_ms = now;
   portEXIT_CRITICAL(&snapshot_mux);
 }
 }

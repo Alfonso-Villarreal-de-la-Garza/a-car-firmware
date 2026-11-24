@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -47,6 +48,11 @@ TESTS = [
     ("diagnostic-protocol-c", "c", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], []),
     ("diagnostic-protocol-cpp", "cpp", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], ["-x", "c++"]),
     ("network-policy", "cpp", ["esp32/manual_drive/tests/network_policy_test.cpp"], []),
+    ("odometry", "c", ["acar_control/odometry.c", "acar_control/tests/odometry_test.c"], []),
+    ("navigation-protocol-c", "c", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], []),
+    ("navigation-protocol-cpp", "cpp", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], ["-x", "c++"]),
+    ("navigation-capture", "cpp", ["esp32/manual_drive/tests/navigation_capture_test.cpp"], ["-Ishared/AcNavigationProtocol/src"]),
+    ("manual-uart-budget", "c", ["acar_control/tests/manual_uart_budget_test.c"], []),
 ]
 
 
@@ -116,15 +122,15 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.
     source_paths.update(ROOT / "esp32/manual_drive" / name for name in (
         "ManualDriveLogic.h", "BtLinkGuard.h", "RecoveryRequest.h",
-        "NetworkPolicy.h", "TelemetrySnapshot.h",
+        "NetworkPolicy.h", "TelemetrySnapshot.h", "NavigationCapture.h",
     ))
-    source_paths.update((ROOT / name for name in ("tools/run_host_tests.py", "tools/replay_motor_response.py", "acar_control/tests/motor_response_replay.c")))
+    source_paths.update((ROOT / name for name in ("tools/run_host_tests.py", "tools/replay_motor_response.py", "acar_control/tests/motor_response_replay.c", "acar_control/manual_uart_stm32.c")))
     initial_hashes = {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_paths)}
     receipt["source_sha256"] = initial_hashes
     gui = args.gui_dir.resolve() if args.gui_dir else None
@@ -136,6 +142,13 @@ def main():
         gui_paths.add(gui / "package.json")
     gui_hashes = {path.relative_to(gui).as_posix(): sha256(path) for path in sorted(gui_paths)}
     receipt["gui_source_sha256"] = gui_hashes
+    # Keep the encoded-frame budget test tied to the actual UART producer.
+    uart_source = (ROOT / "acar_control/manual_uart_stm32.c").read_text(encoding="utf-8")
+    guards = re.findall(r"length\s*\+\s*extra\s*(?:<=|>)\s*(\d+)U", uart_source)
+    buffer_matches = re.search(r"transmitting\s*\[\s*AC_MANUAL_FRAME_BYTES\s*\+\s*AC_TELEMETRY_FRAME_BYTES\s*\]", uart_source)
+    receipt["tests"].append({"name": "manual-uart-producer-budget-guards",
+        "passed": len(guards) >= 3 and set(guards) == {"480"} and buffer_matches is not None,
+        "guards_bytes": guards, "buffer_expression": "AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES"})
     save()
     for name, language, sources, flags in TESTS:
         executable = output / (name + (".exe" if os.name == "nt" else ""))
@@ -153,6 +166,15 @@ def main():
               "--output-dir", str(output / "replay")]
     run("recorded-response-replay", replay, environment=environment)
     if gui:
+        navigation_fixture = gui / "tests/fixtures/navigation_wire.txt"
+        navigation_executable = output / ("navigation-protocol-c" + (".exe" if os.name == "nt" else ""))
+        if navigation_fixture.is_file() and navigation_executable.is_file():
+            if run("gui-navigation-fixture", [str(navigation_executable), "--emit-fixtures"]):
+                actual = (output / "gui-navigation-fixture.log").read_text(encoding="utf-8")
+                expected = navigation_fixture.read_text(encoding="utf-8")
+                receipt["tests"].append({"name": "gui-navigation-fixture-match",
+                    "passed": actual == expected, "log": "gui-navigation-fixture.log"})
+                save()
         fixture = gui / "tests/fixtures/diagnostic_wire.c"
         expected_fixture = gui / "tests/fixtures/diagnostic_wire.txt"
         if fixture.is_file() and expected_fixture.is_file():

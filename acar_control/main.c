@@ -4,6 +4,8 @@
 #include "motor_output_stm32.h"
 #include "motor_supervisor.h"
 #include "motor_diagnostics.h"
+#include "odometry.h"
+#include "vehicle_geometry.h"
 #include "control_profile.h"
 #include "rear_pair.h"
 #include "pcb_diagnostic_guard.h"
@@ -60,8 +62,17 @@
 static UART_HandleTypeDef uart = {.Instance = USART3};
 static MotorSupervisor supervisor;
 static MotorDiagnostics diagnostics;
+static Odometry odometry;
+static const float odometry_cpr[4] = ACAR_ODOMETRY_CPR;
+#ifdef ACAR_MANUAL_DRIVE
+#define NAVIGATION_RELAY_SIZE 8U
+static AcNavigationCapture navigation_relay[NAVIGATION_RELAY_SIZE];
+static unsigned navigation_head, navigation_tail;
+static uint32_t navigation_relay_dropped, navigation_session, navigation_sequence;
+static bool navigation_have_sequence;
+#endif
 static MotorSupervisorConfig configuration = {.ramp_rpm_per_second = 200.0f};
-static float counts_per_revolution[4] = {1132.1f, 1132.1f, 1132.1f, 1132.1f};
+static float counts_per_revolution[4] = ACAR_ODOMETRY_CPR;
 static int8_t encoder_sign[4] = {1, 1, 1, 1};
 static uint8_t configured_wheels;
 static uint8_t rx_byte;
@@ -97,7 +108,7 @@ static const char *labels[] = {"LF", "RF", "LB", "RB"};
 #ifdef ACAR_MANUAL_DRIVE
 static ManualDrive manual;
 static MotorSupervisorConfig manual_configuration;
-static float usb_counts_per_revolution[4] = {1132.1f, 1132.1f, 1132.1f, 1132.1f};
+static float usb_counts_per_revolution[4] = ACAR_ODOMETRY_CPR;
 static int8_t usb_encoder_sign[4] = {1, 1, 1, 1};
 #endif
 
@@ -200,6 +211,15 @@ static void Stop(void)
   memcpy(counts_per_revolution, usb_counts_per_revolution, sizeof(counts_per_revolution));
   memcpy(encoder_sign, usb_encoder_sign, sizeof(encoder_sign));
 #endif
+}
+
+static AcNavigationPose NavigationPose(uint32_t now)
+{
+  uint32_t mask = Lock();
+  AcNavigationPose pose = Odometry_Snapshot(&odometry, diagnostics.record.boot_id);
+  if (now - pose.time_ms > 50U) { pose.valid = 0; }
+  Unlock(mask);
+  return pose;
 }
 
 static void ApplyOutputs(void)
@@ -336,6 +356,18 @@ void SysTick_Handler(void)
 #else
   MotorSupervisor_Update(&supervisor, rpm, valid, faults, now, elapsed);
 #endif
+  int16_t navigation_delta[4];
+  uint8_t navigation_valid = 0;
+  for (unsigned wheel = 0; wheel < 4; ++wheel) {
+    navigation_delta[wheel] = encoder_readings[wheel].delta;
+    if (ControlProfile_EncoderEnabled(wheel) && encoder_readings[wheel].valid) {
+      navigation_valid |= (uint8_t)(1U << wheel);
+    }
+  }
+  if ((supervisor.faults & (MOTOR_FAULT_FEEDBACK | MOTOR_FAULT_TIMING | MOTOR_FAULT_RESPONSE)) != 0U) {
+    navigation_valid = 0;
+  }
+  Odometry_Step(&odometry, navigation_delta, navigation_valid, elapsed, now);
   FinishDiagnostic(&update_event);
   ApplyOutputs();
   uint32_t control_cycles = DWT->CYCCNT - tick_started_cycles;
@@ -416,7 +448,8 @@ static bool Number(const char *text, float *value)
 typedef enum {
   COMMAND_INVALID, COMMAND_STOP, COMMAND_CONFIG, COMMAND_SET, COMMAND_ARM,
   COMMAND_IMU_STATUS, COMMAND_IMU_CALIBRATE, COMMAND_IMU_ZERO, COMMAND_IMU_RETRY,
-  COMMAND_DIAG_STATUS, COMMAND_DIAG_CLEAR, COMMAND_RECOVER
+  COMMAND_DIAG_STATUS, COMMAND_DIAG_CLEAR, COMMAND_RECOVER,
+  COMMAND_ODOMETRY_STATUS, COMMAND_ODOMETRY_CONFIG, COMMAND_ODOMETRY_ZERO
 } CommandType;
 typedef struct
 {
@@ -445,6 +478,12 @@ static bool Configure(const ParsedCommand *command)
   {
     return false;
   }
+  /* Keep navigation and speed conversion on the same calibrated scale.
+     PCB calibration is authoritative in vehicle_geometry.h; changing it
+     requires rebuilding and starting a new navigation origin. */
+#ifdef ACAR_PCB4_PROFILE
+  if (odometry.configured && values[0] != (float)odometry.counts_per_rev[wheel]) { return false; }
+#endif
   if (!ControlProfile_ConfigurationAllowed(wheel, values[2] == 1))
   {
     return false;
@@ -526,6 +565,14 @@ static ParsedCommand ParseCommand(char *line)
   }
   else if (strcmp(tokens[0], "RECOVER") == 0 && count == 1) {
     command.type = COMMAND_RECOVER;
+  }
+  else if (strcmp(tokens[0], "ODOM") == 0) {
+    if (count == 2 && strcmp(tokens[1], "STATUS") == 0) { command.type = COMMAND_ODOMETRY_STATUS; }
+    else if (count == 2 && strcmp(tokens[1], "ZERO") == 0) { command.type = COMMAND_ODOMETRY_ZERO; }
+    else if (count == 4 && strcmp(tokens[1], "CFG") == 0 &&
+             Number(tokens[2], &command.values[0]) && Number(tokens[3], &command.values[1])) {
+      command.type = COMMAND_ODOMETRY_CONFIG;
+    }
   }
   else if (strcmp(tokens[0], "DIAG") == 0 && count == 2) {
     if (strcmp(tokens[1], "STATUS") == 0) { command.type = COMMAND_DIAG_STATUS; }
@@ -671,6 +718,28 @@ static void ProcessCommand(void)
   }
   rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
   ParsedCommand command = ParseCommand(line);
+  if (command.type >= COMMAND_ODOMETRY_STATUS && command.type <= COMMAND_ODOMETRY_ZERO) {
+    uint32_t mask = Lock();
+    uint32_t now = HAL_GetTick();
+    bool accepted = command.type == COMMAND_ODOMETRY_STATUS;
+    bool quiet = supervisor.status == MOTOR_DISARMED && !supervisor.enabled &&
+        supervisor.tracking_standstill && now - supervisor.last_update_ms <= 50U &&
+        now - supervisor.standstill_since_ms >= MOTOR_STANDSTILL_MS &&
+        supervisor.live_feedback_valid_mask == 15U && supervisor.live_driver_fault_mask == 0U;
+#ifdef ACAR_MANUAL_DRIVE
+    quiet = quiet && !manual.authorized;
+#endif
+    if (command.type == COMMAND_ODOMETRY_CONFIG && quiet) {
+      accepted = Odometry_Configure(&odometry, command.values[0], command.values[1], odometry_cpr) &&
+          Odometry_Zero(&odometry, now);
+    } else if (command.type == COMMAND_ODOMETRY_ZERO && quiet) {
+      accepted = Odometry_Zero(&odometry, now);
+    }
+    Unlock(mask);
+    (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
+    reply_pending = true;
+    return; /* Calibration metadata never claims motor ownership or arms. */
+  }
   if (command.type == COMMAND_DIAG_STATUS || command.type == COMMAND_DIAG_CLEAR) {
     uint32_t mask = Lock();
     bool accepted = command.type == COMMAND_DIAG_STATUS ||
@@ -825,6 +894,27 @@ static void ProcessManual(void)
   bool received = ManualUart_Pop(line, &length);
   Unlock(mask);
   if (received) {
+    AcNavigationCapture capture;
+    if (AcNavigation_ParseCapture(line, length, &capture)) {
+      mask = Lock();
+      AcNavigationPose pose = Odometry_Snapshot(&odometry, diagnostics.record.boot_id);
+      bool same_frame = !capture.accepted ||
+          (capture.boot_id == pose.boot_id && capture.frame_seq == pose.frame_seq);
+      bool fresh_event = !navigation_have_sequence || capture.session != navigation_session ||
+          AcManual_SequenceNewer(capture.seq, navigation_sequence);
+      if (capture.session == manual.session && same_frame && fresh_event) {
+        navigation_session = capture.session; navigation_sequence = capture.seq;
+        navigation_have_sequence = true;
+        unsigned next = (navigation_head + 1U) % NAVIGATION_RELAY_SIZE;
+        if (next == navigation_tail) {
+          navigation_tail = (navigation_tail + 1U) % NAVIGATION_RELAY_SIZE;
+          ++navigation_relay_dropped;
+        }
+        navigation_relay[navigation_head] = capture; navigation_head = next;
+      }
+      Unlock(mask);
+      return; /* W1 is observational: never touches arm/drive/lease state. */
+    }
     AcManualCommand command;
     if (AcManual_ParseCommand(line, length, &command)) {
       mask = Lock();
@@ -849,7 +939,8 @@ static void ProcessManual(void)
       }
       if (accepted && command.op == 'A' && manual.authorized) {
         for (unsigned wheel = 0; wheel < 4; ++wheel) {
-          counts_per_revolution[wheel] = MANUAL_COUNTS_PER_REVOLUTION;
+          counts_per_revolution[wheel] = odometry.configured ?
+              (float)odometry.counts_per_rev[wheel] : MANUAL_COUNTS_PER_REVOLUTION;
           encoder_sign[wheel] = manual_configuration.forward_phase[wheel] ? -1 : 1;
         }
       }
@@ -863,14 +954,18 @@ static void ProcessManual(void)
   }
   uint32_t now = HAL_GetTick();
   static uint32_t last_diagnostic_report;
+  static uint32_t last_pose_report;
   if (ManualUart_ReportReady(now)) {
     bool diagnostic_due = now - last_diagnostic_report >= 500U;
     if (!diagnostic_due && manual_telemetry_wheel == 0U) { CaptureManualTelemetry(); }
     AcManualStatus status = ManualStatus();
     AcDiagnostic diagnostic = DiagnosticSnapshot(now);
+    AcNavigationPose pose = NavigationPose(now);
+    bool pose_due = now - last_pose_report >= 100U;
     if (ManualUart_Report(&status,
         diagnostic_due ? NULL : &manual_telemetry[manual_telemetry_wheel],
-        diagnostic_due ? &diagnostic : NULL, now)) {
+        diagnostic_due ? &diagnostic : NULL, pose_due ? &pose : NULL, now)) {
+      if (pose_due) { last_pose_report = now; }
       if (diagnostic_due) { last_diagnostic_report = now; }
       else { manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U; }
     }
@@ -892,6 +987,35 @@ static void Report(void)
     return;
   }
   uint32_t now = HAL_GetTick();
+#ifdef ACAR_MANUAL_DRIVE
+  if (navigation_tail != navigation_head) {
+    static char capture_line[AC_NAVIGATION_FRAME_BYTES];
+    size_t length = AcNavigation_FormatCapture(capture_line, sizeof(capture_line),
+                                               &navigation_relay[navigation_tail]);
+    if (length != 0U && HAL_UART_Transmit_IT(&uart, (uint8_t *)capture_line, (uint16_t)length) == HAL_OK) {
+      navigation_tail = (navigation_tail + 1U) % NAVIGATION_RELAY_SIZE;
+    }
+    return;
+  }
+#endif
+  static uint32_t last_pose_report;
+  if (now - last_pose_report >= 100U) {
+    static char pose_line[AC_NAVIGATION_FRAME_BYTES + 48U];
+    AcNavigationPose pose = NavigationPose(now);
+    size_t length = AcNavigation_FormatPose(pose_line, AC_NAVIGATION_FRAME_BYTES, &pose);
+#ifdef ACAR_MANUAL_DRIVE
+    if (length != 0U) {
+      int extra = snprintf(pose_line + length, sizeof(pose_line) - length,
+          "nav_link dropped=%lu\r\n", (unsigned long)navigation_relay_dropped);
+      if (extra < 0 || (size_t)extra >= sizeof(pose_line) - length) { length = 0; }
+      else { length += (size_t)extra; }
+    }
+#endif
+    if (length != 0U && HAL_UART_Transmit_IT(&uart, (uint8_t *)pose_line, (uint16_t)length) == HAL_OK) {
+      last_pose_report = now;
+      return;
+    }
+  }
   if (now - last_identity >= 200U)
   {
     uint32_t identity_mask = Lock();
@@ -1127,6 +1251,7 @@ int main(void)
   if (!MotorOutput_Init() || !EncoderBank_Init()) { Error_Handler(); }
   BoardLed_Init();
   MotorSupervisor_Init(&supervisor);
+  Odometry_Init(&odometry);
 #ifdef ACAR_MANUAL_DRIVE
   ManualDrive_Init(&manual);
   manual_configuration.ramp_rpm_per_second = MANUAL_RAMP_RPM_PER_SECOND;
@@ -1174,6 +1299,10 @@ int main(void)
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
   previous_cycles = DWT->CYCCNT;
   sample_ms = HAL_GetTick();
+#ifdef ACAR_PCB4_PROFILE
+  if (!Odometry_Configure(&odometry, ACAR_WHEEL_DIAMETER_MM, ACAR_TRACK_WIDTH_MM, odometry_cpr) ||
+      !Odometry_Zero(&odometry, sample_ms)) { Error_Handler(); }
+#endif
   ready = true;
   while (1)
   {
