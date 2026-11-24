@@ -148,7 +148,8 @@ Pendientes después de cargar el STM32 y comprobar LB a mano:
 2. La carga, RESET y prueba manual de LB ya se completaron, además de los
    cuatro pulsos individuales al 25 % con lectura de sus encoders. Sigue
    comprobar regulación PID y respuesta bajo carga por etapas.
-3. Cargar también la revisión del ESP32; con ruedas levantadas, comprobar
+3. La revisión del ESP32 y el STM32 ya se cargaron y verificaron el 24 de
+   noviembre. Con ruedas levantadas, comprobar
    diagnóstico, recuperación por B y que recuperar, reconectar o reiniciar
    nunca arme motores.
 4. Con realimentación resuelta, probar una rueda a baja referencia y luego
@@ -161,7 +162,7 @@ Pendientes después de cargar el STM32 y comprobar LB a mano:
    La actualización del 23 de noviembre incorpora captura con X de la posición
    relativa estimada, con llantas de 68 mm y separación de 200 mm informadas
    por el equipo. La GUI ya está publicada en https://hub.kimi3d.com;
-   la carga de estos nuevos firmwares se dejó para después por decisión del usuario.
+   la carga de estos nuevos firmwares se completó el 24 de noviembre.
    Sigue integrar Pure Pursuit con posición/rumbo válidos, límites y activación explícita.
    Los requisitos están en [el plan de navegación](docs/CONTROL_PLAN.md#waypoints-y-seguimiento-de-rutas).
 
@@ -192,5 +193,13 @@ comprueba la precisión de navegación física ni ejecuta Pure Pursuit.
 
 El modo alto de Y se limitó después al 80 %: referencia máxima ±264 RPM y
 PWM máximo 0.8, mientras el modo normal conserva ±80 RPM y PWM 0.25.
-La carga a ambos procesadores sigue pospuesta. Este cambio no sustituye el
+La carga a ambos procesadores se completó el 24 de noviembre. Este cambio no sustituye el
 diagnóstico del paro observado al 100 %; requiere una prueba física posterior.
+
+En la comprobación del arranque, ESP32 anunció versión 10, máximo 264 RPM y
+límite de salida 80 %. El enlace registró 59 conjuntos de telemetría y 133
+poses sin errores de tramas; STM32 informó cuatro encoders válidos, cero
+fallas y salidas desarmadas. No se enviaron comandos de movimiento ni se
+probó todavía la pulsación física de X. La evidencia de programación,
+verificación y arranque está en
+[el recibo de carga](Tests/evidence/firmware_load_20261124/load_status.json).

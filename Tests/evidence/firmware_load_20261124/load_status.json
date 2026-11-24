@@ -1,0 +1,61 @@
+{
+  "status": "both_loaded_and_boot_verified",
+  "stm32_flash_verified": true,
+  "stm32_source_sha256": "c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846",
+  "pose_frames": 39,
+  "pose_first": {
+    "boot_id": 1795440583,
+    "frame_seq": 2,
+    "seq": 2275,
+    "time_ms": 22826,
+    "valid": 1,
+    "x_mm": 0,
+    "y_mm": 0,
+    "heading_mdeg": 0,
+    "wheel_diameter_um": 68000,
+    "track_um": 200000
+  },
+  "pose_last": {
+    "boot_id": 1795440583,
+    "frame_seq": 2,
+    "seq": 2665,
+    "time_ms": 26726,
+    "valid": 1,
+    "x_mm": 0,
+    "y_mm": 0,
+    "heading_mdeg": 0,
+    "wheel_diameter_um": 68000,
+    "track_um": 200000
+  },
+  "motion_commands_sent": [],
+  "esp32_flash_verified": true,
+  "esp32_verified_regions": 4,
+  "esp32_mac": "8c:8c:29:b2:a0:e8",
+  "esp32_flash_mb": 8,
+  "esp32_app_sha256": "c2d38611d9fbd2dbc78ff0477dfa62bcc37d69efb7742c157bb959e3b53ec4f8",
+  "nvs_preserved_range": "0x9000-0xdfff",
+  "high_mode": {
+    "maximum_rpm": 264,
+    "maximum_duty": 0.8
+  },
+  "date_client": "2026-11-24",
+  "esp32_identity": "identity profile=xbox-manual version=10 capture_button=X session=2632514133 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27",
+  "esp32_last_manual": "manual t=14677 connected=0 ble_guard=0 bt_loop_age=31 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=71 ackseq=70 ack_age=153 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+  "esp32_manual_frames": 141,
+  "esp32_latest_telemetry": "telemetry snapshots=59 bad=0 diagnostics=27 diagnostic_bad=0 poses=133 navigation_bad=0 captures=0 capture_relay_dropped=0",
+  "wifi_boot": "event=wifi_server_ready profile=ap ip=192.168.4.1 reset=1 telemetry=read_only heap=20436",
+  "pose_after_esp": {
+    "boot_id": 1795440583,
+    "frame_seq": 2,
+    "seq": 200066,
+    "time_ms": 2000736,
+    "valid": 1,
+    "x_mm": 0,
+    "y_mm": 0,
+    "heading_mdeg": 0,
+    "wheel_diameter_um": 68000,
+    "track_um": 200000
+  },
+  "motor_actuation_tested": false,
+  "xbox_waypoint_press_tested": false
+}

@@ -1,0 +1,198 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=wifi_early_init ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+BTstack up and running at 8C:8C:29:B2:A0:EA
+event=wifi_server_ready profile=ap ip=192.168.4.1 reset=1 telemetry=read_only heap=20436
+identity profile=xbox-manual version=10 capture_button=X session=2632514133 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27
+event=ready manual=disarmed
+bt_guard t=677 safe=0 ble=0 verified=0 handle=0 interval_units=0 latency=0 timeout_ms=0 attempts=0 request_result=0 update_status=0 invalidations=0
+manual t=677 connected=0 ble_guard=0 bt_loop_age=677 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=1 ackseq=0 ack_age=0 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+bt_guard t=723 safe=0 ble=0 verified=0 handle=65535 interval_units=0 latency=0 timeout_ms=0 attempts=0 request_result=0 update_status=255 invalidations=0
+manual t=777 connected=0 ble_guard=0 bt_loop_age=3 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=1 ackseq=1 ack_age=65 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=877 connected=0 ble_guard=0 bt_loop_age=1 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=2 ackseq=1 ack_age=165 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=977 connected=0 ble_guard=0 bt_loop_age=50 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=2 ackseq=2 ack_age=70 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1077 connected=0 ble_guard=0 bt_loop_age=48 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=3 ackseq=2 ack_age=170 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1177 connected=0 ble_guard=0 bt_loop_age=46 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=3 ackseq=3 ack_age=71 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=1277 connected=0 ble_guard=0 bt_loop_age=44 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=4 ackseq=3 ack_age=171 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1377 connected=0 ble_guard=0 bt_loop_age=42 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=4 ackseq=4 ack_age=72 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1477 connected=0 ble_guard=0 bt_loop_age=40 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=5 ackseq=4 ack_age=172 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1577 connected=0 ble_guard=0 bt_loop_age=38 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=5 ackseq=5 ack_age=72 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1677 connected=0 ble_guard=0 bt_loop_age=36 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=6 ackseq=5 ack_age=172 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=1777 connected=0 ble_guard=0 bt_loop_age=34 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=6 ackseq=6 ack_age=73 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1877 connected=0 ble_guard=0 bt_loop_age=32 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=7 ackseq=6 ack_age=173 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=1977 connected=0 ble_guard=0 bt_loop_age=30 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=7 ackseq=7 ack_age=73 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+telemetry snapshots=5 bad=0 diagnostics=3 diagnostic_bad=0 poses=13 navigation_bad=0 captures=0 capture_relay_dropped=0
+manual t=2077 connected=0 ble_guard=0 bt_loop_age=28 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=8 ackseq=7 ack_age=173 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=2177 connected=0 ble_guard=0 bt_loop_age=26 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=8 ackseq=8 ack_age=74 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=2277 connected=0 ble_guard=0 bt_loop_age=24 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=9 ackseq=8 ack_age=174 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=2377 connected=0 ble_guard=0 bt_loop_age=22 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=9 ackseq=9 ack_age=75 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=2477 connected=0 ble_guard=0 bt_loop_age=20 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=10 ackseq=9 ack_age=175 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=2577 connected=0 ble_guard=0 bt_loop_age=18 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=10 ackseq=10 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=2677 connected=0 ble_guard=0 bt_loop_age=16 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=11 ackseq=10 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=2777 connected=0 ble_guard=0 bt_loop_age=14 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=11 ackseq=11 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=2877 connected=0 ble_guard=0 bt_loop_age=12 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=12 ackseq=11 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=2977 connected=0 ble_guard=0 bt_loop_age=10 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=12 ackseq=12 ack_age=75 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3077 connected=0 ble_guard=0 bt_loop_age=8 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=13 ackseq=12 ack_age=175 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3177 connected=0 ble_guard=0 bt_loop_age=6 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=13 ackseq=13 ack_age=72 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=3277 connected=0 ble_guard=0 bt_loop_age=4 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=14 ackseq=13 ack_age=172 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3377 connected=0 ble_guard=0 bt_loop_age=2 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=14 ackseq=14 ack_age=72 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3477 connected=0 ble_guard=0 bt_loop_age=0 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=15 ackseq=14 ack_age=172 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3577 connected=0 ble_guard=0 bt_loop_age=49 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=15 ackseq=15 ack_age=73 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3677 connected=0 ble_guard=0 bt_loop_age=47 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=16 ackseq=15 ack_age=173 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=3777 connected=0 ble_guard=0 bt_loop_age=45 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=16 ackseq=16 ack_age=74 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3877 connected=0 ble_guard=0 bt_loop_age=43 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=17 ackseq=16 ack_age=174 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=3977 connected=0 ble_guard=0 bt_loop_age=41 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=17 ackseq=17 ack_age=75 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+telemetry snapshots=14 bad=0 diagnostics=7 diagnostic_bad=0 poses=33 navigation_bad=0 captures=0 capture_relay_dropped=0
+manual t=4077 connected=0 ble_guard=0 bt_loop_age=39 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=18 ackseq=17 ack_age=175 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=4177 connected=0 ble_guard=0 bt_loop_age=37 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=18 ackseq=18 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=4277 connected=0 ble_guard=0 bt_loop_age=35 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=19 ackseq=18 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=4377 connected=0 ble_guard=0 bt_loop_age=33 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=19 ackseq=19 ack_age=77 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=4477 connected=0 ble_guard=0 bt_loop_age=31 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=20 ackseq=19 ack_age=177 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=4577 connected=0 ble_guard=0 bt_loop_age=29 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=20 ackseq=20 ack_age=78 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=4677 connected=0 ble_guard=0 bt_loop_age=27 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=21 ackseq=20 ack_age=178 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=4777 connected=0 ble_guard=0 bt_loop_age=24 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=21 ackseq=21 ack_age=75 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=4877 connected=0 ble_guard=0 bt_loop_age=23 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=22 ackseq=21 ack_age=175 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=4977 connected=0 ble_guard=0 bt_loop_age=21 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=22 ackseq=22 ack_age=77 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5077 connected=0 ble_guard=0 bt_loop_age=19 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=23 ackseq=22 ack_age=177 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5177 connected=0 ble_guard=0 bt_loop_age=17 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=23 ackseq=23 ack_age=78 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=5277 connected=0 ble_guard=0 bt_loop_age=15 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=24 ackseq=23 ack_age=178 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5377 connected=0 ble_guard=0 bt_loop_age=13 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=24 ackseq=24 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5477 connected=0 ble_guard=0 bt_loop_age=11 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=25 ackseq=24 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5577 connected=0 ble_guard=0 bt_loop_age=9 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=25 ackseq=25 ack_age=73 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5677 connected=0 ble_guard=0 bt_loop_age=7 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=26 ackseq=25 ack_age=173 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=5777 connected=0 ble_guard=0 bt_loop_age=5 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=26 ackseq=26 ack_age=70 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5877 connected=0 ble_guard=0 bt_loop_age=3 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=27 ackseq=26 ack_age=170 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=5977 connected=0 ble_guard=0 bt_loop_age=1 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=27 ackseq=27 ack_age=72 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+telemetry snapshots=23 bad=0 diagnostics=11 diagnostic_bad=0 poses=53 navigation_bad=0 captures=0 capture_relay_dropped=0
+manual t=6077 connected=0 ble_guard=0 bt_loop_age=50 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=28 ackseq=27 ack_age=172 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=6177 connected=0 ble_guard=0 bt_loop_age=48 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=28 ackseq=28 ack_age=73 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=6277 connected=0 ble_guard=0 bt_loop_age=46 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=29 ackseq=28 ack_age=173 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=6377 connected=0 ble_guard=0 bt_loop_age=44 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=29 ackseq=29 ack_age=74 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=6477 connected=0 ble_guard=0 bt_loop_age=42 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=30 ackseq=29 ack_age=174 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=6577 connected=0 ble_guard=0 bt_loop_age=40 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=30 ackseq=30 ack_age=74 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=6677 connected=0 ble_guard=0 bt_loop_age=38 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=31 ackseq=30 ack_age=174 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=6777 connected=0 ble_guard=0 bt_loop_age=36 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=31 ackseq=31 ack_age=75 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=6877 connected=0 ble_guard=0 bt_loop_age=34 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=32 ackseq=31 ack_age=175 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=6977 connected=0 ble_guard=0 bt_loop_age=32 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=32 ackseq=32 ack_age=75 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7077 connected=0 ble_guard=0 bt_loop_age=30 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=33 ackseq=32 ack_age=175 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7177 connected=0 ble_guard=0 bt_loop_age=28 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=33 ackseq=33 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=7277 connected=0 ble_guard=0 bt_loop_age=26 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=34 ackseq=33 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7377 connected=0 ble_guard=0 bt_loop_age=24 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=34 ackseq=34 ack_age=77 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7477 connected=0 ble_guard=0 bt_loop_age=22 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=35 ackseq=34 ack_age=177 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7577 connected=0 ble_guard=0 bt_loop_age=20 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=35 ackseq=35 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7677 connected=0 ble_guard=0 bt_loop_age=18 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=36 ackseq=35 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=7777 connected=0 ble_guard=0 bt_loop_age=16 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=36 ackseq=36 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7877 connected=0 ble_guard=0 bt_loop_age=14 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=37 ackseq=36 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=7977 connected=0 ble_guard=0 bt_loop_age=12 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=37 ackseq=37 ack_age=76 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+telemetry snapshots=32 bad=0 diagnostics=15 diagnostic_bad=0 poses=73 navigation_bad=0 captures=0 capture_relay_dropped=0
+manual t=8077 connected=0 ble_guard=0 bt_loop_age=10 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=38 ackseq=37 ack_age=176 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=8177 connected=0 ble_guard=0 bt_loop_age=8 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=38 ackseq=38 ack_age=73 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=8277 connected=0 ble_guard=0 bt_loop_age=6 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=39 ackseq=38 ack_age=173 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=8377 connected=0 ble_guard=0 bt_loop_age=4 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=39 ackseq=39 ack_age=71 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=8477 connected=0 ble_guard=0 bt_loop_age=2 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=40 ackseq=39 ack_age=171 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=8577 connected=0 ble_guard=0 bt_loop_age=0 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=40 ackseq=40 ack_age=68 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=8677 connected=0 ble_guard=0 bt_loop_age=49 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=41 ackseq=40 ack_age=168 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=8777 connected=0 ble_guard=0 bt_loop_age=47 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=41 ackseq=41 ack_age=64 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=8877 connected=0 ble_guard=0 bt_loop_age=45 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=42 ackseq=41 ack_age=164 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=8977 connected=0 ble_guard=0 bt_loop_age=43 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=42 ackseq=42 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9077 connected=0 ble_guard=0 bt_loop_age=41 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=43 ackseq=42 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9177 connected=0 ble_guard=0 bt_loop_age=39 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=43 ackseq=43 ack_age=58 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=9277 connected=0 ble_guard=0 bt_loop_age=37 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=44 ackseq=43 ack_age=158 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9377 connected=0 ble_guard=0 bt_loop_age=35 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=44 ackseq=44 ack_age=58 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9477 connected=0 ble_guard=0 bt_loop_age=33 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=45 ackseq=44 ack_age=158 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9577 connected=0 ble_guard=0 bt_loop_age=31 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=45 ackseq=45 ack_age=57 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9677 connected=0 ble_guard=0 bt_loop_age=29 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=46 ackseq=45 ack_age=157 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=9777 connected=0 ble_guard=0 bt_loop_age=27 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=46 ackseq=46 ack_age=58 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9877 connected=0 ble_guard=0 bt_loop_age=25 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=47 ackseq=46 ack_age=158 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=9977 connected=0 ble_guard=0 bt_loop_age=23 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=47 ackseq=47 ack_age=59 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+telemetry snapshots=41 bad=0 diagnostics=19 diagnostic_bad=0 poses=93 navigation_bad=0 captures=0 capture_relay_dropped=0
+manual t=10077 connected=0 ble_guard=0 bt_loop_age=21 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=48 ackseq=47 ack_age=159 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=10177 connected=0 ble_guard=0 bt_loop_age=19 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=48 ackseq=48 ack_age=60 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=10277 connected=0 ble_guard=0 bt_loop_age=17 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=49 ackseq=48 ack_age=160 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=10377 connected=0 ble_guard=0 bt_loop_age=15 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=49 ackseq=49 ack_age=60 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=10477 connected=0 ble_guard=0 bt_loop_age=13 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=50 ackseq=49 ack_age=160 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=10577 connected=0 ble_guard=0 bt_loop_age=11 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=50 ackseq=50 ack_age=59 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=10677 connected=0 ble_guard=0 bt_loop_age=9 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=51 ackseq=50 ack_age=159 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=10777 connected=0 ble_guard=0 bt_loop_age=7 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=51 ackseq=51 ack_age=59 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=10877 connected=0 ble_guard=0 bt_loop_age=5 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=52 ackseq=51 ack_age=159 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=10977 connected=0 ble_guard=0 bt_loop_age=3 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=52 ackseq=52 ack_age=61 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11077 connected=0 ble_guard=0 bt_loop_age=1 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=53 ackseq=52 ack_age=161 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11177 connected=0 ble_guard=0 bt_loop_age=50 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=53 ackseq=53 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=11277 connected=0 ble_guard=0 bt_loop_age=48 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=54 ackseq=53 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11377 connected=0 ble_guard=0 bt_loop_age=46 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=54 ackseq=54 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11477 connected=0 ble_guard=0 bt_loop_age=44 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=55 ackseq=54 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11577 connected=0 ble_guard=0 bt_loop_age=42 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=55 ackseq=55 ack_age=60 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11677 connected=0 ble_guard=0 bt_loop_age=40 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=56 ackseq=55 ack_age=160 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=11777 connected=0 ble_guard=0 bt_loop_age=38 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=56 ackseq=56 ack_age=61 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11877 connected=0 ble_guard=0 bt_loop_age=36 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=57 ackseq=56 ack_age=161 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=11977 connected=0 ble_guard=0 bt_loop_age=34 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=57 ackseq=57 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+telemetry snapshots=50 bad=0 diagnostics=23 diagnostic_bad=0 poses=113 navigation_bad=0 captures=0 capture_relay_dropped=0
+manual t=12077 connected=0 ble_guard=0 bt_loop_age=32 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=58 ackseq=57 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=12177 connected=0 ble_guard=0 bt_loop_age=30 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=58 ackseq=58 ack_age=63 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=12277 connected=0 ble_guard=0 bt_loop_age=28 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=59 ackseq=58 ack_age=163 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=12377 connected=0 ble_guard=0 bt_loop_age=26 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=59 ackseq=59 ack_age=60 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=12477 connected=0 ble_guard=0 bt_loop_age=24 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=60 ackseq=59 ack_age=160 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=12577 connected=0 ble_guard=0 bt_loop_age=22 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=60 ackseq=60 ack_age=61 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=12677 connected=0 ble_guard=0 bt_loop_age=20 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=61 ackseq=60 ack_age=161 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=12777 connected=0 ble_guard=0 bt_loop_age=18 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=61 ackseq=61 ack_age=60 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=12877 connected=0 ble_guard=0 bt_loop_age=16 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=62 ackseq=61 ack_age=160 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=12977 connected=0 ble_guard=0 bt_loop_age=14 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=62 ackseq=62 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13077 connected=0 ble_guard=0 bt_loop_age=12 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=63 ackseq=62 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13177 connected=0 ble_guard=0 bt_loop_age=10 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=63 ackseq=63 ack_age=63 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=13277 connected=0 ble_guard=0 bt_loop_age=8 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=64 ackseq=63 ack_age=163 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13377 connected=0 ble_guard=0 bt_loop_age=6 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=64 ackseq=64 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13477 connected=0 ble_guard=0 bt_loop_age=4 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=65 ackseq=64 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13577 connected=0 ble_guard=0 bt_loop_age=2 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=65 ackseq=65 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13677 connected=0 ble_guard=0 bt_loop_age=0 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=66 ackseq=65 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=13777 connected=0 ble_guard=0 bt_loop_age=49 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=66 ackseq=66 ack_age=61 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13877 connected=0 ble_guard=0 bt_loop_age=47 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=67 ackseq=66 ack_age=161 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=13977 connected=0 ble_guard=0 bt_loop_age=45 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=67 ackseq=67 ack_age=62 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+telemetry snapshots=59 bad=0 diagnostics=27 diagnostic_bad=0 poses=133 navigation_bad=0 captures=0 capture_relay_dropped=0
+manual t=14077 connected=0 ble_guard=0 bt_loop_age=43 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=68 ackseq=67 ack_age=162 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=14177 connected=0 ble_guard=0 bt_loop_age=41 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=68 ackseq=68 ack_age=59 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+manual t=14277 connected=0 ble_guard=0 bt_loop_age=39 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=69 ackseq=68 ack_age=159 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=14377 connected=0 ble_guard=0 bt_loop_age=37 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=69 ackseq=69 ack_age=56 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=14477 connected=0 ble_guard=0 bt_loop_age=35 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=70 ackseq=69 ack_age=156 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=14577 connected=0 ble_guard=0 bt_loop_age=33 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=70 ackseq=70 ack_age=53 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+manual t=14677 connected=0 ble_guard=0 bt_loop_age=31 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=71 ackseq=70 ack_age=153 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0
+@D1,1795440583,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*1F0F
+m
