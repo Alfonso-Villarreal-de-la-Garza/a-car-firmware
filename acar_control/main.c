@@ -954,18 +954,39 @@ static void ProcessManual(void)
   }
   uint32_t now = HAL_GetTick();
   static uint32_t last_diagnostic_report;
+#ifdef ACAR_BMI088
+  static bool imu_auxiliary_next;
+#else
   static uint32_t last_pose_report;
+#endif
   if (ManualUart_ReportReady(now)) {
     bool diagnostic_due = now - last_diagnostic_report >= 500U;
     if (!diagnostic_due && manual_telemetry_wheel == 0U) { CaptureManualTelemetry(); }
     AcManualStatus status = ManualStatus();
     AcDiagnostic diagnostic = DiagnosticSnapshot(now);
     AcNavigationPose pose = NavigationPose(now);
+#ifdef ACAR_BMI088
+    bool pose_due = !imu_auxiliary_next;
+    AcImuFrame motion = {0};
+    const AcImuFrame *imu_frame = NULL;
+    if (imu_auxiliary_next) {
+      motion = ImuStm32_Frame(diagnostics.record.boot_id, now);
+      imu_frame = &motion;
+    }
+#else
     bool pose_due = now - last_pose_report >= 100U;
+    const AcImuFrame *imu_frame = NULL;
+#endif
     if (ManualUart_Report(&status,
         diagnostic_due ? NULL : &manual_telemetry[manual_telemetry_wheel],
-        diagnostic_due ? &diagnostic : NULL, pose_due ? &pose : NULL, now)) {
+        diagnostic_due ? &diagnostic : NULL, pose_due ? &pose : NULL, imu_frame, now)) {
+#ifdef ACAR_BMI088
+      /* Advance only after HAL accepted the complete report. This preserves
+         both 10 Hz auxiliary streams without changing the 20 Hz ACK slots. */
+      imu_auxiliary_next = !imu_auxiliary_next;
+#else
       if (pose_due) { last_pose_report = now; }
+#endif
       if (diagnostic_due) { last_diagnostic_report = now; }
       else { manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U; }
     }
@@ -1204,6 +1225,10 @@ static void Report(void)
 #ifdef ACAR_BMI088
   Bmi088Sample motion = ImuStm32_Sample();
   ImuStm32Info bus_info = ImuStm32_Info();
+  AcImuFrame imu_frame = ImuStm32_Frame(diagnostics.record.boot_id, HAL_GetTick());
+  size_t imu_length = AcImu_Format(tx_line + used, sizeof(tx_line) - used, &imu_frame);
+  if (imu_length == 0U) { return; }
+  used += imu_length;
   length = snprintf(tx_line + used, sizeof(tx_line) - used,
       "imu t=%lu present=%u configured=%u valid=%u bias_valid=%u yaw_valid=%u cal=%u cal_n=%lu rejected=%lu acc_id=%u gyro_id=%u samples=%lu errors=%lu write_errors=%lu gaps=%lu fault=%u accel_milli=%ld,%ld,%ld gyro_milli=%ld,%ld,%ld bias_milli=%ld,%ld,%ld yaw_milli=%ld yaw_axis=2 yaw_sign=-1 bus=%u kernel=%lu bus_errors=%lu hal_error=%lu berr_cleared=%lu scl=%u sda=%u\r\n",
       (unsigned long)motion.timestamp_ms, (unsigned)motion.present,

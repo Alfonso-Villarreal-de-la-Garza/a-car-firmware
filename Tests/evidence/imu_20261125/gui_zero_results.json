@@ -1,0 +1,194 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "real_network": false,
+  "data_source": "Production C formatter I1 goldens; valid-zero and monotonic-sequence variants derived using the verified CRC16 layout.",
+  "checks": [
+    {
+      "name": "valid-positive-angle-rotates-right",
+      "passed": true,
+      "text": "+90°",
+      "direction": "Derecha",
+      "status": "Giro relativo de la IMU · 0° es el origen elegido",
+      "hidden": false,
+      "cssAngle": "90deg",
+      "matrix": "matrix(0, 1, -1, 0, 0, 0)",
+      "front": "—"
+    },
+    {
+      "name": "valid-negative-angle-rotates-left",
+      "passed": true,
+      "text": "-90°",
+      "direction": "Izquierda",
+      "status": "Giro relativo de la IMU · 0° es el origen elegido",
+      "hidden": false,
+      "cssAngle": "-90deg",
+      "matrix": "matrix(0, -1, 1, 0, 0, 0)",
+      "front": "—"
+    },
+    {
+      "name": "only-valid-zero-displays-aligned",
+      "passed": true,
+      "text": "0°",
+      "direction": "Alineado",
+      "status": "Giro relativo de la IMU · 0° es el origen elegido",
+      "hidden": false,
+      "cssAngle": "0deg",
+      "matrix": "matrix(1, 0, 0, 1, 0, 0)",
+      "front": "—"
+    },
+    {
+      "name": "calibration-hides-placeholder-zero",
+      "passed": true,
+      "text": "—",
+      "direction": "Sin rumbo",
+      "status": "Calibrando la IMU · mantén el carrito quieto",
+      "hidden": true,
+      "cssAngle": "0deg",
+      "matrix": "none",
+      "front": "—"
+    },
+    {
+      "name": "fault-and-legacy-zero-cannot-fabricate-heading-or-clear-front-range",
+      "passed": true,
+      "text": "—",
+      "direction": "Sin rumbo",
+      "status": "Falla de lectura de la IMU",
+      "hidden": true,
+      "cssAngle": "0deg",
+      "matrix": "none",
+      "front": "25.00 cm"
+    },
+    {
+      "name": "wifi-imu-survives-wheel-waiting",
+      "passed": true,
+      "text": "+90°",
+      "direction": "Derecha",
+      "status": "Giro relativo de la IMU · 0° es el origen elegido",
+      "hidden": false,
+      "cssAngle": "90deg",
+      "matrix": "matrix(0, 1, -1, 0, 0, 0)",
+      "front": "—"
+    },
+    {
+      "name": "independent-wifi-age-budget-expires-without-false-zero",
+      "passed": true,
+      "elapsed_ms": 454,
+      "expected_budget_ms": 443,
+      "text": "—",
+      "direction": "Sin rumbo",
+      "status": "Sin datos recientes de la IMU",
+      "hidden": true,
+      "cssAngle": "0deg",
+      "matrix": "none",
+      "front": "—"
+    },
+    {
+      "name": "explicit-disconnect-hides-car-and-clears-heading",
+      "passed": true
+    },
+    {
+      "name": "whole-session-zero-is-atomic-and-leaves-rpm-canonical-route-and-gains-untouched",
+      "passed": true,
+      "rpm": "100.00",
+      "counts": "0",
+      "turns": "0.00",
+      "imu": "0°",
+      "canonical_points": [
+        {
+          "x": 2,
+          "y": 0.5
+        },
+        {
+          "x": 3,
+          "y": 0.5
+        }
+      ],
+      "map_caption": "Vista relativa · X 0 · Y 0 m · giro 0°"
+    },
+    {
+      "name": "later-live-observations-advance-from-new-view-reference",
+      "passed": true,
+      "counts": "-1,132",
+      "turns": "1.00",
+      "imu": "+30°",
+      "map_caption": "Vista relativa · X 0 · Y -1 m · giro 0°"
+    },
+    {
+      "name": "desktop-no-scroll-with-imu",
+      "passed": true,
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "heading": "0°"
+    },
+    {
+      "name": "desktop-no-scroll-with-imu",
+      "passed": true,
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "heading": "0°"
+    },
+    {
+      "name": "desktop-no-scroll-with-imu",
+      "passed": true,
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "heading": "0°"
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "pathname": "/"
+    },
+    {
+      "method": "GET",
+      "pathname": "/app.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/favicon.ico"
+    }
+  ],
+  "browser": "157.0.8103.79",
+  "source_hashes_unchanged": true
+}

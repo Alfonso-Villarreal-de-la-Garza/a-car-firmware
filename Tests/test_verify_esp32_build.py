@@ -198,15 +198,34 @@ class Esp32PreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(VERIFY.PreflightError, "inventory changed"):
             self.verify()
 
+    def test_imu_library_inputs_are_pinned_and_nested_sources_are_inventoried(self):
+        for name in ["shared/AcImuProtocol/src/AcImuProtocol.h",
+                     "shared/AcImuProtocol/library.properties",
+                     "shared/AcImuProtocol/src/nested/helper.cpp"]:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("synthetic IMU production input\n", encoding="utf-8")
+            with self.subTest(name=name), self.assertRaisesRegex(VERIFY.PreflightError, "inventory changed"):
+                self.verify()
+            self.metadata["source_files_sha256"][name] = VERIFY.sha256_file(path)
+            self.assertTrue(self.verify()["verified"])
+            path.write_text("changed IMU production input\n", encoding="utf-8")
+            with self.subTest(changed=name), self.assertRaisesRegex(VERIFY.PreflightError, "Source hash mismatch"):
+                self.verify()
+            self.metadata["source_files_sha256"][name] = VERIFY.sha256_file(path)
+        self.assertTrue(self.verify()["verified"])
+
     def test_test_files_outside_production_source_directories_are_ignored(self):
-        for name in ["esp32/manual_drive/tests/probe.cpp", "shared/AcNavigationProtocol/tests/probe.cpp", "Tests/probe.c"]:
+        for name in ["esp32/manual_drive/tests/probe.cpp", "shared/AcNavigationProtocol/tests/probe.cpp",
+                     "shared/AcImuProtocol/tests/probe.cpp", "Tests/probe.c"]:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("int test_only = 1;\n", encoding="utf-8")
         self.assertTrue(self.verify()["verified"])
 
     def test_optional_manifest_and_gui_asset_inputs_must_be_in_inventory(self):
-        for name in ["esp32/manual_drive/gui_assets.json", "telemetry_hub/public/navigation.js"]:
+        for name in ["esp32/manual_drive/gui_assets.json", "telemetry_hub/public/navigation.js",
+                     "telemetry_hub/public/imu.js"]:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("{}\n", encoding="utf-8")

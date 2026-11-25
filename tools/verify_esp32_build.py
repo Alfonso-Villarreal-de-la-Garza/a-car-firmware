@@ -15,7 +15,7 @@ BINS = {"manual_drive.ino.bootloader.bin": 0x1000,
         "manual_drive.ino.bin": 0x10000}
 SOURCE_EXTENSIONS = {".ino", ".h", ".hpp", ".c", ".cpp", ".cc", ".cxx", ".s", ".ps1"}
 GUI_ASSETS = ("index.html", "app.js", "telemetry.js", "pid.js", "wireless.js",
-              "diagnostics.js", "routes.js", "navigation.js", "waypoints.js")
+              "diagnostics.js", "routes.js", "navigation.js", "waypoints.js", "imu.js")
 
 
 class PreflightError(ValueError):
@@ -57,7 +57,7 @@ def source_inventory(root):
     files = {path for path in sketch.glob("*") if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS}
     files.update(path for path in (sketch / "src").rglob("*")
                  if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS)
-    for name in ("AcManualProtocol", "AcTelemetryProtocol", "AcDiagnosticProtocol", "AcNavigationProtocol"):
+    for name in ("AcManualProtocol", "AcTelemetryProtocol", "AcDiagnosticProtocol", "AcNavigationProtocol", "AcImuProtocol"):
         library = root / "shared" / name
         files.update(path for path in (library / "src").rglob("*")
                      if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS)

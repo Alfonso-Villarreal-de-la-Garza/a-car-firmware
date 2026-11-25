@@ -1,9 +1,16 @@
 #include "manual_uart_stm32.h"
 
 #ifdef ACAR_MANUAL_DRIVE
-#define MANUAL_RX_QUEUE_SIZE 8U
-
 static UART_HandleTypeDef link = {.Instance = USART2};
+static char transmitting[AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES];
+_Static_assert(AC_MANUAL_FRAME_BYTES + AC_DIAGNOSTIC_MAX_FORMATTED_BYTES <=
+               sizeof(transmitting), "status and diagnostic must fit one UART report");
+static uint32_t last_report;
+
+/* The host budget test executes the production report path with a transmit
+ * stub; register setup and receive interrupts are excluded from that build. */
+#ifndef ACAR_MANUAL_UART_REPORT_TEST
+#define MANUAL_RX_QUEUE_SIZE 8U
 static uint8_t received_byte;
 static char receiving[AC_MANUAL_FRAME_BYTES];
 static unsigned used;
@@ -11,10 +18,6 @@ static bool overflow;
 static volatile char queue[MANUAL_RX_QUEUE_SIZE][AC_MANUAL_FRAME_BYTES];
 static volatile unsigned head, tail;
 static volatile bool fault, restart;
-static char transmitting[AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES];
-_Static_assert(AC_MANUAL_FRAME_BYTES + AC_DIAGNOSTIC_MAX_FORMATTED_BYTES <=
-               sizeof(transmitting), "status and diagnostic must fit one UART report");
-static uint32_t last_report;
 
 bool ManualUart_Init(void)
 {
@@ -125,6 +128,7 @@ void ManualUart_Recover(void)
     if (restart) { fault = true; }
   }
 }
+#endif
 
 bool ManualUart_ReportReady(uint32_t now)
 {
@@ -132,9 +136,10 @@ bool ManualUart_ReportReady(uint32_t now)
 }
 
 bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
-                         const AcDiagnostic *diagnostic, const AcNavigationPose *pose, uint32_t now)
+                         const AcDiagnostic *diagnostic, const AcNavigationPose *pose,
+                         const AcImuFrame *imu, uint32_t now)
 {
-  if (!ManualUart_ReportReady(now)) { return false; }
+  if (!ManualUart_ReportReady(now) || (pose != NULL && imu != NULL)) { return false; }
   size_t length = AcManual_FormatStatus(transmitting, sizeof(transmitting), status);
   /* Status/ACK always precedes telemetry. The shared transfer is bounded to
    * less than 42 ms at 115200 baud, leaving room before the next 50 ms slot.
@@ -152,6 +157,12 @@ bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *tel
   if (length != 0U && pose != NULL) {
     size_t extra = AcNavigation_FormatPose(transmitting + length,
                                            sizeof(transmitting) - length, pose);
+    if (extra == 0U || length + extra > 480U) { return false; }
+    length += extra;
+  }
+  if (length != 0U && imu != NULL) {
+    size_t extra = AcImu_Format(transmitting + length,
+                               sizeof(transmitting) - length, imu);
     if (extra == 0U || length + extra > 480U) { return false; }
     length += extra;
   }

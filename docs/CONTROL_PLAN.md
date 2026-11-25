@@ -8,13 +8,51 @@ telemetría. El tiempo del lazo pertenece al STM32.
 
 ## Estado y siguiente prioridad — 25 de noviembre de 2026
 
+El STM32 `manual-imu` nuevo ya está cargado y verificado: fuente
+`ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`.
+ESP32 v16 ya está cargado y verificado. v17 añade cero local de referencias,
+compila y pasa preflight (40 fuentes, diez assets), aplicación
+`bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8`,
+con 111 980 bytes de RAM estática; espera BOOT para cargarla. Pasaron 33 suites
+portables, 91 pruebas Node, 16 Python y 13 comprobaciones visuales sin scroll
+en tres resoluciones; compilan los perfiles ARM `manual-imu` y `manual-control`.
+La validación de I1 por Wi-Fi y la flecha de giro/retorno a cero en el
+celular siguen pendientes; el botón de cero requiere cargar v17. La IMU no tuvo una base estable:
+toda calibración de este ensayo se conserva **provisional**. No se
+accionaron motores; se hicieron lecturas y `IMU CAL`.
+[Evidencia IMU y límites](../Tests/evidence/imu_20261125/summary.json).
+
+I1 conserva CRC, edad de fuente, origen y banderas de validez. El STM32
+adquiere a 100 Hz y alterna P1/I1 a 10 Hz por flujo: ACK/S1 primero y una
+sola trama auxiliar por ranura, hasta 394 bytes frente al presupuesto
+de 480. El ESP32 acota la edad mediante ACK conocido con ida y vuelta
+máxima de 300 ms, 42 ms de UART y residencia posterior; HTTP suma su
+duración completa. La GUI vence IMU a los 500 ms desde la fuente,
+independientemente de las ruedas. Un dato válido en origen exige edad
+máxima de 30 ms, calibración y banderas correctas; antes de H/HELLO no
+hay ángulo I1 válido. Las líneas USB anteriores se conservan. No se
+fusiona IMU con P1 ni se ejecuta Pure Pursuit.
+
+En el firmware anterior, una calibración falló con 90 rechazos; la
+repetición aceptó 200 muestras. El giro manual llegó a +93.932°, pero
+esa captura terminó cerca de +85° antes del retorno. La lectura −2.089°
+pertenece a otra captura posterior de cinco segundos; no acredita una
+precisión de dos grados ni una medida formal de deriva. Tras la carga
+nueva, calibración aceptó 200 muestras sin rechazos, sesgos X/Y/Z de
+117/140/94 miligrados/s y último ángulo de −0.162°. Todo sigue provisional
+por falta de base estable. El siguiente ensayo exige repetir calibración
+quieta y luego cero/giros conocidos en ambos sentidos, con I1 visible
+por Wi-Fi; no se accionarán motores para validar este recorrido.
+
+### Aceptación Wi-Fi previa — v15
+
 La v15 se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`, en COM10.
 Se verificaron los hashes de cuatro regiones y se observaron los contadores
 `wifi_transport` exclusivos de v15. No se capturó la línea inicial `identity`.
 Se mantienen máximo 264 RPM y límite de salida del 80 %. SHA-256 de aplicación:
 `7a5f6a961a8e24b4224ed6cec186405cc24549e4e2d8d0f6ade620a4e5ccafb9`.
-El STM32 en COM8 ya
-coincidía con la fuente `c1d5536a…ec22846` y no se volvió a programar.
+En aquella aceptación, STM32 en COM8 ya coincidía con `c1d5536a…ec22846`
+y no se volvió a programar. La actualización IMU posterior lo sustituyó.
 En la carga inicial de v13, los 445 registros de control de reposo mantuvieron estado
 desarmado, `valid=15`, cero fallos y duty cero; los 686 registros del mando
 mantuvieron permiso cero. No hubo crashes ni órdenes de movimiento.
@@ -166,7 +204,7 @@ Cada etapa registra su versión y conserva la evidencia antes de avanzar.
 | 1. Xbox + Wi-Fi | v15 con aceptación inicial Wi-Fi en Safari; ampliar continuidad y, con mando disponible, probar AP/STA sin modificar claves durante el ensayo | Conexión Xbox con `ble_guard=1`, sin error 86 ni reinicios; 10 minutos con telemetría y cinco ciclos de desconexión/reconexión. Datos nuevos cada menos de un segundo y ningún rearme automático. Registrar bloques libres compatibles con `malloc`, pila mínima y errores de red. |
 | 2. GUI y botones X/Y | Etapa 1; primero pruebas sin permiso de movimiento y después ruedas levantadas | El panel conserva las cuatro ruedas, PID y sensores sin scroll en escritorio. X genera un evento por pulsación, mantenerlo no repite y solo graba con origen compatible y **Grabar X** activo. Rechaza datos vencidos; reiniciar STM32 o hacer ZERO cambia el origen. Reiniciar ESP32 pausa la grabación y no inventa una pose. Y limita referencia a 264 RPM y salida a 0.8; volver al modo normal restaura 80 RPM y su límite de 0.25. Soltar RB, pulsar B o perder el mando deja salidas en cero; reconectar queda desarmado. |
 | 3. Calibración y PID por rueda | Encoders, cuatro DRV8874 y conexiones contrastadas con PCB1; medir tensión/corriente y mantener separadas las cuatro ruedas | Repetir diez vueltas en ambos sentidos por rueda, comprobar signos, rollover y canales independientes. Obtener CPR propio, curva duty–RPM y zona muerta. Empezar P y comparar PI/PD con la misma carga; registrar error estacionario, sobreimpulso, establecimiento, saturación y recuperación. No declarar ajuste con ganancias en cero. |
-| 4. IMU | BMI088 montada, I2C1 y eje/signo físicos comprobados; control desarmado al calibrar | IDs correctos, 200 muestras de calibración quieta, datos recientes sin fallos. Registrar deriva en grados/minuto y tres giros conocidos de 90° en ambos sentidos, con retorno al origen. Unificar el signo con navegación; transportar validez, tiempo y ángulo hasta la GUI por Wi-Fi. La fusión con encoders es una etapa separada. |
+| 4. IMU | STM32 I1 y ESP32 v16 cargados; v17 con cero local pendiente de carga. Base estable pendiente; calibración provisional | IDs correctos y 200 muestras quietas; datos vigentes por Wi-Fi y cero/giro comprobados en GUI. Repetir giros conocidos en ambos sentidos con retorno y medir deriva formal en reposo. Unificar signo antes de fusionar: I1 actual es independiente de P1. |
 | 5. Ultrasónico frontal | Confirmar modelo, alimentación, niveles y redes TRIG/ECHO de PCB1 antes de definir su driver | Capturar ECHO con tiempo y espera acotados, sin bloquear el lazo de 10 ms. Comparar al menos tres distancias conocidas dentro del rango del sensor. Mostrar distancia/validez/edad; ausencia de eco, sensor desconectado y dato vencido no se interpretan como camino libre. Definir y probar un umbral frontal de parada. |
 | 6. Odometría en el piso | CPR por rueda, etapas 3–5 y geometría; espacio de prueba medido | Repetir recta de 1 m, reversa y giro sobre el eje tres veces; comparar distancia y rumbo con referencias externas. Objetivo inicial propuesto: error de distancia ≤5 % y retorno angular ≤10°. Registrar deslizamiento y ajustar el ancho efectivo si los datos lo justifican. Fallo/tiempo inválido enclava pose inválida hasta ZERO explícito en reposo. |
 | 7. Pure Pursuit | Lazos y pose aceptados; ruta y estimador comparten origen; protocolo de transferencia y modo definidos | Validar algoritmo primero con entradas guardadas/simulación y después con ruta recta y curva a baja velocidad. Registrar error lateral, punto adelantado, progreso y llegada. Límites de velocidad/curvatura, parada final, cancelación manual, pérdida de pose y parada frontal comprobados. Cargar una ruta nunca arma motores. |

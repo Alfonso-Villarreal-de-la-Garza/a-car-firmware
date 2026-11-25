@@ -217,6 +217,15 @@ Desde la raíz, compilar con
 Los resultados quedan en `build/manual-imu`; `manual-control` conserva
 la versión sin IMU.
 
+El 25 de noviembre se cargó y verificó `manual-imu`, fuente
+`ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`,
+HEX `004e0e6312b339ea302075bc5d7fed5d6d73ef522d147155310e675413bfe0a5`.
+ESP32 v16 se cargó y verificó con la GUI I1. v17 añade el cero de vista
+local y está compilada, pendiente de carga y prueba física de giro/cero
+por Wi-Fi. Pasaron 33 suites portables,
+91 pruebas Node, 16 Python y 13 comprobaciones visuales sin scroll en
+tres resoluciones; ambos perfiles STM32 compilaron para ARM.
+
 | Señal de la BMI088 | Conexión de PCB1 a la NUCLEO-H753ZI |
 |---|---|
 | SCL | PB8, I2C1, CN7 pin 2 |
@@ -257,8 +266,58 @@ sesgo, ángulo y diagnósticos. Los campos `*_milli` se dividen entre 1000;
 las unidades son m/s², grados/s y grados. La línea de GUI es
 `sensor t=<ms> yaw=<grados|na> front=na`; `na` significa dato no válido.
 La adquisición es de 100 Hz y la publicación USB nominal de 5 Hz.
-Los datos de la IMU salen únicamente por USB; ESP32 y Wi-Fi siguen
-pausados y su firmware no se modifica en esta integración.
+Estas líneas USB anteriores se conservan. La integración nueva añade
+I1 al enlace STM32–ESP32 y al USB, para transportar el ángulo a la GUI;
+todavía falta verificar ese recorrido físico en la GUI del celular.
+
+### I1: ángulo y vigencia independientes
+
+La trama es
+`@I1,boot_id,origin_seq,seq,time_ms,age_ms,flags,calibration,fault,yaw_mdeg,rate_mdps*CRC16`.
+CRC-16/CCITT usa semilla `0xFFFF` y polinomio `0x1021`, sobre el contenido
+entre `@` y `*`. Ángulo y velocidad angular se expresan en miligrados y
+miligrados/s. Las banderas son presencia=1, configuración=2, muestra
+válida=4, sesgo válido=8 y ángulo válido=16. Un ángulo válido exige las
+cinco banderas, calibración completada, fallo cero y edad de fuente
+máxima de 30 ms. Calibración informa 0 sin calibrar, 1 en proceso,
+2 completada o 3 fallida. Una trama sin ángulo válido comunica el estado;
+no representa una orientación de cero grados.
+
+El identificador de arranque procede del comando H/HELLO aceptado por
+el STM32, compartido con el diagnóstico y P1. Antes de ese intercambio,
+I1 no declara el ángulo válido aunque la telemetría USB anterior ya
+muestre una calibración. `origin_seq` identifica los cambios de referencia
+por calibración/cero; `seq` y tiempo impiden refrescar datos repetidos.
+Esto no fusiona el giróscopo con la pose de las ruedas ni habilita motores.
+
+Las ranuras UART de 50 ms priorizan ACK/S1, una trama de rueda T1 o
+diagnóstico D1 y una sola trama auxiliar: P1 e I1 se alternan a 10 Hz
+por flujo. El peor caso probado ocupa como máximo 394 bytes frente al
+presupuesto de 480; no se envían P1 e I1 juntos en la misma ranura.
+El ESP32 solo acepta un reloj STM32 asociado a un ACK de comando conocido,
+con ida y vuelta máxima de 300 ms. Añade ese margen y 42 ms de UART al
+acotar la edad, más la residencia posterior en el ESP32; HTTP añade la
+duración completa de su petición. La GUI vence I1 a los 500 ms desde la
+fuente, con plazo independiente del segundo de las ruedas. Duplicados,
+colas antiguas y reinicios no renuevan el ángulo.
+
+### Calibración provisional del 25 de noviembre
+
+El usuario indicó que la IMU no estaba sobre una base estable y que no
+se estaba realizando la calibración final. En el firmware anterior un
+intento falló con 90 rechazos y la repetición aceptó 200 muestras. El giro
+manual alcanzó +93.932°; esa captura terminó cerca de +85° antes del
+retorno. Una captura posterior de cinco segundos leyó −2.089° al regresar.
+Son observaciones separadas: no demuestran un error de precisión de dos
+grados ni constituyen un ensayo formal de deriva.
+
+Tras cargar el STM32 nuevo, `IMU CAL` aceptó 200 muestras y cero rechazos,
+con sesgos X/Y/Z de 117/140/94 miligrados/s y último ángulo de −0.162°.
+Solo se consultó el sensor y se calibró, sin órdenes de movimiento.
+La aceptación requiere una base estable, repetir la calibración y medir
+giros conocidos en ambos sentidos con retorno a cero. La prueba de I1,
+la flecha y su caducidad por Wi-Fi sigue pendiente de aceptación en el celular.
+[Evidencia y límites del ensayo](../Tests/evidence/imu_20261125/summary.json).
 
 La escritura aplica
 [ST ES0392, sección 2.19.4](https://www.st.com/resource/en/errata_sheet/es0392-stm32h742xig-and-stm32h743xig-device-limitations-stmicroelectronics.pdf):
@@ -269,7 +328,7 @@ La configuración se verifica por lectura de registros. `berr_cleared`
 conserva estos eventos; `bus_errors`, `errors` y `write_errors` conservan
 los fallos de transferencia. Una escritura abortada nunca se acepta.
 
-La captura inicial
+La captura histórica inicial del 22 de noviembre
 [`imu_none_20261122_014229_325.log`](../Tests/evidence/imu_20261122/imu_none_20261122_014229_325.log)
 confirmó ambas identificaciones, `configured=1`, `valid=1`, `fault=0`,
 lecturas a 100 Hz y cero errores de lectura, escritura y bus, con un BERR
@@ -300,7 +359,8 @@ de CPR distinto del calibrado en navegación para impedir escalas divergentes;
 la recalibración se incorpora en `vehicle_geometry.h` antes de recompilar.
 
 La trama CRC `P1` publica pose, geometría, tiempo, validez e identificadores
-de arranque/origen a 10 Hz. El ESP32 devuelve `W1` al pulsar X, con una
+de arranque/origen a 10 Hz; en `manual-imu` alterna con I1, también a
+10 Hz, dentro del presupuesto UART descrito arriba. El ESP32 devuelve `W1` al pulsar X, con una
 posición congelada y su antigüedad. El STM32 solo valida y retransmite ese
 metadato al USB; no modifica armado, consignas ni lease manual. Cambiar de
 origen requiere volver a alinear las rutas guardadas. Las pruebas de host

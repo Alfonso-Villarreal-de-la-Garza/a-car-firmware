@@ -11,6 +11,12 @@
 static I2C_HandleTypeDef bus = {.Instance = I2C1};
 static Bmi088 imu;
 static ImuStm32Info information;
+static uint32_t origin_sequence, publication_sequence;
+
+static void NewOrigin(void)
+{
+  if (++origin_sequence == 0U) { ++origin_sequence; }
+}
 
 static bool Record(HAL_StatusTypeDef result)
 {
@@ -114,6 +120,7 @@ static void Delay(void *context, uint32_t milliseconds)
 
 bool ImuStm32_Init(void)
 {
+  NewOrigin();
   information.bus_initialized = false;
   memset(&imu, 0, sizeof(imu));
   imu.sample.fault = BMI088_FAULT_IO;
@@ -155,7 +162,7 @@ bool ImuStm32_Init(void)
   const Bmi088Bus transport = {.read = Read, .write = Write, .delay_ms = Delay};
   // The GUI uses positive angles clockwise; the sensor's upward Z axis
   // follows the right-hand convention. Verify this sign on the vehicle.
-  return Bmi088_Init(&imu, &transport, 0x18, 0x68, 2, -1);
+  return Bmi088_Init(&imu, &transport, 0x18, 0x68, IMU_STM32_YAW_AXIS, IMU_STM32_YAW_SIGN);
 }
 
 void ImuStm32_Process(void)
@@ -165,12 +172,23 @@ void ImuStm32_Process(void)
 
 bool ImuStm32_Calibrate(void)
 {
-  return Bmi088_StartCalibration(&imu, HAL_GetTick());
+  bool accepted = Bmi088_StartCalibration(&imu, HAL_GetTick());
+  if (accepted) { NewOrigin(); }
+  return accepted;
 }
 
 bool ImuStm32_Zero(void)
 {
-  return Bmi088_ZeroYaw(&imu, HAL_GetTick());
+  bool accepted = Bmi088_ZeroYaw(&imu, HAL_GetTick());
+  if (accepted) { NewOrigin(); }
+  return accepted;
+}
+
+AcImuFrame ImuStm32_Frame(uint32_t boot_id, uint32_t now_ms)
+{
+  Bmi088Sample sample = Bmi088_GetSample(&imu, now_ms);
+  return ImuStm32_MakeFrame(&sample, boot_id, origin_sequence,
+                            ++publication_sequence, now_ms);
 }
 
 Bmi088Sample ImuStm32_Sample(void)

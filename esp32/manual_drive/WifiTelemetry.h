@@ -4,6 +4,7 @@
 #include <AcTelemetryProtocol.h>
 #include <AcDiagnosticProtocol.h>
 #include "NavigationCapture.h"
+#include "ImuSnapshot.h"
 
 namespace WifiTelemetry {
 struct ManualState {
@@ -24,6 +25,7 @@ void Invalidate();
 void UpdateManual(const ManualState &state, uint32_t now);
 void UpdateDiagnostic(const AcDiagnostic &diagnostic, uint32_t now);
 void UpdateNavigation(const NavigationCaptureSnapshot &navigation, uint32_t now);
+void UpdateImu(const ImuSnapshotRecord &imu);
 }
 
 #endif

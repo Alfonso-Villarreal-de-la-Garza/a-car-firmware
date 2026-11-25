@@ -6,15 +6,42 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
+- Integración IMU del 25 de noviembre: se cargó y verificó el nuevo perfil
+  STM32 `manual-imu`, fuente
+  `ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`,
+  HEX `004e0e6312b339ea302075bc5d7fed5d6d73ef522d147155310e675413bfe0a5`.
+  ESP32 v16 ya se cargó y verificó en sus cuatro regiones, conservando NVS.
+  La versión 17 añade el cero local de referencias y está compilada y
+  verificada, pendiente de BOOT para cargarla: aplicación
+  `bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8`,
+  40 fuentes, diez assets y RAM estática de 111 980 bytes.
+- I1 añade ángulo relativo de IMU con CRC, edad, origen y validez. Se
+  alterna con P1 a 10 Hz por flujo, con ACK primero y hasta 394 bytes
+  frente al presupuesto UART de 480. La GUI tiene vigencia
+  IMU independiente de las ruedas, de 500 ms. No hay fusión con odometría
+  ni ejecución de Pure Pursuit. Pasaron 33 suites portables, 91 pruebas
+  Node, 16 Python y 13 comprobaciones visuales en tres resoluciones sin
+  scroll; `manual-imu` y `manual-control` compilan para ARM.
+- La calibración sigue **provisional**: el usuario indicó que la IMU no
+  estaba sobre una base estable y no solicita una calibración final.
+  La repetición tras un reinicio aceptó 200 muestras, sin rechazos;
+  esto no establece precisión ni deriva formal. Solo se consultó la IMU
+  y se ejecutó `IMU CAL`, sin órdenes de movimiento.
+  [Ensayo y límites](Tests/evidence/imu_20261125/summary.json).
+- La GUI publicada en https://hub.kimi3d.com incluye «Poner referencias en
+  cero»: giro, posición y cuentas/vueltas de esta sesión. Requiere todas
+  las fuentes vigentes, conserva las coordenadas originales de las rutas
+  y pausa la captura X. No cambia RPM, PID ni estado del vehículo.
 - El 25 de noviembre se cargó la versión 15 al ESP32 de PCB1, MAC base
   `8c:8c:29:b2:a0:e8`, observado en COM10. Las cuatro regiones escritas
   verificaron sus hashes y se conservó NVS. Se observaron los contadores
-  `wifi_transport`, exclusivos de v15; no se capturó la línea inicial `identity`.
+  `wifi_transport`, introducidos en v15; no se capturó la línea inicial `identity`.
   Se conservan los límites de 264 RPM y 80 %. SHA-256 de aplicación:
   `7a5f6a961a8e24b4224ed6cec186405cc24549e4e2d8d0f6ade620a4e5ccafb9`.
-- La NUCLEO, observada en COM8, ya coincidía con la fuente
-  `c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846`;
-  no se volvió a programar. En la captura inicial de reposo con v13, los 445 registros de
+- Durante aquella aceptación de Wi-Fi, la NUCLEO en COM8 ya coincidía con la fuente
+  `c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846`
+  y no se volvió a programar entonces. La actualización IMU posterior sí
+  sustituyó ese firmware. En la captura inicial de reposo con v13, los 445 registros de
   control mantuvieron estado desarmado, `valid=15`, cero fallos y salidas
   en cero; los 686 registros del mando mantuvieron permiso cero, sin
   crashes. No se enviaron órdenes de movimiento.

@@ -14,10 +14,12 @@ $diagnosticProtocol = Join-Path $sharedLibraries 'AcDiagnosticProtocol\src\AcDia
 $diagnosticProperties = Join-Path $sharedLibraries 'AcDiagnosticProtocol\library.properties'
 $navigationProtocol = Join-Path $sharedLibraries 'AcNavigationProtocol\src\AcNavigationProtocol.h'
 $navigationProperties = Join-Path $sharedLibraries 'AcNavigationProtocol\library.properties'
+$imuProtocol = Join-Path $sharedLibraries 'AcImuProtocol\src\AcImuProtocol.h'
+$imuProperties = Join-Path $sharedLibraries 'AcImuProtocol\library.properties'
 $credentials = Join-Path $PSScriptRoot 'NetworkCredentials.h'
 $guiManifest = Join-Path $PSScriptRoot 'gui_assets.json'
 $guiPublic = Join-Path $root 'telemetry_hub\public'
-$guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js')
+$guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js', 'imu.js')
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
 $bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino,--wrap=gap_connect'
@@ -27,8 +29,9 @@ if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform
     !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol) -or
     !(Test-Path -LiteralPath $diagnosticProtocol) -or !(Test-Path -LiteralPath $diagnosticProperties) -or
     !(Test-Path -LiteralPath $navigationProtocol) -or !(Test-Path -LiteralPath $navigationProperties) -or
+    !(Test-Path -LiteralPath $imuProtocol) -or !(Test-Path -LiteralPath $imuProperties) -or
     !(Test-Path -LiteralPath $sdkBootApp0)) {
-    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry, diagnostic and navigation libraries are required.'
+    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry, diagnostic, navigation and IMU libraries are required.'
 }
 $sdkRoot = Join-Path (Split-Path $platform) 'tools\sdk\esp32'
 $sdkVersionHeader = Join-Path $sdkRoot 'include\esp_common\include\esp_idf_version.h'
@@ -81,7 +84,7 @@ function Get-SourceSnapshot {
         $sourceFiles += Get-ChildItem -LiteralPath $sketchSources -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
     }
-    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol')) {
+    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol')) {
         $libraryRoot = Join-Path $sharedLibraries $libraryName
         $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $libraryRoot 'src') -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
@@ -90,7 +93,7 @@ function Get-SourceSnapshot {
     $sourceFiles += Get-Item -LiteralPath $guiManifest
     $guiAssets = Get-Content -LiteralPath $guiManifest -Raw | ConvertFrom-Json
     if (@($guiAssets.PSObject.Properties).Count -ne $guiAssetNames.Count) {
-        throw 'Embedded GUI manifest must contain all nine expected assets.'
+        throw 'Embedded GUI manifest must contain all ten expected assets.'
     }
     foreach ($assetName in $guiAssetNames) {
         $assetFile = Get-Item -LiteralPath (Join-Path $guiPublic $assetName)

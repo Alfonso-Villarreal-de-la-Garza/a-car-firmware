@@ -97,6 +97,7 @@ def main():
         root / "Core/Inc", hal / "Inc", hal / "Inc/Legacy",
         root / "Drivers/CMSIS/Device/ST/STM32H7xx/Include",
         root / "Drivers/CMSIS/Include",
+        root / "shared/AcImuProtocol/src",
     ]
     headers = [path for directory in [*includes, root / "acar_control", root / "shared"]
                for path in directory.rglob("*.h")]

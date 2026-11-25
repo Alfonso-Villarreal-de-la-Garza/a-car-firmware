@@ -45,6 +45,9 @@ TESTS = [
     ("telemetry-snapshot", "cpp", ["esp32/manual_drive/tests/telemetry_snapshot_test.cpp"], ["-Ishared/AcTelemetryProtocol/src"]),
     ("snapshot-read-clock", "cpp", ["esp32/manual_drive/tests/snapshot_read_clock_test.cpp"], []),
     ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
+    ("imu-protocol-c", "c", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], []),
+    ("imu-protocol-cpp", "cpp", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], ["-x", "c++"]),
+    ("imu-snapshot", "cpp", ["esp32/manual_drive/tests/imu_snapshot_test.cpp"], ["-Ishared/AcImuProtocol/src"]),
     ("motor-diagnostics", "c", ["acar_control/motor_diagnostics.c", "acar_control/tests/motor_diagnostics_test.c"], []),
     ("diagnostic-protocol-c", "c", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], []),
     ("diagnostic-protocol-cpp", "cpp", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], ["-x", "c++"]),
@@ -53,7 +56,7 @@ TESTS = [
     ("navigation-protocol-c", "c", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], []),
     ("navigation-protocol-cpp", "cpp", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], ["-x", "c++"]),
     ("navigation-capture", "cpp", ["esp32/manual_drive/tests/navigation_capture_test.cpp"], ["-Ishared/AcNavigationProtocol/src"]),
-    ("manual-uart-budget", "c", ["acar_control/tests/manual_uart_budget_test.c"], []),
+    ("manual-uart-budget", "c", ["acar_control/tests/manual_uart_budget_test.c"], ["-Ishared/AcImuProtocol/src"]),
     ("bt-allocation-recovery", "cpp", ["esp32/manual_drive/tests/bt_allocation_recovery_test.cpp"], []),
     ("telemetry-lines-json", "cpp", ["esp32/manual_drive/tests/telemetry_lines_json_test.cpp"], ["-Ishared/AcTelemetryProtocol/src"]),
 ]
@@ -125,7 +128,7 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.
@@ -133,6 +136,7 @@ def main():
         "ManualDriveLogic.h", "BtLinkGuard.h", "RecoveryRequest.h",
         "NetworkPolicy.h", "TelemetrySnapshot.h", "NavigationCapture.h",
         "BtAllocationRecovery.h", "TelemetryLinesJson.h", "SnapshotReadClock.h",
+        "ImuSnapshot.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",
@@ -185,23 +189,30 @@ def main():
                 receipt["tests"].append({"name": "gui-navigation-fixture-match",
                     "passed": actual == expected, "log": "gui-navigation-fixture.log"})
                 save()
-        fixture = gui / "tests/fixtures/diagnostic_wire.c"
-        expected_fixture = gui / "tests/fixtures/diagnostic_wire.txt"
-        if fixture.is_file() and expected_fixture.is_file():
-            executable = output / ("gui-diagnostic-fixture" + (".exe" if os.name == "nt" else ""))
+        for label, library in (("diagnostic", "AcDiagnosticProtocol"), ("imu", "AcImuProtocol")):
+            fixture = gui / f"tests/fixtures/{label}_wire.c"
+            expected_fixture = gui / f"tests/fixtures/{label}_wire.txt"
+            present = fixture.is_file() and expected_fixture.is_file()
+            if label == "imu":
+                receipt["tests"].append({"name": "gui-imu-fixture-present", "passed": present})
+                save()
+            if not present:
+                continue
+            name = f"gui-{label}-fixture"
+            executable = output / (name + (".exe" if os.name == "nt" else ""))
             command = [str(cc)] + (["cc"] if zig else [])
             if zig and os.name == "nt":
                 command.extend(["-target", "x86_64-windows-gnu"])
             command.extend(["-std=c11", "-Wall", "-Wextra", "-Werror",
-                            "-I" + str(ROOT / "shared/AcDiagnosticProtocol/src"),
+                            "-I" + str(ROOT / "shared" / library / "src"),
                             str(fixture), "-o", str(executable)])
-            if run("gui-diagnostic-fixture-compile", command, environment=environment):
-                if run("gui-diagnostic-fixture", [str(executable)]):
-                    actual = (output / "gui-diagnostic-fixture.log").read_text(encoding="utf-8")
+            if run(name + "-compile", command, environment=environment):
+                if run(name, [str(executable)]):
+                    actual = (output / (name + ".log")).read_text(encoding="utf-8")
                     expected = expected_fixture.read_text(encoding="utf-8")
-                    receipt["tests"].append({"name": "gui-diagnostic-fixture-match",
+                    receipt["tests"].append({"name": name + "-match",
                         "passed": actual == expected,
-                        "log": "gui-diagnostic-fixture.log"})
+                        "log": name + ".log"})
                     save()
         for source in sorted((gui / "public").glob("*.js")):
             run("gui-syntax-" + source.stem, [str(node), "--check", str(source)], cwd=gui)

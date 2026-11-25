@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-11-25T16:28:29.4757991Z",
+  "ended_utc": "2026-11-25T16:29:59.6244487Z",
+  "seconds": 90.0030034,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "failure": null,
+  "cleanup_errors": [],
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 638549,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v16_imu_calibrated_wifi_20261125_102829_471_stm.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v16_imu_calibrated_wifi_20261125_102829_471_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=1078493 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=92024c82caac53024896e36c76fe3361389cbe2b git_dirty=1 source_sha256=ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02"
+      ],
+      "manual_tail": [
+        "manual t=1077898 session=277038531 ackseq=3387 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=1078098 session=277038531 ackseq=3388 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=1078302 session=277038531 ackseq=3389 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=1078505 session=277038531 ackseq=3390 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM10",
+      "baud": 115200,
+      "bytes": 283070,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v16_imu_calibrated_wifi_20261125_102829_471_esp.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v16_imu_calibrated_wifi_20261125_102829_471_esp.log",
+      "events": [],
+      "identity_last": [],
+      "manual_tail": [
+        "manual t=680431 connected=0 ble_guard=0 bt_loop_age=45 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=3388 ackseq=3388 ack_age=110 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=680531 connected=0 ble_guard=0 bt_loop_age=43 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=3389 ackseq=3389 ack_age=11 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=680631 connected=0 ble_guard=0 bt_loop_age=41 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=3389 ackseq=3389 ack_age=111 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=680731 connected=0 ble_guard=0 bt_loop_age=39 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=3390 ackseq=3390 ack_age=12 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0"
+      ],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

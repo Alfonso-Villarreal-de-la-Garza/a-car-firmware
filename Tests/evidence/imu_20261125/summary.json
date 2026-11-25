@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-25",
+  "purpose": "Provisional BMI088 relative-yaw integration STM32 to ESP32 to Wi-Fi GUI; no motor commands.",
+  "mounting": "Loose, not on a stable final base. All calibration and manual-turn observations are provisional.",
+  "stm32": {
+    "profile": "manual-imu",
+    "loaded_verified": true,
+    "source_sha256": "ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02",
+    "hex_sha256": "004e0e6312b339ea302075bc5d7fed5d6d73ef522d147155310e675413bfe0a5"
+  },
+  "esp32_v16": {
+    "loaded_verified": true,
+    "verified_flash_regions": 4,
+    "nvs_erased": false,
+    "app_sha256": "9b3690965653e5399f58151534f5efd975b84aa90adafc8d19b8be32725e9e8b"
+  },
+  "sensor": {
+    "model": "Bosch BMI088",
+    "accelerometer_id": 30,
+    "gyroscope_id": 15,
+    "sampling_hz": 100,
+    "relative_yaw_axis": "Z",
+    "yaw_sign": -1,
+    "positive_direction": "Clockwise/right",
+    "magnetometer_used": false,
+    "odometry_fusion_implemented": false
+  },
+  "calibration": {
+    "final": false,
+    "last_accepted_samples": 200,
+    "last_rejected_samples": 0,
+    "last_bias_millidegrees_per_second": [
+      102,
+      158,
+      106
+    ],
+    "sample_valid": true,
+    "bias_valid": true,
+    "yaw_valid": true,
+    "read_errors": 0,
+    "sample_gaps": 0,
+    "earlier_attempt": "First quiet-window calibration rejected; second succeeded with cumulative rejection counter 90.",
+    "current_after_reset": "Recalibrated provisionally at 10:28 local time; RAM calibration, lost on STM32 reset.",
+    "latest_log": "imu_calibrate_20261125_102800_300.log"
+  },
+  "manual_turn": {
+    "peak_clockwise_deg": 93.932,
+    "first_capture_final_deg": 85.234,
+    "later_return_capture_initial_deg": -2.089,
+    "interpretation": "Approximate hand turn. Return was observed in a separate later capture. These values are not an accuracy or drift specification."
+  },
+  "protocol": {
+    "tag": "I1",
+    "crc": "CRC16-CCITT",
+    "structured_yaw_requires_link_boot_identity": true,
+    "imu_and_pose_nominal_each_hz": 10,
+    "uart_baud": 115200,
+    "max_report_bytes": 394,
+    "report_budget_bytes": 480,
+    "source_valid_age_ms": 30,
+    "browser_valid_total_age_ms": 500,
+    "ack_anchor_max_rtt_ms": 300,
+    "uart_allowance_ms": 42,
+    "age_includes": [
+      "source age",
+      "ACK round trip queue bound",
+      "UART allowance",
+      "ESP residence",
+      "HTTP delivery when used",
+      "browser elapsed time"
+    ]
+  },
+  "verification": {
+    "portable_suites_passed": 33,
+    "node_tests_before_zero_button_passed": 79,
+    "esp_preflight_tests_passed": 16,
+    "headless_imu_checks_passed": 11,
+    "headless_imu_scope": "Synthetic production-formatter fixtures, not physical accuracy.",
+    "no_scroll_viewports": [
+      "1280x720",
+      "1366x768",
+      "1920x1080"
+    ],
+    "node_tests_with_zero_button_passed": 91,
+    "headless_zero_checks_passed": 13,
+    "headless_zero_page_errors": 0,
+    "gui_source_hashes_unchanged": true
+  },
+  "physical_wifi_acceptance": "Pending user response and captured post-flash traffic.",
+  "pending": [
+    "Final rigid mounting and recalibration",
+    "Measured repeatability and drift assessment",
+    "Xbox reconnect/coexistence and X/Y regression with physical controller",
+    "Odometry/IMU fusion and autonomous navigation are not implemented"
+  ],
+  "post_flash_uart": {
+    "duration_seconds": 120.0235788,
+    "commands_sent": [],
+    "imu_usb_records": 588,
+    "imu_flag_values": [
+      7
+    ],
+    "imu_calibration_values": [
+      0
+    ],
+    "source_boot_ids": [
+      2920936834
+    ],
+    "esp_imu_bad_counter_values": [
+      0
+    ],
+    "all_control_records_disarmed": true,
+    "control_record_count": 588,
+    "note": "STM32 reset since prior calibration; this capture receives valid uncalibrated sensor data, not a valid yaw reference. Recalibration is pending."
+  },
+  "zero_reference": {
+    "scope": "Browser-session display only, no MCU command",
+    "zeroed": [
+      "Four encoder counts/turns baselines",
+      "Relative IMU yaw",
+      "Map car position and odometry heading"
+    ],
+    "rpm_pid_diagnostics_unchanged": true,
+    "waypoints_and_exports": "Canonical STM32 coordinates preserved; view transform and inverse editing only.",
+    "freshness_required": "All four wheels and calibrated IMU/odometry, matching source identities.",
+    "pauses_x_recording": true,
+    "source_identity_changes_clear_offsets": true,
+    "hardware_acceptance": "Pending firmware revision 17 upload and user test."
+  },
+  "post_calibration_uart": {
+    "seconds": 90.0030034,
+    "usb_i1_records": 444,
+    "imu_flags": [
+      31
+    ],
+    "calibration_values": [
+      2
+    ],
+    "esp_imu_bad_counter_values": [
+      0
+    ],
+    "wifi_note": "No advancing WebSocket sends in this capture; cumulative errors/timeouts predate this window. Phone angle acceptance is pending."
+  },
+  "esp32_v17": {
+    "compiled": true,
+    "preflight_verified": true,
+    "loaded_verified": false,
+    "app_sha256": "bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8",
+    "program_bytes": 1215781,
+    "static_ram_bytes": 111980,
+    "embedded_gui_gzip_bytes": 45525
+  },
+  "gui_deployment": {
+    "url": "https://hub.kimi3d.com",
+    "version_id": "c2c84782-3164-4567-90c9-86126a0ef5da",
+    "matching_remote_local_assets": 10,
+    "gui_commit": "2244d93"
+  }
+}

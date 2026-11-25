@@ -32,6 +32,7 @@ struct Snapshot {
   ManualState manual;
   AcDiagnostic diagnostic;
   NavigationCaptureSnapshot navigation;
+  ImuSnapshotRecord imu;
   uint32_t session, sequence, received_ms, manual_ms, diagnostic_ms;
   uint32_t navigation_ms;
   bool have_telemetry, have_manual, have_diagnostic;
@@ -63,7 +64,9 @@ bool early_attempted = false, early_ready = false, station_profile = false;
 // CRC wire strings plus JSON keys/quotes; retain room for the NUL terminator.
 static constexpr size_t kNavigationJsonBound =
     (ACAR_NAV_CAPTURE_HISTORY + 1U) * AC_NAVIGATION_FRAME_BYTES + 128U;
-static_assert(1919U + kNavigationJsonBound < 4096U, "navigation JSON must fit fixed server buffer");
+static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
+static_assert(1919U + kNavigationJsonBound + kImuJsonBound < 4096U,
+              "navigation and IMU JSON must fit fixed server buffer");
 char json_buffer[4096];
 // httpd_resp_set_hdr retains the pointer until the response is sent. The
 // single HTTP task owns this storage throughout the complete request.
@@ -210,6 +213,15 @@ bool FormatPayload(size_t &used, bool &ready) {
     }
     if (!Append(json_buffer, sizeof(json_buffer), used, "}")) return false;
   }
+  if (snapshot.imu.have) {
+    char imu_wire[AC_IMU_FRAME_BYTES];
+    size_t length = AcImu_Format(imu_wire, sizeof(imu_wire), &snapshot.imu.frame);
+    if (length == 0U) return false;
+    while (length && (imu_wire[length - 1U] == '\r' || imu_wire[length - 1U] == '\n')) --length;
+    if (!Append(json_buffer, sizeof(json_buffer), used,
+        ",\"imu\":{\"wire\":\"%.*s\",\"age_ms\":%lu}", (int)length, imu_wire,
+        (unsigned long)ImuSnapshot_TransportAge(snapshot.imu, now))) return false;
+  } else if (!Append(json_buffer, sizeof(json_buffer), used, ",\"imu\":null")) return false;
   const IPAddress ip = station_profile ? WiFi.localIP() : WiFi.softAPIP();
   return Append(json_buffer, sizeof(json_buffer), used,
       ",\"network\":{\"mode\":\"%s\",\"connected\":%u,\"ip\":\"%u.%u.%u.%u\",\"stations\":%u,\"event\":%lu,\"event_ms\":%lu,\"disconnect_reason\":%lu,\"heap\":%u,\"min_heap\":%u,\"max_block\":%u,\"http_stack_hwm_bytes\":%u,\"publisher_stack_hwm_bytes\":%lu,\"sdk_version\":\"%u.%u.%u\",\"software_coexistence\":%u,\"reset_reason\":%u,\"ws_clients\":%u,\"tx_timeouts\":%lu,\"rx_timeouts\":%lu,\"tx_errors\":%lu},\"boot\":{\"esp_session\":%lu,\"esp_reset_reason\":%u,\"stm_boot_id\":%lu}}",
@@ -422,6 +434,7 @@ void Invalidate() {
   portENTER_CRITICAL(&snapshot_mux);
   shared.have_telemetry = false;
   shared.navigation.have_pose = false;
+  shared.imu.have = false;
   portEXIT_CRITICAL(&snapshot_mux);
 }
 void UpdateManual(const ManualState &state, uint32_t now) {
@@ -444,6 +457,12 @@ void UpdateNavigation(const NavigationCaptureSnapshot &navigation, uint32_t now)
   portENTER_CRITICAL(&snapshot_mux);
   shared.navigation = navigation;
   shared.navigation_ms = now;
+  portEXIT_CRITICAL(&snapshot_mux);
+}
+void UpdateImu(const ImuSnapshotRecord &imu) {
+  if (imu.have && !AcImu_Valid(&imu.frame)) return;
+  portENTER_CRITICAL(&snapshot_mux);
+  shared.imu = imu;
   portEXIT_CRITICAL(&snapshot_mux);
 }
 }

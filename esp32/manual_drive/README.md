@@ -7,14 +7,68 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
 ## Estado — 25 de noviembre de 2026
 
+v16 añadió IMU I1 y ya está cargada y verificada en cuatro regiones,
+conservando NVS. v17 añade el cero local de referencias; compila y pasa
+preflight con 40 fuentes y diez assets, pendiente de BOOT para cargarla.
+Aplicación SHA-256
+`bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8`,
+RAM estática 111 980 bytes. Pasaron 33 suites portables, 91 pruebas Node,
+16 Python y 13 comprobaciones visuales sin scroll en tres resoluciones.
+El STM32 `manual-imu` nuevo sí se cargó y verificó, fuente
+`ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`.
+Solo hubo lecturas y `IMU CAL`, sin órdenes de movimiento. El usuario
+indicó que la IMU no tenía base estable: la calibración es provisional.
+La última calibración provisional aceptó 200 muestras sin rechazos,
+con sesgos X/Y/Z de 102/158/106 miligrados/s. Un reinicio del STM32
+borra esta calibración en RAM. Falta la aceptación de giro por Wi-Fi y
+cargar v17 para probar el botón de cero en la GUI del ESP32.
+[Ensayo IMU y límites](../../Tests/evidence/imu_20261125/summary.json).
+
+### IMU I1 incorporada desde v16
+
+La BMI088 se adquiere en el STM32 a 100 Hz. I1 lleva CRC-16/CCITT,
+identificadores de arranque/origen, secuencia, tiempo y edad de muestra,
+banderas de presencia/configuración/muestra/sesgo/ángulo, calibración,
+fallo, ángulo relativo y velocidad angular en miligrados y miligrados/s.
+Declarar ángulo válido exige fuente de hasta 30 ms, todas las banderas,
+calibración completada y fallo cero. El identificador de arranque nace
+con H/HELLO aceptado por el STM32; antes de ese intercambio, I1 mantiene
+el ángulo inválido. Las líneas USB anteriores `imu` y `sensor` se conservan.
+
+ACK/S1 se envía primero en las ranuras UART de 50 ms, seguido por una
+rueda T1 o diagnóstico D1 y una sola auxiliar. P1 e I1 alternan a 10 Hz
+por flujo; el peor caso probado es de 394 bytes dentro del presupuesto
+de 480. El ESP32 correlaciona el ACK con un comando enviado conocido:
+acepta un anclaje de reloj con ida y vuelta de hasta 300 ms y conserva
+ese margen más 42 ms de UART al calcular la cota de edad de la muestra.
+Así, una trama antigua en la cola no adquiere frescura al ser leída.
+
+El JSON añade `imu: {wire, age_ms}` o `imu: null`; la edad incorpora la
+residencia en el ESP32. La GUI suma la duración completa de la petición
+HTTP y usa un vencimiento IMU de 500 ms desde la fuente, independiente
+del plazo de un segundo para ruedas. Duplicados no renuevan ese plazo;
+reinicios y cambios de origen invalidan la referencia anterior. La
+orientación es relativa al giróscopo: no se fusiona con P1 ni constituye
+un rumbo absoluto, y no ejecuta Pure Pursuit ni concede permiso de motor.
+
+Después de cargar STM32 se aceptaron 200 muestras de calibración sin
+rechazos; los sesgos X/Y/Z fueron 117/140/94 miligrados/s y el último
+ángulo fue −0.162°. La base no era estable, por lo que el resultado sigue
+provisional. Debe repetirse sobre una base fija. Quedan pendientes la
+carga de ESP32 v17 y el giro/cero de la GUI por Wi-Fi; la aceptación de
+Safari descrita debajo corresponde únicamente a v15 y a encoders.
+
+### Aceptación Wi-Fi previa — v15
+
 La versión 15 ya se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`,
 observado en COM10. Se verificaron los hashes de cuatro regiones escritas
 y se conservó NVS. Se observaron los contadores `wifi_transport` exclusivos
 de v15, sin capturar la línea inicial `identity`. Se mantienen máximo
 264 RPM y límite de salida del 80 %. SHA-256 de aplicación:
 `7a5f6a961a8e24b4224ed6cec186405cc24549e4e2d8d0f6ade620a4e5ccafb9`.
-La NUCLEO en COM8 ya coincidía con la fuente
-`c1d5536a…ec22846` y no se volvió a programar. Los 445 registros de control
+En esa aceptación, la NUCLEO en COM8 ya coincidía con la fuente
+`c1d5536a…ec22846` y no se volvió a programar entonces. La actualización
+IMU posterior sí la sustituyó. Los 445 registros de control
 de la captura inicial de reposo con v13 mantuvieron estado desarmado, `valid=15`, cero
 fallos y las cuatro salidas en cero; los 686 registros del mando
 mantuvieron permiso cero. No hubo crashes ni órdenes de movimiento.
@@ -318,7 +372,7 @@ conservador de entrega. Repetir una secuencia nunca extiende su frescura.
 Un cambio de sesión reinicia la historia; se rechazan sesiones retiradas
 recientes. La GUI no presenta datos vencidos como actuales.
 
-El JSON añade campos opcionales network, boot y diagnostic sin cambiar
+El JSON añade campos opcionales network, boot, diagnostic e imu sin cambiar
 el esquema 1. network informa perfil, IP, evento y causa de desconexión,
 clientes, memoria libre/mínima/mayor bloque, motivo de reinicio y errores
 de recepción/envío. Añade la pila libre mínima de HTTP y del publicador en

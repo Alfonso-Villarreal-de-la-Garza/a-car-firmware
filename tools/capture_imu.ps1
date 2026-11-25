@@ -37,7 +37,10 @@ try {
     $preflight=[Diagnostics.Stopwatch]::StartNew()
     while($preflight.Elapsed.TotalSeconds -lt 2){Read-Available;Start-Sleep -Milliseconds 5}
     $text=[Text.Encoding]::ASCII.GetString($bytes.ToArray())
-    $lines=$text -split '\r?\n'
+    # A read may end midway through a new identity record. Never treat that
+    # trailing fragment as a complete source identity or supervisor status.
+    $parts=$text -split '\r?\n'
+    $lines=@(if($text.EndsWith("`n")){$parts}else{$parts|Select-Object -SkipLast 1})
     $identity=@($lines | Where-Object {$_ -match '^identity .*\btarget=manual-imu\b'}) | Select-Object -Last 1
     if(!$identity){throw 'No fresh manual-imu firmware identity; no command sent.'}
     if($ExpectedSource -ne '' -and $identity -notmatch ('source_sha256='+[regex]::Escape($ExpectedSource)+'(?:\s|$)')){

@@ -10,6 +10,7 @@
 #include "TelemetrySnapshot.h"
 #include "WifiTelemetry.h"
 #include "NavigationCapture.h"
+#include "ImuSnapshot.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -46,6 +47,8 @@ char lastOperation = '-';
 uint32_t rxBadFrames = 0;
 uint32_t txFailedFrames = 0;
 TelemetrySnapshotAssembler telemetry;
+ImuSnapshot imuTelemetry;
+uint32_t imuFrames = 0, imuBadFrames = 0;
 uint32_t telemetryBadFrames = 0;
 uint32_t telemetrySnapshots = 0;
 uint32_t diagnosticFrames = 0;
@@ -101,10 +104,12 @@ bool Send(char operation, int16_t left, int16_t right,
   command.right = right;
   char frame[AC_MANUAL_FRAME_BYTES];
   size_t length = AcManual_FormatCommand(frame, sizeof(frame), &command);
+  const uint32_t sentAt = millis();
   if (length == 0 || Serial2.write((const uint8_t *)frame, length) != length) {
     ++txFailedFrames;
     return false;
   }
+  imuTelemetry.SentCommand(command.seq, sentAt);
   lastOperation = operation;
   if (sentSequence != nullptr) { *sentSequence = command.seq; }
   return true;
@@ -150,6 +155,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
     haveAck = false;
     haveStatusUptime = false;
     telemetry.Reset();
+    imuTelemetry.Invalidate();
     WifiTelemetry::Invalidate();
     stmStatus = status;
     return;
@@ -161,6 +167,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
     haveHandshake = false;
     haveAck = false;
     telemetry.Reset();
+    imuTelemetry.Invalidate();
     WifiTelemetry::Invalidate();
   }
   lastStatusUptime = status.uptime;
@@ -181,6 +188,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   haveAck = true;
   haveHandshake = true;
   navigation.ObserveStmStatus(status.uptime, now);
+  imuTelemetry.ObserveStmStatus(status.uptime, status.ackseq, now);
   RecoveryRequest::Result recoveryResult = recovery.Observe(status, now);
   if (recoveryResult != RecoveryRequest::NONE) {
     Serial.printf("event=manual_recovery_ack accepted=%u result=%u state=%lu reason=%lu\n",
@@ -213,7 +221,14 @@ void ReceiveStatus(uint32_t now) {
     rxLastByteMs = now;
     if (value == '\n') {
       if (!rxOverflow && rxUsed != 0) {
-        if (rxUsed >= 4 && memcmp(rxLine, "@P1,", 4) == 0) {
+        if (rxUsed >= 4 && memcmp(rxLine, "@I1,", 4) == 0) {
+          AcImuFrame frame;
+          if (!AcImu_Parse(rxLine, rxUsed, &frame)) { ++imuBadFrames; }
+          else if (imuTelemetry.Accept(frame, now)) {
+            WifiTelemetry::UpdateImu(imuTelemetry.Snapshot());
+            ++imuFrames;
+          }
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@P1,", 4) == 0) {
           AcNavigationPose pose;
           if (AcNavigation_ParsePose(rxLine, rxUsed, &pose)) {
             if (navigation.AcceptPose(pose, now)) { ++navigationPoseFrames; }
@@ -288,7 +303,7 @@ void setup() {
   if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=15 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+  Serial.printf("identity profile=xbox-manual version=17 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
                 (unsigned long)session, (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
@@ -424,11 +439,12 @@ void loop() {
         (unsigned long)diagnostic.connect_heap_internal_free,
         (unsigned long)diagnostic.connect_heap_internal_largest,
         (unsigned long)diagnostic.hci_connection_bytes);
-    Serial.printf("telemetry snapshots=%lu bad=%lu diagnostics=%lu diagnostic_bad=%lu poses=%lu navigation_bad=%lu captures=%lu capture_relay_dropped=%lu\n",
+    Serial.printf("telemetry snapshots=%lu bad=%lu diagnostics=%lu diagnostic_bad=%lu poses=%lu navigation_bad=%lu captures=%lu capture_relay_dropped=%lu imu_frames=%lu imu_bad=%lu\n",
                   (unsigned long)telemetrySnapshots, (unsigned long)telemetryBadFrames,
                   (unsigned long)diagnosticFrames, (unsigned long)diagnosticBadFrames,
                   (unsigned long)navigationPoseFrames, (unsigned long)navigationBadFrames,
-                  (unsigned long)navigationCaptureEvents, (unsigned long)navigationRelayDropped);
+                  (unsigned long)navigationCaptureEvents, (unsigned long)navigationRelayDropped,
+                  (unsigned long)imuFrames, (unsigned long)imuBadFrames);
     const WifiTelemetry::TransportStats transport = WifiTelemetry::GetTransportStats();
     Serial.printf("wifi_transport api=%lu ws_accepts=%lu ws_rejects=%lu ws_sends=%lu ws_errors=%lu tx_timeouts=%lu rx_timeouts=%lu source_age_ms=%lu\n",
                   (unsigned long)transport.api_requests, (unsigned long)transport.ws_accepts,
