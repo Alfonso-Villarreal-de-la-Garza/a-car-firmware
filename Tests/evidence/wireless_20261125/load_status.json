@@ -1,21 +1,27 @@
 {
   "date": "2026-11-25",
-  "firmware_version": 14,
+  "firmware_version": 15,
   "esp32_port": "COM10",
   "stm32_port": "COM8",
   "esp32_mac": "8c:8c:29:b2:a0:e8",
-  "app_sha256": "ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2",
+  "app_sha256": "7a5f6a961a8e24b4224ed6cec186405cc24549e4e2d8d0f6ade620a4e5ccafb9",
   "flash_completed": true,
   "verified_write_regions": 4,
   "nvs_excluded_from_write_ranges": true,
   "boot_observed": true,
-  "esp32_identity": "identity profile=xbox-manual version=14 capture_button=X session=3595351990 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27",
+  "boot_observation_method": "v15-only wifi_transport counters after the verified flash",
+  "initial_identity_line_captured": false,
   "motors_commanded": false,
   "stm32_reflashed": false,
-  "wifi_gui_open_reported_by_user": true,
-  "wifi_client_acceptance": "User confirms live Wi-Fi data, but em-dash blanks persist on v14; connection banner and transport diagnosis pending.",
+  "wifi_client_acceptance": "Initial single-iPhone Safari test passed: user reports WebSocket and stable live readings; transport counters show sustained sends without observed timeouts/errors.",
   "bluetooth_acceptance": "pending: Xbox controller unavailable",
-  "previous_v13_status": "Tests/evidence/wireless_20261125/v13_load_status.json",
-  "freshness_fix_status": "Tests/evidence/wireless_20261125/freshness_fix_status.json",
-  "v14_gui_em_dash_blanks_reported_by_user": true
+  "limitations": [
+    "Not a ten-minute stress test",
+    "Two-client load not validated",
+    "Xbox+Wi-Fi coexistence and X/Y physical behavior pending"
+  ],
+  "previous_status": "Tests/evidence/wireless_20261125/v14_load_status.json",
+  "transport_evidence": "Tests/evidence/wireless_20261125/safari_websocket_status.json",
+  "control_records": 887,
+  "all_control_records_disarmed_valid_zero_output": true
 }

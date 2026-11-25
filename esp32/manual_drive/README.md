@@ -7,11 +7,12 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
 ## Estado — 25 de noviembre de 2026
 
-La versión 14 ya se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`,
+La versión 15 ya se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`,
 observado en COM10. Se verificaron los hashes de cuatro regiones escritas
-y se conservó NVS. El arranque anunció versión 14, máximo 264 RPM y
-límite de salida del 80 %. SHA-256 de aplicación:
-`ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2`.
+y se conservó NVS. Se observaron los contadores `wifi_transport` exclusivos
+de v15, sin capturar la línea inicial `identity`. Se mantienen máximo
+264 RPM y límite de salida del 80 %. SHA-256 de aplicación:
+`7a5f6a961a8e24b4224ed6cec186405cc24549e4e2d8d0f6ade620a4e5ccafb9`.
 La NUCLEO en COM8 ya coincidía con la fuente
 `c1d5536a…ec22846` y no se volvió a programar. Los 445 registros de control
 de la captura inicial de reposo con v13 mantuvieron estado desarmado, `valid=15`, cero
@@ -26,13 +27,13 @@ físicos siguen pendientes.
 [Registro de carga y alcance](../../Tests/evidence/wireless_20261125/load_status.json).
 
 El usuario reportó después desapariciones intermitentes de datos. La
-v14 instalada copia el snapshot protegido antes de leer el
+v14 cambió a copiar el snapshot protegido antes de leer el
 reloj para impedir edades desbordadas por actualizaciones entre núcleos.
 La GUI conserva una muestra aún vigente ante un error aislado y la borra
 al vencer su plazo original de 1000 ms; no prolonga datos por duplicados.
 Pasaron 30 suites portables, 68 pruebas de GUI, 15 pruebas Python y la
-compilación CI de siete perfiles STM32. **El usuario sigue viendo guiones
-entre actualizaciones en el celular: todavía no está resuelto.** Las
+compilación CI de siete perfiles STM32. Con v14, el usuario todavía veía
+guiones entre actualizaciones en el celular. Las
 capturas UART muestran 4.5–5 instantáneas/s, `bad=0`, sin fallos de motor y
 duty cero; no se enviaron órdenes de movimiento.
 [Corrección de vigencia](../../Tests/evidence/wireless_20261125/freshness_fix_status.json).
@@ -46,14 +47,20 @@ del banner entre datos recientes y **Sin datos**. No se declara estabilidad
 con Xbox ni aceptación de X/Y: el mando no está disponible.
 [Resultados de render](../../Tests/evidence/wireless_20261125/render_diagnosis/results.json).
 
-La candidata v15 ya compila, pendiente de carga: CSP con WebSocket explícito
+La v15 instalada usa CSP con WebSocket explícito
 a la IP de la interfaz y `acar.local`; presupuesto nuevo para el handshake
 en un socket HTTP reutilizado; actualización de LRU tras envíos exitosos.
 No se amplían TTL, pools ni plazos. `wifi_transport` informa por USB cada
 dos segundos solicitudes HTTP, aceptación/rechazo y envíos WebSocket,
-errores, timeouts y edad de muestra. La prueba física debe comprobar el
-canal WebSocket y la continuidad de las lecturas.
-[Estado de v15](../../Tests/evidence/wireless_20261125/safari_websocket_status.json).
+errores, timeouts y edad de muestra. El usuario confirmó WebSocket en
+Safari y lecturas estables tras recargar. En el tramo activo observado de
+74.101 s hubo 345 envíos y cero rechazos, errores o timeouts; `api=7` y
+`accepts=3` quedaron sin cambios. Las aceptaciones son acumulativas y no
+representan tres clientes simultáneos. La edad de origen al formar el
+payload fue 206–418 ms; no es latencia extremo a extremo.
+Esta es aceptación inicial de Wi-Fi sin Xbox. No cubre diez minutos,
+dos clientes, coexistencia BLE ni X/Y físicos; no se comandaron motores.
+[Aceptación inicial de v15](../../Tests/evidence/wireless_20261125/safari_websocket_status.json).
 
 ## Memoria y recuperación introducidas en v13
 
