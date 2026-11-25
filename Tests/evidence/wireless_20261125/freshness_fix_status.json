@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-25",
+  "candidate_version": 14,
+  "candidate_compiled": true,
+  "candidate_app_sha256": "ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2",
+  "candidate_loaded": false,
+  "source_issue": "FormatPayload sampled time before acquiring snapshot lock; a producer timestamp could be newer and unsigned ages underflow.",
+  "gui_issue": "A rejected/transient packet cleared an existing snapshot before its absolute freshness deadline.",
+  "fix": "Copy protected snapshot then sample the clock; GUI only clears when its last accepted snapshot has expired.",
+  "freshness_limit_ms": 1000,
+  "freshness_limit_extended": false,
+  "checks": {
+    "portable_suites": 30,
+    "gui_node_tests": 68,
+    "python_preflight_tests": 15,
+    "esp32_compile": true,
+    "artifact_preflight": true
+  },
+  "static_ram_bytes": 111412,
+  "motor_commands_sent": false,
+  "physical_stability_acceptance": "pending after flash and phone page reload",
+  "xbox_acceptance": "pending: controller unavailable"
+}

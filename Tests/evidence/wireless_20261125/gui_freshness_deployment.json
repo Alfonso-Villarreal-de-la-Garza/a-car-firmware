@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-25",
+  "url": "https://hub.kimi3d.com",
+  "version": "9dd3e134-0141-4b84-aa2f-89ad6194c9e4",
+  "all_assets_match": true,
+  "checks": [
+    {
+      "file": "index.html",
+      "status": 200,
+      "local_sha256": "e502ce5dbdacc4080e907f3a0685ecdfd993bab391908f44c713d60c4c3505e2",
+      "remote_sha256": "e502ce5dbdacc4080e907f3a0685ecdfd993bab391908f44c713d60c4c3505e2",
+      "matches": true
+    },
+    {
+      "file": "app.js",
+      "status": 200,
+      "local_sha256": "939f1430001b71bdec7df2912cef05ccf05a659ae4c2363457ef81dda466ffbb",
+      "remote_sha256": "939f1430001b71bdec7df2912cef05ccf05a659ae4c2363457ef81dda466ffbb",
+      "matches": true
+    },
+    {
+      "file": "telemetry.js",
+      "status": 200,
+      "local_sha256": "78c68c9bc36195c55b23525a47973c238d521f3b95b8d3b2d0dffbccb002455a",
+      "remote_sha256": "78c68c9bc36195c55b23525a47973c238d521f3b95b8d3b2d0dffbccb002455a",
+      "matches": true
+    },
+    {
+      "file": "pid.js",
+      "status": 200,
+      "local_sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+      "remote_sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+      "matches": true
+    },
+    {
+      "file": "wireless.js",
+      "status": 200,
+      "local_sha256": "3f0a236ad22cc1864e307a5e18670980b2b321d63607d12905c0434fd04b3c73",
+      "remote_sha256": "3f0a236ad22cc1864e307a5e18670980b2b321d63607d12905c0434fd04b3c73",
+      "matches": true
+    },
+    {
+      "file": "diagnostics.js",
+      "status": 200,
+      "local_sha256": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+      "remote_sha256": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+      "matches": true
+    },
+    {
+      "file": "routes.js",
+      "status": 200,
+      "local_sha256": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+      "remote_sha256": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+      "matches": true
+    },
+    {
+      "file": "navigation.js",
+      "status": 200,
+      "local_sha256": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+      "remote_sha256": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+      "matches": true
+    },
+    {
+      "file": "waypoints.js",
+      "status": 200,
+      "local_sha256": "eda27eac0a38768b984c383dd523bb01bb2a40d722177cbf04b811ff360b3347",
+      "remote_sha256": "eda27eac0a38768b984c383dd523bb01bb2a40d722177cbf04b811ff360b3347",
+      "matches": true
+    }
+  ]
+}

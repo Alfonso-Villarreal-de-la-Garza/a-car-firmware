@@ -43,6 +43,7 @@ TESTS = [
     ("manual-intent-recovery", "cpp", ["esp32/manual_drive/tests/manual_drive_logic_test.cpp"], ["-Ishared/AcManualProtocol/src"]),
     ("telemetry-protocol", "c", ["acar_control/tests/telemetry_protocol_test.c"], []),
     ("telemetry-snapshot", "cpp", ["esp32/manual_drive/tests/telemetry_snapshot_test.cpp"], ["-Ishared/AcTelemetryProtocol/src"]),
+    ("snapshot-read-clock", "cpp", ["esp32/manual_drive/tests/snapshot_read_clock_test.cpp"], []),
     ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
     ("motor-diagnostics", "c", ["acar_control/motor_diagnostics.c", "acar_control/tests/motor_diagnostics_test.c"], []),
     ("diagnostic-protocol-c", "c", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], []),
@@ -131,7 +132,7 @@ def main():
     source_paths.update(ROOT / "esp32/manual_drive" / name for name in (
         "ManualDriveLogic.h", "BtLinkGuard.h", "RecoveryRequest.h",
         "NetworkPolicy.h", "TelemetrySnapshot.h", "NavigationCapture.h",
-        "BtAllocationRecovery.h", "TelemetryLinesJson.h",
+        "BtAllocationRecovery.h", "TelemetryLinesJson.h", "SnapshotReadClock.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",

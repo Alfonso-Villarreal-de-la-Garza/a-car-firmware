@@ -1,5 +1,6 @@
 #include "WifiTelemetry.h"
 #include "TelemetryLinesJson.h"
+#include "SnapshotReadClock.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_http_server.h>
@@ -136,11 +137,14 @@ bool Append(char *destination, size_t capacity, size_t &used, const char *format
   used += (size_t)length;
   return true;
 }
-bool FormatPayload(uint32_t now, size_t &used, bool &ready) {
+bool FormatPayload(size_t &used, bool &ready) {
   Snapshot snapshot;
-  portENTER_CRITICAL(&snapshot_mux);
-  snapshot = shared;
-  portEXIT_CRITICAL(&snapshot_mux);
+  const uint32_t now = AcarSnapshotReadClock::CopyThenSample(snapshot,
+      [](Snapshot &destination) {
+        portENTER_CRITICAL(&snapshot_mux);
+        destination = shared;
+        portEXIT_CRITICAL(&snapshot_mux);
+      }, []() { return millis(); });
   used = 0;
   ready = snapshot.have_telemetry && snapshot.have_manual && now - snapshot.manual_ms < 1000;
   if (!Append(json_buffer, sizeof(json_buffer), used, "{\"schema\":1,\"session\":%lu,\"sequence\":%lu,\"age_ms\":%lu",
@@ -217,7 +221,7 @@ esp_err_t Telemetry(httpd_req_t *request) {
   size_t length = 0;
   bool ready = false;
   httpd_resp_set_type(request, "application/json");
-  if (!FormatPayload(millis(), length, ready)) {
+  if (!FormatPayload(length, ready)) {
     httpd_resp_set_status(request, "500 Internal Server Error");
     return httpd_resp_send(request, "{\"error\":\"snapshot_overflow\"}", HTTPD_RESP_USE_STRLEN);
   }
@@ -272,7 +276,7 @@ esp_err_t WebSocket(httpd_req_t *request) {
 void PushLatest(void *) {
   size_t length = 0;
   bool ready = false;
-  if (FormatPayload(millis(), length, ready)) {
+  if (FormatPayload(length, ready)) {
     for (size_t i = 0; i < AcarNetwork::kMaxWebSockets; ++i) {
       int fd = ws_clients.At(i);
       if (fd < 0) continue;

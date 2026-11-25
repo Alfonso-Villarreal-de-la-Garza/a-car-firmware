@@ -5,11 +5,39 @@ Usa Bluepad32 4.1.0, ESP32 clásico con flash de 8 MB y LED2 en GPIO27.
 La consola USB-serie permanece en 115200 baudios. UART2 usa RX GPIO16
 y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
-## Candidata de memoria y recuperación
+## Estado — 25 de noviembre de 2026
+
+La versión 13 ya se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`,
+observado en COM10. Se verificaron los hashes de cuatro regiones escritas
+y se conservó NVS. El arranque anunció versión 13, máximo 264 RPM y
+límite de salida del 80 %. La NUCLEO en COM8 ya coincidía con la fuente
+`c1d5536a…ec22846` y no se volvió a programar. Los 445 registros de control
+de la captura de reposo mantuvieron estado desarmado, `valid=15`, cero
+fallos y las cuatro salidas en cero; los 686 registros del mando
+mantuvieron permiso cero. No hubo crashes ni órdenes de movimiento.
+
+El servidor anunció AP en `192.168.4.1`; el usuario confirmó que su celular
+se une a A-CAR, abre la GUI local y actualiza cuentas, vueltas y velocidad
+al girar una rueda a mano, sin accionar motores. El Xbox no está disponible en este ensayo: reconexión,
+supervisión BLE, BLE + Wi-Fi simultáneos, memoria con el mando y X/Y
+físicos siguen pendientes.
+[Registro de carga y alcance](../../Tests/evidence/wireless_20261125/load_status.json).
+
+El usuario reportó después desapariciones intermitentes de datos. La
+candidata v14 ya compila: copia el snapshot protegido antes de leer el
+reloj para impedir edades desbordadas por actualizaciones entre núcleos.
+La GUI conserva una muestra aún vigente ante un error aislado y la borra
+al vencer su plazo original de 1000 ms; no prolonga datos por duplicados.
+Pasaron 30 suites portables y 68 pruebas de GUI. Falta cargar v14 y
+comprobar físicamente que la incidencia desaparezca.
+[Corrección de vigencia](../../Tests/evidence/wireless_20261125/freshness_fix_status.json).
+
+## Memoria y recuperación de v13
 
 El diagnóstico físico de la revisión 12 registró `gap_connect_result=86`:
 BTstack no pudo asignar 3732 bytes contiguos para la conexión. La revisión
-13 es una candidata offline; sigue pendiente su prueba con el mando y la GUI.
+13 se preparó y validó offline el 24 de noviembre y se cargó el día 25;
+sigue pendiente su prueba con el mando y tráfico simultáneo de la GUI.
 Usa el perfil de búferes dinámicos de Arduino y elimina las tres líneas
 intermedias de 512 bytes al generar el JSON. Conserva el búfer JSON de 4096 bytes,
 pilas, límites de conexiones y plazos de red.
@@ -53,15 +81,16 @@ particiones y rangos de borrado; genera un recibo y no accede a hardware.
 El ESP32 transmite referencias, no PWM de motor. La calibración de dirección,
 las ganancias provisionales y el límite de duty se aplican en el STM32.
 El límite del modo alto se redujo del 100 % al 80 % el 23 de noviembre por
-solicitud del equipo. Requiere actualizar ambos procesadores; todavía no se
-ha probado físicamente ni se ha confirmado la causa del paro anterior.
+solicitud del equipo. Los firmwares verificados en ambos procesadores ya
+incluyen ese límite; su prueba física y la causa del paro anterior siguen pendientes.
 El modo máximo usa el bit 3 de las banderas del protocolo M1 y requiere
-actualizar ambos procesadores; los mensajes normales anteriores siguen
+firmwares compatibles en ambos procesadores; los mensajes normales anteriores siguen
 siendo compatibles. La función Y está comprobada por pruebas de software.
 Una versión anterior se cargó y verificó el 22 de noviembre de 2026.
 El usuario confirmó después giro en ambos modos; la captura detectó
-realimentación trasera deficiente. La revisión offline posterior descrita
-abajo todavía no está cargada y no constituye una prueba física nueva.
+realimentación trasera deficiente. Ese resultado corresponde al firmware
+anterior. La carga de v13 del 25 de noviembre solo verifica programación
+y arranque; no constituye una nueva prueba física de X/Y.
 
 ## Configuración de banco validada
 
@@ -171,13 +200,13 @@ Es una hipótesis de banco, no una causa confirmada. Fuentes:
 [TI DRV8874, secciones 7.3.3.2 y 7.3.4](https://www.ti.com/lit/ds/symlink/drv8874.pdf)
 y [auditoría de PCB](../../hardware/pcb1_2026-11-11/pinout_audit.md).
 
-Esta etapa se desarrolló sin placas conectadas. Mañana se comprueba primero
-LB intercambiando con LF sin alimentación; después se carga, se reinicia
-la NUCLEO y se verifica cada encoder manualmente por serie. Con sensores
-resueltos se prueban recuperación, modo normal y telemetría simultánea.
-La máxima potencia sigue pendiente de esa validación.
+En esa revisión offline se propuso comprobar LB y después los encoders
+por serie. Las comprobaciones posteriores por rueda se conservan en
+[motor_checks_20261122](../../Tests/evidence/motor_checks_20261122/summary.json):
+accionamiento individual al 25 % con ganancias PID en cero. La regulación
+bajo carga, la recuperación y la telemetría simultánea siguen pendientes.
 
-## GUI y telemetría inalámbrica (implementación sin prueba física nueva)
+## GUI y telemetría inalámbrica
 
 La interfaz blanca conserva Telemetría, PID y conexión USB. El canal
 inalámbrico es exclusivamente de lectura: no hay rutas de armado, ajuste
@@ -221,10 +250,9 @@ expulsión de conexiones inactivas si falta capacidad. Hay un solo trabajo
 de publicación pendiente: toma la instantánea más reciente al ejecutarse;
 no guarda una cola de muestras ni una copia de carga por cliente.
 Cada 200 ms publica JSON de esquema 1 compatible con la GUI anterior.
-El cuerpo está limitado por un búfer fijo de 3072 bytes: el presupuesto
-máximo es aproximadamente 15.4 kilobytes por segundo por cliente a cinco
-mensajes por segundo, excluyendo cabeceras y retransmisiones. La carga
-actual es menor; no se implementa todavía el envío de nubes LiDAR.
+El cuerpo usa un búfer fijo de 4096 bytes. La publicación nominal de cinco
+mensajes por segundo no es una medición del ancho de banda ni garantiza
+la entrega por radio. No se implementa todavía el envío de nubes LiDAR.
 
 Las recepciones usan un plazo absoluto de un segundo por petición,
 compartido entre todas las lecturas de cabecera, y el SDK limita la
@@ -277,10 +305,12 @@ se consultan en JSON.
 
 **Verificación pendiente.** Las pruebas de software cubren vencimiento,
 replay, reinicio, reconexión, alternativa HTTP, tramas grandes, cancelación,
-plazos y carga pendiente acotada. Falta comprobar en la PCB real: unión
-desde teléfono y computadora, coexistencia con Xbox, perfil STA frente a
-AP, memoria mínima con dos clientes, clientes lentos y funcionamiento sin
-USB. Ninguna de estas pruebas físicas se declara realizada por este cambio.
+plazos y carga pendiente acotada. El 25 de noviembre el usuario confirmó
+unión a A-CAR, apertura de la GUI local desde el celular y actualización
+de cuentas, vueltas y velocidad al girar una rueda a mano. No fue un
+ensayo de diez minutos ni de dos clientes. Falta comprobar acceso desde
+computadora, coexistencia con Xbox, perfil STA frente a AP, memoria mínima
+con dos clientes, clientes lentos y funcionamiento sin USB.
 La disponibilidad de Web Bluetooth no es uniforme entre teléfonos y
 navegadores; no sustituye este transporte común para computadora y móvil.
 

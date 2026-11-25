@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-11-25T14:36:16.5067206Z",
+  "ended_utc": "2026-11-25T14:37:16.6416980Z",
+  "seconds": 60.0070484,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "failure": null,
+  "cleanup_errors": [],
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 415279,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v13_gui_wheel_20261125_083616_502_stm.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v13_gui_wheel_20261125_083616_502_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=875332 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=91ca83196e7cb921c71cc535e7f0a027baa9b713 git_dirty=1 source_sha256=c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846"
+      ],
+      "manual_tail": [
+        "manual t=874733 session=2421068707 ackseq=2238 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=874935 session=2421068707 ackseq=2239 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=875145 session=2421068707 ackseq=2240 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=875346 session=2421068707 ackseq=2241 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM10",
+      "baud": 115200,
+      "bytes": 184520,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v13_gui_wheel_20261125_083616_502_esp.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v13_gui_wheel_20261125_083616_502_esp.log",
+      "events": [],
+      "identity_last": [],
+      "manual_tail": [
+        "manual t=449089 connected=0 ble_guard=0 bt_loop_age=44 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=2239 ackseq=2239 ack_age=117 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=449189 connected=0 ble_guard=0 bt_loop_age=42 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=2240 ackseq=2240 ack_age=17 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=449289 connected=0 ble_guard=0 bt_loop_age=40 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=2240 ackseq=2240 ack_age=117 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=449389 connected=0 ble_guard=0 bt_loop_age=38 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=2241 ackseq=2241 ack_age=19 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0"
+      ],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

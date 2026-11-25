@@ -1,0 +1,20 @@
+test_absolute_parent_drive_and_ambiguous_source_keys_are_rejected (test_verify_esp32_build.Esp32PreflightTests.test_absolute_parent_drive_and_ambiguous_source_keys_are_rejected) ... ok
+test_cli_writes_only_readonly_plan_and_returns_nonzero_on_bad_metadata (test_verify_esp32_build.Esp32PreflightTests.test_cli_writes_only_readonly_plan_and_returns_nonzero_on_bad_metadata) ... ok
+test_headers_reject_wrong_magic_chip_and_flash_size (test_verify_esp32_build.Esp32PreflightTests.test_headers_reject_wrong_magic_chip_and_flash_size) ... ok
+test_missing_or_malformed_required_metadata_fails_closed (test_verify_esp32_build.Esp32PreflightTests.test_missing_or_malformed_required_metadata_fails_closed) ... ok
+test_new_nested_sketch_source_invalidates_old_build (test_verify_esp32_build.Esp32PreflightTests.test_new_nested_sketch_source_invalidates_old_build) ... ok
+test_new_shared_helper_invalidates_old_build (test_verify_esp32_build.Esp32PreflightTests.test_new_shared_helper_invalidates_old_build) ... ok
+test_new_top_level_production_header_invalidates_old_build (test_verify_esp32_build.Esp32PreflightTests.test_new_top_level_production_header_invalidates_old_build) ... ok
+test_optional_manifest_and_gui_asset_inputs_must_be_in_inventory (test_verify_esp32_build.Esp32PreflightTests.test_optional_manifest_and_gui_asset_inputs_must_be_in_inventory) ... ok
+test_overlapping_partitions_and_wrong_reserved_ranges_are_rejected (test_verify_esp32_build.Esp32PreflightTests.test_overlapping_partitions_and_wrong_reserved_ranges_are_rejected) ... ok
+test_partition_checksum_and_erase_boundaries_and_application_fit (test_verify_esp32_build.Esp32PreflightTests.test_partition_checksum_and_erase_boundaries_and_application_fit) ... ok
+test_resolved_source_cannot_escape_workspace (test_verify_esp32_build.Esp32PreflightTests.test_resolved_source_cannot_escape_workspace) ... ok
+test_sdk_image_is_pinned_by_both_size_and_hash (test_verify_esp32_build.Esp32PreflightTests.test_sdk_image_is_pinned_by_both_size_and_hash) ... ok
+test_source_and_binary_tampering_are_rejected (test_verify_esp32_build.Esp32PreflightTests.test_source_and_binary_tampering_are_rejected) ... ok
+test_test_files_outside_production_source_directories_are_ignored (test_verify_esp32_build.Esp32PreflightTests.test_test_files_outside_production_source_directories_are_ignored) ... ok
+test_valid_four_region_plan_is_aligned_and_preserves_exact_nvs (test_verify_esp32_build.Esp32PreflightTests.test_valid_four_region_plan_is_aligned_and_preserves_exact_nvs) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.012s
+
+OK

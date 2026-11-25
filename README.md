@@ -6,12 +6,28 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
-- Actualización offline del 24 de noviembre: el ESP32 instalado conserva la
-  revisión de diagnóstico 12. Se observó error 86 al reservar los 3732 bytes
-  de una conexión Bluetooth. La candidata 13 usa el perfil Wi-Fi dinámico,
-  reduce memoria duplicada y prepara recuperación de búsqueda tras ese fallo.
-  Su validación con Xbox y tráfico GUI sigue pendiente; el trabajo actual
-  se realiza íntegramente sin placas.
+- El 25 de noviembre se cargó la versión 13 al ESP32 de PCB1, MAC base
+  `8c:8c:29:b2:a0:e8`, observado en COM10. Las cuatro regiones escritas
+  verificaron sus hashes y se conservó NVS. El arranque confirmó versión 13,
+  referencia máxima de 264 RPM y límite de salida del 80 %.
+- La NUCLEO, observada en COM8, ya coincidía con la fuente
+  `c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846`;
+  no se volvió a programar. En la captura de reposo, los 445 registros de
+  control mantuvieron estado desarmado, `valid=15`, cero fallos y salidas
+  en cero; los 686 registros del mando mantuvieron permiso cero, sin
+  crashes. No se enviaron órdenes de movimiento.
+- El servidor anunció AP en `192.168.4.1`. El usuario confirmó que su
+  celular se une a A-CAR, abre la GUI local y actualiza cuentas, vueltas
+  y velocidad al girar una rueda a mano, sin accionar motores. El Xbox no está disponible:
+  reconexión, BLE + Wi-Fi simultáneos, memoria con el mando y pruebas
+  físicas de X/Y siguen pendientes.
+  [Registro del 25 de noviembre](Tests/evidence/wireless_20261125/load_status.json).
+- Después se reportaron desapariciones intermitentes de la telemetría en v13.
+  La candidata v14 corrige el orden de copia y lectura del reloj del ESP32 y
+  evita borrar una muestra aún vigente por un paquete defectuoso aislado.
+  Compiló y pasó 30 suites portables y 68 pruebas de GUI; conserva el plazo
+  de caducidad de 1000 ms. Falta cargarla y comprobar la estabilidad en el celular.
+  [Corrección y alcance](Tests/evidence/wireless_20261125/freshness_fix_status.json).
 - La práctica inicial usa un solo motor delantero izquierdo con el perfil
   `drv8871-bench`. Su PID, conexiones y prueba están en
   [DRV8871_BENCH.md](acar_control/DRV8871_BENCH.md).
@@ -30,7 +46,12 @@ El orden de integración y los criterios de aceptación están en
 Wi-Fi simultáneos; después X/Y, calibración y PID por rueda, IMU,
 ultrasónico, odometría en el piso, Pure Pursuit y LiDAR.
 
-La candidata conserva el JSON de telemetría con menos almacenamiento
+Como antecedente de la preparación offline del 24 de noviembre, el ESP32
+con revisión 12 había registrado error 86 al reservar 3732 bytes para
+Bluetooth. Se preparó la candidata 13 con perfil Wi-Fi dinámico y menos
+memoria duplicada. Ese estado histórico precede a la carga del día 25.
+
+La versión 13 conserva el JSON de telemetría con menos almacenamiento
 intermedio. Después de un error de asignación, solo permite solicitar de
 nuevo la búsqueda si no hay dispositivos pendientes/listos ni propietario,
 la radio está preparada y existe margen de memoria. Las comprobaciones se
@@ -94,12 +115,12 @@ driver compartido usa `--target drv8871-rear-pair`: tres lazos y cuatro
 encoders. Consulta [DRV8871_REAR_PAIR.md](acar_control/DRV8871_REAR_PAIR.md).
 La prueba con potencia depende de validar el consumo conjunto y la alimentación.
 
-## Diagnóstico y próxima prueba — 22 de noviembre de 2026
+## Histórico: diagnóstico y pruebas — 22 de noviembre de 2026
 
 La investigación inicial se hizo sin conectar placas, abrir puertos ni accionar motores.
 El STM32 quedó cargado y verificado el 22 de noviembre con el perfil
-`manual-imu` de la revisión `ecc7a3b`. El ESP32 conserva su versión anterior;
-la corrección inalámbrica todavía requiere cargar ese procesador. Los
+`manual-imu` de la revisión `ecc7a3b`. En ese momento el ESP32 conservaba su
+versión anterior y la corrección inalámbrica aún requería cargarlo. Los
 resultados de esta tabla proceden de capturas anteriores:
 
 | Evidencia | Conclusión y límite |
@@ -223,10 +244,12 @@ PWM máximo 0.8, mientras el modo normal conserva ±80 RPM y PWM 0.25.
 La carga a ambos procesadores se completó el 24 de noviembre. Este cambio no sustituye el
 diagnóstico del paro observado al 100 %; requiere una prueba física posterior.
 
-En la comprobación del arranque, ESP32 anunció versión 10, máximo 264 RPM y
+En la comprobación del arranque del 24 de noviembre, ESP32 anunció versión 10, máximo 264 RPM y
 límite de salida 80 %. El enlace registró 59 conjuntos de telemetría y 133
 poses sin errores de tramas; STM32 informó cuatro encoders válidos, cero
 fallas y salidas desarmadas. No se enviaron comandos de movimiento ni se
 probó todavía la pulsación física de X. La evidencia de programación,
 verificación y arranque está en
 [el recibo de carga](Tests/evidence/firmware_load_20261124/load_status.json).
+Ese registro es histórico; la actualización posterior del ESP32 a v13
+consta en [el recibo del 25 de noviembre](Tests/evidence/wireless_20261125/load_status.json).
