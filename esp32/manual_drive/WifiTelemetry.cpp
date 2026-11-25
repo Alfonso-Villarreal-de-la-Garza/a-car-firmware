@@ -48,6 +48,8 @@ AcarNetwork::LatestOnlyWork publish_work;
 httpd_handle_t server = nullptr;
 volatile uint8_t network_state = 0;
 uint32_t api_requests = 0, tx_timeouts = 0, rx_timeouts = 0, tx_errors = 0;
+uint32_t ws_accepts = 0, ws_rejects = 0, ws_sends = 0, ws_send_errors = 0;
+uint32_t last_source_age_ms = UINT32_MAX;
 uint32_t last_wifi_event = 0, wifi_event_ms = 0, wifi_disconnect_reason = 0;
 uint32_t publisher_stack_hwm_bytes = 0;
 #if defined(CONFIG_ESP32_WIFI_SW_COEXIST_ENABLE) && CONFIG_ESP32_WIFI_SW_COEXIST_ENABLE
@@ -63,6 +65,9 @@ static constexpr size_t kNavigationJsonBound =
     (ACAR_NAV_CAPTURE_HISTORY + 1U) * AC_NAVIGATION_FRAME_BYTES + 128U;
 static_assert(1919U + kNavigationJsonBound < 4096U, "navigation JSON must fit fixed server buffer");
 char json_buffer[4096];
+// httpd_resp_set_hdr retains the pointer until the response is sent. The
+// single HTTP task owns this storage throughout the complete request.
+char content_security_policy[AcarNetwork::kContentSecurityPolicyBytes];
 void Count(uint32_t &counter) { __atomic_add_fetch(&counter, 1U, __ATOMIC_RELAXED); }
 Connection *FindConnection(int fd) {
   for (Connection &c : connections) if (c.fd == fd) return &c;
@@ -89,7 +94,7 @@ int BoundedSend(httpd_handle_t, int fd, const char *bytes, size_t length, int fl
 int BoundedReceive(httpd_handle_t, int fd, char *bytes, size_t length, int flags) {
   Connection *c = FindConnection(fd);
   if (!c) return HTTPD_SOCK_ERR_FAIL;
-  if (!c->receive.Active()) c->receive.Start(millis());
+  AcarNetwork::BeginReceive(c->receive, c->transmit, millis());
   for (;;) {
     if (c->receive.Expired(millis(), AcarNetwork::kRequestTimeoutMs)) { Count(rx_timeouts); return HTTPD_SOCK_ERR_TIMEOUT; }
     int result = lwip_recv(fd, bytes, length, flags | MSG_DONTWAIT);
@@ -125,7 +130,13 @@ void Headers(httpd_req_t *request) {
   httpd_resp_set_hdr(request, "Cache-Control", "no-store");
   httpd_resp_set_hdr(request, "X-Content-Type-Options", "nosniff");
   httpd_resp_set_hdr(request, "Referrer-Policy", "same-origin");
-  httpd_resp_set_hdr(request, "Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  const IPAddress ip = station_profile ? WiFi.localIP() : WiFi.softAPIP();
+  if (AcarNetwork::BuildContentSecurityPolicy(content_security_policy,
+      sizeof(content_security_policy), ip[0], ip[1], ip[2], ip[3])) {
+    httpd_resp_set_hdr(request, "Content-Security-Policy", content_security_policy);
+  } else {
+    httpd_resp_set_hdr(request, "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+  }
 }
 bool Append(char *destination, size_t capacity, size_t &used, const char *format, ...) {
   if (used >= capacity) return false;
@@ -146,6 +157,9 @@ bool FormatPayload(size_t &used, bool &ready) {
         portEXIT_CRITICAL(&snapshot_mux);
       }, []() { return millis(); });
   used = 0;
+  __atomic_store_n(&last_source_age_ms,
+      snapshot.have_telemetry ? now - snapshot.received_ms : UINT32_MAX,
+      __ATOMIC_RELAXED);
   ready = snapshot.have_telemetry && snapshot.have_manual && now - snapshot.manual_ms < 1000;
   if (!Append(json_buffer, sizeof(json_buffer), used, "{\"schema\":1,\"session\":%lu,\"sequence\":%lu,\"age_ms\":%lu",
               (unsigned long)snapshot.session, (unsigned long)snapshot.sequence, (unsigned long)(now - snapshot.received_ms))) return false;
@@ -247,17 +261,20 @@ esp_err_t WebSocket(httpd_req_t *request) {
   int fd = httpd_req_to_sockfd(request);
   BeginResponse(fd);
   if (request->method == HTTP_GET) {
-    if (request->content_len || !ws_clients.Add(fd)) return ESP_FAIL;
+    if (request->content_len || !ws_clients.Add(fd)) { Count(ws_rejects); return ESP_FAIL; }
     char origin[128], host[96];
     size_t length = httpd_req_get_hdr_value_len(request, "Origin");
     if (length) {
       if (length >= sizeof(origin) ||
           httpd_req_get_hdr_value_str(request, "Origin", origin, sizeof(origin)) != ESP_OK ||
-          httpd_req_get_hdr_value_str(request, "Host", host, sizeof(host)) != ESP_OK) return ESP_FAIL;
+          httpd_req_get_hdr_value_str(request, "Host", host, sizeof(host)) != ESP_OK) {
+        Count(ws_rejects); return ESP_FAIL;
+      }
       char expected[112];
       snprintf(expected, sizeof(expected), "http://%s", host);
-      if (strcmp(origin, expected)) return ESP_FAIL;
+      if (strcmp(origin, expected)) { Count(ws_rejects); return ESP_FAIL; }
     }
+    Count(ws_accepts);
     return ESP_OK;
   }
   // Read only bounded RFC control frames. Application data always closes.
@@ -286,8 +303,14 @@ void PushLatest(void *) {
       httpd_ws_frame_t frame = {};
       frame.type = HTTPD_WS_TYPE_TEXT; frame.payload = (uint8_t *)json_buffer; frame.len = length;
       if (httpd_ws_send_frame_async(server, fd, &frame) != ESP_OK) {
+        Count(ws_send_errors);
         ws_clients.Remove(fd);
         httpd_sess_trigger_close(server, fd);
+      } else {
+        Count(ws_sends);
+        // Streaming traffic is outgoing; IDF only refreshes LRU automatically
+        // while processing incoming requests. Preserve this active connection.
+        httpd_sess_update_lru_counter(server, fd);
       }
     }
   }
@@ -331,6 +354,18 @@ void NetworkTask(void *) {
     vTaskDelay(pdMS_TO_TICKS(20));
   }
 }
+}
+TransportStats GetTransportStats() {
+  TransportStats stats;
+  stats.api_requests = __atomic_load_n(&api_requests, __ATOMIC_RELAXED);
+  stats.ws_accepts = __atomic_load_n(&ws_accepts, __ATOMIC_RELAXED);
+  stats.ws_rejects = __atomic_load_n(&ws_rejects, __ATOMIC_RELAXED);
+  stats.ws_sends = __atomic_load_n(&ws_sends, __ATOMIC_RELAXED);
+  stats.ws_send_errors = __atomic_load_n(&ws_send_errors, __ATOMIC_RELAXED);
+  stats.tx_timeouts = __atomic_load_n(&tx_timeouts, __ATOMIC_RELAXED);
+  stats.rx_timeouts = __atomic_load_n(&rx_timeouts, __ATOMIC_RELAXED);
+  stats.last_source_age_ms = __atomic_load_n(&last_source_age_ms, __ATOMIC_RELAXED);
+  return stats;
 }
 bool EarlyInitialize() {
   if (early_attempted) return early_ready;

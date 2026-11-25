@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-25",
+  "candidate_version": 15,
+  "candidate_compiled": true,
+  "candidate_loaded": false,
+  "app_sha256": "7a5f6a961a8e24b4224ed6cec186405cc24549e4e2d8d0f6ade620a4e5ccafb9",
+  "baseline_observation": "Safari on iPhone uses HTTP fallback; status alternates fresh and without recent data; source UART snapshots remain 4.5\u20135 Hz without CRC errors.",
+  "changes": [
+    "CSP explicitly permits ws://interface-ip and ws://acar.local with persistent bounded header storage",
+    "Starting a new request clears the old transmit deadline before IDF WebSocket handshake; partial reads do not renew deadlines",
+    "Successful outbound WebSocket frames update the server LRU counter",
+    "Read-only atomic transport counters are logged from the main task every two seconds"
+  ],
+  "unchanged": {
+    "freshness_limit_ms": 1000,
+    "request_timeout_ms": 1000,
+    "response_timeout_ms": 500,
+    "max_connections": 5,
+    "max_websockets": 2,
+    "radio_profile": true,
+    "motor_limits": true
+  },
+  "checks": {
+    "portable_suites": 30,
+    "gui_node_tests": 68,
+    "python_preflight_tests": 15,
+    "esp32_compile": true,
+    "artifact_preflight": true
+  },
+  "static_ram_bytes": 111748,
+  "program_bytes": 1207689,
+  "physical_acceptance": "pending: load, reload Safari and check WebSocket + stable fresh data",
+  "xbox_test": "pending: controller unavailable",
+  "motor_commands_sent": false,
+  "references": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src",
+    "https://raw.githubusercontent.com/espressif/esp-idf/v4.4.7/components/esp_http_server/src/httpd_sess.c"
+  ]
+}

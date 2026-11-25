@@ -1,0 +1,155 @@
+{
+  "hardware_access": false,
+  "real_network": false,
+  "synthetic_rate_hz": 5,
+  "synthetic_rpm": 100,
+  "source_hashes_unchanged": true,
+  "browser": "157.0.8103.79",
+  "cases": [
+    {
+      "label": "desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "raf_frames": 120,
+      "duration_ms": 721.5,
+      "input_frames": 4,
+      "injected_invalid_frames": 1,
+      "text_writes": 108,
+      "transient_dash_writes": 36,
+      "progress_writes": 24,
+      "transient_progress_zero_writes": 12,
+      "mutation_records": 332,
+      "visually_invalid_raf_frames": 0,
+      "style_states": [
+        "{\"visibility\":\"visible\",\"opacity\":\"1\",\"display\":\"block\"}"
+      ],
+      "rpm_rectangles": [
+        "{\"x\":149.625,\"y\":263.015625,\"width\":116.640625,\"height\":22.53125}"
+      ],
+      "layout_shifts": [],
+      "before_clip_sha256": "cc28fcf8e67bdfb07bc2ddf016d83b1fcf39cca259a5aeedf4b5610aef467030",
+      "after_clip_sha256": "cc28fcf8e67bdfb07bc2ddf016d83b1fcf39cca259a5aeedf4b5610aef467030",
+      "clip_pixels_identical": true,
+      "stale_positive_control": {
+        "source_pause_ms": 1250,
+        "raf_frames": 208,
+        "expired_raf_frames": 47,
+        "first_expired_frame_ms": 976.4000000059605
+      }
+    },
+    {
+      "label": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "raf_frames": 120,
+      "duration_ms": 720.8999999761581,
+      "input_frames": 4,
+      "injected_invalid_frames": 1,
+      "text_writes": 108,
+      "transient_dash_writes": 36,
+      "progress_writes": 24,
+      "transient_progress_zero_writes": 12,
+      "mutation_records": 319,
+      "visually_invalid_raf_frames": 0,
+      "style_states": [
+        "{\"visibility\":\"visible\",\"opacity\":\"1\",\"display\":\"block\"}"
+      ],
+      "rpm_rectangles": [
+        "{\"x\":77.9375,\"y\":365.34375,\"width\":57.765625,\"height\":19}"
+      ],
+      "layout_shifts": [],
+      "before_clip_sha256": "fe7172bc1096c38964534eb546497943b7d6e18a475f3799bb6b6ea6870571d7",
+      "after_clip_sha256": "fe7172bc1096c38964534eb546497943b7d6e18a475f3799bb6b6ea6870571d7",
+      "clip_pixels_identical": true,
+      "stale_positive_control": {
+        "source_pause_ms": 1250,
+        "raf_frames": 207,
+        "expired_raf_frames": 100,
+        "first_expired_frame_ms": 657.9000000059605
+      }
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "pathname": "/"
+    },
+    {
+      "method": "GET",
+      "pathname": "/app.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/favicon.ico"
+    },
+    {
+      "method": "GET",
+      "pathname": "/"
+    },
+    {
+      "method": "GET",
+      "pathname": "/app.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "pathname": "/navigation.js"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "candidate_version": 14,
   "candidate_compiled": true,
   "candidate_app_sha256": "ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2",
-  "candidate_loaded": false,
+  "candidate_loaded": true,
   "source_issue": "FormatPayload sampled time before acquiring snapshot lock; a producer timestamp could be newer and unsigned ages underflow.",
   "gui_issue": "A rejected/transient packet cleared an existing snapshot before its absolute freshness deadline.",
   "fix": "Copy protected snapshot then sample the clock; GUI only clears when its last accepted snapshot has expired.",
@@ -18,6 +18,16 @@
   },
   "static_ram_bytes": 111412,
   "motor_commands_sent": false,
-  "physical_stability_acceptance": "pending after flash and phone page reload",
-  "xbox_acceptance": "pending: controller unavailable"
+  "physical_stability_acceptance": "User still observes em-dash blanks between readings on v14; further diagnosis in progress.",
+  "xbox_acceptance": "pending: controller unavailable",
+  "verified_write_regions": 4,
+  "nvs_excluded_from_write_ranges": true,
+  "boot_observed": true,
+  "esp32_identity": "identity profile=xbox-manual version=14 capture_button=X session=3595351990 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27",
+  "v14_user_reported_em_dash_blanks": true,
+  "v14_client_browser": "Safari on iPhone (reported by user)",
+  "v14_client_transport": "HTTP (reported in GUI diagnostics)",
+  "v14_status_during_blank": "Alternates Wi-Fi connected without recent data / Xbox disconnected, driving disabled (reported by user).",
+  "next_candidate_version": 15,
+  "next_candidate_scope": "Explicit same-device WebSocket CSP permission, per-request handshake deadline reset, active-WebSocket LRU refresh, and bounded read-only transport counters."
 }

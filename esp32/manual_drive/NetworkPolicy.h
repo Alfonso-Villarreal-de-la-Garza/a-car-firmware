@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <stdio.h>
 
 namespace AcarNetwork {
 static constexpr uint32_t kRequestTimeoutMs = 1000;
@@ -10,6 +11,28 @@ static constexpr uint32_t kResponseTimeoutMs = 500;
 static constexpr uint32_t kPublishPeriodMs = 200;
 static constexpr size_t kMaxWebSockets = 2;
 static constexpr size_t kMaxConnections = 5;
+static constexpr size_t kContentSecurityPolicyBytes = 320;
+static constexpr char kContentSecurityPolicyFormat[] =
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; connect-src 'self' ws://%u.%u.%u.%u ws://acar.local; "
+    "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+// Four decimal octets replace four two-character conversion specifiers.
+static_assert(sizeof(kContentSecurityPolicyFormat) + 4U <= kContentSecurityPolicyBytes,
+              "bounded CSP storage must fit every IPv4 address");
+
+// Use the interface's numeric address, never an untrusted Host header. Safari
+// versions that do not extend 'self' to WebSocket still receive exact origins.
+inline bool BuildContentSecurityPolicy(char *destination, size_t capacity,
+                                      uint8_t a, uint8_t b, uint8_t c, uint8_t d) {
+  if (!destination || capacity == 0U) return false;
+  int length = snprintf(destination, capacity, kContentSecurityPolicyFormat,
+                        (unsigned)a, (unsigned)b, (unsigned)c, (unsigned)d);
+  if (length < 0 || (size_t)length >= capacity) {
+    destination[0] = '\0';
+    return false;
+  }
+  return true;
+}
 
 // Wrap-safe absolute budgets. Progress never renews a request/response deadline.
 class Deadline {
@@ -24,6 +47,16 @@ class Deadline {
   uint32_t started_ = 0;
   bool active_ = false;
 };
+
+// A new request can reuse a socket whose previous response budget expired.
+// IDF sends a WebSocket 101 before invoking our handler, so clear that old TX
+// budget when reception begins. Further reads must not renew either deadline.
+inline void BeginReceive(Deadline &receive, Deadline &transmit, uint32_t now) {
+  if (!receive.Active()) {
+    receive.Start(now);
+    transmit.Reset();
+  }
+}
 
 // One queued server job, with no per-client payload queue. The job reads the
 // current snapshot when it runs, so a slow client cannot accumulate history.

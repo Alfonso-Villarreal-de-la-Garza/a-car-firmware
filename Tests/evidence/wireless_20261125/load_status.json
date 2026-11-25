@@ -1,44 +1,21 @@
 {
   "date": "2026-11-25",
+  "firmware_version": 14,
   "esp32_port": "COM10",
   "stm32_port": "COM8",
   "esp32_mac": "8c:8c:29:b2:a0:e8",
-  "esptool_version": "5.6.0",
+  "app_sha256": "ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2",
   "flash_completed": true,
   "verified_write_regions": 4,
   "nvs_excluded_from_write_ranges": true,
-  "app_sha256": "7333c512b2c3c10ced8f768e302b4dcf9e662709d6bab2bba7e6ac3f509cdb04",
-  "esp32_identity": "identity profile=xbox-manual version=13 capture_button=X session=2421068707 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27",
-  "firmware_version": 13,
   "boot_observed": true,
-  "wifi_server_announced": true,
-  "bluetooth_acceptance": "pending: user does not have Xbox controller available",
-  "wifi_client_acceptance": "User confirmed joining A-CAR, opening GUI and receiving live wheel data, then reported repeated blanking/reappearance. Stability issue under investigation.",
+  "esp32_identity": "identity profile=xbox-manual version=14 capture_button=X session=3595351990 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27",
   "motors_commanded": false,
   "stm32_reflashed": false,
-  "boot_capture": "Tests/evidence/wireless_20261125/v13_boot_esp.log",
-  "stm_capture": "Tests/evidence/wireless_20261125/v13_boot_stm.log",
-  "tool_warning": "Second esptool connection reused the active stub and reported a conflicting crystal frequency; first ROM connection reported 40MHz. Flash parameters were kept from the verified images; all four write hashes verified and v13 boot was observed.",
-  "raw_capture_sources": {
-    "esp": "captures\\wireless_20261125\\v13_boot_20261125_082926_351_esp.log",
-    "stm": "captures\\wireless_20261125\\v13_boot_20261125_082926_351_stm.log"
-  },
-  "idle_validation": {
-    "stm_control_records": 445,
-    "all_control_records_disarmed_valid_fault_free_zero_output": true,
-    "esp_manual_records": 686,
-    "all_esp_permission_zero": true,
-    "crash_lines": 0,
-    "imu_latest": "imu t=493399 present=1 configured=1 valid=1 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=30 gyro_id=15 samples=48881 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=1048,847,9545 gyro_milli=122,45,259 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1",
-    "scope": "Stationary boot/serial observation only; wheel motion, heading accuracy, Xbox and Wi-Fi client acceptance not validated."
-  },
   "wifi_gui_open_reported_by_user": true,
-  "wifi_live_encoder_telemetry_reported_by_user": true,
-  "acceptance_limits": [
-    "No Xbox controller available; BLE pairing/reconnection, simultaneous Xbox plus GUI load, X and Y remain pending.",
-    "Single-phone manual wheel test only; prolonged/two-client Wi-Fi stability and autonomous navigation are not validated."
-  ],
-  "wifi_gui_intermittent_reported_by_user": true,
-  "correction_candidate_version": 14,
-  "correction_candidate_loaded": false
+  "wifi_client_acceptance": "User confirms live Wi-Fi data, but em-dash blanks persist on v14; connection banner and transport diagnosis pending.",
+  "bluetooth_acceptance": "pending: Xbox controller unavailable",
+  "previous_v13_status": "Tests/evidence/wireless_20261125/v13_load_status.json",
+  "freshness_fix_status": "Tests/evidence/wireless_20261125/freshness_fix_status.json",
+  "v14_gui_em_dash_blanks_reported_by_user": true
 }

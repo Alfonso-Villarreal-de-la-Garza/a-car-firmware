@@ -1,0 +1,61 @@
+{
+  "started_utc": "2026-11-25T14:50:31.2859542Z",
+  "ended_utc": "2026-11-25T14:52:31.4089878Z",
+  "seconds": 120.0122494,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "failure": null,
+  "cleanup_errors": [],
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 829293,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v14_gui_acceptance_20261125_085031_279_stm.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v14_gui_acceptance_20261125_085031_279_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=1794247 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=91ca83196e7cb921c71cc535e7f0a027baa9b713 git_dirty=1 source_sha256=c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846"
+      ],
+      "manual_tail": [
+        "manual t=1793644 session=3595351990 ackseq=378 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=1793852 session=3595351990 ackseq=379 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=1794053 session=3595351990 ackseq=380 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=1794267 session=3595351990 ackseq=381 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM10",
+      "baud": 115200,
+      "bytes": 233248,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v14_gui_acceptance_20261125_085031_279_esp.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\wireless_20261125\\v14_gui_acceptance_20261125_085031_279_esp.log",
+      "events": [
+        "event=wifi_early_init ready=1",
+        "event=wifi_server_ready profile=ap ip=192.168.4.1 reset=1 telemetry=read_only heap=64936",
+        "event=ready manual=disarmed",
+        "bt_guard t=689 safe=0 ble=0 verified=0 handle=0 interval_units=0 latency=0 timeout_ms=0 attempts=0 request_result=0 update_status=0 invalidations=0",
+        "bt_guard t=736 safe=0 ble=0 verified=0 handle=65535 interval_units=0 latency=0 timeout_ms=0 attempts=0 request_result=0 update_status=255 invalidations=0"
+      ],
+      "identity_last": [
+        "identity profile=xbox-manual version=14 capture_button=X session=3595351990 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27"
+      ],
+      "manual_tail": [
+        "manual t=76819 connected=0 ble_guard=0 bt_loop_age=34 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=381 ackseq=380 ack_age=177 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=76919 connected=0 ble_guard=0 bt_loop_age=32 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=381 ackseq=381 ack_age=78 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=77019 connected=0 ble_guard=0 bt_loop_age=30 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=382 ackseq=381 ack_age=178 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=77119 connected=0 ble_guard=0 bt_loop_age=28 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=382 ackseq=382 ack_age=79 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0"
+      ],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

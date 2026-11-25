@@ -1,0 +1,50 @@
+{
+  "verified": true,
+  "hardware_access": false,
+  "ports_opened": false,
+  "upload_attempted": false,
+  "chip": "esp32",
+  "flash_size_bytes": 8388608,
+  "source_pre_post_verified": true,
+  "source_file_count": 36,
+  "nvs_preserved": true,
+  "nvs_range": {
+    "start": "0x9000",
+    "end_exclusive": "0xe000"
+  },
+  "regions": [
+    {
+      "file": "manual_drive.ino.bootloader.bin",
+      "address": "0x1000",
+      "bytes": 18992,
+      "sha256": "b61058ae1ecd791a372322a941baaa4e1f2f78c81dab71cd0f24cefb04ed45e6",
+      "erase_start": "0x1000",
+      "erase_end_exclusive": "0x6000"
+    },
+    {
+      "file": "manual_drive.ino.partitions.bin",
+      "address": "0x8000",
+      "bytes": 3072,
+      "sha256": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd",
+      "erase_start": "0x8000",
+      "erase_end_exclusive": "0x9000"
+    },
+    {
+      "file": "boot_app0.bin",
+      "address": "0xe000",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+      "erase_start": "0xe000",
+      "erase_end_exclusive": "0x10000"
+    },
+    {
+      "file": "manual_drive.ino.bin",
+      "address": "0x10000",
+      "bytes": 1214272,
+      "sha256": "7a5f6a961a8e24b4224ed6cec186405cc24549e4e2d8d0f6ade620a4e5ccafb9",
+      "erase_start": "0x10000",
+      "erase_end_exclusive": "0x139000"
+    }
+  ],
+  "scope": "Local manifest, SHA-256, image headers and layout only; device identity, power, flash encryption and post-write verification are not checked."
+}

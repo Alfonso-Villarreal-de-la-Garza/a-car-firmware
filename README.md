@@ -6,28 +6,45 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
-- El 25 de noviembre se cargó la versión 13 al ESP32 de PCB1, MAC base
+- El 25 de noviembre se cargó la versión 14 al ESP32 de PCB1, MAC base
   `8c:8c:29:b2:a0:e8`, observado en COM10. Las cuatro regiones escritas
-  verificaron sus hashes y se conservó NVS. El arranque confirmó versión 13,
-  referencia máxima de 264 RPM y límite de salida del 80 %.
+  verificaron sus hashes y se conservó NVS. El arranque confirmó versión 14,
+  referencia máxima de 264 RPM y límite de salida del 80 %. SHA-256 de aplicación:
+  `ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2`.
 - La NUCLEO, observada en COM8, ya coincidía con la fuente
   `c1d5536a282b69dcdb8c935642c6af80e51c48e35897c80070ad549bfec22846`;
-  no se volvió a programar. En la captura de reposo, los 445 registros de
+  no se volvió a programar. En la captura inicial de reposo con v13, los 445 registros de
   control mantuvieron estado desarmado, `valid=15`, cero fallos y salidas
   en cero; los 686 registros del mando mantuvieron permiso cero, sin
   crashes. No se enviaron órdenes de movimiento.
-- El servidor anunció AP en `192.168.4.1`. El usuario confirmó que su
+- La carga inicial de v13 y el AP en `192.168.4.1` quedaron registrados. El usuario confirmó que su
   celular se une a A-CAR, abre la GUI local y actualiza cuentas, vueltas
   y velocidad al girar una rueda a mano, sin accionar motores. El Xbox no está disponible:
   reconexión, BLE + Wi-Fi simultáneos, memoria con el mando y pruebas
   físicas de X/Y siguen pendientes.
   [Registro del 25 de noviembre](Tests/evidence/wireless_20261125/load_status.json).
 - Después se reportaron desapariciones intermitentes de la telemetría en v13.
-  La candidata v14 corrige el orden de copia y lectura del reloj del ESP32 y
+  La v14 instalada corrige el orden de copia y lectura del reloj del ESP32 y
   evita borrar una muestra aún vigente por un paquete defectuoso aislado.
-  Compiló y pasó 30 suites portables y 68 pruebas de GUI; conserva el plazo
-  de caducidad de 1000 ms. Falta cargarla y comprobar la estabilidad en el celular.
+  Compiló y pasó 30 suites portables, 68 pruebas de GUI, 15 pruebas Python
+  y la compilación CI de siete perfiles STM32; conserva el plazo de 1000 ms.
+  **El usuario sigue viendo guiones entre actualizaciones en el celular:
+  la incidencia no está resuelta.** Las capturas UART muestran 4.5–5
+  instantáneas/s, `bad=0`, sin fallos de motor y duty cero.
   [Corrección y alcance](Tests/evidence/wireless_20261125/freshness_fix_status.json).
+- Chromium con datos sintéticos constantes a 5 Hz y 100 RPM no mostró
+  guiones en los fotogramas observados, ni en escritorio ni en móvil;
+  los recortes antes/después fueron idénticos. Pausar la fuente 1250 ms
+  sí produjo guiones. Las mutaciones síncronas del DOM no explican por sí
+  mismas el parpadeo físico. El usuario confirmó Safari en iPhone,
+  transporte **HTTP** y alternancia entre datos recientes y **Sin datos**.
+  [Diagnóstico de render](Tests/evidence/wireless_20261125/render_diagnosis/results.json).
+- La candidata v15 ya compila y pasó las pruebas. Añade permiso WebSocket
+  explícito para Safari, corrige el plazo del handshake en sockets reutilizados
+  y actualiza LRU con los envíos activos. Los contadores por USB permitirán
+  contrastar recepción HTTP, aceptación y envíos WebSocket. Falta cargarla
+  y verificar el transporte y la estabilidad en el celular.
+  [Estado de la candidata](Tests/evidence/wireless_20261125/safari_websocket_status.json).
 - La práctica inicial usa un solo motor delantero izquierdo con el perfil
   `drv8871-bench`. Su PID, conexiones y prueba están en
   [DRV8871_BENCH.md](acar_control/DRV8871_BENCH.md).

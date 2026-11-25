@@ -11,9 +11,14 @@ struct ManualState {
   uint8_t permission;
   uint32_t stm_state, faults, valid, reason, ack_age;
 };
+struct TransportStats {
+  uint32_t api_requests, ws_accepts, ws_rejects, ws_sends, ws_send_errors;
+  uint32_t tx_timeouts, rx_timeouts, last_source_age_ms;
+};
 
 bool Begin(uint32_t session);
 bool EarlyInitialize();
+TransportStats GetTransportStats();
 void Publish(const AcTelemetryWheel wheels[4], uint32_t now);
 void Invalidate();
 void UpdateManual(const ManualState &state, uint32_t now);

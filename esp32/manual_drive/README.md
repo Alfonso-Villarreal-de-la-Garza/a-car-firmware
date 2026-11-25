@@ -7,12 +7,14 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
 ## Estado — 25 de noviembre de 2026
 
-La versión 13 ya se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`,
+La versión 14 ya se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`,
 observado en COM10. Se verificaron los hashes de cuatro regiones escritas
-y se conservó NVS. El arranque anunció versión 13, máximo 264 RPM y
-límite de salida del 80 %. La NUCLEO en COM8 ya coincidía con la fuente
+y se conservó NVS. El arranque anunció versión 14, máximo 264 RPM y
+límite de salida del 80 %. SHA-256 de aplicación:
+`ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2`.
+La NUCLEO en COM8 ya coincidía con la fuente
 `c1d5536a…ec22846` y no se volvió a programar. Los 445 registros de control
-de la captura de reposo mantuvieron estado desarmado, `valid=15`, cero
+de la captura inicial de reposo con v13 mantuvieron estado desarmado, `valid=15`, cero
 fallos y las cuatro salidas en cero; los 686 registros del mando
 mantuvieron permiso cero. No hubo crashes ni órdenes de movimiento.
 
@@ -24,15 +26,36 @@ físicos siguen pendientes.
 [Registro de carga y alcance](../../Tests/evidence/wireless_20261125/load_status.json).
 
 El usuario reportó después desapariciones intermitentes de datos. La
-candidata v14 ya compila: copia el snapshot protegido antes de leer el
+v14 instalada copia el snapshot protegido antes de leer el
 reloj para impedir edades desbordadas por actualizaciones entre núcleos.
 La GUI conserva una muestra aún vigente ante un error aislado y la borra
 al vencer su plazo original de 1000 ms; no prolonga datos por duplicados.
-Pasaron 30 suites portables y 68 pruebas de GUI. Falta cargar v14 y
-comprobar físicamente que la incidencia desaparezca.
+Pasaron 30 suites portables, 68 pruebas de GUI, 15 pruebas Python y la
+compilación CI de siete perfiles STM32. **El usuario sigue viendo guiones
+entre actualizaciones en el celular: todavía no está resuelto.** Las
+capturas UART muestran 4.5–5 instantáneas/s, `bad=0`, sin fallos de motor y
+duty cero; no se enviaron órdenes de movimiento.
 [Corrección de vigencia](../../Tests/evidence/wireless_20261125/freshness_fix_status.json).
 
-## Memoria y recuperación de v13
+Chromium con entradas sintéticas constantes a 5 Hz y 100 RPM no mostró
+guiones en los fotogramas observados de escritorio/móvil; los recortes
+antes/después fueron idénticos. Pausar la fuente 1250 ms sí produjo guiones.
+Las mutaciones síncronas del DOM no prueban que el usuario vea un borrado.
+El usuario confirmó Safari en iPhone, transporte **HTTP** y alternancia
+del banner entre datos recientes y **Sin datos**. No se declara estabilidad
+con Xbox ni aceptación de X/Y: el mando no está disponible.
+[Resultados de render](../../Tests/evidence/wireless_20261125/render_diagnosis/results.json).
+
+La candidata v15 ya compila, pendiente de carga: CSP con WebSocket explícito
+a la IP de la interfaz y `acar.local`; presupuesto nuevo para el handshake
+en un socket HTTP reutilizado; actualización de LRU tras envíos exitosos.
+No se amplían TTL, pools ni plazos. `wifi_transport` informa por USB cada
+dos segundos solicitudes HTTP, aceptación/rechazo y envíos WebSocket,
+errores, timeouts y edad de muestra. La prueba física debe comprobar el
+canal WebSocket y la continuidad de las lecturas.
+[Estado de v15](../../Tests/evidence/wireless_20261125/safari_websocket_status.json).
+
+## Memoria y recuperación introducidas en v13
 
 El diagnóstico físico de la revisión 12 registró `gap_connect_result=86`:
 BTstack no pudo asignar 3732 bytes contiguos para la conexión. La revisión

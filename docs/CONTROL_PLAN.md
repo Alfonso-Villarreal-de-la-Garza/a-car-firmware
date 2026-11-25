@@ -8,11 +8,13 @@ telemetría. El tiempo del lazo pertenece al STM32.
 
 ## Estado y siguiente prioridad — 25 de noviembre de 2026
 
-La v13 se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`, en COM10.
+La v14 se cargó al ESP32 de PCB1, MAC base `8c:8c:29:b2:a0:e8`, en COM10.
 Se verificaron los hashes de cuatro regiones y el arranque anunció versión
-13, máximo 264 RPM y límite de salida del 80 %. El STM32 en COM8 ya
+14, máximo 264 RPM y límite de salida del 80 %. SHA-256 de aplicación:
+`ba812ed90fd4272bbf8c79a025e54113055935906e937118326d3d03141ae7a2`.
+El STM32 en COM8 ya
 coincidía con la fuente `c1d5536a…ec22846` y no se volvió a programar.
-Los 445 registros de control de la captura de reposo mantuvieron estado
+En la carga inicial de v13, los 445 registros de control de reposo mantuvieron estado
 desarmado, `valid=15`, cero fallos y duty cero; los 686 registros del mando
 mantuvieron permiso cero. No hubo crashes ni órdenes de movimiento.
 El AP anunció `192.168.4.1` y el usuario confirmó que el celular se une a
@@ -21,20 +23,43 @@ una rueda a mano, sin accionar motores. El Xbox no está disponible:
 reconexión, `ble_guard`, BLE + Wi-Fi
 simultáneos, memoria con el mando y pruebas físicas X/Y siguen pendientes.
 [Registro de carga y alcance](../Tests/evidence/wireless_20261125/load_status.json).
-No se ejecuta navegación autónoma.
+No se ejecuta navegación autónoma. Las capturas UART posteriores muestran
+4.5–5 instantáneas/s, `bad=0`, sin fallos de motor y duty cero.
 La observación de la GUI no acredita todavía el ensayo de diez minutos
 ni la carga de dos clientes descritos como criterios de aceptación.
 
 Después de esa confirmación, el usuario reportó que los datos desaparecen
 y reaparecen. Se reprodujo una carrera de tiempo en v13: el servidor podía
 leer el reloj antes de copiar un snapshot actualizado por el otro núcleo,
-produciendo edades sin signo enormes. La candidata v14 copia primero y
+produciendo edades sin signo enormes. La v14 instalada copia primero y
 lee el reloj después. La GUI también conserva su última muestra todavía
 vigente ante respuestas inválidas o errores transitorios; los duplicados
 no renuevan su caducidad de 1000 ms. Pasaron 30 suites portables, 15 pruebas
-del verificador y 68 de GUI. La carga de v14 y su aceptación física siguen
-pendientes; no se atribuye toda la incidencia a esta carrera sin esa prueba.
+del verificador y 68 de GUI, además de la compilación CI de siete perfiles
+STM32. Se verificaron cuatro regiones escritas y el arranque de v14.
+**El usuario todavía ve guiones entre actualizaciones en el celular; la
+incidencia sigue abierta.** No se atribuye toda la incidencia a esa carrera.
 [Recibos de la corrección](../Tests/evidence/wireless_20261125/freshness_fix_status.json).
+
+En Chromium, con entradas sintéticas constantes a 5 Hz y 100 RPM, escritorio
+y móvil tuvieron cero fotogramas observados con guiones y recortes de píxeles
+idénticos antes/después. Una pausa de fuente de 1250 ms sí produjo guiones,
+como control de detección de caducidad. Las escrituras transitorias del DOM
+ocurrieron entre pintados: no demuestran un parpadeo visible ni explican el
+reporte físico. El usuario confirmó Safari en iPhone, transporte **HTTP**
+y que el banner alterna entre **Sin datos recientes** y el estado del mando.
+[Resultados de render](../Tests/evidence/wireless_20261125/render_diagnosis/results.json).
+
+La candidata v15 está compilada y verificada, pendiente de carga. Su CSP
+permite explícitamente WebSocket a la IP de la interfaz y `acar.local`,
+sin depender de la interpretación de `'self'` por Safari. Un nuevo request
+reinicia el presupuesto de transmisión antes del handshake de IDF y un
+envío WebSocket exitoso actualiza LRU. Se conservan los plazos y pools.
+Los contadores atómicos por USB separan solicitudes HTTP, aceptación,
+rechazo y envíos WebSocket, timeouts y edad de la muestra. Estas correcciones
+no prueban todavía la causa completa: se exige observar WebSocket estable
+en el celular y contrastarlo con esos contadores.
+[Compilación y aceptación pendiente](../Tests/evidence/wireless_20261125/safari_websocket_status.json).
 
 ### Histórico de preparación offline — 24 de noviembre
 
@@ -130,7 +155,7 @@ Cada etapa registra su versión y conserva la evidencia antes de avanzar.
 
 | Etapa | Dependencia y trabajo | Criterio para avanzar |
 |---|---|---|
-| 1. Xbox + Wi-Fi | v13 ya cargada, NUCLEO alimentada y UART; cuando esté disponible el mando, probar AP/STA sin modificar claves durante el ensayo | Conexión Xbox con `ble_guard=1`, sin error 86 ni reinicios; 10 minutos con telemetría y cinco ciclos de desconexión/reconexión. Datos nuevos cada menos de un segundo y ningún rearme automático. Registrar bloques libres compatibles con `malloc`, pila mínima y errores de red. |
+| 1. Xbox + Wi-Fi | v14 cargada; resolver primero los guiones del celular y después, con mando disponible, probar AP/STA sin modificar claves durante el ensayo | Conexión Xbox con `ble_guard=1`, sin error 86 ni reinicios; 10 minutos con telemetría y cinco ciclos de desconexión/reconexión. Datos nuevos cada menos de un segundo y ningún rearme automático. Registrar bloques libres compatibles con `malloc`, pila mínima y errores de red. |
 | 2. GUI y botones X/Y | Etapa 1; primero pruebas sin permiso de movimiento y después ruedas levantadas | El panel conserva las cuatro ruedas, PID y sensores sin scroll en escritorio. X genera un evento por pulsación, mantenerlo no repite y solo graba con origen compatible y **Grabar X** activo. Rechaza datos vencidos; reiniciar STM32 o hacer ZERO cambia el origen. Reiniciar ESP32 pausa la grabación y no inventa una pose. Y limita referencia a 264 RPM y salida a 0.8; volver al modo normal restaura 80 RPM y su límite de 0.25. Soltar RB, pulsar B o perder el mando deja salidas en cero; reconectar queda desarmado. |
 | 3. Calibración y PID por rueda | Encoders, cuatro DRV8874 y conexiones contrastadas con PCB1; medir tensión/corriente y mantener separadas las cuatro ruedas | Repetir diez vueltas en ambos sentidos por rueda, comprobar signos, rollover y canales independientes. Obtener CPR propio, curva duty–RPM y zona muerta. Empezar P y comparar PI/PD con la misma carga; registrar error estacionario, sobreimpulso, establecimiento, saturación y recuperación. No declarar ajuste con ganancias en cero. |
 | 4. IMU | BMI088 montada, I2C1 y eje/signo físicos comprobados; control desarmado al calibrar | IDs correctos, 200 muestras de calibración quieta, datos recientes sin fallos. Registrar deriva en grados/minuto y tres giros conocidos de 90° en ambos sentidos, con retorno al origen. Unificar el signo con navegación; transportar validez, tiempo y ángulo hasta la GUI por Wi-Fi. La fusión con encoders es una etapa separada. |
