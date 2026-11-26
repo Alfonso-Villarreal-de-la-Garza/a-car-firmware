@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-25",
+  "sensor_user_confirmed": "RPLIDAR C1 connected to PCB LIDAR connector",
+  "profile": "lidar-diagnostic",
+  "loaded_verified": true,
+  "source_sha256": "592c9f5f3e7d59e1fa757b7bec093e005a879194a7ed62e9e121019c3f2ddafe",
+  "hex_sha256": "7ea90bb9eee4a0287dd54805e6bf27b28936485aff5b3bc78009fa2a7935a6a8",
+  "motors_locked": true,
+  "motor_commands_sent": [],
+  "lidar_commands_sent": [
+    "LIDAR CHECK"
+  ],
+  "check_result": "query_timeout",
+  "check_ok": false,
+  "received_bytes_during_check": 0,
+  "uart_errors_during_check": 0,
+  "uart_overruns_during_check": 0,
+  "local_stop_transmitted": true,
+  "post_stop_received_quiet": true,
+  "scan_command_sent": false,
+  "scan_validated": false,
+  "info_received": false,
+  "health_received": false,
+  "portable_test_suites_passed": 35,
+  "read_only_register_observations": {
+    "gpioc_moder": "0xFFAFAFFF",
+    "gpioc_afrh": "0x00008800",
+    "gpioc_idr": "0x00000480",
+    "pc10_mode": 2,
+    "pc11_mode": 2,
+    "pc10_af": 8,
+    "pc11_af": 8,
+    "pc10_sampled_digital_level": 1,
+    "pc11_sampled_digital_level": 0,
+    "uart4_cr1": "0x2000002D",
+    "uart4_brr": 139,
+    "nominal_kernel_clock_hz": 64000000,
+    "nominal_actual_baud": 460431.654676259,
+    "interpretation": "Single digital-level snapshot; no analog voltage measurement. Register settings match UART4 AF8 8N1 near 460800 baud."
+  },
+  "pending": [
+    "Measure sensor VCC relative to GND",
+    "Verify cable orientation and physical continuity if supply is correct",
+    "Receive INFO and HEALTH before scan",
+    "Obtain free-rotor readiness before 5 s SCAN",
+    "Restore normal driving profile after diagnostic; current profile intentionally blocks vehicle motors",
+    "Recalibrate IMU after STM32 reflash; previous RAM calibration was lost"
+  ]
+}

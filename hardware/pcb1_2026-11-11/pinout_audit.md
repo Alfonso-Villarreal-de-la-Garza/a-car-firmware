@@ -17,6 +17,34 @@ La habilitacion comun es PE0 en CN10 pin 33, conectado a nSLEEP de U3, U4, U5 y 
 
 El orden fisico de cada conector LF/RF/LB/RB es 1 OUT1, 2 GND, 3 encoder A, 4 encoder B, 5 +3.3 V, 6 OUT2.
 
+## Conector LiDAR
+
+La revision del 25 de noviembre de 2026 confirma por igualdad exacta de
+`NET_NAME` las siguientes conexiones del conector identificado como `LIDAR`:
+
+| Pad del conector | Red | Pad de NUCLEO / GPIO | Funcion UART4 |
+|---|---|---|---|
+| `LIDAR_1` | `+5V` | Alimentacion | VCC del sensor |
+| `LIDAR_2` | `LIDAR_TX` | `CN8_NUCLEO_8` / PC11 | RX del STM32, AF8 |
+| `LIDAR_3` | `LIDAR_RX` | `CN8_NUCLEO_6` / PC10 | TX del STM32, AF8 |
+| `LIDAR_4` | `GND` | Tierra comun | GND |
+| `LIDAR_5` | `NET_67` | Sin otro miembro de red en el exportado | Sin control implementado |
+
+TX/RX en los nombres de red se refieren al sensor. Los alias `PAD271_2`
+y `PAD4_8` comparten `LIDAR_TX`; `PAD272_3` y `PAD6_6` comparten `LIDAR_RX`.
+La numeracion y los GPIO se contrastaron con
+[UM2407, tabla 19](https://www.st.com/resource/en/user_manual/um2407-stm32h7-nucleo144-board-stmicroelectronics.pdf),
+y AF8/UART4 con la
+[hoja de datos del STM32H753](https://www.st.com/resource/en/datasheet/stm32h753zi.pdf).
+El SHA-256 del JSON local coincide con su contenido en el ZIP original;
+el SHA-256 del ZIP coincide con `pinout_audit.json`.
+
+El usuario confirmo un RPLIDAR C1 conectado en este conector. Esa
+confirmacion identifica el equipo previsto para banco, pero el auditado
+de redes no acredita continuidad de soldaduras, alimentacion medida ni
+comunicacion funcional. La preparacion y los resultados pendientes se
+documentan en [el diagnostico del C1](../../docs/LIDAR_C1_DIAGNOSTIC.md).
+
 ## Alcance de la revision
 
 La igualdad de redes confirma la conectividad declarada por el exportador de fabricacion. La continuidad de la PCB ensamblada y las soldaduras requieren medicion en banco.

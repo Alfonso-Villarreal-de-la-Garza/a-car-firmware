@@ -45,6 +45,8 @@ TESTS = [
     ("telemetry-snapshot", "cpp", ["esp32/manual_drive/tests/telemetry_snapshot_test.cpp"], ["-Ishared/AcTelemetryProtocol/src"]),
     ("snapshot-read-clock", "cpp", ["esp32/manual_drive/tests/snapshot_read_clock_test.cpp"], []),
     ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
+    ("lidar-protocol", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_protocol_test.c"], []),
+    ("lidar-probe", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
     ("imu-protocol-c", "c", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], []),
     ("imu-protocol-cpp", "cpp", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], ["-x", "c++"]),
     ("imu-snapshot", "cpp", ["esp32/manual_drive/tests/imu_snapshot_test.cpp"], ["-Ishared/AcImuProtocol/src"]),

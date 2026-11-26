@@ -12,6 +12,10 @@
 #ifdef ACAR_BMI088
 #include "imu_stm32.h"
 #endif
+#ifdef ACAR_LIDAR_C1
+#include "lidar_probe.h"
+#include "lidar_uart_stm32.h"
+#endif
 #ifdef ACAR_MANUAL_DRIVE
 #include "manual_config.h"
 #include "manual_drive.h"
@@ -26,7 +30,11 @@
 #define COMMAND_BYTES 192U
 #define RX_QUEUE_SIZE 8U
 
-#if defined(ACAR_BMI088)
+#if defined(ACAR_LIDAR_C1)
+#define FIRMWARE_PROFILE "LIDAR_C1_DIAGNOSTIC"
+#define FIRMWARE_TARGET "lidar-diagnostic"
+#define ACAR_PCB4_PROFILE 1
+#elif defined(ACAR_BMI088)
 #define FIRMWARE_PROFILE "4DRV8874_MANUAL_IMU"
 #define FIRMWARE_TARGET "manual-imu"
 #define ACAR_PCB4_PROFILE 1
@@ -224,6 +232,13 @@ static AcNavigationPose NavigationPose(uint32_t now)
 
 static void ApplyOutputs(void)
 {
+#ifdef ACAR_LIDAR_C1
+  /* This sensor-test profile never enables a vehicle motor, even if an
+     unrelated USB or Xbox arming request arrives during the measurement. */
+  MotorOutput_Sleep();
+  hardware_awake = false;
+  return;
+#endif
   if (!supervisor.enabled)
   {
     MotorOutput_Sleep();
@@ -383,6 +398,9 @@ void USART3_IRQHandler(void)
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *handle)
 {
+#ifdef ACAR_LIDAR_C1
+  if (LidarUart_RxCallback(handle)) { return; }
+#endif
 #ifdef ACAR_MANUAL_DRIVE
   if (ManualUart_RxCallback(handle)) { return; }
 #endif
@@ -428,6 +446,9 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *handle)
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *handle)
 {
+#ifdef ACAR_LIDAR_C1
+  if (LidarUart_ErrorCallback(handle)) { return; }
+#endif
 #ifdef ACAR_MANUAL_DRIVE
   if (ManualUart_ErrorCallback(handle)) { return; }
 #endif
@@ -449,7 +470,8 @@ typedef enum {
   COMMAND_INVALID, COMMAND_STOP, COMMAND_CONFIG, COMMAND_SET, COMMAND_ARM,
   COMMAND_IMU_STATUS, COMMAND_IMU_CALIBRATE, COMMAND_IMU_ZERO, COMMAND_IMU_RETRY,
   COMMAND_DIAG_STATUS, COMMAND_DIAG_CLEAR, COMMAND_RECOVER,
-  COMMAND_ODOMETRY_STATUS, COMMAND_ODOMETRY_CONFIG, COMMAND_ODOMETRY_ZERO
+  COMMAND_ODOMETRY_STATUS, COMMAND_ODOMETRY_CONFIG, COMMAND_ODOMETRY_ZERO,
+  COMMAND_LIDAR_STATUS, COMMAND_LIDAR_TEST, COMMAND_LIDAR_STOP, COMMAND_LIDAR_DUMP, COMMAND_LIDAR_CHECK
 } CommandType;
 typedef struct
 {
@@ -578,6 +600,15 @@ static ParsedCommand ParseCommand(char *line)
     if (strcmp(tokens[1], "STATUS") == 0) { command.type = COMMAND_DIAG_STATUS; }
     else if (strcmp(tokens[1], "CLEAR") == 0) { command.type = COMMAND_DIAG_CLEAR; }
   }
+#ifdef ACAR_LIDAR_C1
+  else if (strcmp(tokens[0], "LIDAR") == 0 && count == 2) {
+    if (strcmp(tokens[1], "STATUS") == 0) { command.type = COMMAND_LIDAR_STATUS; }
+    else if (strcmp(tokens[1], "TEST") == 0) { command.type = COMMAND_LIDAR_TEST; }
+    else if (strcmp(tokens[1], "STOP") == 0) { command.type = COMMAND_LIDAR_STOP; }
+    else if (strcmp(tokens[1], "DUMP") == 0) { command.type = COMMAND_LIDAR_DUMP; }
+    else if (strcmp(tokens[1], "CHECK") == 0) { command.type = COMMAND_LIDAR_CHECK; }
+  }
+#endif
 #ifdef ACAR_BMI088
   else if (strcmp(tokens[0], "IMU") == 0 && count == 2)
   {
@@ -666,6 +697,9 @@ static bool Command(const ParsedCommand *command)
   }
   if (command->type == COMMAND_ARM)
   {
+#ifdef ACAR_LIDAR_C1
+    return false;
+#endif
 #ifdef ACAR_PCB4_PROFILE
     if (!PcbDiagnostic_TargetsAllowed(configuration.speed, supervisor.targets))
     {
@@ -718,6 +752,29 @@ static void ProcessCommand(void)
   }
   rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
   ParsedCommand command = ParseCommand(line);
+#ifdef ACAR_LIDAR_C1
+  if (command.type >= COMMAND_LIDAR_STATUS && command.type <= COMMAND_LIDAR_CHECK) {
+    bool accepted = false;
+    uint32_t now = HAL_GetTick();
+    if (command.type == COMMAND_LIDAR_STATUS) { LidarProbe_RequestStatus(); accepted = true; }
+    else if (command.type == COMMAND_LIDAR_STOP) { LidarProbe_Stop(now); accepted = true; }
+    else if (command.type == COMMAND_LIDAR_DUMP) { accepted = LidarProbe_RequestDump(); }
+    else if (command.type == COMMAND_LIDAR_CHECK) { accepted = LidarProbe_Check(now); }
+    else {
+      uint32_t mask = Lock();
+      bool quiet = supervisor.status == MOTOR_DISARMED && !supervisor.enabled && !manual.authorized &&
+          now - sample_ms <= 50U;
+      for (unsigned wheel = 0; wheel < 4; ++wheel) {
+        quiet = quiet && encoder_readings[wheel].valid && fabsf(encoder_readings[wheel].rpm) <= 2.0f;
+      }
+      Unlock(mask);
+      if (quiet) { accepted = LidarProbe_Start(now); }
+    }
+    (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
+    reply_pending = true;
+    return; /* Sensor test commands never acquire a motor lease. */
+  }
+#endif
   if (command.type >= COMMAND_ODOMETRY_STATUS && command.type <= COMMAND_ODOMETRY_ZERO) {
     uint32_t mask = Lock();
     uint32_t now = HAL_GetTick();
@@ -920,8 +977,12 @@ static void ProcessManual(void)
       mask = Lock();
       bool was_authorized = manual.authorized;
       MotorDiagnosticEvent manual_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, HAL_GetTick());
+      bool allow_manual_arm = DIRECTION_CALIBRATED != 0;
+#ifdef ACAR_LIDAR_C1
+      allow_manual_arm = false;
+#endif
       bool accepted = ManualDrive_Command(&manual, &supervisor, &manual_configuration,
-                                            &command, HAL_GetTick(), DIRECTION_CALIBRATED != 0);
+                                            &command, HAL_GetTick(), allow_manual_arm);
       if (was_authorized && !manual.authorized) {
         ManualUart_Discard();
         if (manual.reason != AC_MANUAL_REASON_STOPPED &&
@@ -1319,6 +1380,9 @@ int main(void)
 #ifdef ACAR_BMI088
   (void)ImuStm32_Init();
 #endif
+#ifdef ACAR_LIDAR_C1
+  LidarProbe_Init();
+#endif
   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
   DWT->LAR = 0xC5ACCE55U;
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
@@ -1331,6 +1395,9 @@ int main(void)
   ready = true;
   while (1)
   {
+#ifdef ACAR_LIDAR_C1
+    LidarProbe_Process(HAL_GetTick());
+#endif
     ProcessCommand();
 #ifdef ACAR_MANUAL_DRIVE
     ProcessManual();
@@ -1339,6 +1406,15 @@ int main(void)
     ImuStm32_Process();
 #endif
     Report();
+#ifdef ACAR_LIDAR_C1
+    if (!reply_pending && uart.gState == HAL_UART_STATE_READY) {
+      static char lidar_line[448];
+      size_t length = LidarProbe_PeekLine(lidar_line, sizeof(lidar_line));
+      if (length && HAL_UART_Transmit_IT(&uart, (uint8_t *)lidar_line, (uint16_t)length) == HAL_OK) {
+        LidarProbe_LineSent();
+      }
+    }
+#endif
   }
 }
 

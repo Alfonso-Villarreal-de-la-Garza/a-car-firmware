@@ -6,11 +6,21 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
-- Recuperación Wi-Fi v18 preparada: compila y pasa preflight, con 100
+- Prueba local del RPLIDAR C1 del 25 de noviembre: está cargado el perfil
+  `lidar-diagnostic`, que bloquea las cuatro salidas de motor. `LIDAR CHECK`
+  terminó por timeout de INFO, sin bytes recibidos ni errores UART durante
+  la consulta. No se envió SCAN. Falta medir la alimentación del sensor y
+  comprobar su conexión; no hay todavía un escaneo validado. Pasaron las
+  35 suites portables. [Diagnóstico y conexiones](docs/LIDAR_C1_DIAGNOSTIC.md)
+  y [evidencia de banco](Tests/evidence/lidar_20261125/summary.json).
+  Para volver a conducir hay que restaurar el perfil normal; la recarga
+  del STM32 borró la calibración provisional de IMU almacenada en RAM.
+
+- Recuperación Wi-Fi v18 cargada y verificada; pasó preflight y 100
   pruebas de GUI aprobadas. Mantiene HTTP durante la comprobación de
   WebSocket y conserva el backoff después de conexiones breves. Añade
   diagnóstico de fallos de envío, sin cambiar los límites de tiempo ni
-  el control de motores. Todavía falta cargarla y validarla en el iPhone.
+  el control de motores. Todavía falta validarla en el iPhone.
 
 - Integración IMU del 25 de noviembre: se cargó y verificó el nuevo perfil
   STM32 `manual-imu`, fuente
@@ -40,9 +50,10 @@ conservar una adquisición reproducible por USB.
   borró la calibración en RAM. La repetición de las 18:45, con reposo
   confirmado por el usuario, completó 200 muestras sin rechazos, sesgos
   X/Y/Z de 118/127/93 miligrados/s, banderas 31 y ángulo próximo a −0.062°,
-  sin errores ni huecos de muestreo. El STM32 en COM8 conserva la fuente
-  indicada, desarmado y con las cuatro salidas en cero. La calibración
-  vuelve a perderse al cortar alimentación. Montaje rígido y calibración
+  sin errores ni huecos de muestreo. Esa captura precede a la carga del
+  diagnóstico LiDAR, que borró la calibración en RAM y mantiene las cuatro
+  salidas en cero. La calibración también se pierde al cortar alimentación.
+  Montaje rígido y calibración
   final siguen pendientes.
   [Recalibración provisional](Tests/evidence/imu_20261125/imu_calibrate_20261125_184535_402.log).
   [Ensayo y límites](Tests/evidence/imu_20261125/summary.json).
