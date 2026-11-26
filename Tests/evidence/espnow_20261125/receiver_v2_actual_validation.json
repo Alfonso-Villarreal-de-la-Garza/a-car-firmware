@@ -52,5 +52,6 @@
     "high_bit_bytes": 0,
     "unexpected_controls": 0,
     "note": "All non-ASCII/control bytes were in1069-byte startup prefix before first complete envelope; includes receiverboot banner and prior partial line. Application stream is clean."
-  }
+  },
+  "imu_scope": "CRC/format validation only. IMU calibration is absent after power loss; this does not validate yaw accuracy."
 }

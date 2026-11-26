@@ -42,15 +42,37 @@ btstack_timer_source_t timer = {};
 bool discovery_configured = false;
 bool discovery_scanning = false;
 AcarBluetooth::AllocationRecovery allocation_recovery;
+#if ACAR_ESPNOW_TELEMETRY
+ClassicInquiryStopRetry classic_stop_retry;
+
+void PollClassicInquiryStop(uint32_t now) {
+  DiscoveryDiagnostics &diagnostic = bt_state.discovery;
+  if (classic_stop_retry.Expire(now)) { ++diagnostic.classic_stop_timeouts; }
+  if (classic_stop_retry.Due(now)) {
+    // All commands stay on the existing BTstack timer. Record the attempt
+    // first: the pending-start path can synchronously emit GAP completion.
+    classic_stop_retry.Attempted(now);
+    ++diagnostic.classic_stop_calls;
+    diagnostic.classic_stop_result = gap_inquiry_stop();
+  }
+  diagnostic.classic_stop_pending = classic_stop_retry.Pending();
+  diagnostic.classic_exit_confirmed = classic_stop_retry.Confirmed();
+}
+#endif
 
 void UpdateDiscovery(bool attached) {
   if (!uni_bt_setup_is_ready() || hci_get_state() != HCI_STATE_WORKING) { return; }
   if (!discovery_configured || uni_bt_enable_new_connections_is_enabled()) {
     // Bluepad32 4.1.0's general discovery starts both Classic inquiry and
     // continuous BLE scanning. This vehicle accepts one BLE Xbox controller.
-    // Use only the BLE scanner and leave time for the Wi-Fi access point.
+    // Use only the BLE scanner and leave time for Wi-Fi telemetry.
+#if ACAR_ESPNOW_TELEMETRY
+    classic_stop_retry.Arm(millis());
+#endif
     uni_bt_enable_new_connections_unsafe(false);
+#if !ACAR_ESPNOW_TELEMETRY
     uni_bt_bredr_scan_stop();
+#endif
     gap_connectable_control(0);
     gap_discoverable_control(0);
     uni_bt_le_scan_stop();
@@ -59,6 +81,11 @@ void UpdateDiscovery(bool attached) {
     discovery_scanning = false;
     ++bt_state.event_counter;
   }
+#if ACAR_ESPNOW_TELEMETRY
+  // Bluepad's one-shot stop can race an asynchronous periodic inquiry start.
+  // Retry only Classic inquiry; never restart or stop the BLE scanner here.
+  PollClassicInquiryStop(millis());
+#endif
   bool should_scan = !attached;
   if (should_scan == discovery_scanning) { return; }
   // These calls also maintain Bluepad32's resume-scanning hint. Disabling
@@ -88,7 +115,8 @@ void InvalidateHandle() {
 }
 
 void ObserveDiscoveryEvent(uint8_t type, const uint8_t *packet, uint16_t size) {
-  // Counting never changes the guard, permission, discovery requests or keys.
+  // Classic events only update retry state; commands run on the BT timer.
+  // Observation never grants guard permission or changes bonding keys.
   // The BT timer publishes this data; only the main task prints it at 0.5 Hz.
   if (size < 2 || (uint16_t)packet[1] + 2U > size) { return; }
   DiscoveryDiagnostics &diagnostic = bt_state.discovery;
@@ -104,6 +132,20 @@ void ObserveDiscoveryEvent(uint8_t type, const uint8_t *packet, uint16_t size) {
     } else if (opcode == HCI_OPCODE_HCI_LE_SET_SCAN_ENABLE) {
       ++diagnostic.scan_enable_completions;
       diagnostic.scan_enable_status = status;
+    } else if (opcode == HCI_OPCODE_HCI_PERIODIC_INQUIRY_MODE) {
+      ++diagnostic.classic_periodic_completions;
+      diagnostic.classic_periodic_status = status;
+#if ACAR_ESPNOW_TELEMETRY
+      if (status == 0 && !uni_bt_enable_new_connections_is_enabled()) {
+        classic_stop_retry.Arm(millis());
+      }
+#endif
+    } else if (opcode == HCI_OPCODE_HCI_EXIT_PERIODIC_INQUIRY_MODE) {
+      ++diagnostic.classic_exit_completions;
+      diagnostic.classic_exit_status = status;
+#if ACAR_ESPNOW_TELEMETRY
+      classic_stop_retry.ExitComplete(status);
+#endif
     }
   } else if (type == HCI_EVENT_COMMAND_STATUS && size >= 6 &&
              hci_event_command_status_get_command_opcode(packet) == HCI_OPCODE_HCI_LE_CREATE_CONNECTION) {
@@ -280,6 +322,9 @@ void InitOnBtThread(void *context) {
   DiscoveryDiagnostics &diagnostic = bt_state.discovery;
   diagnostic.scan_parameter_status = 0xff;
   diagnostic.scan_enable_status = 0xff;
+  diagnostic.classic_stop_result = -1;
+  diagnostic.classic_periodic_status = 0xff;
+  diagnostic.classic_exit_status = 0xff;
   diagnostic.create_command_status = 0xff;
   diagnostic.connection_status = 0xff;
   diagnostic.disconnect_reason = 0xff;

@@ -35,6 +35,16 @@ considera estable. El Xbox no está disponible, por lo que su coexistencia
 con ESP-NOW tampoco está comprobada.
 [Validación real](../Tests/evidence/espnow_20261125/receiver_v2_actual_validation.json).
 
+La candidata v23 ya compila y pasó 37 suites portables con reproducción de
+datos. Reintenta la cancelación de búsqueda clásica durante un máximo de
+2 s/40 intentos, desde el temporizador Bluetooth existente, y solo confirma
+la salida al recibir un evento HCI exitoso. Conserva BLE, sus permisos y los
+plazos de radio. La corrección atiende una carrera posible al iniciar la
+búsqueda periódica; su efecto físico sigue pendiente de cargar y medir.
+La implementación de [BTstack 1.6.1](https://github.com/bluekitchen/btstack/blob/v1.6.1/src/hci.c#L8679-L8697)
+distingue un inicio pendiente de una búsqueda periódica activa; un retorno
+de éxito de la API no siempre confirma la cancelación en el controlador.
+
 La GUI local tiene Odometría, Navegación y PID. Pasaron 114 pruebas de GUI
 y 12 comprobaciones visuales sin scroll en 1280×720, 1366×768 y 1920×1080.
 Esta versión se usa en `http://localhost:8766`, sin internet; aún no está

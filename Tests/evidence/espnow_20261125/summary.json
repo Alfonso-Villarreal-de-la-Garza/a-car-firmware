@@ -41,5 +41,14 @@
   "actual_gui_verified": true,
   "receiver_valid_json_frames": 30,
   "receiver_invalid_complete_json_lines": 0,
-  "receiver_host_gap_max_ms": 4226.2617
+  "receiver_host_gap_max_ms": 4226.2617,
+  "sender_v23_candidate": {
+    "compiled": true,
+    "preflight_verified": true,
+    "portable_suites": 37,
+    "recorded_replay": "passed",
+    "flashed": false,
+    "purpose": "Bounded Classic inquiry stop retry and HCI exit confirmation; BLE and actuator permissions unchanged",
+    "hardware_causality_confirmed": false
+  }
 }

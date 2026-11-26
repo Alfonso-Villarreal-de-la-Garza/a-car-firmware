@@ -301,7 +301,7 @@ void setup() {
   if (session == 0) { session = 1; }
   navigation.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 22;
+  constexpr unsigned firmwareVersion = 23;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else
@@ -449,6 +449,14 @@ void loop() {
         (unsigned long)diagnostic.connect_heap_internal_free,
         (unsigned long)diagnostic.connect_heap_internal_largest,
         (unsigned long)diagnostic.hci_connection_bytes);
+#if ACAR_ESPNOW_TELEMETRY
+    Serial.printf("bt_classic pending=%u exit_confirmed=%u stop_calls=%lu stop_result=%d retry_timeouts=%lu periodic_count=%lu periodic_status=%u exit_count=%lu exit_status=%u\n",
+        diagnostic.classic_stop_pending, diagnostic.classic_exit_confirmed,
+        (unsigned long)diagnostic.classic_stop_calls, diagnostic.classic_stop_result,
+        (unsigned long)diagnostic.classic_stop_timeouts,
+        (unsigned long)diagnostic.classic_periodic_completions, diagnostic.classic_periodic_status,
+        (unsigned long)diagnostic.classic_exit_completions, diagnostic.classic_exit_status);
+#endif
     Serial.printf("telemetry snapshots=%lu bad=%lu diagnostics=%lu diagnostic_bad=%lu poses=%lu navigation_bad=%lu captures=%lu capture_relay_dropped=%lu imu_frames=%lu imu_bad=%lu\n",
                   (unsigned long)telemetrySnapshots, (unsigned long)telemetryBadFrames,
                   (unsigned long)diagnosticFrames, (unsigned long)diagnosticBadFrames,

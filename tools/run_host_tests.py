@@ -61,6 +61,7 @@ TESTS = [
     ("navigation-capture", "cpp", ["esp32/manual_drive/tests/navigation_capture_test.cpp"], ["-Ishared/AcNavigationProtocol/src"]),
     ("manual-uart-budget", "c", ["acar_control/tests/manual_uart_budget_test.c"], ["-Ishared/AcImuProtocol/src"]),
     ("bt-allocation-recovery", "cpp", ["esp32/manual_drive/tests/bt_allocation_recovery_test.cpp"], []),
+    ("bt-classic-inquiry-stop", "cpp", ["esp32/manual_drive/tests/bt_classic_inquiry_stop_test.cpp"], []),
     ("telemetry-lines-json", "cpp", ["esp32/manual_drive/tests/telemetry_lines_json_test.cpp"], ["-Ishared/AcTelemetryProtocol/src"]),
 ]
 

@@ -4,6 +4,52 @@
 #include <stdint.h>
 
 namespace BtLinkGuard {
+// A stop request is not controller confirmation: BTstack can return success
+// while a periodic inquiry is still queued. Only an EXIT command completion
+// with status zero confirms it. Time and attempt bounds apply to each newly
+// observed start/configuration; an active window is never extended.
+class ClassicInquiryStopRetry {
+ public:
+  static constexpr uint32_t kWindowMs = 2000;
+  static constexpr uint32_t kRetryMs = 50;
+  static constexpr uint8_t kMaxAttempts = 40;
+
+  void Arm(uint32_t now) {
+    confirmed_ = false;
+    if (pending_) return;
+    pending_ = true;
+    started_ms_ = now;
+    last_attempt_ms_ = now - kRetryMs;
+    attempts_ = 0;
+  }
+  bool Expire(uint32_t now) {
+    if (!pending_ || now - started_ms_ < kWindowMs) return false;
+    pending_ = false;
+    return true;
+  }
+  bool Due(uint32_t now) const {
+    return pending_ && now - started_ms_ < kWindowMs &&
+        attempts_ < kMaxAttempts && now - last_attempt_ms_ >= kRetryMs;
+  }
+  void Attempted(uint32_t now) {
+    last_attempt_ms_ = now;
+    ++attempts_;
+  }
+  void ExitComplete(uint8_t status) {
+    // BTstack makes its host state idle even after a failed EXIT; more stop
+    // calls cannot repair that divergence. Retain explicit failed/unknown.
+    pending_ = false;
+    confirmed_ = status == 0;
+  }
+  bool Pending() const { return pending_; }
+  bool Confirmed() const { return confirmed_; }
+
+ private:
+  uint32_t started_ms_ = 0, last_attempt_ms_ = 0;
+  uint8_t attempts_ = 0;
+  bool pending_ = false, confirmed_ = false;
+};
+
 // Observational values only. scan_requested records software intent, not proof
 // that the radio is scanning; advertisements and HCI results provide evidence.
 struct DiscoveryDiagnostics {
@@ -21,6 +67,15 @@ struct DiscoveryDiagnostics {
   uint32_t last_advertisement_ms;
   uint32_t scan_parameter_completions;
   uint32_t scan_enable_completions;
+  uint32_t classic_stop_calls;
+  uint32_t classic_stop_timeouts;
+  uint32_t classic_periodic_completions;
+  uint32_t classic_exit_completions;
+  int classic_stop_result;
+  uint8_t classic_periodic_status;
+  uint8_t classic_exit_status;
+  bool classic_stop_pending;
+  bool classic_exit_confirmed;
   uint32_t create_command_statuses;
   uint32_t connection_completions;
   uint32_t connection_failures;
