@@ -1,0 +1,2 @@
+# Preserve raw serial evidence byte-for-byte on Windows checkouts.
+Tests/evidence/espnow_20261125/*.bin -text

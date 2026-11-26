@@ -1,0 +1,56 @@
+{
+  "capture": "captures/espnow_20261125/receiver_20261125_213728_825",
+  "complete_json_lines": 30,
+  "valid_envelopes": 30,
+  "valid_wireless_snapshots": 30,
+  "valid_pose_crc": 30,
+  "valid_imu_crc": 30,
+  "high_bit_bytes": 218,
+  "unexpected_controls": 173,
+  "advancing_publication_sequence": true,
+  "control": {
+    "state": 0,
+    "faults": 0,
+    "drivers": 0,
+    "valid": 15,
+    "readings": {
+      "lf": {
+        "rpm": 0,
+        "countsPerTurn": 1132.1,
+        "sign": 1,
+        "dutyMilli": 0
+      },
+      "rf": {
+        "rpm": 0,
+        "countsPerTurn": 1132.1,
+        "sign": 1,
+        "dutyMilli": 0
+      },
+      "lb": {
+        "rpm": 0,
+        "countsPerTurn": 1132.1,
+        "sign": 1,
+        "dutyMilli": 0
+      },
+      "rb": {
+        "rpm": 0,
+        "countsPerTurn": 1132.1,
+        "sign": 1,
+        "dutyMilli": 0
+      }
+    }
+  },
+  "host_gaps_ms": {
+    "Count": 29,
+    "Minimum": 172.72249999999985,
+    "Maximum": 4226.261699999999,
+    "Average": 882.7975103448276
+  },
+  "radio_stability_accepted": false,
+  "scope": "Host-read completion gaps; no claim of RF latency or Xbox coexistence",
+  "application_stream_after_first_frame": {
+    "high_bit_bytes": 0,
+    "unexpected_controls": 0,
+    "note": "All non-ASCII/control bytes were in1069-byte startup prefix before first complete envelope; includes receiverboot banner and prior partial line. Application stream is clean."
+  }
+}

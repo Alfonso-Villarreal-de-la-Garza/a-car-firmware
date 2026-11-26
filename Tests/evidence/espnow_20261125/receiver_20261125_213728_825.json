@@ -1,0 +1,673 @@
+{
+  "started_utc": "2026-11-26T03:37:28.8396964Z",
+  "ended_utc": "2026-11-26T03:37:58.9922909Z",
+  "port": "COM9",
+  "baud": 230400,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "bytes": 51517,
+  "failure": null,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\receiver_20261125_213728_825.log",
+  "frames": 30,
+  "invalid_json_lines": 0,
+  "receiver_sessions": [
+    1369933433
+  ],
+  "sender_sessions": [
+    1625733524
+  ],
+  "source_ages_ms": [
+    {
+      "Minimum": 127.0,
+      "Maximum": 462.0,
+      "Average": 276.5
+    }
+  ],
+  "transport_age_estimates_ms": [
+    {
+      "Minimum": 284.0,
+      "Maximum": 315.0,
+      "Average": 297.43333333333334
+    }
+  ],
+  "host_arrival_clock_started_utc": "2026-11-26T03:37:28.9056653Z",
+  "host_arrival_scope": "Monotonic host Serial.Read completion buckets for complete JSON envelopes accepted by the existing bridge/receiver-session filter. Not RF arrival time or end-to-end latency; lines in one read share a timestamp.",
+  "host_read_buckets": 193,
+  "complete_line_count": 46,
+  "host_arrivals": [
+    {
+      "host_read_complete_ms": 4215.1524,
+      "read_bucket": 9,
+      "byte_start": 1069,
+      "newline_byte_offset": 2675,
+      "line_bytes": 1607,
+      "gap_ms": null,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 961,
+      "snapshot_sequence": 916,
+      "source_age_ms": 462,
+      "transport_age_estimate_ms": 286
+    },
+    {
+      "host_read_complete_ms": 4444.3228,
+      "read_bucket": 16,
+      "byte_start": 2779,
+      "newline_byte_offset": 4383,
+      "line_bytes": 1605,
+      "gap_ms": 229.17039999999997,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 962,
+      "snapshot_sequence": 918,
+      "source_age_ms": 191,
+      "transport_age_estimate_ms": 304
+    },
+    {
+      "host_read_complete_ms": 4677.5138,
+      "read_bucket": 22,
+      "byte_start": 4384,
+      "newline_byte_offset": 5990,
+      "line_bytes": 1607,
+      "gap_ms": 233.1909999999998,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 963,
+      "snapshot_sequence": 919,
+      "source_age_ms": 248,
+      "transport_age_estimate_ms": 314
+    },
+    {
+      "host_read_complete_ms": 4882.2324,
+      "read_bucket": 27,
+      "byte_start": 5991,
+      "newline_byte_offset": 7596,
+      "line_bytes": 1606,
+      "gap_ms": 204.71860000000015,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 964,
+      "snapshot_sequence": 920,
+      "source_age_ms": 199,
+      "transport_age_estimate_ms": 315
+    },
+    {
+      "host_read_complete_ms": 5079.9296,
+      "read_bucket": 33,
+      "byte_start": 7597,
+      "newline_byte_offset": 9201,
+      "line_bytes": 1605,
+      "gap_ms": 197.69720000000052,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 965,
+      "snapshot_sequence": 921,
+      "source_age_ms": 218,
+      "transport_age_estimate_ms": 299
+    },
+    {
+      "host_read_complete_ms": 5295.7006,
+      "read_bucket": 39,
+      "byte_start": 9202,
+      "newline_byte_offset": 10807,
+      "line_bytes": 1606,
+      "gap_ms": 215.77099999999973,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 966,
+      "snapshot_sequence": 922,
+      "source_age_ms": 182,
+      "transport_age_estimate_ms": 289
+    },
+    {
+      "host_read_complete_ms": 9332.5433,
+      "read_bucket": 49,
+      "byte_start": 11016,
+      "newline_byte_offset": 12622,
+      "line_bytes": 1607,
+      "gap_ms": 4036.8426999999992,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 985,
+      "snapshot_sequence": 940,
+      "source_age_ms": 226,
+      "transport_age_estimate_ms": 294
+    },
+    {
+      "host_read_complete_ms": 9549.586,
+      "read_bucket": 55,
+      "byte_start": 12623,
+      "newline_byte_offset": 14225,
+      "line_bytes": 1603,
+      "gap_ms": 217.04269999999997,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 986,
+      "snapshot_sequence": 941,
+      "source_age_ms": 232,
+      "transport_age_estimate_ms": 309
+    },
+    {
+      "host_read_complete_ms": 9722.3085,
+      "read_bucket": 60,
+      "byte_start": 14226,
+      "newline_byte_offset": 15832,
+      "line_bytes": 1607,
+      "gap_ms": 172.72249999999985,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 987,
+      "snapshot_sequence": 942,
+      "source_age_ms": 170,
+      "transport_age_estimate_ms": 292
+    },
+    {
+      "host_read_complete_ms": 9956.5901,
+      "read_bucket": 66,
+      "byte_start": 15833,
+      "newline_byte_offset": 17437,
+      "line_bytes": 1605,
+      "gap_ms": 234.28160000000025,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 988,
+      "snapshot_sequence": 943,
+      "source_age_ms": 174,
+      "transport_age_estimate_ms": 312
+    },
+    {
+      "host_read_complete_ms": 10155.7128,
+      "read_bucket": 72,
+      "byte_start": 17438,
+      "newline_byte_offset": 19042,
+      "line_bytes": 1605,
+      "gap_ms": 199.1226999999999,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 989,
+      "snapshot_sequence": 943,
+      "source_age_ms": 383,
+      "transport_age_estimate_ms": 299
+    },
+    {
+      "host_read_complete_ms": 10373.6725,
+      "read_bucket": 78,
+      "byte_start": 19149,
+      "newline_byte_offset": 20755,
+      "line_bytes": 1607,
+      "gap_ms": 217.95970000000125,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 990,
+      "snapshot_sequence": 945,
+      "source_age_ms": 127,
+      "transport_age_estimate_ms": 302
+    },
+    {
+      "host_read_complete_ms": 14599.9342,
+      "read_bucket": 85,
+      "byte_start": 20968,
+      "newline_byte_offset": 22572,
+      "line_bytes": 1605,
+      "gap_ms": 4226.261699999999,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1010,
+      "snapshot_sequence": 964,
+      "source_age_ms": 218,
+      "transport_age_estimate_ms": 290
+    },
+    {
+      "host_read_complete_ms": 14818.9574,
+      "read_bucket": 91,
+      "byte_start": 22573,
+      "newline_byte_offset": 24178,
+      "line_bytes": 1606,
+      "gap_ms": 219.02319999999963,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1011,
+      "snapshot_sequence": 965,
+      "source_age_ms": 170,
+      "transport_age_estimate_ms": 299
+    },
+    {
+      "host_read_complete_ms": 15023.0377,
+      "read_bucket": 96,
+      "byte_start": 24179,
+      "newline_byte_offset": 25782,
+      "line_bytes": 1604,
+      "gap_ms": 204.08030000000144,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1012,
+      "snapshot_sequence": 965,
+      "source_age_ms": 382,
+      "transport_age_estimate_ms": 297
+    },
+    {
+      "host_read_complete_ms": 15240.0877,
+      "read_bucket": 101,
+      "byte_start": 25783,
+      "newline_byte_offset": 27387,
+      "line_bytes": 1605,
+      "gap_ms": 217.04999999999927,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1013,
+      "snapshot_sequence": 966,
+      "source_age_ms": 397,
+      "transport_age_estimate_ms": 299
+    },
+    {
+      "host_read_complete_ms": 15472.2067,
+      "read_bucket": 107,
+      "byte_start": 27388,
+      "newline_byte_offset": 28993,
+      "line_bytes": 1606,
+      "gap_ms": 232.1190000000006,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1014,
+      "snapshot_sequence": 968,
+      "source_age_ms": 166,
+      "transport_age_estimate_ms": 304
+    },
+    {
+      "host_read_complete_ms": 19666.0509,
+      "read_bucket": 115,
+      "byte_start": 29208,
+      "newline_byte_offset": 30813,
+      "line_bytes": 1606,
+      "gap_ms": 4193.844199999998,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1034,
+      "snapshot_sequence": 986,
+      "source_age_ms": 389,
+      "transport_age_estimate_ms": 297
+    },
+    {
+      "host_read_complete_ms": 19894.4059,
+      "read_bucket": 121,
+      "byte_start": 30814,
+      "newline_byte_offset": 32419,
+      "line_bytes": 1606,
+      "gap_ms": 228.3550000000032,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1035,
+      "snapshot_sequence": 988,
+      "source_age_ms": 156,
+      "transport_age_estimate_ms": 292
+    },
+    {
+      "host_read_complete_ms": 20080.2505,
+      "read_bucket": 126,
+      "byte_start": 32420,
+      "newline_byte_offset": 34025,
+      "line_bytes": 1606,
+      "gap_ms": 185.84459999999672,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1036,
+      "snapshot_sequence": 988,
+      "source_age_ms": 370,
+      "transport_age_estimate_ms": 284
+    },
+    {
+      "host_read_complete_ms": 20298.8036,
+      "read_bucket": 131,
+      "byte_start": 34026,
+      "newline_byte_offset": 35630,
+      "line_bytes": 1605,
+      "gap_ms": 218.553100000001,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1037,
+      "snapshot_sequence": 989,
+      "source_age_ms": 371,
+      "transport_age_estimate_ms": 294
+    },
+    {
+      "host_read_complete_ms": 20516.0922,
+      "read_bucket": 137,
+      "byte_start": 35738,
+      "newline_byte_offset": 37342,
+      "line_bytes": 1605,
+      "gap_ms": 217.28859999999986,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1038,
+      "snapshot_sequence": 990,
+      "source_age_ms": 266,
+      "transport_age_estimate_ms": 296
+    },
+    {
+      "host_read_complete_ms": 20716.3391,
+      "read_bucket": 142,
+      "byte_start": 37343,
+      "newline_byte_offset": 38946,
+      "line_bytes": 1604,
+      "gap_ms": 200.24690000000192,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1039,
+      "snapshot_sequence": 991,
+      "source_age_ms": 339,
+      "transport_age_estimate_ms": 288
+    },
+    {
+      "host_read_complete_ms": 24759.3969,
+      "read_bucket": 151,
+      "byte_start": 39161,
+      "newline_byte_offset": 40767,
+      "line_bytes": 1607,
+      "gap_ms": 4043.0577999999987,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1058,
+      "snapshot_sequence": 1009,
+      "source_age_ms": 376,
+      "transport_age_estimate_ms": 303
+    },
+    {
+      "host_read_complete_ms": 24990.1455,
+      "read_bucket": 157,
+      "byte_start": 40768,
+      "newline_byte_offset": 42374,
+      "line_bytes": 1607,
+      "gap_ms": 230.748599999999,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1059,
+      "snapshot_sequence": 1010,
+      "source_age_ms": 343,
+      "transport_age_estimate_ms": 309
+    },
+    {
+      "host_read_complete_ms": 25173.5008,
+      "read_bucket": 163,
+      "byte_start": 42375,
+      "newline_byte_offset": 43981,
+      "line_bytes": 1607,
+      "gap_ms": 183.3553000000029,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1060,
+      "snapshot_sequence": 1011,
+      "source_age_ms": 345,
+      "transport_age_estimate_ms": 292
+    },
+    {
+      "host_read_complete_ms": 25391.2374,
+      "read_bucket": 169,
+      "byte_start": 43982,
+      "newline_byte_offset": 45587,
+      "line_bytes": 1606,
+      "gap_ms": 217.73660000000018,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1061,
+      "snapshot_sequence": 1012,
+      "source_age_ms": 305,
+      "transport_age_estimate_ms": 288
+    },
+    {
+      "host_read_complete_ms": 25593.3397,
+      "read_bucket": 175,
+      "byte_start": 45588,
+      "newline_byte_offset": 47193,
+      "line_bytes": 1606,
+      "gap_ms": 202.10229999999865,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1062,
+      "snapshot_sequence": 1013,
+      "source_age_ms": 317,
+      "transport_age_estimate_ms": 292
+    },
+    {
+      "host_read_complete_ms": 25809.9831,
+      "read_bucket": 181,
+      "byte_start": 47194,
+      "newline_byte_offset": 48799,
+      "line_bytes": 1606,
+      "gap_ms": 216.64340000000084,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1063,
+      "snapshot_sequence": 1014,
+      "source_age_ms": 276,
+      "transport_age_estimate_ms": 298
+    },
+    {
+      "host_read_complete_ms": 29816.2802,
+      "read_bucket": 190,
+      "byte_start": 49014,
+      "newline_byte_offset": 50620,
+      "line_bytes": 1607,
+      "gap_ms": 4006.2971,
+      "receiver_session": 1369933433,
+      "sender_session": 1625733524,
+      "publication_sequence": 1082,
+      "snapshot_sequence": 1032,
+      "source_age_ms": 297,
+      "transport_age_estimate_ms": 286
+    }
+  ],
+  "host_arrival_gaps_ms": {
+    "Count": 29,
+    "Minimum": 172.72249999999985,
+    "Maximum": 4226.261699999999,
+    "Average": 882.7975103448276
+  },
+  "gateway_tail": [
+    "gateway_stats t=22000 ready=1 packets=178 wrong_sender=0 queue_drops=0 rejected=1 snapshots=23 usb_drops=0",
+    "gateway_stats t=24000 ready=1 packets=179 wrong_sender=0 queue_drops=0 rejected=1 snapshots=23 usb_drops=0",
+    "gateway_stats t=26000 ready=1 packets=222 wrong_sender=0 queue_drops=0 rejected=1 snapshots=29 usb_drops=0",
+    "gateway_stats t=28000 ready=1 packets=223 wrong_sender=0 queue_drops=0 rejected=1 snapshots=29 usb_drops=0"
+  ],
+  "first_frame": [
+    {
+      "bridge": "espnow",
+      "receiver_session": 1369933433,
+      "publication_sequence": 961,
+      "transport_age_ms": 286,
+      "snapshot": {
+        "schema": 1,
+        "session": 1625733524,
+        "sequence": 916,
+        "age_ms": 462,
+        "lines": [
+          "t=204925 LF=2 A/B=1/0 err=0 | RF=1 A/B=0/0 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=204925 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 0,
+          "ble_guard": 0,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 317
+        },
+        "navigation": {
+          "pose": "@P1,1386320232,2,20505,205125,1,0,0,81,68000,200000*66AA",
+          "pose_age_ms": 273,
+          "events": [],
+          "dropped": 0
+        },
+        "diagnostic": {
+          "boot_id": 1386320232,
+          "reset_flags": 16646144,
+          "event_seq": 0,
+          "event_ms": 0,
+          "age_ms": 218,
+          "present": 0,
+          "source": 0,
+          "manual_reason": 0,
+          "faults": 0,
+          "drivers": 0,
+          "bad_feedback": 0,
+          "no_response": 0,
+          "live_drivers": 0,
+          "current_valid": 15,
+          "recovery_ready": 0,
+          "ref_milli": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "rpm_milli": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "duty_milli": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "imu": {
+          "wire": "@I1,1386320232,1,3047,205277,4,7,0,0,0,-198*402A",
+          "age_ms": 179
+        },
+        "network": {
+          "mode": "espnow",
+          "connected": 1,
+          "ip": "0.0.0.0",
+          "stations": 0,
+          "event": 0,
+          "event_ms": 0,
+          "disconnect_reason": 0,
+          "heap": 76512,
+          "min_heap": 75856,
+          "max_block": 57332,
+          "http_stack_hwm_bytes": 0,
+          "publisher_stack_hwm_bytes": 4792,
+          "sdk_version": "4.4.7",
+          "software_coexistence": 1,
+          "reset_reason": 1,
+          "ws_clients": 0,
+          "tx_timeouts": 0,
+          "rx_timeouts": 0,
+          "tx_errors": 0
+        },
+        "boot": {
+          "esp_session": 1625733524,
+          "esp_reset_reason": 1,
+          "stm_boot_id": 1386320232
+        }
+      }
+    }
+  ],
+  "last_frame": [
+    {
+      "bridge": "espnow",
+      "receiver_session": 1369933433,
+      "publication_sequence": 1082,
+      "transport_age_ms": 286,
+      "snapshot": {
+        "schema": 1,
+        "session": 1625733524,
+        "sequence": 1032,
+        "age_ms": 297,
+        "lines": [
+          "t=230805 LF=2 A/B=1/0 err=0 | RF=1 A/B=0/0 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/0 err=0",
+          "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+          "pid t=230805 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=981668463,981668463,981668463,981668463 ki_bits=0,0,0,0 kd_bits=0,0,0,0"
+        ],
+        "manual": {
+          "connected": 0,
+          "ble_guard": 0,
+          "permission": 0,
+          "stm_state": 0,
+          "faults": 0,
+          "valid": 15,
+          "reason": 1,
+          "ack_age": 99
+        },
+        "navigation": {
+          "pose": "@P1,1386320232,2,23093,231005,1,0,0,81,68000,200000*C0E9",
+          "pose_age_ms": 104,
+          "events": [],
+          "dropped": 0
+        },
+        "diagnostic": {
+          "boot_id": 1386320232,
+          "reset_flags": 16646144,
+          "event_seq": 0,
+          "event_ms": 0,
+          "age_ms": 351,
+          "present": 0,
+          "source": 0,
+          "manual_reason": 0,
+          "faults": 0,
+          "drivers": 0,
+          "bad_feedback": 0,
+          "no_response": 0,
+          "live_drivers": 0,
+          "current_valid": 15,
+          "recovery_ready": 0,
+          "ref_milli": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "rpm_milli": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "duty_milli": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "imu": {
+          "wire": "@I1,1386320232,1,3430,231052,8,7,0,0,0,-45*5412",
+          "age_ms": 117
+        },
+        "network": {
+          "mode": "espnow",
+          "connected": 1,
+          "ip": "0.0.0.0",
+          "stations": 0,
+          "event": 0,
+          "event_ms": 0,
+          "disconnect_reason": 0,
+          "heap": 77080,
+          "min_heap": 75856,
+          "max_block": 57332,
+          "http_stack_hwm_bytes": 0,
+          "publisher_stack_hwm_bytes": 4792,
+          "sdk_version": "4.4.7",
+          "software_coexistence": 1,
+          "reset_reason": 1,
+          "ws_clients": 0,
+          "tx_timeouts": 0,
+          "rx_timeouts": 0,
+          "tx_errors": 0
+        },
+        "boot": {
+          "esp_session": 1625733524,
+          "esp_reset_reason": 1,
+          "stm_boot_id": 1386320232
+        }
+      }
+    }
+  ]
+}

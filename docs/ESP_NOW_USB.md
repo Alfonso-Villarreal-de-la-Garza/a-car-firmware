@@ -26,10 +26,14 @@ el bit alto activo. El carrito estaba apagado; los contadores de paquetes
 y de instantáneas permanecieron en cero.
 [Captura UART del receptor](../Tests/evidence/espnow_20261125/receiver_20261125_212922_619.json).
 
-La recepción de JSON real por radio y su visualización en la GUI siguen
-pendientes de alimentar el carrito. El emisor v22 ronda 1 Hz con latencias
-altas de callback; todavía no se considera estable. El Xbox no está disponible,
-por lo que su coexistencia con ESP-NOW tampoco está comprobada.
+La prueba con el carrito alimentado recibió 30 mensajes completos en 30 s:
+los 30 pasaron el formato de la GUI y las comprobaciones CRC de posición
+e IMU. La GUI mostró las cuatro ruedas válidas, sin fallos, con salida cero
+y control desarmado. Las publicaciones llegan en ráfagas próximas a 200 ms,
+separadas por pausas de hasta 4.23 s medidas en el host; todavía no se
+considera estable. El Xbox no está disponible, por lo que su coexistencia
+con ESP-NOW tampoco está comprobada.
+[Validación real](../Tests/evidence/espnow_20261125/receiver_v2_actual_validation.json).
 
 La GUI local tiene Odometría, Navegación y PID. Pasaron 114 pruebas de GUI
 y 12 comprobaciones visuales sin scroll en 1280×720, 1366×768 y 1920×1080.
@@ -123,13 +127,13 @@ pendiente; este cambio no crea un mapa LiDAR validado.
 
 ## Validación pendiente de banco
 
-La compilación, identificación de las dos placas, carga y comprobación
-UART aislada del receptor ya se completaron. Falta, con el carrito
-alimentado, observar paquetes completos y JSON real en el receptor y
-comprobarlo en la GUI local. Después girar una rueda a mano,
-comprobar IMU y Reset, apagar el carrito para verificar la caducidad y
-repetir la prueba con Xbox conectado. La compilación por sí sola no
-demuestra la recepción por radio ni el funcionamiento simultáneo del mando.
+La compilación, identificación de las placas, carga, UART aislada y
+recepción real en la GUI ya se completaron. Falta eliminar las pausas
+periódicas de recepción, girar una rueda a mano y comprobar IMU y Reset.
+Después apagar el carrito para verificar la caducidad y repetir con Xbox
+conectado. La IMU requiere otra calibración tras apagar el STM32; su montaje
+continúa provisional. La recepción observada no demuestra continuidad
+ni funcionamiento simultáneo del mando.
 
 Referencias: [ESP-NOW en ESP-IDF 4.4.7](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/network/esp_now.html),
 [ESP-NOW en ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html).

@@ -13,9 +13,11 @@ conservar una adquisición reproducible por USB.
   seis líneas de estadísticas limpias y cero bytes con el bit alto activo.
   Esa prueba aislada se hizo con el carrito apagado; no valida radio.
   [Captura del receptor v2](Tests/evidence/espnow_20261125/receiver_20261125_212922_619.json).
-  Sigue pendiente recibir JSON real por radio y comprobarlo en la GUI
-  al alimentar el carrito. El emisor v22 todavía ronda 1 Hz con latencias
-  altas de callback; la estabilidad no está aceptada. El Xbox no está disponible.
+  Con el carrito alimentado se recibieron 30 mensajes JSON válidos en
+  30 s y la GUI mostró las cuatro ruedas, sin fallos y desarmadas.
+  Las publicaciones llegan en ráfagas, con pausas de hasta 4.23 s;
+  la estabilidad no está aceptada. El Xbox no está disponible.
+  [Recepción real y tiempos del host](Tests/evidence/espnow_20261125/receiver_v2_actual_validation.json).
   [Estado y conexión](docs/ESP_NOW_USB.md).
 
 - La GUI local abre en `http://localhost:8766`, sin internet, con pestañas

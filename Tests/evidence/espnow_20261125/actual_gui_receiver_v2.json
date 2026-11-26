@@ -1,0 +1,30 @@
+{
+  "observed_utc": "2026-11-26T03:36:48.1640191Z",
+  "url": "http://127.0.0.1:8766/#navigation",
+  "source": "Actual Chrome UI through Web Serial, not synthetic QA",
+  "transport": "ESP-NOW USB",
+  "stm_boot": 1386320232,
+  "esp_boot": 1625733524,
+  "wheel_counts": [
+    2,
+    1,
+    0,
+    0
+  ],
+  "wheel_errors": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "wheel_rpm": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "imu_status": "IMU sin calibrar",
+  "status_also_observed": "Sin datos recientes; intermittent source freshness",
+  "serial_disconnected_for_passive_capture": true,
+  "motor_commands_sent": []
+}

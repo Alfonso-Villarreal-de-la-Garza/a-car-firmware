@@ -29,14 +29,17 @@
   "motor_commands_sent": [],
   "motor_state": "Disarmed, all duties zero in captures",
   "pending": [
-    "Validate actual receiver JSON and GUI data after car power-on",
-    "Measure host arrival gaps and optimize radio cadence",
-    "Recalibrate IMU after powering off STM32",
-    "Confirm Xbox coexistence when controller is available"
+    "Remove periodic radio delivery gaps and validate stable cadence",
+    "Confirm Xbox coexistence when controller is available",
+    "Recalibrate IMU after power loss and complete physical motion/Reset checks"
   ],
   "transport_age": "Allowance/residence/nominal UART estimate; not an absolute clock sync or host-buffering bound",
   "receiver_mac": "08:d1:f9:a3:95:98",
   "receiver_v1_result": "RF reconstruction counted317 snapshots with9rejections and0queue/USBdrops, but USBbytes were corrupted evenwithcaroff. ExplicitAPBclock v2 isolated trial passed.",
   "receiver_version": 2,
-  "receiver_v2_result": "APB UART clock flash verified. Car powered off and all receiver header pins empty: 12s capture624bytes,6cleanASCIIstats,0high-bitbytes/controls. RealRF/GUI delivery trial pending carpower."
+  "receiver_v2_result": "APB UART clock flash verified. Isolated 12 s: 624 bytes, 6 clean ASCII statistics. Powered-car 30 s: 30/30 valid envelopes, GUI snapshots, P1 CRCs and I1 CRCs. Publication sequence advances. Application stream is clean; all non-ASCII startup bytes precede the first complete envelope. Four encoders valid, no faults, disarmed, zero duty. Host arrival gap maximum 4226.26 ms; radio continuity not accepted.",
+  "actual_gui_verified": true,
+  "receiver_valid_json_frames": 30,
+  "receiver_invalid_complete_json_lines": 0,
+  "receiver_host_gap_max_ms": 4226.2617
 }
