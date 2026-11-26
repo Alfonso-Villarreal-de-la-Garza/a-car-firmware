@@ -17,7 +17,7 @@ son opcionales y no intervienen en este recorrido.
 
 ## Estado verificado y límites
 
-El emisor v22 y el receptor USB v2 están cargados y verificados. El receptor
+El emisor v23 y el receptor USB v2 están cargados y verificados. El receptor
 extra, MAC `08:d1:f9:a3:95:98`, está actualmente en COM9, conectado solo
 por USB y con todos sus pines libres. La v2 selecciona el reloj UART APB
 a 230400 baudios y corrigió la salida ilegible en la prueba aislada:
@@ -26,7 +26,7 @@ el bit alto activo. El carrito estaba apagado; los contadores de paquetes
 y de instantáneas permanecieron en cero.
 [Captura UART del receptor](../Tests/evidence/espnow_20261125/receiver_20261125_212922_619.json).
 
-La prueba con el carrito alimentado recibió 30 mensajes completos en 30 s:
+La prueba anterior con v22 recibió 30 mensajes completos en 30 s:
 los 30 pasaron el formato de la GUI y las comprobaciones CRC de posición
 e IMU. La GUI mostró las cuatro ruedas válidas, sin fallos, con salida cero
 y control desarmado. Las publicaciones llegan en ráfagas próximas a 200 ms,
@@ -35,20 +35,46 @@ considera estable. El Xbox no está disponible, por lo que su coexistencia
 con ESP-NOW tampoco está comprobada.
 [Validación real](../Tests/evidence/espnow_20261125/receiver_v2_actual_validation.json).
 
-La candidata v23 ya compila y pasó 37 suites portables con reproducción de
+La versión v23 está cargada y pasó 37 suites portables con reproducción de
 datos. Reintenta la cancelación de búsqueda clásica durante un máximo de
 2 s/40 intentos, desde el temporizador Bluetooth existente, y solo confirma
 la salida al recibir un evento HCI exitoso. Conserva BLE, sus permisos y los
 plazos de radio. La corrección atiende una carrera posible al iniciar la
-búsqueda periódica; su efecto físico sigue pendiente de cargar y medir.
+búsqueda periódica. El arranque físico confirmó dos llamadas de cancelación,
+un evento EXIT exitoso y continuidad del escaneo BLE. El retardo máximo
+observado de callback bajó de 1743 a 30 ms.
 La implementación de [BTstack 1.6.1](https://github.com/bluekitchen/btstack/blob/v1.6.1/src/hci.c#L8679-L8697)
 distingue un inicio pendiente de una búsqueda periódica activa; un retorno
 de éxito de la API no siempre confirma la cancelación en el controlador.
 
-La GUI local tiene Odometría, Navegación y PID. Pasaron 114 pruebas de GUI
-y 12 comprobaciones visuales sin scroll en 1280×720, 1366×768 y 1920×1080.
+Con v23, el receptor recibió 215 sobres válidos en 45 s, sin saltos de
+secuencia en la ventana observada. La separación máxima fue 249.8 ms,
+con media de 208.9 ms. No hubo caídas de vigencia de las ruedas después
+de la primera muestra a 86.6 ms; los contadores de descarte de cola y USB
+permanecieron en cero. Este ensayo no incluyó un mando conectado.
+[Análisis de recepción v23](../Tests/evidence/espnow_20261125/receiver_v23_analysis.json).
+
+Los CRC de posición e IMU también fueron válidos. La posición superaba a
+menudo su plazo de 500 ms en el observador, y la IMU aún no estaba calibrada
+durante esa captura. Después se calibró provisionalmente con 200 muestras
+aceptadas y cero rechazos. Integridad del mensaje, vigencia de la lectura
+y calibración son comprobaciones distintas.
+
+La GUI local tiene Odometría, Navegación y PID. Pasaron 129 pruebas de GUI
+y 13 comprobaciones visuales sin scroll en 1280×720, 1366×768 y 1920×1080.
 Esta versión se usa en `http://localhost:8766`, sin internet; aún no está
 publicada en el dominio. Las pruebas de software no sustituyen la aceptación de radio.
+
+Posición P1, giro IMU calibrado y velocidad calculada conservan la última
+lectura hasta una edad de cinco segundos; después se borran. La edad se
+muestra de forma estable, sin cambiar apariencia al cruzar 500 ms ni
+promediar las mediciones. La IMU sin calibrar nunca genera un ángulo retenido.
+Los plazos internos de 500 ms no cambian: captura X y Reset siguen usando
+solamente datos vigentes. Desconexión, cambio de origen/fuente o una lectura
+inválida eliminan el historial correspondiente; los duplicados no renuevan edad.
+Odometría y Navegación muestran el mismo giro relativo de la IMU, con derecha
+positiva y cero en el origen elegido. X/Y, mapa y rutas conservan P1 y sus
+coordenadas originales; este cambio no fusiona la IMU dentro de P1.
 
 ## Preparar y cargar las dos placas
 
@@ -138,12 +164,14 @@ pendiente; este cambio no crea un mapa LiDAR validado.
 ## Validación pendiente de banco
 
 La compilación, identificación de las placas, carga, UART aislada y
-recepción real en la GUI ya se completaron. Falta eliminar las pausas
-periódicas de recepción, girar una rueda a mano y comprobar IMU y Reset.
-Después apagar el carrito para verificar la caducidad y repetir con Xbox
-conectado. La IMU requiere otra calibración tras apagar el STM32; su montaje
-continúa provisional. La recepción observada no demuestra continuidad
-ni funcionamiento simultáneo del mando.
+recepción real en la GUI ya se completaron. V23 eliminó las pausas largas
+en el ensayo de 45 s; se observaron cuentas/RPM cambiantes y ángulo IMU
+calibrado en la GUI. La retención y borrado a cinco segundos, los duplicados
+y los bloqueos se comprobaron en regresión y navegador con datos sintéticos.
+Falta comprobar el mando conectado, el restablecimiento físico de referencias
+y la calibración con el montaje final. El contador UART rx_bad subió cuatro
+durante el registro del emisor; el control permaneció desarmado y el ACK
+no superó 194 ms. El ensayo en reposo no valida conducción ni sintonía PID.
 
 Referencias: [ESP-NOW en ESP-IDF 4.4.7](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/network/esp_now.html),
 [ESP-NOW en ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html).

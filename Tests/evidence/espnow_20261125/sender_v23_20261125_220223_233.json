@@ -1,0 +1,27 @@
+{
+  "started_utc": "2026-11-26T04:02:23.2522844Z",
+  "ended_utc": "2026-11-26T04:03:53.3545193Z",
+  "port": "COM9",
+  "baud": 115200,
+  "bytes": 229221,
+  "commands_sent": [],
+  "reset_requested": false,
+  "failure": null,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\sender_v23_20261125_220223_233.log",
+  "identity": [
+    "identity profile=xbox-manual version=23 transport=espnow capture_button=X session=280372192 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27"
+  ],
+  "classic": [
+    "bt_classic pending=0 exit_confirmed=1 stop_calls=2 stop_result=0 retry_timeouts=0 periodic_count=1 periodic_status=0 exit_count=1 exit_status=0",
+    "bt_classic pending=0 exit_confirmed=1 stop_calls=2 stop_result=0 retry_timeouts=0 periodic_count=1 periodic_status=0 exit_count=1 exit_status=0",
+    "bt_classic pending=0 exit_confirmed=1 stop_calls=2 stop_result=0 retry_timeouts=0 periodic_count=1 periodic_status=0 exit_count=1 exit_status=0"
+  ],
+  "radio": [
+    "espnow_transport snapshots_sent=311 snapshots_aborted=1 packets_sent=2177 packets_failed=0 callback_timeouts=0 radio_init_attempts=1 radio_init_errors=0 radio_ready=1 packet_pending=0 last_error=0 source_age_ms=195 publisher_stack_hwm_bytes=4784 ps_mode=1 wifi_mode=1 channel=6 config_errors=0 config_result=0 send_call_last_ms=0 send_call_max_ms=4 packet_callback_last_ms=3 packet_callback_max_ms=30 callback_consume_last_ms=1 callback_consume_max_ms=17 frame_duration_last_ms=44 frame_duration_max_ms=101 abort_stage=8 last_fragment=6",
+    "espnow_transport snapshots_sent=320 snapshots_aborted=1 packets_sent=2240 packets_failed=0 callback_timeouts=0 radio_init_attempts=1 radio_init_errors=0 radio_ready=1 packet_pending=0 last_error=0 source_age_ms=365 publisher_stack_hwm_bytes=4784 ps_mode=1 wifi_mode=1 channel=6 config_errors=0 config_result=0 send_call_last_ms=1 send_call_max_ms=4 packet_callback_last_ms=3 packet_callback_max_ms=30 callback_consume_last_ms=1 callback_consume_max_ms=17 frame_duration_last_ms=46 frame_duration_max_ms=101 abort_stage=8 last_fragment=6",
+    "espnow_transport snapshots_sent=329 snapshots_aborted=1 packets_sent=2309 packets_failed=0 callback_timeouts=0 radio_init_attempts=1 radio_init_errors=0 radio_ready=1 packet_pending=1 last_error=0 source_age_ms=232 publisher_stack_hwm_bytes=4784 ps_mode=1 wifi_mode=1 channel=6 config_errors=0 config_result=0 send_call_last_ms=0 send_call_max_ms=4 packet_callback_last_ms=4 packet_callback_max_ms=30 callback_consume_last_ms=0 callback_consume_max_ms=17 frame_duration_last_ms=51 frame_duration_max_ms=101 abort_stage=8 last_fragment=6"
+  ],
+  "manual": [
+    "manual t=70135 connected=0 ble_guard=0 bt_loop_age=40 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=348 ackseq=348 ack_age=0 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=5 tx_failed=0"
+  ]
+}

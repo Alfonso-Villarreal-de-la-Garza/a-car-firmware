@@ -1,0 +1,31 @@
+{
+  "checked_at_utc": "2026-11-26T04:04:07.338025+00:00",
+  "repository": "Alfonso-Villarreal-de-la-Garza/a-car-firmware",
+  "branch": "codex/offline-control-wireless",
+  "commit": "87bca2416bea4e64ca91e84e0b6421780ef01642",
+  "run_id": 45751449778,
+  "url": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware/actions/runs/45751449778",
+  "workflow": "Firmware checks",
+  "status": "completed",
+  "conclusion": "success",
+  "portable_suites": 37,
+  "recorded_replay": "passed",
+  "preflight_unit_tests": 17,
+  "preflight_result": "passed",
+  "arm_profiles": {
+    "encoder-bench": "success",
+    "motor-control": "success",
+    "drv8871-bench": "success",
+    "drv8871-three": "success",
+    "drv8871-rear-pair": "success",
+    "manual-control": "success",
+    "manual-imu": "success",
+    "lidar-diagnostic": "success"
+  },
+  "artifact": {
+    "name": "host-regression-evidence",
+    "id": 15086660350,
+    "host_receipt": "results.json",
+    "preflight_log": "firmware-preflight-tests.log"
+  }
+}

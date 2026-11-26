@@ -1,0 +1,37 @@
+{
+  "started_utc": "2026-11-26T04:11:40.4143459Z",
+  "ended_utc": "2026-11-26T04:11:50.5033231Z",
+  "port": "COM8",
+  "baud": 230400,
+  "commands_sent": [
+    "IMU CAL"
+  ],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "expected_source": "44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f",
+  "bytes": 71980,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\imu_calibrate_20261125_221140_405.log",
+  "failure": null,
+  "identity_last": [
+    "identity t=2272044 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=51e0d0ed60dd0bad990c1814cab2ed827fca88a1 git_dirty=1 source_sha256=44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f"
+  ],
+  "imu_tail": [
+    "imu t=2271373 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=224452 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=799,820,9524 gyro_milli=122,167,-15 bias_milli=78,170,102 yaw_milli=-49 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1",
+    "imu t=2271578 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=224472 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=820,815,9552 gyro_milli=183,106,137 bias_milli=78,170,102 yaw_milli=-41 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1",
+    "imu t=2271781 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=224492 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=800,806,9522 gyro_milli=106,320,76 bias_milli=78,170,102 yaw_milli=-44 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1",
+    "imu t=2271995 present=1 configured=1 valid=1 bias_valid=1 yaw_valid=1 cal=2 cal_n=200 rejected=0 acc_id=30 gyro_id=15 samples=224513 errors=0 write_errors=0 gaps=0 fault=0 accel_milli=797,824,9524 gyro_milli=76,167,45 bias_milli=78,170,102 yaw_milli=-40 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=0 hal_error=0 berr_cleared=1 scl=1 sda=1"
+  ],
+  "sensor_tail": [
+    "sensor t=2271373 yaw=-0.049 front=na",
+    "sensor t=2271578 yaw=-0.041 front=na",
+    "sensor t=2271781 yaw=-0.044 front=na",
+    "sensor t=2271995 yaw=-0.040 front=na"
+  ],
+  "control_tail": [
+    "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+  ],
+  "acknowledgements": [
+    "ack OK"
+  ]
+}

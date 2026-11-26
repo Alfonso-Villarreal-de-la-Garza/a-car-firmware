@@ -6,25 +6,34 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
-- ESP-NOW: emisor v22 del carrito y receptor USB v2 cargados y verificados.
+- ESP-NOW: emisor v23 del carrito y receptor USB v2 cargados y verificados.
   El extra es el receptor de MAC `08:d1:f9:a3:95:98`, actualmente en COM9,
   con todos sus pines libres. Seleccionar el reloj UART APB corrigió la
   salida ilegible a 230400 baudios: en 12 s se recibieron 624 bytes,
   seis líneas de estadísticas limpias y cero bytes con el bit alto activo.
   Esa prueba aislada se hizo con el carrito apagado; no valida radio.
   [Captura del receptor v2](Tests/evidence/espnow_20261125/receiver_20261125_212922_619.json).
-  Con el carrito alimentado se recibieron 30 mensajes JSON válidos en
-  30 s y la GUI mostró las cuatro ruedas, sin fallos y desarmadas.
-  Las publicaciones llegan en ráfagas, con pausas de hasta 4.23 s;
-  la estabilidad no está aceptada. El Xbox no está disponible.
-  [Recepción real y tiempos del host](Tests/evidence/espnow_20261125/receiver_v2_actual_validation.json).
+  La versión 23 confirmó la cancelación de búsqueda Bluetooth clásica y
+  mantuvo el escaneo BLE. El receptor recibió 215 mensajes válidos en 45 s,
+  con secuencias continuas y separación máxima de 249.8 ms, frente a
+  4.23 s en v22. Las ruedas permanecieron vigentes después de los primeros
+  86.6 ms de adquisición. El ensayo fue en reposo y con Xbox apagado;
+  falta comprobar la coexistencia con el mando conectado.
+  [Recepción real y tiempos del host](Tests/evidence/espnow_20261125/receiver_v23_analysis.json).
   [Estado y conexión](docs/ESP_NOW_USB.md).
 
 - La GUI local abre en `http://localhost:8766`, sin internet, con pestañas
   Odometría del vehículo, Navegación con todos los instrumentos y PID.
-  Pasaron 36 suites portables, 114 pruebas de GUI y 12 comprobaciones
+  Pasaron 37 suites portables, 129 pruebas de GUI y 13 comprobaciones
   visuales sin scroll. Esta versión de la GUI todavía no está publicada
   en el dominio.
+  Posición, giro y velocidad conservan su última lectura hasta cinco segundos,
+  con edad visible y sin cambios rápidos de apariencia. Ambos paneles usan
+  el mismo giro IMU; captura y Reset exigen datos vigentes.
+
+- La recalibración provisional de IMU de las 22:11 aceptó 200 muestras,
+  sin rechazos, errores ni huecos; habilitó sesgo y ángulo válidos.
+  El montaje sigue suelto y no se ha validado su precisión final.
 
 - Estado actual del STM32: se restauró y verificó el perfil normal
   `manual-imu`, fuente
@@ -34,9 +43,9 @@ conservar una adquisición reproducible por USB.
   cuatro mediciones válidas, sin reinicios anómalos observados. La recarga
   borró la calibración previa en RAM. La IMU presentó inicialmente NACK
   (`fault=2`); `IMU RETRY` recuperó IDs 30/15 y muestras configuradas/válidas.
-  La nueva calibración de las 20:16 aceptó 201 muestras sin rechazos,
-  sesgos X/Y/Z de 91/152/111 miligrados/s, cero errores/huecos, `cal=2`,
-  banderas válidas y ángulo próximo a 0.009°. Sigue **provisional** porque
+  La calibración de las 22:11 aceptó 200 muestras sin rechazos,
+  sesgos X/Y/Z de 78/170/102 miligrados/s, cero errores/huecos, `cal=2`,
+  banderas válidas y ángulo próximo a −0.04°. Sigue **provisional** porque
   el montaje continúa suelto; no valida precisión ni deriva.
 
 - Histórico de Wi-Fi: ESP32 v19 se cargó y verificó en sus cuatro regiones,

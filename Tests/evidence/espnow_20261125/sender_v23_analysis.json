@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "capture": {
+    "base": "captures/espnow_20261125/sender_v23_20261125_220223_233",
+    "raw_bytes": 229221,
+    "raw_sha256": "ef5f19ee9ef3dbb04deeb7510ac1240de9d298aad7bf52a32e29a5e90cba740e",
+    "log_sha256": "ef5f19ee9ef3dbb04deeb7510ac1240de9d298aad7bf52a32e29a5e90cba740e",
+    "line_count": 996,
+    "host_started_utc": "2026-11-26T04:02:23.2522844Z",
+    "host_ended_utc": "2026-11-26T04:03:53.3545193Z",
+    "host_capture_failure": null,
+    "host_commands_sent_count": 0
+  },
+  "identity": {
+    "count": 1,
+    "version": 23,
+    "transport": "espnow",
+    "session": 280372192,
+    "reset_reason": 1
+  },
+  "application_span": {
+    "first_manual_t_ms": 519,
+    "last_manual_t_ms": 70135,
+    "manual_span_ms": 69616,
+    "first_diagnostic_t_ms": 2000,
+    "last_diagnostic_t_ms": 70000,
+    "diagnostic_span_ms": 68000
+  },
+  "classic": {
+    "samples": 35,
+    "exit_confirmed_all": true,
+    "pending_all_zero": true,
+    "stop_calls": {
+      "first": 2,
+      "last": 2,
+      "min": 2.0,
+      "max": 2.0
+    },
+    "stop_result": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "retry_timeouts": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "periodic_count": {
+      "first": 1,
+      "last": 1,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "periodic_status": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "exit_count": {
+      "first": 1,
+      "last": 1,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "exit_status": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "ble": {
+    "samples": 35,
+    "setup_ready_all": true,
+    "scan_requested_all": true,
+    "general_discovery_all_zero": true,
+    "advertisements": {
+      "first": 44,
+      "last": 2263,
+      "min": 44.0,
+      "max": 2263.0
+    },
+    "advertisement_delta": 2219,
+    "scan_params_status": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "scan_enable_status": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "connection_count": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "connection_failures": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "radio": {
+    "samples": 35,
+    "sample_times_aligned_to_bt_discovery": true,
+    "first": {
+      "snapshots_sent": 8,
+      "snapshots_aborted": 0,
+      "packets_sent": 49,
+      "packets_failed": 0,
+      "callback_timeouts": 0,
+      "radio_init_attempts": 1,
+      "radio_init_errors": 0,
+      "radio_ready": 1,
+      "packet_pending": 0,
+      "last_error": 0,
+      "source_age_ms": 270,
+      "publisher_stack_hwm_bytes": 4880,
+      "ps_mode": 1,
+      "wifi_mode": 1,
+      "channel": 6,
+      "config_errors": 0,
+      "config_result": 0,
+      "send_call_last_ms": 0,
+      "send_call_max_ms": 1,
+      "packet_callback_last_ms": 5,
+      "packet_callback_max_ms": 17,
+      "callback_consume_last_ms": 1,
+      "callback_consume_max_ms": 5,
+      "frame_duration_last_ms": 62,
+      "frame_duration_max_ms": 67,
+      "abort_stage": 0,
+      "last_fragment": 4294967295
+    },
+    "last": {
+      "snapshots_sent": 329,
+      "snapshots_aborted": 1,
+      "packets_sent": 2309,
+      "packets_failed": 0,
+      "callback_timeouts": 0,
+      "radio_init_attempts": 1,
+      "radio_init_errors": 0,
+      "radio_ready": 1,
+      "packet_pending": 1,
+      "last_error": 0,
+      "source_age_ms": 232,
+      "publisher_stack_hwm_bytes": 4784,
+      "ps_mode": 1,
+      "wifi_mode": 1,
+      "channel": 6,
+      "config_errors": 0,
+      "config_result": 0,
+      "send_call_last_ms": 0,
+      "send_call_max_ms": 4,
+      "packet_callback_last_ms": 4,
+      "packet_callback_max_ms": 30,
+      "callback_consume_last_ms": 0,
+      "callback_consume_max_ms": 17,
+      "frame_duration_last_ms": 51,
+      "frame_duration_max_ms": 101,
+      "abort_stage": 8,
+      "last_fragment": 6
+    },
+    "sample_deltas": {
+      "snapshots_sent": 321,
+      "snapshots_aborted": 1,
+      "packets_sent": 2260,
+      "packets_failed": 0,
+      "callback_timeouts": 0,
+      "completed_snapshots_per_second": 4.7206,
+      "completion_fraction": 0.996894
+    },
+    "source_age_ms": {
+      "first": 270,
+      "last": 232,
+      "min": 195.0,
+      "max": 423.0
+    },
+    "radio_ready_all": true,
+    "config_errors_all_zero": true,
+    "maximum_callback_ms": 30.0,
+    "maximum_callback_consume_ms": 17.0,
+    "maximum_send_call_ms": 4.0,
+    "maximum_frame_duration_ms": 101.0,
+    "single_abort_stage_meaning": "8: whole-transfer budget expired after final packet completion; final fragment index6; cumulative one observed"
+  },
+  "manual": {
+    "samples": 662,
+    "controller_connected_all_zero": true,
+    "permission_all_zero": true,
+    "left_all_zero": true,
+    "right_all_zero": true,
+    "stm_state_all_zero": true,
+    "faults_all_zero": true,
+    "operation_all_H": true,
+    "tx_failed_all_zero": true,
+    "ack_age_ms": {
+      "first": 0,
+      "last": 0,
+      "min": 0.0,
+      "max": 194.0
+    },
+    "maximum_log_interval_ms": 216.0,
+    "rx_bad": {
+      "first": 1,
+      "last": 5,
+      "min": 1.0,
+      "max": 5.0
+    },
+    "rx_bad_changes": [
+      {
+        "t_ms": 519,
+        "rx_bad": 1,
+        "delta": null
+      },
+      {
+        "t_ms": 26135,
+        "rx_bad": 3,
+        "delta": 2
+      },
+      {
+        "t_ms": 52138,
+        "rx_bad": 5,
+        "delta": 2
+      }
+    ],
+    "rx_bad_stable": false,
+    "valid_15_samples": 661,
+    "valid_0_samples": 1
+  },
+  "telemetry": {
+    "samples": 35,
+    "bad_all_zero": true,
+    "diagnostic_bad_all_zero": true,
+    "navigation_bad_all_zero": true,
+    "imu_bad_all_zero": true
+  },
+  "boot_and_exception_markers": {
+    "power_on_boot_lines": 1,
+    "guru_meditation": 0,
+    "backtrace": 0,
+    "assert_failed": 0,
+    "abort": 0,
+    "brownout": 0,
+    "sdk_error_lines": 0,
+    "watchdog": 0
+  },
+  "bluetooth_secret_scan": {
+    "key_label_line_count": 0,
+    "hex128_value_line_count": 0,
+    "label_associated_value_line_count": 0,
+    "actual_key_values_detected": false,
+    "values_not_retained": true,
+    "scope": "entire decoded log; labels LTK/IRK/CSRK/STK/DHK/link key/long term key/identity resolving key/root keys plus contiguous or byte-separated128bit hex patterns"
+  },
+  "interpretation": {
+    "sender_callback_stalls_improved": true,
+    "classic_exit_controller_confirmed": true,
+    "receiver_blackout_acceptance_complete": false,
+    "limitations": [
+      "Sender counters do not establish receiver arrival gaps.",
+      "The rx_bad counter increased by4 during this run; cause not established.",
+      "No Xbox controller was connected, so controller-input acceptance is not covered.",
+      "Secret scan is lexical; zero key labels and zero128bit hex value patterns were found."
+    ]
+  }
+}
