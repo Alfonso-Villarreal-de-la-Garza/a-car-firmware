@@ -2,6 +2,7 @@
 #ifdef ACAR_LIDAR_C1
 #include "lidar_protocol.h"
 #include "lidar_uart_stm32.h"
+#include "../shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,7 +12,12 @@
 #define POINT_COUNT 720U
 #define QUERY_TIMEOUT_MS 1000U
 #define SCAN_DURATION_MS 5000U
+#define LIVE_DURATION_MS 60000U
 #define STOP_SETTLE_MS 100U
+#define STREAM_BINS 180U
+#define STREAM_PART_BINS 60U
+#define STREAM_PERIOD_MS 200U
+#define STREAM_PENDING_MS 400U
 
 typedef enum {
   IDLE, INITIAL_STOP, INFO_DESCRIPTOR, INFO_DATA, HEALTH_DESCRIPTOR,
@@ -19,7 +25,7 @@ typedef enum {
 } ProbeState;
 static ProbeState state;
 static bool initialized, have_info, have_health, stop_sent, capture_started;
-static bool check_only;
+static bool check_only, live_mode;
 static bool capturing, capture_complete, capture_truncated, dump_active, dump_started, peek_ready;
 static uint32_t state_since, scan_since, probe_sequence, nodes, ranges, starts;
 static uint32_t sync_bytes, discarded, report_dropped, last_rx_ms;
@@ -33,6 +39,28 @@ static size_t packet_used, sample_count, dump_index;
 static LidarNode samples[POINT_COUNT];
 static char lines[LINE_COUNT][LINE_BYTES], reason[32];
 static unsigned line_head, line_tail, line_used, peek_kind;
+static uint32_t stream_boot, stream_sequence, stream_time, stream_last_published, process_time;
+static uint32_t stream_frames, stream_dropped;
+static uint16_t revolution_bins[STREAM_BINS], stream_bins[STREAM_BINS];
+static bool revolution_started, stream_pending, stream_have_publication;
+static unsigned stream_part;
+
+static void ClearStream(void)
+{
+  memset(revolution_bins, 0, sizeof(revolution_bins));
+  memset(stream_bins, 0, sizeof(stream_bins));
+  revolution_started = stream_pending = stream_have_publication = false;
+  stream_part = 0U;
+  peek_ready = false;
+}
+
+void LidarProbe_SetSession(uint32_t boot_id)
+{
+  if (stream_boot == boot_id) { return; }
+  stream_boot = boot_id;
+  stream_sequence = 0U;
+  ClearStream();
+}
 
 static void Emit(const char *format, ...)
 {
@@ -64,6 +92,8 @@ static void Finish(const char *why, uint32_t now)
   last_rx_ms = now;
   packet_used = 0;
   capturing = false;
+  stream_pending = revolution_started = false;
+  peek_ready = false;
 }
 
 static bool Query(uint8_t operation, ProbeState next, uint32_t now)
@@ -82,19 +112,27 @@ void LidarProbe_Init(void)
   state = IDLE;
   initialized = LidarUart_Init();
   have_info = have_health = dump_active = peek_ready = false;
+  check_only = live_mode = false;
   line_head = line_tail = line_used = 0;
   probe_sequence = report_dropped = 0;
   sample_count = 0;
+  stream_boot = stream_sequence = stream_frames = stream_dropped = 0U;
+  process_time = 0U;
+  ClearStream();
   stop_sent = initialized && Send(0x25U);
   Emit("lidar event=init ready=%u uart=4 tx=PC10 rx=PC11 baud=460800 motor_outputs=locked startup_stop_sent=%u\r\n",
        (unsigned)initialized, (unsigned)stop_sent);
 }
 
-static bool Begin(uint32_t now, bool only_check)
+static bool Begin(uint32_t now, bool only_check, bool live)
 {
-  if (!initialized || LidarProbe_Busy() || dump_active) { return false; }
+  if (!initialized || LidarProbe_Busy() || dump_active || (live && stream_boot == 0U)) { return false; }
   ++probe_sequence;
+  if (probe_sequence == 0U) { ++probe_sequence; }
   check_only = only_check;
+  live_mode = live;
+  ClearStream();
+  stream_sequence = stream_frames = stream_dropped = 0U;
   nodes = ranges = starts = sync_bytes = discarded = 0;
   coverage = 0;
   min_range = UINT16_MAX; max_range = 0;
@@ -105,13 +143,14 @@ static bool Begin(uint32_t now, bool only_check)
   stop_sent = Send(0x25U);
   state = INITIAL_STOP; state_since = now;
   Emit("lidar event=test_begin probe=%lu scan_ms=%u initial_stop_sent=%u\r\n",
-       (unsigned long)probe_sequence, check_only ? 0U : SCAN_DURATION_MS, (unsigned)stop_sent);
+       (unsigned long)probe_sequence, check_only ? 0U : live_mode ? LIVE_DURATION_MS : SCAN_DURATION_MS, (unsigned)stop_sent);
   if (!stop_sent) { Finish("initial_stop_tx_failed", now); }
   return true;
 }
 
-bool LidarProbe_Start(uint32_t now) { return Begin(now, false); }
-bool LidarProbe_Check(uint32_t now) { return Begin(now, true); }
+bool LidarProbe_Start(uint32_t now) { return Begin(now, false, false); }
+bool LidarProbe_Live(uint32_t now) { return Begin(now, false, true); }
+bool LidarProbe_Check(uint32_t now) { return Begin(now, true, false); }
 
 void LidarProbe_Stop(uint32_t now)
 {
@@ -126,8 +165,38 @@ void LidarProbe_Stop(uint32_t now)
   Finish("user_stop", now);
 }
 
-static void Node(const LidarNode *node)
+static void StreamNode(const LidarNode *node, uint32_t now)
 {
+  if (!live_mode || stream_boot == 0U) { return; }
+  if (node->start) {
+    if (revolution_started && (!stream_have_publication || now - stream_last_published >= STREAM_PERIOD_MS)) {
+      /* Once part zero has been accepted by UART, this snapshot is immutable.
+       * Drop a whole newer revolution rather than mix parts in one frame. */
+      if (stream_pending && stream_part != 0U) { ++stream_dropped; }
+      else {
+        if (stream_pending) { ++stream_dropped; }
+        memcpy(stream_bins, revolution_bins, sizeof(stream_bins));
+        ++stream_sequence;
+        if (stream_sequence == 0U) { ++stream_sequence; }
+        stream_time = stream_last_published = now;
+        stream_have_publication = stream_pending = true;
+        stream_part = 0U;
+        ++stream_frames;
+      }
+    }
+    memset(revolution_bins, 0, sizeof(revolution_bins));
+    revolution_started = true;
+  }
+  if (!revolution_started || node->distance_q2 == 0U) { return; }
+  unsigned bin = node->angle_q6 / 128U;
+  if (bin < STREAM_BINS && (revolution_bins[bin] == 0U || node->distance_q2 < revolution_bins[bin])) {
+    revolution_bins[bin] = node->distance_q2;
+  }
+}
+
+static void Node(const LidarNode *node, uint32_t now)
+{
+  StreamNode(node, now);
   ++nodes;
   if (node->start) {
     ++starts;
@@ -186,11 +255,12 @@ static void Byte(uint8_t value, uint32_t now)
     if (health.status == 2U) { Finish("health_error", now); return; }
     if (check_only) { Finish("check_complete", now); return; }
     if (Query(0x20U, SCAN_DESCRIPTOR, now)) {
-      Emit("lidar event=scan_begin probe=%lu deadline_ms=%u\r\n", (unsigned long)probe_sequence, SCAN_DURATION_MS);
+      Emit("lidar event=scan_begin probe=%lu deadline_ms=%u\r\n", (unsigned long)probe_sequence,
+           live_mode ? LIVE_DURATION_MS : SCAN_DURATION_MS);
     }
   } else if (state == SCAN_DATA && packet_used == 5U) {
     LidarNode node;
-    if (Lidar_ParseNode(packet, &node)) { Node(&node); packet_used = 0; }
+    if (Lidar_ParseNode(packet, &node)) { Node(&node, now); packet_used = 0; }
     else { memmove(packet, packet + 1, 4); packet_used = 4; ++sync_bytes; }
   }
 }
@@ -204,12 +274,16 @@ static unsigned CoverageBins(void)
 
 void LidarProbe_Process(uint32_t now)
 {
+  process_time = now;
+  if (stream_pending && now - stream_time >= STREAM_PENDING_MS) {
+    stream_pending = false; ++stream_dropped; peek_ready = false;
+  }
   LidarUart_Poll();
   LidarUartStats current = LidarUart_GetStats();
   if (LidarProbe_Busy() && state != FINAL_STOP &&
       (current.overruns != baseline.overruns || current.error_count != baseline.error_count ||
        current.rearm_failures != baseline.rearm_failures)) { Finish("uart_rx_error", now); }
-  if ((state == SCAN_DESCRIPTOR || state == SCAN_DATA) && now - scan_since >= SCAN_DURATION_MS) {
+  if ((state == SCAN_DESCRIPTOR || state == SCAN_DATA) && now - scan_since >= (live_mode ? LIVE_DURATION_MS : SCAN_DURATION_MS)) {
     Finish("scan_complete", now);
   } else if ((state == INFO_DESCRIPTOR || state == INFO_DATA || state == HEALTH_DESCRIPTOR || state == HEALTH_DATA) &&
              now - state_since >= QUERY_TIMEOUT_MS) { Finish("query_timeout", now); }
@@ -247,6 +321,8 @@ void LidarProbe_RequestStatus(void)
        (unsigned)have_info, (unsigned)have_health, (unsigned long)current.rx_bytes, (unsigned long)current.overruns,
        (unsigned long)current.error_count, (unsigned long)current.hal_error_bits, (unsigned long)current.rearm_failures,
        (unsigned long)current.rx_level, (unsigned)sample_count, (unsigned long)report_dropped);
+  Emit("lidar event=stream_status live=%u boot=%lu frames=%lu dropped=%lu bins=180 period_ms=200 pending_ms=400\r\n",
+       (unsigned)live_mode, (unsigned long)stream_boot, (unsigned long)stream_frames, (unsigned long)stream_dropped);
 }
 
 bool LidarProbe_RequestDump(void)
@@ -279,6 +355,26 @@ size_t LidarProbe_PeekLine(char *destination, size_t capacity)
       length = snprintf(destination, capacity, "lidar event=dump_end probe=%lu points=%u\r\n",
                         (unsigned long)probe_sequence, (unsigned)sample_count); peek_kind = 4;
     }
+  } else if (stream_pending && stream_boot != 0U && process_time - stream_time < STREAM_PENDING_MS) {
+    length = snprintf(destination, capacity, "@L1,%lu,%lu,%lu,%lu,%u,3,%u,60,",
+        (unsigned long)stream_boot, (unsigned long)probe_sequence, (unsigned long)stream_sequence,
+        (unsigned long)stream_time, stream_part, stream_part * STREAM_PART_BINS);
+    if (length < 0 || (size_t)length >= capacity) { return 0; }
+    size_t used = (size_t)length;
+    static const char hex[] = "0123456789ABCDEF";
+    if (used + STREAM_PART_BINS * 4U + 7U > capacity) { return 0; }
+    for (unsigned offset = 0; offset < STREAM_PART_BINS; ++offset) {
+      uint16_t distance = stream_bins[stream_part * STREAM_PART_BINS + offset];
+      destination[used++] = hex[(distance >> 12) & 15U];
+      destination[used++] = hex[(distance >> 8) & 15U];
+      destination[used++] = hex[(distance >> 4) & 15U];
+      destination[used++] = hex[distance & 15U];
+    }
+    uint16_t crc = AcTelemetry_Crc16(destination + 1U, used - 1U);
+    int tail = snprintf(destination + used, capacity - used, "*%04X\n", (unsigned)crc);
+    if (tail != 6) { return 0; }
+    length = (int)(used + (size_t)tail);
+    peek_kind = 5U;
   }
   peek_ready = length > 0 && (size_t)length < capacity;
   return peek_ready ? (size_t)length : 0;
@@ -291,6 +387,10 @@ void LidarProbe_LineSent(void)
   else if (peek_kind == 2) { dump_started = true; }
   else if (peek_kind == 3) { ++dump_index; }
   else if (peek_kind == 4) { dump_active = false; }
+  else if (peek_kind == 5 && stream_pending) {
+    ++stream_part;
+    if (stream_part == 3U) { stream_pending = false; stream_part = 0U; }
+  }
   peek_ready = false;
 }
 #endif

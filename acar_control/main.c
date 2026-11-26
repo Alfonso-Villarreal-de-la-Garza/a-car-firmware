@@ -471,7 +471,7 @@ typedef enum {
   COMMAND_IMU_STATUS, COMMAND_IMU_CALIBRATE, COMMAND_IMU_ZERO, COMMAND_IMU_RETRY,
   COMMAND_DIAG_STATUS, COMMAND_DIAG_CLEAR, COMMAND_RECOVER,
   COMMAND_ODOMETRY_STATUS, COMMAND_ODOMETRY_CONFIG, COMMAND_ODOMETRY_ZERO,
-  COMMAND_LIDAR_STATUS, COMMAND_LIDAR_TEST, COMMAND_LIDAR_STOP, COMMAND_LIDAR_DUMP, COMMAND_LIDAR_CHECK
+  COMMAND_LIDAR_STATUS, COMMAND_LIDAR_TEST, COMMAND_LIDAR_STOP, COMMAND_LIDAR_DUMP, COMMAND_LIDAR_CHECK, COMMAND_LIDAR_LIVE
 } CommandType;
 typedef struct
 {
@@ -607,6 +607,7 @@ static ParsedCommand ParseCommand(char *line)
     else if (strcmp(tokens[1], "STOP") == 0) { command.type = COMMAND_LIDAR_STOP; }
     else if (strcmp(tokens[1], "DUMP") == 0) { command.type = COMMAND_LIDAR_DUMP; }
     else if (strcmp(tokens[1], "CHECK") == 0) { command.type = COMMAND_LIDAR_CHECK; }
+    else if (strcmp(tokens[1], "LIVE") == 0) { command.type = COMMAND_LIDAR_LIVE; }
   }
 #endif
 #ifdef ACAR_BMI088
@@ -753,7 +754,7 @@ static void ProcessCommand(void)
   rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
   ParsedCommand command = ParseCommand(line);
 #ifdef ACAR_LIDAR_C1
-  if (command.type >= COMMAND_LIDAR_STATUS && command.type <= COMMAND_LIDAR_CHECK) {
+  if (command.type >= COMMAND_LIDAR_STATUS && command.type <= COMMAND_LIDAR_LIVE) {
     bool accepted = false;
     uint32_t now = HAL_GetTick();
     if (command.type == COMMAND_LIDAR_STATUS) { LidarProbe_RequestStatus(); accepted = true; }
@@ -768,7 +769,7 @@ static void ProcessCommand(void)
         quiet = quiet && encoder_readings[wheel].valid && fabsf(encoder_readings[wheel].rpm) <= 2.0f;
       }
       Unlock(mask);
-      if (quiet) { accepted = LidarProbe_Start(now); }
+      if (quiet) { accepted = command.type == COMMAND_LIDAR_LIVE ? LidarProbe_Live(now) : LidarProbe_Start(now); }
     }
     (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
     reply_pending = true;
@@ -1396,6 +1397,7 @@ int main(void)
   while (1)
   {
 #ifdef ACAR_LIDAR_C1
+    LidarProbe_SetSession(diagnostics.record.boot_id);
     LidarProbe_Process(HAL_GetTick());
 #endif
     ProcessCommand();

@@ -1,0 +1,102 @@
+{
+  "date_local": "2026-11-26",
+  "status": "paused_by_user_before_live_browser_connection",
+  "initial_scan_passed": true,
+  "live_usb_stream_passed": true,
+  "actual_browser_live_points_verified": false,
+  "actual_browser_reason": "User needed to disconnect before selecting COM8. No additional hardware access after pause.",
+  "firmware_profile_left_on_board": "lidar-diagnostic",
+  "firmware_source_sha256": "cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a",
+  "firmware_hex_sha256": "f7bc54818d646e0e11b16a0cfe8f70c35ea862c6cf6ac59e6512ebbb5349e666",
+  "last_sensor_command": "LIDAR STOP",
+  "stop_sent": true,
+  "quiet_after_stop": true,
+  "vehicle_motor_outputs_locked": true,
+  "gui_tests_passed": 154,
+  "headless_checks_passed": 18,
+  "host_portable_suites_passed": 37,
+  "firmware_preflight_tests_passed": 17,
+  "recorded_stream_complete_clouds": 34,
+  "recorded_stream_invalid_clouds": 0,
+  "baseline_tag_unchanged": "backup-functional-2026-11-25",
+  "next": [
+    "Connect NUCLEO ST-LINK COM8 in local GUI and verify live points using Escanear 60 s",
+    "Keep rotor clear; car motors remain locked in diagnostic",
+    "Restore baseline manual-imu before Xbox driving; recalibrate IMU after reload",
+    "Integrate point transport with ESP-NOW and normal drive profile in a later stage"
+  ],
+  "files": {
+    "first_revolution.csv": {
+      "bytes": 15182,
+      "sha256": "d779cd7833bb234586db35cd1662c21de4850c4cdd9338da4e9f8cedd9fe5366"
+    },
+    "first_revolution_dump.json": {
+      "bytes": 1368,
+      "sha256": "8f5064a1cb159b723490645628c44628432a2b789d9706a4c61e9583d0510b98"
+    },
+    "first_revolution_dump.log": {
+      "bytes": 101494,
+      "sha256": "a54a35b2119446bfb790807fb9bbd8e1a436dd02fd2e74249e3968b556f2f058"
+    },
+    "gui_headless_check.cjs": {
+      "bytes": 12342,
+      "sha256": "991ce7daf12986d7681e713b9a6c70adda03112413e5e794de2db1fd88e98282"
+    },
+    "gui_headless_results.json": {
+      "bytes": 6276,
+      "sha256": "13d7fda40715e01d5abb8ff234401b15eadfa3d4048c81963c85ec4dc567789e"
+    },
+    "gui_recorded_replay.png": {
+      "bytes": 86036,
+      "sha256": "8a4a096bb68bc872a1fbb969df4e5052240b951823a847dd3fd32a56aa217e11"
+    },
+    "gui_wire_compatibility.json": {
+      "bytes": 239,
+      "sha256": "6214c2b8b6f960f53faff1cd10af0ca86345106907381953c6674f329468524d"
+    },
+    "host_tests.json": {
+      "bytes": 47746,
+      "sha256": "9aa1f419c66d157c900420ec8707dd2ef051cc2e9dfac311a8c46cf76dd29cb6"
+    },
+    "initial_diagnostic_flash.log": {
+      "bytes": 1743,
+      "sha256": "418424328cdd07303adc3a3e9409296677829177b086cd4386740fd2c40d5ebc"
+    },
+    "initial_scan.json": {
+      "bytes": 1807,
+      "sha256": "400802b3dcaba05ac82b4960a1d669bfa393cd514aac2d46ddf2e9a64567efa5"
+    },
+    "initial_scan.log": {
+      "bytes": 74303,
+      "sha256": "063715a245b50734a70f9443082f993fb8360bb4b2fcd8cd3216b0d4568f8f01"
+    },
+    "initial_scan_summary.json": {
+      "bytes": 694,
+      "sha256": "f9fa723b134dfdd432f0766c8e25fbb9f0777e42f3194dfd8c613ea8a062b7c1"
+    },
+    "live_build_info.json": {
+      "bytes": 296,
+      "sha256": "58411b28e0d0a2f55ded80f6d6e9e66279002e44440a72b0d8b1ed7bf66ee5ce"
+    },
+    "live_diagnostic_flash.log": {
+      "bytes": 1743,
+      "sha256": "1722102ddddf6359095233608b6ff494d1d58d9591a1816d11f1354a95f31c13"
+    },
+    "live_stream.bin": {
+      "bytes": 112963,
+      "sha256": "fd0f94fd52a3909b3bf20b1f659124f124f4cee41e1dac7cf4f17c9b8cb333be"
+    },
+    "live_stream.json": {
+      "bytes": 1869,
+      "sha256": "fa297e42e772f61ea5a53690ca87a4542e3d13b24fb91a9d8080d887db7badde"
+    },
+    "live_stream.log": {
+      "bytes": 112963,
+      "sha256": "fd0f94fd52a3909b3bf20b1f659124f124f4cee41e1dac7cf4f17c9b8cb333be"
+    },
+    "live_stream_analysis.json": {
+      "bytes": 917,
+      "sha256": "ea6f2bba1e1b7e40244ea3047ecefeca2c65e5707bb03651a2bc230030bf92c8"
+    }
+  }
+}

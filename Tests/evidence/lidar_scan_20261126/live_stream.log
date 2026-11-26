@@ -1,0 +1,928 @@
+6=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=3632 session=3841186736 ackseq=5188 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,362,3632,1,0,0,0,68000,200000*5769
+nav_link dropped=0
+t=3692 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=3692 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=3692 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,54,0,3700,0,0,2,0,0*A792
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,372,3732,1,0,0,0,68000,200000*44FE
+nav_link dropped=0
+identity t=3806 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=3832 session=3841186736 ackseq=5189 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,382,3832,1,0,0,0,68000,200000*A2A3
+nav_link dropped=0
+t=3902 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=3902 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=3902 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,57,0,3904,0,0,2,0,0*7296
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,392,3932,1,0,0,0,68000,200000*B134
+nav_link dropped=0
+identity t=4006 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=4032 session=3841186736 ackseq=5190 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,403,4042,1,0,0,0,68000,200000*3AB0
+nav_link dropped=0
+t=4102 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=4102 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=4102 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,60,0,4108,0,0,2,0,0*78D6
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,413,4142,1,0,0,0,68000,200000*2927
+nav_link dropped=0
+identity t=4206 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=4232 session=3841186736 ackseq=5191 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,423,4242,1,0,0,0,68000,200000*1D9E
+nav_link dropped=0
+t=4302 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=4302 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=4302 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,64,0,4315,0,0,2,0,0*2A42
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,433,4342,1,0,0,0,68000,200000*0E09
+nav_link dropped=0
+identity t=4406 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=4432 session=3841186736 ackseq=5192 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,443,4442,1,0,0,0,68000,200000*74EC
+nav_link dropped=0
+t=4512 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=4512 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=4512 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,67,0,4519,0,0,2,0,0*5692
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,454,4552,1,0,0,0,68000,200000*6842
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+identity t=4606 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=4632 session=3841186736 ackseq=5193 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,464,4652,1,0,0,0,68000,200000*5CFB
+nav_link dropped=0
+t=4722 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=4722 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=4722 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,70,0,4725,0,0,2,0,0*04C8
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,475,4762,1,0,0,0,68000,200000*F517
+nav_link dropped=0
+identity t=4806 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=4832 session=3841186736 ackseq=5194 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,485,4862,1,0,0,0,68000,200000*134A
+nav_link dropped=0
+t=4922 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=4922 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=4922 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,73,0,4929,0,0,2,0,0*7342
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,495,4962,1,0,0,0,68000,200000*00DD
+nav_link dropped=0
+identity t=5006 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=5032 session=3841186736 ackseq=5195 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,505,5062,1,0,0,0,68000,200000*3AA0
+nav_link dropped=0
+t=5122 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=5122 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=5122 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,76,0,5133,0,0,2,0,0*02A7
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,515,5162,1,0,0,0,68000,200000*2937
+nav_link dropped=0
+identity t=5206 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=5232 session=3841186736 ackseq=5196 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,525,5262,1,0,0,0,68000,200000*1D8E
+nav_link dropped=0
+t=5332 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=5332 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=5332 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,79,0,5337,0,0,2,0,0*D89C
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,536,5372,1,0,0,0,68000,200000*54B8
+nav_link dropped=0
+identity t=5406 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=5432 session=3841186736 ackseq=5197 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,546,5472,1,0,0,0,68000,200000*2E5D
+nav_link dropped=0
+t=5532 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=5532 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=5532 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,82,0,5542,0,0,2,0,0*8D8E
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,556,5572,1,0,0,0,68000,200000*3DCA
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+identity t=5606 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=5632 session=3841186736 ackseq=5198 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,566,5672,1,0,0,0,68000,200000*0973
+nav_link dropped=0
+ack OK
+lidar event=test_begin probe=1 scan_ms=60000 initial_stop_sent=1
+t=5742 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=5742 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=5742 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,85,0,5746,0,0,2,0,0*A6DA
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,577,5782,1,0,0,0,68000,200000*3CA9
+nav_link dropped=0
+lidar event=info probe=1 model=65 firmware_major=1 firmware_minor=2 hardware=18 serial=D7AEFC8DC4E09DCBB7949EF95408547E
+identity t=5809 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+lidar event=health probe=1 status=0 error_code=0
+lidar event=scan_begin probe=1 deadline_ms=60000
+manual t=5832 session=3841186736 ackseq=5199 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,587,5882,1,0,0,0,68000,200000*DAF4
+nav_link dropped=0
+t=5942 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=5942 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=5942 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,88,0,5950,0,0,2,0,0*2193
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,597,5982,1,0,0,0,68000,200000*C963
+nav_link dropped=0
+identity t=6009 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=6032 session=3841186736 ackseq=5200 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,607,6082,1,0,0,0,68000,200000*899B
+nav_link dropped=0
+t=6152 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=6152 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=6152 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,91,0,6154,0,0,2,0,0*296C
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,617,6182,1,0,0,0,68000,200000*9A0C
+nav_link dropped=0
+identity t=6209 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=6232 session=3841186736 ackseq=5201 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,627,6282,1,0,0,0,68000,200000*AEB5
+nav_link dropped=0
+t=6352 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=6352 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=6352 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,94,0,6358,0,0,2,0,0*50F5
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,638,6392,1,0,0,0,68000,200000*192B
+nav_link dropped=0
+identity t=6409 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=6432 session=3841186736 ackseq=5202 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,648,6492,1,0,0,0,68000,200000*63CE
+nav_link dropped=0
+t=6562 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=6562 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=6562 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,97,0,6565,0,0,2,0,0*F1F3
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,658,6592,1,0,0,0,68000,200000*7059
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+identity t=6611 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=6632 session=3841186736 ackseq=5203 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,668,6692,1,0,0,0,68000,200000*44E0
+nav_link dropped=0
+t=6762 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=6762 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=6762 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,100,0,6769,0,0,2,0,0*BA0B
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,679,6802,1,0,0,0,68000,200000*1211
+nav_link dropped=0
+identity t=6811 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=6832 session=3841186736 ackseq=5204 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,689,6902,1,0,0,0,68000,200000*EE7F
+nav_link dropped=0
+t=6972 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=6972 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=6972 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,103,0,6975,0,0,2,0,0*CEF4
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,700,7012,1,0,0,0,68000,200000*2BCB
+nav_link dropped=0
+identity t=7016 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=7032 session=3841186736 ackseq=5205 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,710,7112,1,0,0,0,68000,200000*385C
+nav_link dropped=0
+t=7172 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=7172 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=7172 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,106,0,7179,0,0,2,0,0*4D90
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,720,7212,1,0,0,0,68000,200000*0CE5
+nav_link dropped=0
+identity t=7219 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=7232 session=3841186736 ackseq=5206 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,730,7312,1,0,0,0,68000,200000*1F72
+nav_link dropped=0
+t=7372 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=7372 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=7372 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,109,0,7383,0,0,2,0,0*D732
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,740,7412,1,0,0,0,68000,200000*6597
+nav_link dropped=0
+identity t=7424 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=7436 session=3841186736 ackseq=5207 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,750,7512,1,0,0,0,68000,200000*7600
+nav_link dropped=0
+t=7582 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=7582 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=7582 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,112,0,7587,0,0,2,0,0*261C
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,761,7622,1,0,0,0,68000,200000*F8C2
+nav_link dropped=0
+identity t=7627 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+manual t=7645 session=3841186736 ackseq=5208 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,771,7722,1,0,0,0,68000,200000*EB55
+nav_link dropped=0
+t=7782 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=7782 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=7782 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,115,0,7791,0,0,2,0,0*AE8E
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,781,7822,1,0,0,0,68000,200000*0D08
+nav_link dropped=0
+identity t=7832 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=7845 session=3841186736 ackseq=5209 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,791,7922,1,0,0,0,68000,200000*1E9F
+nav_link dropped=0
+t=7992 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=7992 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=7992 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,118,0,7995,0,0,2,0,0*8A01
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,802,8032,1,0,0,0,68000,200000*0BF9
+nav_link dropped=0
+identity t=8037 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=8050 session=3841186736 ackseq=5210 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,1,8096,0,3,0,60,04FC04BE000004B604A00632000005B80572050A04DA04A60488044E042E042603F403E203CA03B80396038E03E00000046E046F050C000006DC06CE06B806AC06A006840688068C068E0688068A06840686068A0686068C068C0698069A06A806B806D806E8070007180728075E077A05AE048C04860484*0D7E
+@L1,3521098130,1,1,8096,1,3,60,60,049E04AA05060526055404FA05260520052C05600550055E058405B2060107DB07C307B607A9079F079D079103BA075E000003F1000002F102F502E802E202B702C007C607FA03BB03900371574858A84A6E4B5035F43392334833BA355C42F641823466365A389A3B363F6000005C42000070DA6F266E98*3164
+@L1,3521098130,1,1,8096,2,3,120,60,00009726A3CF24BA218E20741F340E0300000D5C0CBE0C380C3A0C540C240BC60BBC0BCC0C120C660CB00D1D00002C0600002AD62AA02A8B2AB42B282BC8000003BE0370035E0322030202DD02BE02A002910287027D02770284027E027E0278027A0284028A0290029A02A402DC00000338038E00000000*F872
+@P1,3521098130,2,813,8142,1,0,0,0,68000,200000*2618
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+t=8192 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=8192 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=8192 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,121,0,8203,0,0,2,0,0*4FE4
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=8241 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,824,8252,1,0,0,0,68000,200000*1D98
+nav_link dropped=0
+manual t=8259 session=3841186736 ackseq=5211 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,2,8324,0,3,0,60,04A2048A04650466045E060E06100592051404D2049A046C043C041703F803D903BF03A4038B0376036B0351000000000441044004D8000006B506A50687067B067106670662065F0660065E065D065D065A065C065F06600664066D066B067B069006A106BB06D106E607140736075505AE04720466045D*6588
+@L1,3521098130,1,2,8324,1,3,60,60,047A0478000004F3051904CF04FC05040517055805510545057A05B4000007AE07AC07A2078F07880785076B03970752000000000000000002F202D102C502B002B807A607E4037D036E038A577C583E59BA4AB835323386333633A03534430033BC345A367338D43B6C3E4441825C46000070FC6F3C6E90*2CA1
+@P1,3521098130,2,834,8352,1,0,0,0,68000,200000*0E0F
+nav_link dropped=0
+@L1,3521098130,1,2,8324,2,3,120,60,0000973EA3660000217D203E1F260E210D620D200CA60C520C260C530C1E0BB20BB40BCC0BF60C5D0C8C0CFC00002C0900002AC62A972A7C2A8A2B262BC4000003C70000035B030802FC02CB02B502A1029702860283028202800280027C027A027C0286028D0294029502A402DE00000000038805500574*6912
+t=8402 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=8402 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=8402 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,124,0,8412,0,0,2,0,0*1B25
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=8450 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,845,8462,1,0,0,0,68000,200000*CE91
+nav_link dropped=0
+manual t=8473 session=3841186736 ackseq=5212 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,3,8561,0,3,0,60,046A04720476048A04640608060D0582000004CF049A046F0444040D03F003DB03B603A5038E03780364034E03B103CC0446044C04E7000006B4069E068D0682067006630660065F06600661065E065F06620661065F066506620668066E0685069106A106B706DD06F1070D0729073B058104750461045D*B7E9
+@L1,3521098130,1,3,8561,1,3,60,60,046F047C000004FD0524000004CE0504052C055C054C0541057605A3000007BE07A707A40790078E0786078203B2075400000000030802D802E302D202C302A502AF07AE07D60000036E035C579A584C4A724B3935E93375333633A334FE435E000033EF359D38CA3B443DFA00005C4F5EF471226F766ED8*AF32
+@P1,3521098130,2,858,8592,1,0,0,0,68000,200000*05E3
+nav_link dropped=0
+@L1,3521098130,1,3,8561,2,3,120,60,00009760A3EB24A62191206E1F3A0E1700000D1B0CAA0C620C250C450C180BB00BAF0BC70BF20C520CB00D1A00002C20335D2AB52A9A2A832A8C2B2B2BBE2C2203BA03710328030C02F502D202B602A3028E0289027F0279027D0280027D027C02840286028E0292029802B402E402DA0320038C00000581*BC61
+t=8612 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=8612 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=8612 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,127,0,8621,0,0,2,0,0*ECF4
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=8660 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+manual t=8682 session=3841186736 ackseq=5213 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,868,8692,1,0,0,0,68000,200000*315A
+nav_link dropped=0
+@P1,3521098130,2,878,8792,1,0,0,0,68000,200000*22CD
+nav_link dropped=0
+t=8822 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=8822 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=8822 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,130,0,8830,0,0,2,0,0*9D33
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=8869 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=8882 session=3841186736 ackseq=5214 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,4,8824,0,3,0,60,04880476048E047A0463062A05DA0578052504D404C104640440041903F503D503BF03A603830378035C035403B703FB043C043B04EE058906A606A2068D067F067A066B066106600661065F06630661065F0660066306640661066906740681069806A406BF06D606F5070907350754058D04700464045F*55FC
+@P1,3521098130,2,889,8902,1,0,0,0,68000,200000*9BC5
+nav_link dropped=0
+@L1,3521098130,1,4,8824,1,3,60,60,0472047A04E104FA052804CC04D3050B051A055F053E0547056E05AE000007BB07AF07A0079507880789078500000754000003DF030702D002E202D402CF02A7029F079807D0037F0363036256E957F64A164AB0351C33B03336339C34E64328000033CF3630382D3B583F1B41DE5C33701070A66F706EB4*B0A4
+@L1,3521098130,1,4,8824,2,3,120,60,00000000A3C624B421491F9C1F370DF400000D250C940C460C1F0C4F0BFB0BAC0BAE0BC40BFF0C5C0CB127022E9A2C40335C2AAF2A992A782AA42AF02B9F000003E0035F034C031602FF02CD02B902A60294028702880285028602820283027D02840286028F0294029E02B002D50000032A039605660581*1052
+@P1,3521098130,2,899,9002,1,0,0,0,68000,200000*65DF
+nav_link dropped=0
+t=9032 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=9032 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=9032 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,133,0,9039,0,0,2,0,0*97BD
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=9078 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=9092 session=3841186736 ackseq=5215 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,909,9102,1,0,0,0,68000,200000*B22F
+nav_link dropped=0
+@L1,3521098130,1,5,9120,0,3,0,60,0000046C045C048E045D060E05DC0575051504C804A2046F043C040E03F103DB03BA03A4038F0374035D034F03AB03E30441044404E4058E06AA06A3068D067F0676066906640663066206600660066506660665066006620667066D06740682069206AC06BF06DB06F50709072E075E0599046C0465045E*E69F
+@L1,3521098130,1,5,9120,1,3,60,60,0470047C049A04F6052B04CE04CD05060524056405450541056F05AE000007C307B0079C0794078D0786077603B70752074003F2030702D402EF02D402D102A502B6079A07E8038603750000573A58564A4F4B52359E338C33023365366E428433B8344D35B638513B203E76420E5C326E7A706E6F576E6A*5FE5
+@L1,3521098130,1,5,9120,2,3,120,60,6776977EA342234D21221F9A1F2F0E190D420D310C8E0C340C170C380BE00BAF0BAF0BC10BF40C5E0CA900002E2D2C2A00002AC02A8F2A842A962B112BBC000003C4036C0336031202F302D302B3029F029002910282027E02840283028202800284028B02920296029602A902D0000003300397055F0591*0662
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,919,9202,1,0,0,0,68000,200000*CFBE
+nav_link dropped=0
+t=9242 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=9242 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=9242 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,136,0,9249,0,0,2,0,0*15A6
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=9288 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=9301 session=3841186736 ackseq=5216 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,929,9302,1,0,0,0,68000,200000*9501
+nav_link dropped=0
+@L1,3521098130,1,6,9327,0,3,0,60,04600000048804830476061405DE0581052204DB0493046D043C041203EE03DA03C003A9038803710361035403B103E3043F044004D3057A06BA06A8068F06810679066C06690662066506660665066506690662066206600668066F06770683069006A606C006D906F107140739075E0596046D04680460*13A7
+@L1,3521098130,1,6,9327,1,3,60,60,047B047F04D40506052504CA04D10505051F055D053F0548057605B6000007C107AF079F0791078E0785078803A9074F000003F0030902D602EB02D402B802AA000007A707E4037B036903595700581C4A674AEB355E3381330B33363672433600003403362D38B33B723E8E42225C3A6D9370AC6F256E82*648F
+@L1,3521098130,1,6,9327,2,3,120,60,000097BEA369233B21201FAF1F370E1E0DC20CEE0C7C0C220C150C350C080BAE0BAC0BBE0BED0C580C8B0D0B2F252C0633622ABA2A9B2A832A9A2AFD2B9D9D0603BD03850335031502F602CD02B902A20292028902840283027F0284028202800281028B02950294029D02B302DB02E2033003980561059A*441C
+@P1,3521098130,2,939,9402,1,0,0,0,68000,200000*349C
+nav_link dropped=0
+t=9452 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=9452 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=9452 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,139,0,9458,0,0,2,0,0*404B
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=9497 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,949,9502,1,0,0,0,68000,200000*FC73
+nav_link dropped=0
+manual t=9514 session=3841186736 ackseq=5217 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,7,9539,0,3,0,60,04B204760468046C0444061B05E1057C052604DC04A0046B0443041203EF03E003C203A9038C03750361035403B703CF0434044204E0058206B806A4068D06810673066B06680662066506620664066306640663066206620666066906730682069506AA06C206DC06F10708073B05BC0588046B046A045C*E718
+@L1,3521098130,1,7,9539,1,3,60,60,047F048104D90500052504CD04D7050805270560053F0545057705B6000007BE07AE079E07930791078A078C03A7075907490000030C02D802E502D502C102A8029A079507E5037E036D036C56E4585E4A354B4734E833BE32EC330042C842CB33BD344E367D38273AFE3E0341885C3F000071166F5B6E4E*B88B
+@L1,3521098130,1,7,9539,2,3,120,60,0000987EA34023CA2165201D1F3C0E110D3A0D240C820C3E0C110C330BED0BA80BAC0BC10BEE0C610C9E0D282E982BD6335E2AB22A8B2A7C2A9D2B142BC0565C03B4035C032E0305030102CC02B0029F0295029302860285028202800282027F027F0286028E029702AD02B102D10000032E0397054D0584*1FD3
+@P1,3521098130,2,959,9602,1,0,0,0,68000,200000*81E2
+nav_link dropped=0
+t=9662 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=9662 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=9662 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,142,0,9667,0,0,2,0,0*8F23
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=9705 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,970,9712,1,0,0,0,68000,200000*2494
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+manual t=9731 session=3841186736 ackseq=5218 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,8,9748,0,3,0,60,04A2047B04900482045E061B06270577052204D2049A04610437041003EE03E003BE039F038103740366035403B803CC0430044104DA054E06B7069C069006830673066A06640665066406660664066406660663066506650666066D0672067F069506B106C406DE06EF071D07300758059D046B0462045F*D08C
+@L1,3521098130,1,8,9748,1,3,60,60,0479047D04EB0500052A04CD04CE05070521056105470540056905A005FF07AE07AE079F0790078C07850782075A0758074603E2030B02D202E302D602C102A8029D079D07E4038903610359571258124A7C4B243562337F32CE32DC42B643A433BD345A35C138443B1B3E6F41DB5C486D8E70B26F1E6E90*D151
+@L1,3521098130,1,8,9748,2,3,120,60,0000989AA3C622FC2177203D1F380E150D3C0D0E0C820C2F0C0C0C370BDB0BAC0BAB0BC80BE70C580C8E0D162EE02BEF33702AB82A842A7E2AA52B212BDE2BFC03BF036E034C030E02F402CB02B802A20294028D0281028002820283028502810282028B028F0293029F02B602E10000032E0399054F0584*CDA4
+@P1,3521098130,2,980,9812,1,0,0,0,68000,200000*C2C9
+nav_link dropped=0
+t=9862 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=9862 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=9862 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,145,0,9876,0,0,2,0,0*20FB
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=9915 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,991,9922,1,0,0,0,68000,200000*6B25
+nav_link dropped=0
+manual t=9932 session=3841186736 ackseq=5219 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,9,9952,0,3,0,60,04B80487048204670000062105DC057F051104C8049504650444041903EF03DD03C403A303860373035E035603AB0000042E044204DF055506B606A5069206820678066706660665066306630664066306630663066106630666067006730681069806AB06C506DE06ED070F0734075A058E046704660463*9D7C
+@L1,3521098130,1,9,9952,1,3,60,60,0473047C04C204F8052604D204CF050A051E055D054C0543056605A4000007C107AD079D079707900787078403A5074C000003E7031302D002E302D602C302A002AE079F07D30386035F0378573258544A314B4D4C8433D232B032BA4258430433A9342B3662383C3B083E3841D45C576E0470CE6F126E7C*73A5
+@L1,3521098130,1,9,9952,2,3,120,60,00009908A357239221421FCD1F300E1C0D420D270C850C390C100C330BDD0BA50BA50BB90BE60C5B0C9C0D262E7C2C4233742AC72A952A7C2A8D2B082BBA03FF03E3036B033A030F02F202D302B002A20299028E02850283028502860280027F0280028702920297029C02B502F000000340039405710000*8143
+@P1,3521098130,2,1001,10022,1,0,0,0,68000,200000*F87C
+nav_link dropped=0
+t=10072 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=10072 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=10072 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,148,0,10085,0,0,2,0,0*7F0C
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=10124 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1012,10132,1,0,0,0,68000,200000*372E
+nav_link dropped=0
+manual t=10146 session=3841186736 ackseq=5220 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,10,10155,0,3,0,60,04D404A2048C047E0466061E05F90572051604C904A30468043E041403EC03D803BD03A1038803770359035103A904020445044704D9000006B706A70691067E0674066806630664066506660664066606650665066206630668066D06750680069406AE06C206DA06ED070C072F075B058E047404690464*4DF3
+@L1,3521098130,1,10,10155,1,3,60,60,0475047C04F00505052304C80501050B051A0559053C05450576059F000007BD07B007990795078D078B078A03A3074C000003E4030B02D602EA02D602B302A602B7079C07E7037903680361571A58134A184B494D0D33F232BC32C4426F420C33A0344935DC38643B623EA15CAD5C44000071076F636EB7*11C1
+@L1,3521098130,1,10,10155,2,3,120,60,000098CCA38F23CF216620071F3C0DEF0DBB0D3E0C860C3D0C170C370BDC0BAD0BAB0BB90BF00C5F0CAB00002F462C2133682ABD2A822A792AAA2AF22B949CF403BB03660326031002F602CD02BA02A2028F028A028702820282027D028202810283028902920296029F02B402E60000032F03990580058C*2223
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,1022,10232,1,0,0,0,68000,200000*6F20
+nav_link dropped=0
+t=10282 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=10282 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=10282 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,151,0,10294,0,0,2,0,0*5564
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=10333 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1033,10342,1,0,0,0,68000,200000*A741
+nav_link dropped=0
+manual t=10355 session=3841186736 ackseq=5221 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,11,10356,0,3,0,60,00000474046C04760460061C05CA055C050E04DB04A004690439040C03F803E103C303AB038703700359035003B803CF0439044004E6053D06B606A10690067F0674066D06680662066406630663066306660663066306610664066B06740684069606A806C406E106F007100736074505A4046A04630461*3BF8
+@L1,3521098130,1,11,10356,1,3,60,60,047A047E04BB0509052804D004CB05090524056405440543057005AF000007C407B107A10791078A07860785039E0748000003E2030802D702E802D002C502A702B2079507E0037A037203735741586E4A434ADC35B833DD32C332D742D04394000033D8363C38F23BF43E3641C45C586EAB707C6F4A6E3E*7AB6
+@L1,3521098130,1,11,10356,2,3,120,60,000098B0A3C422FA216D200A1F370DEF0DC10CEB0C880C3B0C170C360BDF0BB10BAA0BBD0BF20C620CB20D082EE82BD4333A2AB12AA32A7C2A922B062BCF000003C703680331030D02F902CB02B702A10296028C02860280028202850282027F0281028A02900297029C02B702CF0000032D039705670586*EF48
+@P1,3521098130,2,1043,10442,1,0,0,0,68000,200000*D0B8
+nav_link dropped=0
+t=10492 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=10492 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=10492 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,154,0,10505,0,0,2,0,0*C9F8
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=10543 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1054,10552,1,0,0,0,68000,200000*8DBA
+nav_link dropped=0
+manual t=10565 session=3841186736 ackseq=5222 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,12,10652,0,3,0,60,0000047E000004760466061D05DB0576051304C504A1046D043A040F03EB03DB03BA03AC03860374035A034D03BF03D6043D044604CD05AB06B6069E069306830673066706610667066506610663066206650661066006650666066D067B0683069806A906C306DD06F20714073E0000059F046D04640461*49B4
+@P1,3521098130,2,1065,10662,1,0,0,0,68000,200000*5E3D
+nav_link dropped=0
+@L1,3521098130,1,12,10652,1,3,60,60,0472047E04E804FC052204C804FF05080519055C053F0549056605A6000007C007AF079F078F078D0787078703AA0747000003E5030702D902E902D502C702A402B4079D07D80383036F000056DE57F84A7D4B0D4D01340F32B232C0428B42F2418E33C4360C38BA3B973F0541A85C42000070926F7C6E30*4F5D
+@L1,3521098130,1,12,10652,2,3,120,60,000098AAA2F422F7216820051F3A0DE40DC00D350C8D0C320C1C0C470C010BAD0BAD0BC30BF80C570C930D322E472C1A33982ABA2A7E2A792AAF2AFB2B989C7803A8036E033A030B02FC02CC02B6029F0293028D0286028502820283027E027B027E028302920297029E02B002CC02DD0337038F05690583*243A
+t=10702 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=10702 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=10702 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,157,0,10714,0,0,2,0,0*EA02
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=10753 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,1076,10772,1,0,0,0,68000,200000*916F
+nav_link dropped=0
+manual t=10781 session=3841186736 ackseq=5224 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,1086,10872,1,0,0,0,68000,200000*B978
+nav_link dropped=0
+t=10912 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=10912 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=10912 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,160,0,10924,0,0,2,0,0*0F66
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=10963 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1096,10972,1,0,0,0,68000,200000*7E9D
+nav_link dropped=0
+manual t=10985 session=3841186736 ackseq=5225 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,13,10950,0,3,0,60,04DC04820473046A0462062305D00589051604D9049D04660436041B03F003DD03C003A403810379035E035403AC0407043F044604D7058906B906A5068F067C0671066A066506630664066006640664066506630660065F0666066906710686069706B006CB06DB06F107120740075A0597046904680463*8F9F
+@L1,3521098130,1,13,10950,1,3,60,60,0476048304CB05010525000004CE05080519055905460540056D05A7000007C707B607A50792078B0787078803A60748000003E3030C02DF02EA02D702C202AA02BA079D07DE0385036F037B56EC57FA4A5C4B0235D8342032C532D34254430F33A3344D35DF38633B7E3EC15DCE5C2C5F6270A46EFC6E7E*BD67
+@L1,3521098130,1,13,10950,2,3,120,60,000098E2A38D244A211D1F981F380E0D0DB00D080C8D0C500C210C390BE70BAD0BAE0BC00BF40C620CB027142F192BE833372AB22A9E2A7C2A9D2B072BB9000003E103680332030802FB02CE02B4029F0292028A02810285028002800281027E027D028302920299029F02B502CE00000333039605610580*735C
+@P1,3521098130,2,1106,11072,1,0,0,0,68000,200000*AA3D
+nav_link dropped=0
+t=11122 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=11122 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=11122 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,163,0,11133,0,0,2,0,0*2795
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=11172 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1117,11182,1,0,0,0,68000,200000*7A67
+nav_link dropped=0
+manual t=11194 session=3841186736 ackseq=5226 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,14,11150,0,3,0,60,04D0048404840474045C061C00000580051D04CF0493046E0441040E03E903D803BE03B0038E0376035E035303B103C60431044104E5056B06B8069F068F067C0678066706640663066406600661066306630664066006610667066D06710681069306AF06BF06D906F107170732075E059A046904680463*C566
+@L1,3521098130,1,14,11150,1,3,60,60,047E048004CD0501052804CA050605090519055C0548053D056D05A4000007BE07B107A10793078A0789077703AD074F073503E3031302CE02E102D002CC02A302AB079407DA037B03680364571558444A1E4B314C7933F032D532FE42A643C7000033E1361638CC3BCE3DE841AF5C386DF6706E6F7C6E84*F149
+@L1,3521098130,1,14,11150,2,3,120,60,000098A4A32A2325210120311F400E070DBE0D590CA80C4A0C250C380BE80BC00BAE0BC30BF30C630CB827162F022BEF333A2AAD2A862A7E2A9C2B0B2BA5000003E6036C0330031002EB02CD02BA02A40293028B0284028202810280028502810282028A02900299029D02AF02E102E2032A039405560586*B01F
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,1127,11282,1,0,0,0,68000,200000*2269
+nav_link dropped=0
+t=11332 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=11332 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=11332 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,166,0,11343,0,0,2,0,0*3318
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=11381 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1138,11392,1,0,0,0,68000,200000*4BEA
+nav_link dropped=0
+manual t=11403 session=3841186736 ackseq=5227 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,15,11355,0,3,0,60,04B20481047504750468062A05C30562052A04DC049D046B0432041D03F203DB03BE03AD0389037B0363035003BC03D20434044004CC057A06B906A3068F06810677066906640665066306660661066306600660066106640667066C06730681069206AD06C606D406F3071207350000059B046F0463045F*ED45
+@L1,3521098130,1,15,11355,1,3,60,60,047C048304E104F7052904D104D0050A0526056205410543056D05B4000007C607B1079D0791078B078A078703A40746000003E4030E02D902E702D702B502A802B207A507DB037203620358571858664A2C4B5135F5340932E43301429842F8415633DE361438A83BA33F1C41905C3F703E70A16EFE6E72*4499
+@L1,3521098130,1,15,11355,2,3,120,60,0000991AA34F235021251F951F290E150D480D260CA70C240C250C470C070BB20BAE0BCD0C090C5B0C990D2C2E6D2C5433602AC42A972A812AA42B172BE02BFA03C003680333030D02FB02CE02B7029D0296028A02850283028602800280027B028102870291029902A002BC02ED0000032D039805580577*329C
+@P1,3521098130,2,1148,11492,1,0,0,0,68000,200000*3C13
+nav_link dropped=0
+t=11542 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=11542 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=11542 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=26621
+@I1,3521098130,1,169,0,11552,0,0,2,0,0*CD6E
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=11591 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1159,11602,1,0,0,0,68000,200000*FB57
+nav_link dropped=0
+manual t=11613 session=3841186736 ackseq=5228 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,16,11556,0,3,0,60,0482046A047C047B046D061A05D40576051904CD049804700444041103F503DA03BC03A2039003780363035303C00400043D044004D7058706B806AD0694068006760669066606660665065F0662066406650664066006630666067006740681069706AF06BE06DA06F2071A07350758059D046904650464*FE02
+@L1,3521098130,1,16,11556,1,3,60,60,047F048204BE04F7052604CB04CE050B0527056105420542057005B1000007C107B007A30793078D0788078703A80750000003E7031302D702EA02DA02CF02A302B6079907DF037E03670363572458494A074B564CF9340632EE32EC427E430C33CE347135E738863B543EDC5CA45C495ED470EF6F1A6E9C*C07B
+@L1,3521098130,1,16,11556,2,3,120,60,000098DCA3AE23A6215E1FD71F370E230D640D4D0CB40C3F0C210C3A0C160BB80BB20BC30BFB0C660CBA0D0A2EEE2BE333622AB32AB12A812A982B022BAE000003AC036C0337031202ED02CF02BA02A80292028E0287028602810284028402810284028A02960295029702B002E802E0033603940564057E*C843
+@P1,3521098130,2,1169,11702,1,0,0,0,68000,200000*CD5F
+nav_link dropped=0
+t=11752 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=11752 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=11752 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,172,0,11761,0,0,2,0,0*ED40
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=11800 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1180,11812,1,0,0,0,68000,200000*60B0
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+manual t=11828 session=3841186736 ackseq=5229 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,17,11853,0,3,0,60,000004710474047D046A060F05D8056E051604CC04AC047C043F041503F203DA03BC03A2038D03740367035303B203E00441044604D8058406B806A0069106830674066906640665066506640664066506660661066606630668066C06740680069606AA06C506D706F1070B0737075A058E047404670466*4F88
+@L1,3521098130,1,17,11853,1,3,60,60,0477048004D10504052504CE0504050E051A0559054305480575059D05FE07B607AE079E079507890785078903A1074E000003E8030D02D102E602D602B902A902A9079107D9037803680352570F581B4A804B1C35A0340732C732D2426842FA33AC3421367C38343B2E3E3E41FE5C526E56707F6F726E42*FE40
+@L1,3521098130,1,17,11853,2,3,120,60,000098C0A358231F2116202B1F350E0D0DAE0D2C0CAE0C280C240C490C0E0BB30BB30BCE0BFE0C690C990D242EB82C8133CC2AC12A992A782A9D2B062BCF000003EA0371033A031102EF02CD02B402A90293028F0287028102800285028302800283028A0295029A02A302B702CE00000333039905590584*FAD9
+@P1,3521098130,2,1190,11912,1,0,0,0,68000,200000*A755
+nav_link dropped=0
+t=11962 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=11962 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=11962 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,175,0,11970,0,0,2,0,0*8852
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=12010 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1201,12022,1,0,0,0,68000,200000*612A
+nav_link dropped=0
+manual t=12028 session=3841186736 ackseq=5230 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,18,12055,0,3,0,60,0490047E047A00000473062605C30569052804D704A0046B0437040D03F003D803C003AB03890378035B034E03AE03C5042F043E04E5000006A506A6068E067D0675066906640668066706600665066506650662065F06620667066E06730686069A06A906C506D606F00715073A074A05A1046F04670463*9685
+@L1,3521098130,1,18,12055,1,3,60,60,047A047F04D70507052D04D904C7050A051B055C0541053F056905A5000007C107AD07A00790078D078A0781039C075407410000030402D902E602D502C302A602AF079A07D9037B0375035D573B58574A334B5035C233D632C132D2429B42DA416C33B335D3386E3B843E925CD15C595E7470EC6F3A6E9C*3D06
+@L1,3521098130,1,18,12055,2,3,120,60,000098C6A38423D9215D1FF81F3A0DFE0DBC0D540CB60C500C210C3E0BEF0BB20BAF0BBD0BED0C650CA40D3E2E4A2C1E00002ABE2A902A7D2AA62B112BDB2C1D03C203680331030A02FB02C902B702A40293028D02810282028002810285027D028102860295029502A402B302E70323032E0394055B058F*EE92
+@P1,3521098130,2,1211,12122,1,0,0,0,68000,200000*A6CF
+nav_link dropped=0
+t=12172 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=12172 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=12172 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,178,0,12181,0,0,2,0,0*C33F
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=12221 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1222,12232,1,0,0,0,68000,200000*F676
+nav_link dropped=0
+manual t=12243 session=3841186736 ackseq=5231 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,19,12257,0,3,0,60,05000498048D046A0464061A05D4056E051404DD04A5046F0440040F03F003D903BD03A9038D0375035E035203B40414042E044204E4059006A806A0068E06800673066806650663066206610665066206650662066106630664066F06730682069B06A306BD06DA06F2071D0731075D059A046D04670460*1DB4
+@L1,3521098130,1,19,12257,1,3,60,60,04730480049B04FC052A04CF04D10508052A055005430541057105B3000007C507AF07A0079307910785078903A5074F000003E5031102CE02E002D102BD02A902B107A307DA037B036C03885706581D4A794B2A359433FA32BD32CD4236436233B1342C3679381C3B103E6442085C886E7171376F486E96*94FF
+@L1,3521098130,1,19,12257,2,3,120,60,000098DCA366232C20F2202D1F380E100DB50D120CA20C220C270C430C030BB30BAE0BCE0C050C5D0C9A0D2D2E6F2C5433822AC02A8E2A722AA42B132BDB000003DC03690335030A02E902D202BD02A40298028D02830280028402820284027E0283028902920296029A02B702E902E1033B03910569057F*43DF
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,1232,12332,1,0,0,0,68000,200000*3193
+nav_link dropped=0
+t=12382 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=12382 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=12382 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,181,0,12391,0,0,2,0,0*310D
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=12430 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1243,12442,1,0,0,0,68000,200000*49EE
+nav_link dropped=0
+manual t=12448 session=3841186736 ackseq=5232 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,20,12458,0,3,0,60,04AA047F046A04810464061F05D20572051304CD04A10470043A041103F803D903BD03A3039003750365035403AB03DF0439044004F3054A06B6069E069206830679066B06690663066406640665066406610663066306630666066D06760683069506AB06C206DE06F7070F072F0759059B04690465045E*5241
+@L1,3521098130,1,20,12458,1,3,60,60,047F0481049B04FC052D04CC04CE05080523056105420541057105AB000007C007B107A10794078D0785077803B00752074103E7030602D202F402D702D302A202AF079E07E70384036D037E56DF586A4A424AE635B633D032C832F242AC42C9000033C335EE387E3B6E3EC45CDC5C675EA070DF6F266EA6*3C41
+@L1,3521098130,1,20,12458,2,3,120,60,000098DCA38823DC216820031F3E0DFE0DBF0D530C870C4B0C200C3E0BEE0BAD0BAE0BCD0BEC0C5C0C9F0D2D2E742C3C33912AC22AA52A802A9F2B142BB8000003C3036B0330031402FC02C602B302A50298028B02860284028502840286027F0285028E0292029702A102BC02E20000032A039C0560059E*584B
+@P1,3521098130,2,1253,12542,1,0,0,0,68000,200000*8E0B
+nav_link dropped=0
+t=12592 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=12592 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=12592 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,184,0,12600,0,0,2,0,0*2757
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=12639 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1264,12652,1,0,0,0,68000,200000*4CE2
+nav_link dropped=0
+manual t=12661 session=3841186736 ackseq=5233 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,21,12662,0,3,0,60,000004780474046A046B062100000579051904CE049E04700448040F03F303DF03C003A3038C036F0363035003B703D00437043B04E1053D06B606A2069306810671066B0660066006650665065E066206660665065F06600667066F06730685069906AD06C506D706F00713073A075405A3046D0464045F*E65C
+@L1,3521098130,1,21,12662,1,3,60,60,0478047E04D405050525000004C8050605190559054005440574059A060207B807AD079F0794078C07890787039D074B000003E4030E02D202E702D402BB02A702AB07A707DF037B036B0375571258394A484AEC35B333A732C332C842414270413033E3362F38CF3BD83E2841995C825FC670BB6F386E8A*3A67
+@L1,3521098130,1,21,12662,2,3,120,60,000098E3A39E238621431FC71F360E1E0D4D0D3E0C8E0C390C190C350BDB0BB40BA90BBC0BEF0C5D0CAE00002F4E2C2333392AB42A912A7F2AA32B192B802BF503D90364032E030A02F902CC02B902A5029C028C02830283028602810280027E0280028802900296029902AF02E802E1033803940566057A*BDCA
+@P1,3521098130,2,1274,12752,1,0,0,0,68000,200000*8B07
+nav_link dropped=0
+t=12802 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=12802 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=12802 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,187,0,12810,0,0,2,0,0*D213
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=12849 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1285,12862,1,0,0,0,68000,200000*2899
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+manual t=12877 session=3841186736 ackseq=5234 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,22,12864,0,3,0,60,0000048E047A0479045A061305E2057D051E04D1049404680446040F03F103DA03C103A9038503780364035203BA0416044A044104CC05A506B7069E068D06830676066A066606650662066006630661066206620661065D0668066D0672067F069206AA06C206DA06ED070E0733075D059404680466045B*F4F9
+@L1,3521098130,1,22,12864,1,3,60,60,0476047C04A304FE052704C704FF050805170555053F0543057305B7000007AF07AD079D0797078D0787078803A00747000003E5030F000002ED02D802CA02A302AE079107E2037C03640355573858124A1A4B224D09340132C232E24285422133A0345C35CA38583B343EA55CDB5C88000070EA6F636ED8*5A38
+@L1,3521098130,1,22,12864,2,3,120,60,000098D8A37B23B721561FE41F3B0E240DC40D320C8B0C330C120C330BDD0BAE0BAA0BBD0BF20C5C0CB327192EFA2BFC335E2AB32A7F2A752A8B2B042BA103FD03B003730336031602F002C902B202A30296028B02840285028102860285027F0280028802910295029602B802E602DE0333039005650589*A5E0
+@P1,3521098130,2,1295,12962,1,0,0,0,68000,200000*EF7C
+nav_link dropped=0
+t=13012 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=13012 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=13012 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,190,0,13019,0,0,2,0,0*D743
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=13058 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1305,13062,1,0,0,0,68000,200000*3BDC
+nav_link dropped=0
+manual t=13079 session=3841186736 ackseq=5235 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,23,13064,0,3,0,60,04EC0498047E0458045B061F05CF0574051104CA04A3046B043A041103ED03D503B903A70389036C035D035303B603F30449043B04EA059606B806A306920680066E066C066406630663066206630665066606630661065F066A066B06760683069206AC06C106DD06EB07100733075A058F047104640462*FF70
+@L1,3521098130,1,23,13064,1,3,60,60,0479048004F30505052D052204C8050B0519055F05430539056E05A5000007BA07B007A00792078F078A077503B2074D073603E5031302D202E102D902C3029E02B907A507DF037E036A035A571C58454A814B334D04340732C932E3426C42EC33A4344E35BF385E3B563E9C5D165CAC5EF2710E6F206E91*072F
+@L1,3521098130,1,23,13064,2,3,120,60,000098ECA37A239021321FC01F320E1A0D400D1A0C7F0C2A0C0E0C410BF20BAE0BAE0BBE0BFA0C5E0C8A0D172E742C5433B92AC62A9A2A7F2A9F2B192BCA2BFF03C2036A032D031102F902CF02B502A00295029002890283028102850283027F0285028502930295029A02B502E40000032E03990557058B*7366
+@P1,3521098130,2,1315,13162,1,0,0,0,68000,200000*FC39
+nav_link dropped=0
+t=13222 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=13222 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=13222 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,193,0,13228,0,0,2,0,0*F253
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=13267 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1326,13272,1,0,0,0,68000,200000*AC80
+nav_link dropped=0
+manual t=13289 session=3841186736 ackseq=5236 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,24,13264,0,3,0,60,04B6047B046A04750458061A060F0579051504EE048F0471043C041303F403D203BB03AA038503720362034B03AB040A0429043F04D7058C06BE06A4068F067F0673066806640662066206600660066306620662065F06620668066906730680069306AB06BF06DC06EA07090733075A058F046604630464*4B4A
+@L1,3521098130,1,24,13264,1,3,60,60,0474047F04CF0502052504C70507050A05190557053C0549056505A1000007C007AE07A00795078A078703AF00000755073D03F1030402CD02EE02D402CF02A402C1079C07DA0384036F037656E458284A7B4B0535B0343832C432D8424742333384340C367638183B1E3E71420E5CF66EBC710C6F2F651C*052D
+@L1,3521098130,1,24,13264,2,3,120,60,000098A0A37E23DB215D20071F440DE10DC30D350C830C330C0F0C310BD40BAD0BA50BB90BEB0C5A0CAF27272EFB2BFA334D2AB22A872A7E2A902B052BA1000003B1036D0333030F030002C702B902A30296028C0282028202800287028202810281028702910297029702B202D702E603390393056E0587*8646
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,1337,13382,1,0,0,0,68000,200000*7CDA
+nav_link dropped=0
+t=13432 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=13432 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=13432 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,196,0,13438,0,0,2,0,0*E84D
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=13477 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1347,13482,1,0,0,0,68000,200000*0B23
+nav_link dropped=0
+manual t=13499 session=3841186736 ackseq=5237 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,25,13464,0,3,0,60,049A0488047A0482046E061805D70579051704CC04A904720440040E03ED03D703BD03A8038903780364035303AE03E30430044104E8059806B006AC069306850677066D066706630666066206660663066606650663065F0667067006710680069206AB06C506DF06EE07100738075305A1047004670460*95BA
+@L1,3521098130,1,25,13464,1,3,60,60,047D047F04DA050A052604D604CB05090520056205430541056C05AB000007C507B007A007930789078A078B03AA0749000003E40311030302EA02D502CC000002AE078F07DC037A036A0363573958564A2A4B534C7E33FA32C432F542AB42A8414B33BC360D38A93B923F045E2E5D0C6D1D70C26F166E7E*1B29
+@L1,3521098130,1,25,13464,2,3,120,60,000098DDA34E2356211C1F9C1F330E160D460D090C7E0C1F0C1A0C3A0BF10BA70BA40BC50C010C5A0C970D302E552C3A00002AB82A8C2A7C2AA12B182B972BF90000035E032B031502F902D402BA029F029702910287028302830285028102800283028702930295029B02B502CC0000032F039800000589*8DC8
+@P1,3521098130,2,1357,13582,1,0,0,0,68000,200000*CCC6
+nav_link dropped=0
+t=13642 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=13642 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=13642 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,199,0,13648,0,0,2,0,0*C0E1
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=13687 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1368,13692,1,0,0,0,68000,200000*3AAE
+nav_link dropped=0
+manual t=13708 session=3841186736 ackseq=5238 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,26,13665,0,3,0,60,04A8049B046A04620460061F05E10578051A04D6049A046E043E041003F903DE03BF03A2038603750362035003A90404043C043F04D3058E06B606A4069406840678066E0664066506640661066606630665066506630668066706690672067E069706B206C806D806F007120739074C05A5046F04660462*6431
+@L1,3521098130,1,26,13665,1,3,60,60,047B048104D9050D052804D504C8050A05220560053F053D056A05A8000007BE07B407A10793078C0787077A03B00756073E03EC030502D102EF02D402CC02A602B507A507DA0383036F038256C658034A5B4AF535AC33C932D932D542434242410F340B364E38FB3AE03E4141EA5D78717670816F5A6E4C*E4AC
+@L1,3521098130,1,26,13665,2,3,120,60,000098B0A335230C210E20351F390E090DB70CFD0C7A0C4B0C190C320BE70BAB0BAB0BC90BE80C5A0C9F0D392E3A2C2433582ABA2A8F2A792AA32B1E2B8E2BF003BA035F032F031302F702D102B4029E0294028B02830282028302820280027D0285028902920294029B02B402E10000032A039605580589*734A
+@P1,3521098130,2,1378,13792,1,0,0,0,68000,200000*FD4B
+nav_link dropped=0
+t=13852 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=13852 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=13852 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,202,0,13857,0,0,2,0,0*C899
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=13896 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1389,13902,1,0,0,0,68000,200000*BBFB
+nav_link dropped=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+manual t=13924 session=3841186736 ackseq=5239 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,27,13869,0,3,0,60,0502048B047E045C0460061805DC058F051804CC04A10470043C040F03EB03D903C303AB038A037A035F035403B900000438044004E1059606B506A3069306840678066E06640664066706670665066406670662066406620667066F06770681069906AA06C306DA06EB070C07390759059F046D04650461*D13D
+@L1,3521098130,1,27,13869,1,3,60,60,047C047F04F30507052A051F04C8050B051D05620542053C056F05AB000007C607B307A0079007870785076E03A0074E000003E8031302D202E602D802B302A402B4079F07E1037703660350573C584A4A224B444C7C33FC32DF32FC42A942C8418033C335F838A73BAE3F0441D65DEA0000708E6EC86E5B*738F
+@L1,3521098130,1,27,13869,2,3,120,60,000098C6A3562335211A20331F370E0B0DB70D020C850C4B0C1D0C3A0BEA0BAF0BAC0BB70BEC0C5C0CA400002F3E2C1033342AB82A812A7C2AB92AF82B949CAF03B203720339030C02F102D202B902A6029A029002880284027F0286028402810284028902940299029B02B402DC02DE033A0395054B058D*2512
+@P1,3521098130,2,1399,14002,1,0,0,0,68000,200000*1C0A
+nav_link dropped=0
+t=14052 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=14052 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=14052 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,205,0,14067,0,0,2,0,0*8C45
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=14105 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1410,14112,1,0,0,0,68000,200000*969D
+nav_link dropped=0
+@L1,3521098130,1,28,14071,0,3,0,60,049C047604600452045A05F80000057C051804C504A10469043D041003FE03D903C503AA038503710366035203C303D90438044304CC05A906BA06A3069306820675066906630665066406600665066106610661066306630663066906730683069606A606C106DD06EE070F0735075905A5047004660461*F4C9
+manual t=14139 session=3841186736 ackseq=5240 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,28,14071,1,3,60,60,047D048004DD050D052904D704C9050D0524055F053D054D057605B3000007C807AE07A20799078D078A0786039D075B07480000030902D402E802D602C402A702B307A107E0037F0371037B56D458024A7C4B2435A4342E32C232DC4258435033A7344B35EA38633B6F3EB65EB85E826CE070BD6F2B6E99*894B
+@L1,3521098130,1,28,14071,2,3,120,60,000098FCA3A4236D2120205E1F2D0E150DAB0D110C900C200C280C390BEB0BAB0BA80BBD0BEE0C600CA900002F292C2E33672AB32A7C2A7A2A8D2B022B98000003EB03AB033A031402EC02CE02BD02A50296028C02840284028102860281027D0281028702930298029C02B402E40000032A03990583058E*D759
+@P1,3521098130,2,1420,14212,1,0,0,0,68000,200000*CE93
+nav_link dropped=0
+t=14262 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=14262 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=14262 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,208,0,14276,0,0,2,0,0*DB81
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=14315 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1431,14322,1,0,0,0,68000,200000*82FF
+nav_link dropped=0
+manual t=14339 session=3841186736 ackseq=5241 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,29,14363,0,3,0,60,00000486047A047A0464062405DF0599051704CD04A504740443041603F003D903C203AD038E0376035E034B03B803EF0436044104EB054006BA069F068E06850679066D0660066206640662066506630660065F066106600667066F06730684069806AA06C306DB06F90710072F075A058A047604650462*B008
+@L1,3521098130,1,29,14363,1,3,60,60,047B047E04AF0506052B050204C8050A052105620541053E056B05AE000007C107AC079F0797078E0788078803A1074500000000030802D702EA02D502BF02AA02B507A007DE03840371038656F158314A6F4B0F35A3342C32C032D6426E430033B6346435F8386E3B6A3ED85F5C5EF6000070BF6EE76E88*4646
+@L1,3521098130,1,29,14363,2,3,120,60,000098B9A33C2339210B202E1F360E060DB70D5A0CA40C480C1E0C390BE30BBD0BB00BC10BF80C670CBB0D162EDA2BE2337A2AC92AA82A832AA22B0B2BD12BFA03BC0364032C031A02FA02D202B502A002970290028502860282028502830283028502880298029A029A02AF02E30000033C039805590588*25F9
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,1441,14422,1,0,0,0,68000,200000*F506
+nav_link dropped=0
+t=14472 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=14472 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=14472 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,211,0,14486,0,0,2,0,0*3C9B
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=14524 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1452,14532,1,0,0,0,68000,200000*3A54
+nav_link dropped=0
+manual t=14546 session=3841186736 ackseq=5242 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,1462,14632,1,0,0,0,68000,200000*625A
+nav_link dropped=0
+@L1,3521098130,1,30,14662,0,3,0,60,00000476047104680465062405E20575052404D00498046E043F041503EE03D603BB03A90386037E0360035003AC0000042E044C04DF059706B506A40691067B0678066A06660665066206650667066506620665066206640669066F06750683069A06B306C106DB06F30714072F075C0594046904660461*A36E
+@L1,3521098130,1,30,14662,1,3,60,60,0475047C04A905000522050504C6050A051B055E05420540056C05AF000007C607B207A10791078C0786078C03A3074F000003E3030802DA02E902D802C602A902B5079D07DB03820372000056E7581E4A584AF635A6344232C232D44260425033A0343C35E7386A3B643EB85F595EC55F8670CC6F1B6E8C*6B30
+t=14692 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=14692 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=14692 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,215,0,14703,0,0,2,0,0*2987
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@L1,3521098130,1,30,14662,2,3,120,60,6FC498BAA346244E211A20311F360E0D0DBA0D070CB40C4A0C220C3B0BE90BBF0BAD0BC70BF40C650CBE0D122ECD2BDC334E2AC82AA32A732A9F2B132BDA2C2203C00362032D031302F902D002B6029C0295028C0286028302810282028302810285028802930299029E02B202E302D9033E039105510586*7F8A
+@P1,3521098130,2,1474,14752,1,0,0,0,68000,200000*30DC
+nav_link dropped=0
+identity t=14763 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=14776 session=3841186736 ackseq=5243 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,1484,14852,1,0,0,0,68000,200000*18CB
+nav_link dropped=0
+t=14902 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=14902 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=14902 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,218,0,14913,0,0,2,0,0*A8FD
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@P1,3521098130,2,1494,14952,1,0,0,0,68000,200000*DF2E
+nav_link dropped=0
+identity t=14964 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=14977 session=3841186736 ackseq=5244 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,31,14961,0,3,0,60,0000047204800474045D06190609057A051704D20492046E043F040E03ED03D303C003A803850375035D035403B504060446044204E2059206AE06A7068E067F0676066A06640666066606620665066206650661065E06620667066C06730688069806AE06C206D906EF07120737074F05A8046E04640460*4189
+@L1,3521098130,1,31,14961,1,3,60,60,047F048204DF0510052C04D304CC050A0524055E05410545056E05B1000007C407AD07A40795078A0788078B03A00748000003E2030D02DB02E902D902C702A402B5079B07E0037A0373034F573B58814A174AA835B533F032D732FF42AB4372000033E2362938E83BEE3E0041B45DB65E9C70BF6F086E8A*AA47
+@L1,3521098130,1,31,14961,2,3,120,60,000098CAA3332335210320391F320E0F0DB20D160CAE0C5E0C250C400BF60BB10BAF0BCF0BF40C640CAA00002F652C21332F2ABC2A892A7C2AB42AF42B9A9CBF03B7035F0337031502F502C802B602A00296029002850284027F028302830281028502880291029902A002B102E80000032F039500000582*8E51
+@P1,3521098130,2,1504,15052,1,0,0,0,68000,200000*0B8E
+nav_link dropped=0
+t=15112 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=15112 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=15112 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,221,0,15122,0,0,2,0,0*15E4
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,1514,15152,1,0,0,0,68000,200000*CC6B
+nav_link dropped=0
+identity t=15166 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=15180 session=3841186736 ackseq=5245 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,32,15163,0,3,0,60,0000046704700472045A061F05DE057D051C04D0049904630445041403F403D303BC03A3038003790360035203A803D40450044404D6000006B706A7069606830678066C06640664066206610665066006640664066106660667066F06750685069B06A506C006DB06F50714072F075D059A046E0468045C*124B
+@L1,3521098130,1,32,15163,1,3,60,60,0480048404CF04FD052404CA05030509051A055805420547057605A1000007C307B1079D07930790078A03B9075B0759074B0000030802D102E402D802C402A902B4079D07E103850371000056EC588E4A5A4AF935A233D432DB32DD4224421D41063413365A38FE3B133E365D945D105DE071796F346E40*88EB
+@L1,3521098130,1,32,15163,2,3,120,60,000098B4A3EE22EE217A200F1F3E0DFE0DBF0D550CBA0C4B0C260C3D0BEC0BBD0BB00BC40BF50C620CB7272A2F352C14335E2AB82A892A862A8F2B032B989C7603B003730339031402F402CE02B5029E0294028E028602840280027E02850281028502890291029A02A502B902D402DC0333039305650582*AC89
+@P1,3521098130,2,1524,15252,1,0,0,0,68000,200000*9465
+nav_link dropped=0
+t=15322 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=15322 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=15322 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,224,0,15331,0,0,2,0,0*72AD
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,1535,15362,1,0,0,0,68000,200000*D809
+nav_link dropped=0
+identity t=15374 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=15388 session=3841186736 ackseq=5246 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+@L1,3521098130,1,33,15462,0,3,0,60,0000047F048204710480061305CB056D051704DE04A204690440041203FC03D503BA03A403890377035E035403B303CC0436043C04E5059306B806A20691067F0673066C06660667066606650662066306640662066106660669067006780680069406AE06C306DA06EF070E0738075D0594047204680460*6A53
+@P1,3521098130,2,1546,15472,1,0,0,0,68000,200000*A747
+nav_link dropped=0
+@L1,3521098130,1,33,15462,1,3,60,60,0473047B04F10501052704CC050505070519055A0540054B056805A2000007C207A907A50798078C0787078A0397075B07460000030702D402E502D802C302A802B007A107E303850372036356D7587E4A564AF835A333DD32F4331542D2436500003402365038E83BDA3E2641B15C2A5C7C709E6F6D6E55*2A25
+@L1,3521098130,1,33,15462,2,3,120,60,000098B5A323232D211A201F1F390E0B0DB00D170CA50C5C0C270C420BFB0BB10BB00BCE0BEC0C620CA50D4B2E602C1633542ABB2A862A812AA52B262B929D1A03BA0364032C031302F702CE02BA02A30297028B028402850281028202810280028102870290029702A402B902CE0000032F039705570588*1E9D
+t=15532 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=15532 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=15532 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,227,0,15540,0,0,2,0,0*5FC4
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+@P1,3521098130,2,1556,15572,1,0,0,0,68000,200000*60A2
+nav_link dropped=0
+identity t=15583 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+manual t=15601 session=3841186736 ackseq=5248 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@L1,3521098130,1,34,15662,0,3,0,60,00000481047504630000062905D00565051304DE04A00470043D040A03F303D703C403AB03880377035F035103BA03C8042F044004E5053806B7069D068D06840677066C06660663066706620662066706650663066106630668066E06720686069506AD06C406E306ED0713073A074D059F046D04640462*332B
+@L1,3521098130,1,34,15662,1,3,60,60,0478047F04DE050B052904D304CC050A0524056005400543057105AB000007C607AB07A107930792078C078903A2074C000003E4030D02DA02EA02D802B102AC02AE079207E3037E03650352572F58444A174B524C72340132D632F842C44376000033E0360038AE3BA53EEF417B5B945BDC70826EED6E74*FD19
+@P1,3521098130,2,1568,15692,1,0,0,0,68000,200000*8175
+nav_link dropped=0
+@L1,3521098130,1,34,15662,2,3,120,60,000098BEA3632358212D1F8F1F2F0E130D4A0D170C9F0C260C200C420C000BB30BB40BCD0BEE0C610C9F0D372E432C2400002AB72A8C2A7E2AA42B262B839D0703D50365032C031602F702D202B602A4029702910288028302830281028302810284028B028E029902A002B302CE0000032A0396055F0588*6117
+t=15742 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=15742 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=15742 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,230,0,15749,0,0,2,0,0*A069
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=15788 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+ack OK
+@P1,3521098130,2,1579,15802,1,0,0,0,68000,200000*3204
+nav_link dropped=0
+manual t=15808 session=3841186736 ackseq=5249 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,1589,15902,1,0,0,0,68000,200000*0020
+nav_link dropped=0
+lidar event=result probe=1 scan_ok=0 check_ok=0 reason=user_stop nodes=39573 ranges=33254 starts=80 complete_revolutions=79 coverage_bins=36 min_q2=630 max_q2=42118 sync_bytes=0 rx_bytes=197924 overruns=0 errors=0 stop_sent=1 quiet=1 saved=396 truncated=0
+@D1,3521098130,4587520,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0*B6AB
+t=15952 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=15952 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=15952 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,233,0,15960,0,0,2,0,0*2A75
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=15997 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1599,16002,1,0,0,0,68000,200000*A120
+nav_link dropped=0
+manual t=16014 session=3841186736 ackseq=5250 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80
+@P1,3521098130,2,1609,16102,1,0,0,0,68000,200000*8A33
+nav_link dropped=0
+t=16162 LF=0 A/B=0/0 err=0 | RF=0 A/B=0/1 err=0 | LB=0 A/B=1/1 err=0 | RB=0 A/B=1/1 err=0
+control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1
+pid t=16162 ref_milli=0,0,0,0 ramp_milli=0,0,0,0 kp_bits=0,0,0,0 ki_bits=0,0,0,0 kd_bits=0,0,0,0
+link t=16162 uart_errors=0 isr_bits=0 rearm_failures=0 tick_max_cycles=27565
+@I1,3521098130,1,236,0,16165,0,0,2,0,0*B382
+imu t=0 present=0 configured=0 valid=0 bias_valid=0 yaw_valid=0 cal=0 cal_n=0 rejected=0 acc_id=0 gyro_id=0 samples=0 errors=1 write_errors=0 gaps=0 fault=2 accel_milli=0,0,0 gyro_milli=0,0,0 bias_milli=0,0,0 yaw_milli=0 yaw_axis=2 yaw_sign=-1 bus=1 kernel=64000000 bus_errors=1 hal_error=2 berr_cleared=0 scl=1 sda=0
+sensor t=0 yaw=na front=na
+identity t=16202 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a
+@P1,3521098130,2,1620,16212,1,0,0,0,68000,200000*57C5
+nav_link dropped=0
+manual t=16219 session=3841186736 ackseq=5251 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80

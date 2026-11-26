@@ -1,0 +1,241 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "external_network": false,
+  "data_source": "Recorded first complete physical revolution, replayed through synthetic WebSerial. Not a live-hardware test.",
+  "fixture_sha256": "d779cd7833bb234586db35cd1662c21de4850c4cdd9338da4e9f8cedd9fe5366",
+  "expected_points": 166,
+  "checks": [
+    {
+      "name": "normal-firmware-profile-cannot-send-scan-command",
+      "passed": true
+    },
+    {
+      "name": "fresh-diagnostic-profile-only-sends-exact-live-command",
+      "passed": true
+    },
+    {
+      "name": "recorded-cloud-renders-atomically-after-three-valid-fragments",
+      "passed": true,
+      "rendered_points": 166
+    },
+    {
+      "name": "stop-command-is-serialized-and-lidar-only",
+      "passed": true
+    },
+    {
+      "name": "range-selection-reports-clipped-points-and-preserves-observation",
+      "passed": true
+    },
+    {
+      "name": "no-scroll-Odometría-1280x720",
+      "passed": true,
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "lidarPlot": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-Navegación-1280x720",
+      "passed": true,
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "lidarPlot": {
+        "width": 625.359375,
+        "height": 111.078125
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-PID-1280x720",
+      "passed": true,
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "lidarPlot": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-Odometría-1366x768",
+      "passed": true,
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1350,
+        "bottom": 729.703125
+      },
+      "lidarPlot": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-Navegación-1366x768",
+      "passed": true,
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1350,
+        "bottom": 729.703125
+      },
+      "lidarPlot": {
+        "width": 670.515625,
+        "height": 129.921875
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-PID-1366x768",
+      "passed": true,
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1350,
+        "bottom": 729.703125
+      },
+      "lidarPlot": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-Odometría-1920x1080",
+      "passed": true,
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1904,
+        "bottom": 1041.703125
+      },
+      "lidarPlot": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-Navegación-1920x1080",
+      "passed": true,
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1904,
+        "bottom": 1041.703125
+      },
+      "lidarPlot": {
+        "width": 961.359375,
+        "height": 252.28125
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "no-scroll-PID-1920x1080",
+      "passed": true,
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1904,
+        "bottom": 1041.703125
+      },
+      "lidarPlot": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "corrupt-crc-does-not-clear-valid-cloud",
+      "passed": true
+    },
+    {
+      "name": "five-second-expiry-is-not-renewed-by-duplicate-fragments",
+      "passed": true
+    },
+    {
+      "name": "disconnect-immediately-clears-cloud-and-command-permission",
+      "passed": true
+    },
+    {
+      "name": "actual-USB-L1-wire-parses-and-renders-without-reencoding",
+      "passed": true,
+      "source_log": "captures/lidar_scan_20261126/lidar_live_20261126_170155_034.log",
+      "input_lines": 102,
+      "complete_frames": 34,
+      "invalid_lines": 0,
+      "rendered_first_scan_points": 164
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.37",
+  "source_hashes": {
+    "app.js": "c9a7c5d87e2fb4ada6d886fc298426c883021764a8394069a95d109fb62d2d44",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "espnow.js": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "imu.js": "5e63f58c7967db1fcbfc9f302ebb74a20422de330e45e66a030ce7ccddf9c4ca",
+    "index.html": "2403244b745786dc35d3610523482316c5eff375b547f75ad7a483610b4dd2c0",
+    "lidar.js": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
+    "navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "waypoints.js": "d9d3a55d010e0d7c81d4031915e00cf35813b5d6b320ab3b894eef8705c6b337",
+    "wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0"
+  },
+  "source_hashes_unchanged": true,
+  "checked_utc": "2026-11-26T23:04:23.143Z"
+}

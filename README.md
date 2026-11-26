@@ -16,6 +16,17 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- Escaneo LiDAR por USB, 26 de noviembre: el ensayo de cinco segundos
+  pasó con 14 315 mediciones y cobertura acumulada de 36/36 sectores.
+  El flujo nuevo entregó 34 nubes completas en diez segundos, sin partes
+  inválidas ni errores UART. La GUI añade nube de 180 sectores, radio
+  configurable y controles de escaneo acotado a 60 s; 154 pruebas y
+  18 comprobaciones headless aprobadas. La prueba física de los puntos en
+  el navegador se pausó antes de conectar COM8.
+  **El STM32 quedó en `lidar-diagnostic`, con motores bloqueados y LiDAR
+  detenido por STOP.** Restaurar `manual-imu` para recuperar manejo Xbox.
+  El respaldo etiquetado sigue intacto. [Operación y límites](docs/LIDAR_LIVE_USB.md).
+
 - LiDAR, 26 de noviembre: `LIDAR CHECK` ya obtuvo identidad del C1
   (modelo 65, firmware 1.2, hardware 18) y salud normal, sin código de error.
   Recibió 37 bytes sin errores UART ni desbordamientos. No se envió SCAN.
@@ -57,7 +68,7 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
   sin rechazos, errores ni huecos; habilitó sesgo y ángulo válidos.
   El montaje sigue suelto y no se ha validado su precisión final.
 
-- Estado actual del STM32: se restauró y verificó el perfil normal
+- Respaldo normal del STM32: se restauró y verificó el perfil
   `manual-imu`, fuente
   `44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f`,
   HEX `361109c0e930ff3e4ed657439db5637f90b85b0d64993374a7efd7c5d6bdb8e3`.
@@ -92,7 +103,8 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
   35 suites portables. [Diagnóstico y conexiones](docs/LIDAR_C1_DIAGNOSTIC.md)
   y [evidencia de banco](Tests/evidence/lidar_20261125/summary.json).
   Después se restauró el perfil normal `manual-imu` indicado arriba;
-  `lidar-diagnostic` ya no es el firmware actual del STM32.
+  esa restauración corresponde al cierre del 25 de noviembre. La prueba
+  del 26 usa otra vez `lidar-diagnostic`, como se indica arriba.
 
 - En la aceptación de Wi-Fi v18, el usuario siguió viendo cortes y cambios
   entre WebSocket y HTTP en Safari en primer plano. La captura registró

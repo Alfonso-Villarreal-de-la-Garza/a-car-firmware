@@ -1,13 +1,13 @@
 {
   "index.html": {
-    "sha256": "2916ed3c33cdbf2dc2ac42f4c30ad69c2c05dd4598bd13216f1e70ac07d72d6d",
-    "bytes": 33751,
-    "gzip_bytes": 7879
+    "sha256": "2403244b745786dc35d3610523482316c5eff375b547f75ad7a483610b4dd2c0",
+    "bytes": 35074,
+    "gzip_bytes": 8145
   },
   "app.js": {
-    "sha256": "b5caa3beebf83f058c99e797e5b494bdd63e9cfebadfae24b0866ebe3a41a6f0",
-    "bytes": 44049,
-    "gzip_bytes": 12011
+    "sha256": "c9a7c5d87e2fb4ada6d886fc298426c883021764a8394069a95d109fb62d2d44",
+    "bytes": 48121,
+    "gzip_bytes": 13152
   },
   "telemetry.js": {
     "sha256": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
@@ -53,5 +53,10 @@
     "sha256": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
     "bytes": 5485,
     "gzip_bytes": 1762
+  },
+  "lidar.js": {
+    "sha256": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
+    "bytes": 10139,
+    "gzip_bytes": 3364
   }
 }

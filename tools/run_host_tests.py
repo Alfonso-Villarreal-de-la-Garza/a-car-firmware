@@ -145,6 +145,7 @@ def main():
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",
         "acar_control/tests/motor_response_replay.c", "acar_control/manual_uart_stm32.c",
+        "acar_control/lidar_probe.c",
         "tools/verify_esp32_build.py", "Tests/test_verify_esp32_build.py",
     )))
     initial_hashes = {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_paths)}

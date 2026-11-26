@@ -95,7 +95,8 @@ static void Drain(void)
     if (length == 0U) { return; }
     assert(length < sizeof(line));
     assert(line[length] == '\0');
-    assert(length >= 2U && line[length - 2U] == '\r' && line[length - 1U] == '\n');
+    assert(length >= 2U && line[length - 1U] == '\n');
+    assert(strncmp(line, "@L1,", 4U) == 0 || line[length - 2U] == '\r');
     assert(transcript_length + length < sizeof(transcript));
     memcpy(transcript + transcript_length, line, length);
     transcript_length += length;
@@ -646,6 +647,189 @@ static void CheckRejectsTransportFailureAfterHealth(void)
   assert(CountCommand(COMMAND_SCAN) == 0U);
 }
 
+static void FeedNode(bool start, uint16_t angle_q6, uint16_t distance_q2)
+{
+  assert(angle_q6 < 23040U);
+  const uint8_t encoded[] = {
+    (uint8_t)((7U << 2U) | (start ? 1U : 2U)),
+    (uint8_t)(((angle_q6 & 127U) << 1U) | 1U), (uint8_t)(angle_q6 >> 7U),
+    (uint8_t)distance_q2, (uint8_t)(distance_q2 >> 8U)
+  };
+  Feed(encoded, sizeof(encoded));
+}
+
+static uint32_t LiveToScan(void)
+{
+  LidarProbe_SetSession(0x12345678U);
+  assert(LidarProbe_Live(now_ms));
+  ProcessAt(now_ms + 100U);
+  ExpectLastCommand(COMMAND_INFO);
+  FeedInfo(0x40U);
+  PumpToCommand(COMMAND_HEALTH);
+  FeedHealth(0U);
+  PumpToCommand(COMMAND_SCAN);
+  uint32_t started = commands[command_count - 1U].at_ms;
+  FeedScanDescriptor();
+  ProcessAt(now_ms + 1U);
+  Drain();
+  transcript_length = 0U; transcript[0] = '\0';
+  return started;
+}
+
+static void CompleteSmallRevolution(uint16_t first, uint16_t second)
+{
+  FeedNode(true, 0U, first);
+  FeedNode(false, 64U, first / 2U); /* Same sector: nearest return wins. */
+  FeedNode(false, 64U, 0U); /* No-return must not erase a usable reading. */
+  FeedNode(false, 30U * 64U, second);
+  FeedNode(true, 0U, first + 1U);
+  ConsumeInput();
+}
+
+static const char *AssertStreamLine(const char *line, unsigned part,
+                                   uint32_t expected_boot, uint32_t expected_sequence)
+{
+  unsigned long boot, probe, sequence, time;
+  unsigned index, parts, start, count;
+  int header = 0;
+  assert(sscanf(line, "@L1,%lu,%lu,%lu,%lu,%u,%u,%u,%u,%n",
+      &boot, &probe, &sequence, &time, &index, &parts, &start, &count, &header) == 8);
+  assert(boot == expected_boot && probe == probe_sequence && sequence == expected_sequence);
+  assert(time == stream_time && index == part && parts == 3U && start == part * 60U && count == 60U);
+  assert(header > 0);
+  const char *payload = line + header;
+  for (unsigned offset = 0; offset < 240U; ++offset) {
+    assert((payload[offset] >= '0' && payload[offset] <= '9') || (payload[offset] >= 'A' && payload[offset] <= 'F'));
+  }
+  assert(payload[240] == '*');
+  unsigned crc = 0;
+  assert(sscanf(payload + 241U, "%4X", &crc) == 1);
+  assert(crc == AcTelemetry_Crc16(line + 1U, (size_t)(payload + 240U - line - 1U)));
+  assert(payload[245] == '\n' && payload[246] == '\0');
+  assert(strlen(line) <= 330U);
+  return payload;
+}
+
+static void LivePublishesClosedRevolutionsWithCrc(void)
+{
+  Reset();
+  (void)LiveToScan();
+  char line[448];
+  FeedNode(false, 0U, 9000U); ConsumeInput();
+  assert(LidarProbe_PeekLine(line, sizeof(line)) == 0U); /* Initial partial turn is ignored. */
+  FeedNode(true, 0U, 4000U); ConsumeInput();
+  assert(LidarProbe_PeekLine(line, sizeof(line)) == 0U);
+  FeedNode(false, 64U, 2000U);
+  FeedNode(false, 64U, 0U);
+  FeedNode(false, 30U * 64U, 8000U);
+  FeedNode(true, 0U, 6000U); ConsumeInput();
+  assert(AcTelemetry_Crc16("123456789", 9U) == 0x29b1U);
+  assert(stream_frames == 1U && stream_sequence == 1U);
+  for (unsigned part = 0; part < 3U; ++part) {
+    size_t length = LidarProbe_PeekLine(line, sizeof(line));
+    assert(length != 0U);
+    const char *payload = AssertStreamLine(line, part, 0x12345678U, 1U);
+    if (part == 0U) {
+      assert(strncmp(payload, "07D0", 4U) == 0);
+      assert(strncmp(payload + 15U * 4U, "1F40", 4U) == 0);
+      assert(strncmp(payload + 16U * 4U, "0000", 4U) == 0);
+    } else {
+      for (unsigned index = 0; index < 240U; ++index) { assert(payload[index] == '0'); }
+    }
+    LidarProbe_LineSent();
+  }
+  assert(LidarProbe_PeekLine(line, sizeof(line)) == 0U);
+}
+
+static void LivePartsRemainImmutableAndBounded(void)
+{
+  Reset();
+  (void)LiveToScan();
+  CompleteSmallRevolution(4000U, 8000U);
+  char line[448], again[448], small[10];
+  assert(LidarProbe_PeekLine(line, sizeof(line)) != 0U);
+  assert(LidarProbe_PeekLine(small, sizeof(small)) == 0U);
+  LidarProbe_LineSent(); /* A failed peek cannot consume any part. */
+  assert(stream_part == 0U);
+  assert(LidarProbe_PeekLine(again, sizeof(again)) != 0U && strcmp(line, again) == 0);
+  LidarProbe_LineSent();
+  uint32_t frozen_time = stream_time;
+  ProcessAt(frozen_time + 200U);
+  CompleteSmallRevolution(12000U, 16000U);
+  assert(stream_sequence == 1U && stream_time == frozen_time && stream_dropped != 0U);
+  for (unsigned part = 1U; part < 3U; ++part) {
+    assert(LidarProbe_PeekLine(line, sizeof(line)) != 0U);
+    (void)AssertStreamLine(line, part, 0x12345678U, 1U);
+    LidarProbe_LineSent();
+  }
+  ProcessAt(frozen_time + 399U);
+  CompleteSmallRevolution(16000U, 20000U);
+  assert(stream_sequence == 2U && stream_time - frozen_time >= 200U);
+  uint32_t new_time = stream_time;
+  ProcessAt(new_time + 399U);
+  assert(LidarProbe_PeekLine(line, sizeof(line)) != 0U);
+  ProcessAt(new_time + 400U);
+  assert(LidarProbe_PeekLine(line, sizeof(line)) == 0U && !stream_pending);
+}
+
+static void LivePublicationRateAndSessionInvalidation(void)
+{
+  Reset();
+  assert(!LidarProbe_Live(now_ms));
+  assert(command_count == 0U);
+  (void)LiveToScan();
+  CompleteSmallRevolution(4000U, 8000U);
+  uint32_t first_time = stream_time;
+  Drain();
+  ProcessAt(first_time + 100U);
+  CompleteSmallRevolution(8000U, 12000U);
+  assert(stream_sequence == 1U); /* No more than five snapshots per second. */
+  ProcessAt(first_time + 199U);
+  FeedNode(true, 0U, 8000U); ProcessAt(now_ms);
+  assert(stream_sequence == 1U);
+  ProcessAt(first_time + 200U);
+  FeedNode(true, 0U, 12000U); ProcessAt(now_ms);
+  assert(stream_sequence == 2U);
+  char line[448];
+  assert(LidarProbe_PeekLine(line, sizeof(line)) != 0U);
+  LidarProbe_SetSession(9U);
+  LidarProbe_LineSent();
+  assert(!stream_pending && stream_sequence == 0U);
+  assert(LidarProbe_PeekLine(line, sizeof(line)) == 0U);
+  CompleteSmallRevolution(2000U, 3000U);
+  assert(LidarProbe_PeekLine(line, sizeof(line)) != 0U);
+  (void)AssertStreamLine(line, 0U, 9U, 1U);
+  LidarProbe_Stop(now_ms);
+  LidarProbe_LineSent();
+  assert(!stream_pending);
+  FinishStop();
+  assert(!LidarProbe_Busy());
+  assert(LidarProbe_Live(now_ms));
+  assert(probe_sequence == 2U && stream_sequence == 0U && !stream_pending);
+}
+
+static void LiveStopsAtSixtySecondsAcrossClockWrap(void)
+{
+  for (unsigned wrap = 0U; wrap < 2U; ++wrap) {
+    Reset();
+    if (wrap) { now_ms = UINT32_MAX - 1000U; }
+    uint32_t started = LiveToScan();
+    ProcessAt(started + 5000U);
+    assert(CountCommand(COMMAND_STOP) == 1U && LidarProbe_Busy());
+    ProcessAt(started + 59999U);
+    assert(CountCommand(COMMAND_STOP) == 1U && LidarProbe_Busy());
+    ProcessAt(started + 60000U);
+    assert(CountCommand(COMMAND_STOP) == 2U);
+    ExpectLastCommand(COMMAND_STOP);
+    FinishStop();
+    assert(strstr(transcript, "reason=scan_complete"));
+  }
+  Reset();
+  probe_sequence = UINT32_MAX;
+  (void)LiveToScan();
+  assert(probe_sequence == 1U);
+}
+
 int main(void)
 {
   CaptureStopsAtFiveSeconds();
@@ -664,6 +848,10 @@ int main(void)
   CheckTimeoutsNeverStartScan();
   CancelledCheckCannotReportSuccess();
   CheckRejectsTransportFailureAfterHealth();
+  LivePublishesClosedRevolutionsWithCrc();
+  LivePartsRemainImmutableAndBounded();
+  LivePublicationRateAndSessionInvalidation();
+  LiveStopsAtSixtySecondsAcrossClockWrap();
   puts("lidar_probe_test: PASS");
   return 0;
 }

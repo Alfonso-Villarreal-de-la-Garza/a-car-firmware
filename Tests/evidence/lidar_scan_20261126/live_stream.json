@@ -1,0 +1,37 @@
+{
+  "started_utc": "2026-11-26T23:01:55.0455636Z",
+  "ended_utc": "2026-11-26T23:02:07.6759130Z",
+  "port": "COM8",
+  "baud": 230400,
+  "expected_source": "cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a",
+  "commands_sent": [
+    "LIDAR LIVE",
+    "LIDAR STOP"
+  ],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "bytes": 112963,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\lidar_scan_20261126\\lidar_live_20261126_170155_034.log",
+  "failure": null,
+  "identity_last": [
+    "identity t=16202 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=7f48ab1a2c45184aa160f002b46de75bdd9998a3 git_dirty=1 source_sha256=cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a"
+  ],
+  "lidar_events": [
+    "lidar event=test_begin probe=1 scan_ms=60000 initial_stop_sent=1",
+    "lidar event=info probe=1 model=65 firmware_major=1 firmware_minor=2 hardware=18 serial=D7AEFC8DC4E09DCBB7949EF95408547E",
+    "lidar event=health probe=1 status=0 error_code=0",
+    "lidar event=scan_begin probe=1 deadline_ms=60000",
+    "lidar event=result probe=1 scan_ok=0 check_ok=0 reason=user_stop nodes=39573 ranges=33254 starts=80 complete_revolutions=79 coverage_bins=36 min_q2=630 max_q2=42118 sync_bytes=0 rx_bytes=197924 overruns=0 errors=0 stop_sent=1 quiet=1 saved=396 truncated=0"
+  ],
+  "point_lines": 0,
+  "live_chunk_lines": 102,
+  "control_tail": [
+    "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+    "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+  ],
+  "acknowledgements": [
+    "ack OK",
+    "ack OK"
+  ]
+}

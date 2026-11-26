@@ -1,0 +1,20 @@
+{
+  "source": "Real RPLIDAR C1 standard SCAN via diagnostic STM32 USB",
+  "recorded_date_local": "2026-11-26",
+  "initial_scan_nodes": 14315,
+  "initial_scan_nonzero_ranges": 11852,
+  "complete_revolutions": 29,
+  "coverage_10deg_sectors": 36,
+  "uart_errors": 0,
+  "uart_overruns": 0,
+  "parser_sync_bytes": 0,
+  "stopped_and_quiet": true,
+  "dump_points": 424,
+  "first_revolution_complete": true,
+  "dump_truncated": false,
+  "first_revolution_nonzero_ranges": 334,
+  "first_revolution_min_mm": 149.5,
+  "first_revolution_max_mm": 10514.0,
+  "motor_outputs_enabled": false,
+  "scope": "Communication and basic scan reception only; not independent range/orientation accuracy verification."
+}

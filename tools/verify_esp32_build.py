@@ -15,7 +15,7 @@ BINS = {"manual_drive.ino.bootloader.bin": 0x1000,
         "manual_drive.ino.bin": 0x10000}
 SOURCE_EXTENSIONS = {".ino", ".h", ".hpp", ".c", ".cpp", ".cc", ".cxx", ".s", ".ps1"}
 GUI_ASSETS = ("index.html", "app.js", "telemetry.js", "pid.js", "wireless.js",
-              "diagnostics.js", "routes.js", "navigation.js", "waypoints.js", "imu.js", "espnow.js")
+              "diagnostics.js", "routes.js", "navigation.js", "waypoints.js", "imu.js", "espnow.js", "lidar.js")
 
 
 class PreflightError(ValueError):

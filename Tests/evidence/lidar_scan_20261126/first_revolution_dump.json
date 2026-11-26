@@ -1,0 +1,31 @@
+{
+  "started_utc": "2026-11-26T22:55:38.3217982Z",
+  "ended_utc": "2026-11-26T22:55:48.4337693Z",
+  "port": "COM8",
+  "baud": 230400,
+  "expected_source": "592c9f5f3e7d59e1fa757b7bec093e005a879194a7ed62e9e121019c3f2ddafe",
+  "commands_sent": [
+    "LIDAR DUMP"
+  ],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "bytes": 101494,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\lidar_scan_20261126\\lidar_dump_20261126_165538_314.log",
+  "failure": null,
+  "identity_last": [
+    "identity t=67582 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=ff6b007c5f59e7801e22f49c3021804a276b2a56 git_dirty=1 source_sha256=592c9f5f3e7d59e1fa757b7bec093e005a879194a7ed62e9e121019c3f2ddafe"
+  ],
+  "lidar_events": [
+    "lidar event=dump_begin probe=1 points=424 frame=lidar first_complete_revolution=1",
+    "lidar event=dump_end probe=1 points=424"
+  ],
+  "point_lines": 424,
+  "control_tail": [
+    "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+    "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+  ],
+  "acknowledgements": [
+    "ack OK"
+  ]
+}

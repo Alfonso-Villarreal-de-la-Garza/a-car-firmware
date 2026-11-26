@@ -1,0 +1,7 @@
+{
+  "target": "lidar-diagnostic",
+  "git_revision": "7f48ab1a2c45184aa160f002b46de75bdd9998a3",
+  "git_dirty": true,
+  "source_sha256": "cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a",
+  "hex_sha256": "f7bc54818d646e0e11b16a0cfe8f70c35ea862c6cf6ac59e6512ebbb5349e666"
+}

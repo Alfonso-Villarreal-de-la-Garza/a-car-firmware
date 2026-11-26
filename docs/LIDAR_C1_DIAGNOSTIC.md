@@ -1,5 +1,11 @@
 # Diagnóstico del RPLIDAR C1 en PCB1
 
+El escaneo y la transmisión en vivo se comprobaron después de la consulta
+de conexión descrita abajo. La nueva vista y el estado de la pausa están
+en [LIDAR_LIVE_USB.md](LIDAR_LIVE_USB.md). El STM32 quedó en diagnóstico,
+motores bloqueados y escaneo detenido; la vista física en Chrome queda
+pendiente de conectar COM8.
+
 ## Estado actual — 26 de noviembre de 2026
 
 **La conexión UART ya respondió correctamente.** `LIDAR CHECK` obtuvo

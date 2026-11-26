@@ -1,0 +1,10 @@
+{
+  "source": "captures/lidar_scan_20261126/lidar_live_20261126_170155_034.log",
+  "synthetic": false,
+  "wire_compatibility": true,
+  "raw_L1_parts": 102,
+  "complete_accepted_scans": 34,
+  "invalid": 0,
+  "old": 0,
+  "range_bins": 180
+}
