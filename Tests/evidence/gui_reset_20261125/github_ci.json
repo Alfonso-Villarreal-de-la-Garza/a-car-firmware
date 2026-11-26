@@ -1,0 +1,11 @@
+{
+  "repository": "Alfonso-Villarreal-de-la-Garza/a-car-telemetry-hub",
+  "commit": "cd843dd7354b8fb1af648961f5d59b93363f12cf",
+  "run_id": 45758452790,
+  "conclusion": "success",
+  "url": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-telemetry-hub/actions/runs/45758452790",
+  "checks": [
+    "npm run check",
+    "npm test (144 passed)"
+  ]
+}

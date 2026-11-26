@@ -24,12 +24,16 @@ conservar una adquisición reproducible por USB.
 
 - La GUI local abre en `http://localhost:8766`, sin internet, con pestañas
   Odometría del vehículo, Navegación con todos los instrumentos y PID.
-  Pasaron 37 suites portables, 129 pruebas de GUI y 13 comprobaciones
+  Pasaron 37 suites portables, 144 pruebas de GUI y 15 comprobaciones
   visuales sin scroll. Esta versión de la GUI todavía no está publicada
   en el dominio.
   Posición, giro y velocidad conservan su última lectura hasta cinco segundos,
   con edad visible y sin cambios rápidos de apariencia. Ambos paneles usan
-  el mismo giro IMU; captura y Reset exigen datos vigentes.
+  el mismo giro IMU. Reset ajusta solo las referencias locales con lecturas
+  válidas mostradas de menos de cinco segundos, una IMU calibrada y cuatro
+  ruedas coherentes del mismo arranque y fuente. Conserva coordenadas,
+  rutas, RPM y PID, y pausa la grabación X. La captura X y la vigencia
+  interna de posición e IMU mantienen sus plazos de 500 ms.
 
 - La recalibración provisional de IMU de las 22:11 aceptó 200 muestras,
   sin rechazos, errores ni huecos; habilitó sesgo y ángulo válidos.

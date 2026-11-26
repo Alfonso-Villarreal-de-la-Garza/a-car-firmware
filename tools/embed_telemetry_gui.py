@@ -28,7 +28,7 @@ def main():
     parts.append("static const AcarGuiAsset acar_gui_assets[] = {\n" + "".join(assets) + "};\n#endif\n")
     target = root / "esp32" / "manual_drive" / "GuiAssets.h"
     target.write_text("".join(parts), encoding="utf-8", newline="\n")
-    target.with_name("gui_assets.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    target.with_name("gui_assets.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Embedded {len(names)} assets, {sum(item['gzip_bytes'] for item in manifest.values())} compressed bytes")
 
 

@@ -12,9 +12,9 @@
   "serial_baud": 230400,
   "frame_deadline_ms": 100,
   "reassembly_deadline_ms": 150,
-  "root_gui_commit": "628190023f9441acf5421ca4629e735d36900898",
-  "gui_tests_passed": 129,
-  "layout_checks_passed": 13,
+  "root_gui_commit": "cd843dd7354b8fb1af648961f5d59b93363f12cf",
+  "gui_tests_passed": 144,
+  "layout_checks_passed": 15,
   "portable_suites_passed": 36,
   "preflight_unit_tests_passed": 17,
   "local_gui": "http://127.0.0.1:8766",
@@ -30,7 +30,7 @@
   "motor_state": "Disarmed, all duties zero in captures",
   "pending": [
     "Verify Xbox reconnection and motion supervision with ESP-NOW active when controller is available",
-    "Verify physical Reset/reference alignment and investigate UART rx_bad increments",
+    "Investigate UART rx_bad increments",
     "Secure final IMU mount and validate final calibration"
   ],
   "transport_age": "Allowance/residence/nominal UART estimate; not an absolute clock sync or host-buffering bound",
@@ -90,16 +90,17 @@
   },
   "gui_held_presentation": {
     "implemented": true,
-    "tests_passed": 129,
-    "layout_checks": 13,
+    "tests_passed": 144,
+    "layout_checks": 15,
     "deadline_ms": 500,
     "deadlines_changed": false,
-    "capture_and_reset_require_fresh": true,
     "labels_last_reading_age": true,
     "new_mcu_firmware_required": false,
     "live_verification_pending": false,
     "display_hold_ms": 5000,
-    "odometry_rotation": "Same calibrated relative IMU heading as Navigation, clockwise positive. P1 XY/map/routes unchanged."
+    "odometry_rotation": "Same calibrated relative IMU heading as Navigation, clockwise positive. P1 XY/map/routes unchanged.",
+    "capture_requires_fresh": true,
+    "reset_local_display_max_age_ms": 5000
   },
   "final_gui_observation": {
     "source": "Real Chrome GUI through COM9 ESP-NOW receiver",
@@ -118,5 +119,20 @@
   "v22_observed_packet_callback_max_ms": 1743,
   "v22_observed_callback_to_worker_max_ms": 21,
   "v22_observed_send_call_max_ms": 15,
-  "v22_receiver_host_gap_max_ms": 4226.2617
+  "v22_receiver_host_gap_max_ms": 4226.2617,
+  "gui_local_reset": {
+    "implemented": true,
+    "live_verified": true,
+    "gui_commit": "cd843dd7354b8fb1af648961f5d59b93363f12cf",
+    "tests_passed": 144,
+    "headless_checks_passed": 15,
+    "uses_valid_currently_displayed_baselines_under_ms": 5000,
+    "capture_and_internal_freshness_ms": 500,
+    "raw_coordinates_routes_rpm_pid_and_original_expiry_preserved": true,
+    "reference_reset_sends_motor_commands": false,
+    "new_mcu_firmware_required": false,
+    "evidence": "../gui_reset_20261125/live_reset.json",
+    "image": "../gui_reset_20261125/live_reset.jpg",
+    "ci": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-telemetry-hub/actions/runs/45758452790"
+  }
 }

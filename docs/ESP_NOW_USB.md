@@ -60,8 +60,8 @@ durante esa captura. Después se calibró provisionalmente con 200 muestras
 aceptadas y cero rechazos. Integridad del mensaje, vigencia de la lectura
 y calibración son comprobaciones distintas.
 
-La GUI local tiene Odometría, Navegación y PID. Pasaron 129 pruebas de GUI
-y 13 comprobaciones visuales sin scroll en 1280×720, 1366×768 y 1920×1080.
+La GUI local tiene Odometría, Navegación y PID. Pasaron 144 pruebas de GUI
+y 15 comprobaciones visuales sin scroll en 1280×720, 1366×768 y 1920×1080.
 Esta versión se usa en `http://localhost:8766`, sin internet; aún no está
 publicada en el dominio. Las pruebas de software no sustituyen la aceptación de radio.
 
@@ -69,8 +69,14 @@ Posición P1, giro IMU calibrado y velocidad calculada conservan la última
 lectura hasta una edad de cinco segundos; después se borran. La edad se
 muestra de forma estable, sin cambiar apariencia al cruzar 500 ms ni
 promediar las mediciones. La IMU sin calibrar nunca genera un ángulo retenido.
-Los plazos internos de 500 ms no cambian: captura X y Reset siguen usando
-solamente datos vigentes. Desconexión, cambio de origen/fuente o una lectura
+La vigencia interna de posición e IMU y la captura X mantienen sus plazos
+de 500 ms. Reset usa explícitamente las referencias válidas que se muestran,
+cada una con edad menor de cinco segundos: exige IMU calibrada, fuente y
+arranque compatibles y posición con marco y geometría compatibles con las
+ruedas. Las cuatro cuentas y su estado de control deben seguir visibles y
+formar el mismo par de lectura; una copia guardada de ruedas ya ocultas no
+habilita Reset. La alineación del origen de la ruta se comprueba antes de
+aplicar cualquier cambio. Desconexión, cambio de origen/fuente o una lectura
 inválida eliminan el historial correspondiente; los duplicados no renuevan edad.
 Odometría y Navegación muestran el mismo giro relativo de la IMU, con derecha
 positiva y cero en el origen elegido. X/Y, mapa y rutas conservan P1 y sus
@@ -121,8 +127,12 @@ El menú superior distribuye Odometría, Navegación y PID. Odometría presenta
 el vehículo completo y su pose; Navegación reúne todos los encoders,
 IMU, ultrasónico, LiDAR y el editor de waypoints. El menú de tres
 puntos contiene las acciones secundarias. Reset pone en cero las
-referencias de la vista; conserva las coordenadas de las rutas y no
-reinicia los microcontroladores.
+referencias locales de posición, giro y cuentas/vueltas usando sus lecturas
+originales. Conserva coordenadas, rutas, RPM, PID y edades de las muestras,
+y pausa la grabación X. No envía órdenes al carrito ni reinicia los
+microcontroladores. La prueba real por COM9 dejó X/Y, ambos ángulos IMU
+y las cuentas/vueltas de las cuatro ruedas en cero; las RPM se conservaron.
+La evidencia anterior/posterior está en `Tests/evidence/gui_reset_20261125/live_reset.json`.
 
 ## Formato y recepción
 

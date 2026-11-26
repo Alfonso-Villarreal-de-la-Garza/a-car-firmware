@@ -1,0 +1,1401 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "external_network": false,
+  "data_source": "Synthetic CRC-valid P1/calibrated I1, four encoders and raw bound route. Local Reset at 600ms uses bounded displayed baselines; core capture/trackers remain 500ms and original 5000ms display expiry is preserved. No serial port opened.",
+  "checks": [
+    {
+      "name": "local-reset-from-600ms-displayed-baselines-keeps-original-data-and-expiry",
+      "beforeReset": {
+        "elapsed": 752.1999999955297,
+        "wheel": {
+          "frame": {
+            "time": 1100,
+            "readings": {
+              "lf": {
+                "counts": -1132,
+                "ab": "1/0",
+                "errors": 0
+              },
+              "rf": {
+                "counts": 1132,
+                "ab": "0/1",
+                "errors": 0
+              },
+              "lb": {
+                "counts": -2264,
+                "ab": "1/1",
+                "errors": 0
+              },
+              "rb": {
+                "counts": 2264,
+                "ab": "0/0",
+                "errors": 0
+              }
+            }
+          },
+          "control": {
+            "state": 0,
+            "faults": 0,
+            "drivers": 0,
+            "valid": 15,
+            "readings": {
+              "lf": {
+                "rpm": 80,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 200
+              },
+              "rf": {
+                "rpm": 79,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 210
+              },
+              "lb": {
+                "rpm": 78,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 220
+              },
+              "rb": {
+                "rpm": 77,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 230
+              }
+            },
+            "time": 1100
+          },
+          "receivedAt": 116.19999999552965,
+          "source": "usb",
+          "boot_id": 91,
+          "frame_seq": 1,
+          "wheel_diameter_um": 68000,
+          "track_um": 200000
+        },
+        "speed": {
+          "velocity": 0.27949702641437196,
+          "time": 1100,
+          "receivedAt": 116.19999999552965,
+          "poseEpoch": "91:1:68000:200000"
+        },
+        "imu": {
+          "boot_id": 91,
+          "origin_seq": 1,
+          "seq": 1,
+          "time_ms": 1100,
+          "age_ms": 0,
+          "flags": 31,
+          "calibration": 2,
+          "fault": 0,
+          "yaw_mdeg": 45000,
+          "rate_mdps": 0
+        },
+        "imuExpiresAt": 618.3999999985099,
+        "map": {
+          "pose": {
+            "boot_id": 91,
+            "frame_seq": 1,
+            "seq": 1,
+            "time_ms": 1100,
+            "valid": 1,
+            "x_mm": 1500,
+            "y_mm": -2000,
+            "heading_mdeg": 90000,
+            "wheel_diameter_um": 68000,
+            "track_um": 200000
+          },
+          "source": "usb",
+          "ageMs": 635.1000000014901,
+          "expiresAt": 617.0999999940395
+        },
+        "route": {
+          "schema": "acar-route",
+          "version": 1,
+          "name": "Ruta QA original",
+          "frame": {
+            "id": "local-map",
+            "units": "m",
+            "origin": "start",
+            "pose_origin": {
+              "boot_id": 91,
+              "frame_seq": 1
+            }
+          },
+          "points": [
+            {
+              "x": 1.5,
+              "y": -2
+            },
+            {
+              "x": 1.5,
+              "y": 1
+            }
+          ]
+        },
+        "speedText": "0.28 m/s",
+        "rpm": [
+          "80.00",
+          "79.00",
+          "78.00",
+          "77.00"
+        ],
+        "imuText": "+45°",
+        "xText": "1.50 m",
+        "resetDisabled": false,
+        "corePose": null,
+        "coreImu": false,
+        "captureDisabled": true
+      },
+      "afterReset": {
+        "elapsed": 814.0999999940395,
+        "wheel": {
+          "frame": {
+            "time": 1100,
+            "readings": {
+              "lf": {
+                "counts": -1132,
+                "ab": "1/0",
+                "errors": 0
+              },
+              "rf": {
+                "counts": 1132,
+                "ab": "0/1",
+                "errors": 0
+              },
+              "lb": {
+                "counts": -2264,
+                "ab": "1/1",
+                "errors": 0
+              },
+              "rb": {
+                "counts": 2264,
+                "ab": "0/0",
+                "errors": 0
+              }
+            }
+          },
+          "control": {
+            "state": 0,
+            "faults": 0,
+            "drivers": 0,
+            "valid": 15,
+            "readings": {
+              "lf": {
+                "rpm": 80,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 200
+              },
+              "rf": {
+                "rpm": 79,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 210
+              },
+              "lb": {
+                "rpm": 78,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 220
+              },
+              "rb": {
+                "rpm": 77,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 230
+              }
+            },
+            "time": 1100
+          },
+          "receivedAt": 116.19999999552965,
+          "source": "usb",
+          "boot_id": 91,
+          "frame_seq": 1,
+          "wheel_diameter_um": 68000,
+          "track_um": 200000
+        },
+        "speed": {
+          "velocity": 0.27949702641437196,
+          "time": 1100,
+          "receivedAt": 116.19999999552965,
+          "poseEpoch": "91:1:68000:200000"
+        },
+        "imu": {
+          "boot_id": 91,
+          "origin_seq": 1,
+          "seq": 1,
+          "time_ms": 1100,
+          "age_ms": 0,
+          "flags": 31,
+          "calibration": 2,
+          "fault": 0,
+          "yaw_mdeg": 45000,
+          "rate_mdps": 0
+        },
+        "imuExpiresAt": 618.3999999985099,
+        "map": {
+          "pose": {
+            "boot_id": 91,
+            "frame_seq": 1,
+            "seq": 1,
+            "time_ms": 1100,
+            "valid": 1,
+            "x_mm": 1500,
+            "y_mm": -2000,
+            "heading_mdeg": 90000,
+            "wheel_diameter_um": 68000,
+            "track_um": 200000
+          },
+          "source": "usb",
+          "ageMs": 697,
+          "expiresAt": 617.0999999940395
+        },
+        "route": {
+          "schema": "acar-route",
+          "version": 1,
+          "name": "Ruta QA original",
+          "frame": {
+            "id": "local-map",
+            "units": "m",
+            "origin": "start",
+            "pose_origin": {
+              "boot_id": 91,
+              "frame_seq": 1
+            }
+          },
+          "points": [
+            {
+              "x": 1.5,
+              "y": -2
+            },
+            {
+              "x": 1.5,
+              "y": 1
+            }
+          ]
+        },
+        "values": {
+          "odometry-x": "0.00 m",
+          "odometry-y": "0.00 m",
+          "odometry-heading": "0°",
+          "imu-heading-error": "0°"
+        },
+        "speedText": "0.28 m/s",
+        "rpm": [
+          "80.00",
+          "79.00",
+          "78.00",
+          "77.00"
+        ],
+        "counts": [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "turns": [
+          "0.00",
+          "0.00",
+          "0.00",
+          "0.00"
+        ],
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "captureDisabled": true,
+        "capturePressed": "false",
+        "corePose": null,
+        "coreImu": false
+      }
+    },
+    {
+      "name": "display-five-second-expiry-and-no-duplicate-revival",
+      "beforeExpiry": {
+        "elapsed": 4676.19999999553,
+        "x": "0.00 m",
+        "speed": "0.28 m/s",
+        "odo": "0°",
+        "imu": "0°",
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": true,
+        "captureDisabled": true
+      },
+      "afterExpiry": {
+        "elapsed": 5340.89999999851,
+        "values": [
+          "—",
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "caption": "Sin actualización de posición · sin estado de control reciente"
+      },
+      "duplicateValues": [
+        "—",
+        "—",
+        "—",
+        "—"
+      ]
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "odometry",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "odometry-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "odometry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#odometry-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".odometry-stage",
+          "scrollHeight": 551,
+          "clientHeight": 551,
+          "scrollWidth": 936,
+          "clientWidth": 936
+        },
+        {
+          "selector": ".odometry-metrics",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 300,
+          "clientWidth": 300
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": {
+        "x": "0.00 m",
+        "y": "0.00 m",
+        "speed": "0.28 m/s",
+        "heading": "0°",
+        "status": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s"
+      },
+      "vehicleVisible": true,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "navigation",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "navigation-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "navigation-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#navigation-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".vehicle",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 588,
+          "clientWidth": 588
+        },
+        {
+          "selector": ".wheel-grid",
+          "scrollHeight": 292,
+          "clientHeight": 292,
+          "scrollWidth": 588,
+          "clientWidth": 588
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 280,
+          "clientHeight": 280,
+          "scrollWidth": 623,
+          "clientWidth": 623
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 280,
+          "clientHeight": 280,
+          "scrollWidth": 623,
+          "clientWidth": 623
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 163,
+          "clientHeight": 163,
+          "scrollWidth": 623,
+          "clientWidth": 623
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 155,
+          "clientHeight": 155,
+          "scrollWidth": 586,
+          "clientWidth": 586
+        }
+      ],
+      "waypointCanvasHeight": 119.3125,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": true,
+      "odometry": null,
+      "vehicleVisible": null,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "pid-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 265,
+          "clientHeight": 265,
+          "scrollWidth": 1246,
+          "clientWidth": 1246
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": null,
+      "vehicleVisible": null,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1280,
+      "height": 720,
+      "menu": {
+        "x": 1040,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "odometry",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "odometry-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "odometry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#odometry-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".odometry-stage",
+          "scrollHeight": 599,
+          "clientHeight": 599,
+          "scrollWidth": 1001,
+          "clientWidth": 1001
+        },
+        {
+          "selector": ".odometry-metrics",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 321,
+          "clientWidth": 321
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": {
+        "x": "0.00 m",
+        "y": "0.00 m",
+        "speed": "0.28 m/s",
+        "heading": "0°",
+        "status": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s"
+      },
+      "vehicleVisible": true,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "navigation",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "navigation-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "navigation-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#navigation-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".vehicle",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 629,
+          "clientWidth": 629
+        },
+        {
+          "selector": ".wheel-grid",
+          "scrollHeight": 334,
+          "clientHeight": 334,
+          "scrollWidth": 629,
+          "clientWidth": 629
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 309,
+          "clientHeight": 309,
+          "scrollWidth": 669,
+          "clientWidth": 669
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 309,
+          "clientHeight": 309,
+          "scrollWidth": 669,
+          "clientWidth": 669
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 182,
+          "clientHeight": 182,
+          "scrollWidth": 669,
+          "clientWidth": 669
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 161,
+          "clientHeight": 161,
+          "scrollWidth": 627,
+          "clientWidth": 627
+        }
+      ],
+      "waypointCanvasHeight": 148.484375,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": true,
+      "odometry": null,
+      "vehicleVisible": null,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "pid-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 313,
+          "clientHeight": 313,
+          "scrollWidth": 1332,
+          "clientWidth": 1332
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": null,
+      "vehicleVisible": null,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1366,
+      "height": 768,
+      "menu": {
+        "x": 1126,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "odometry",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "odometry-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "odometry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#odometry-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".odometry-stage",
+          "scrollHeight": 911,
+          "clientHeight": 911,
+          "scrollWidth": 1420,
+          "clientWidth": 1420
+        },
+        {
+          "selector": ".odometry-metrics",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 455,
+          "clientWidth": 455
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": {
+        "x": "0.00 m",
+        "y": "0.00 m",
+        "speed": "0.28 m/s",
+        "heading": "0°",
+        "status": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s"
+      },
+      "vehicleVisible": true,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "navigation",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "navigation-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "navigation-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#navigation-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".vehicle",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 892,
+          "clientWidth": 892
+        },
+        {
+          "selector": ".wheel-grid",
+          "scrollHeight": 613,
+          "clientHeight": 613,
+          "scrollWidth": 892,
+          "clientWidth": 892
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 499,
+          "clientHeight": 499,
+          "scrollWidth": 959,
+          "clientWidth": 959
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 499,
+          "clientHeight": 499,
+          "scrollWidth": 959,
+          "clientWidth": 959
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 304,
+          "clientHeight": 304,
+          "scrollWidth": 959,
+          "clientWidth": 959
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 194,
+          "clientHeight": 194,
+          "scrollWidth": 890,
+          "clientWidth": 890
+        }
+      ],
+      "waypointCanvasHeight": 338.125,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": true,
+      "odometry": null,
+      "vehicleVisible": null,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "pid-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 625,
+          "clientHeight": 625,
+          "scrollWidth": 1886,
+          "clientWidth": 1886
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": null,
+      "vehicleVisible": null,
+      "stale": {
+        "poseFresh": false,
+        "imuFresh": false,
+        "resetDisabled": false,
+        "captureDisabled": true,
+        "odoState": "stale",
+        "imuState": "stale",
+        "odoOpacity": 1,
+        "imuOpacity": 1,
+        "odoCaption": "Última posición P1 · vista relativa · edad <1 s · Desarmado · Giro IMU · edad <1 s · Última velocidad · edad <1 s",
+        "imuCaption": "Último giro IMU · edad <1 s",
+        "mapCaption": "Última posición P1 · vista relativa · X 0 · Y 0 m · giro 0° · edad <1 s",
+        "velocity": "0.28 m/s",
+        "velocityState": "stale",
+        "velocityColor": "rgb(8, 115, 93)",
+        "odoHeading": "0°",
+        "odoTransform": "rotate(0deg)",
+        "imuTransform": "0deg",
+        "x": "0.00 m",
+        "heading": "0°"
+      },
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1920,
+      "height": 1080,
+      "menu": {
+        "x": 1680,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    },
+    {
+      "name": "independent-source-ages-no-new-skew-gate-and-session-disconnect-clear",
+      "independentAges": {
+        "elapsed": 15709.19999999553,
+        "wheel": {
+          "frame": {
+            "time": 3000,
+            "readings": {
+              "lf": {
+                "counts": -1132,
+                "ab": "1/0",
+                "errors": 0
+              },
+              "rf": {
+                "counts": 1132,
+                "ab": "0/1",
+                "errors": 0
+              },
+              "lb": {
+                "counts": -2264,
+                "ab": "1/1",
+                "errors": 0
+              },
+              "rb": {
+                "counts": 2264,
+                "ab": "0/0",
+                "errors": 0
+              }
+            }
+          },
+          "control": {
+            "state": 0,
+            "faults": 0,
+            "drivers": 0,
+            "valid": 15,
+            "readings": {
+              "lf": {
+                "rpm": 80,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 200
+              },
+              "rf": {
+                "rpm": 79,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 210
+              },
+              "lb": {
+                "rpm": 78,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 220
+              },
+              "rb": {
+                "rpm": 77,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 230
+              }
+            },
+            "time": 3000
+          },
+          "receivedAt": 15056.69999999553,
+          "source": "usb",
+          "boot_id": 91,
+          "frame_seq": 1,
+          "wheel_diameter_um": 68000,
+          "track_um": 200000
+        },
+        "speed": {
+          "velocity": 0.27949702641437196,
+          "time": 3000,
+          "receivedAt": 15056.69999999553,
+          "poseEpoch": "91:1:68000:200000"
+        },
+        "imu": {
+          "boot_id": 91,
+          "origin_seq": 1,
+          "seq": 20,
+          "time_ms": 3000,
+          "age_ms": 0,
+          "flags": 31,
+          "calibration": 2,
+          "fault": 0,
+          "yaw_mdeg": 45000,
+          "rate_mdps": 0
+        },
+        "imuExpiresAt": 15557.29999999702,
+        "map": {
+          "pose": {
+            "boot_id": 91,
+            "frame_seq": 1,
+            "seq": 20,
+            "time_ms": 3000,
+            "valid": 1,
+            "x_mm": 1500,
+            "y_mm": -2000,
+            "heading_mdeg": 90000,
+            "wheel_diameter_um": 68000,
+            "track_um": 200000
+          },
+          "source": "usb",
+          "ageMs": 2646.1999999955297,
+          "expiresAt": 13563
+        },
+        "route": {
+          "schema": "acar-route",
+          "version": 1,
+          "name": "Ruta QA original",
+          "frame": {
+            "id": "local-map",
+            "units": "m",
+            "origin": "start",
+            "pose_origin": {
+              "boot_id": 91,
+              "frame_seq": 1
+            }
+          },
+          "points": [
+            {
+              "x": 1.5,
+              "y": -2
+            },
+            {
+              "x": 1.5,
+              "y": 1
+            }
+          ]
+        },
+        "resetDisabled": false,
+        "corePose": null,
+        "coreImu": false,
+        "imuAge": 651.8999999985099
+      },
+      "independentZero": {
+        "wheel": {
+          "frame": {
+            "time": 3000,
+            "readings": {
+              "lf": {
+                "counts": -1132,
+                "ab": "1/0",
+                "errors": 0
+              },
+              "rf": {
+                "counts": 1132,
+                "ab": "0/1",
+                "errors": 0
+              },
+              "lb": {
+                "counts": -2264,
+                "ab": "1/1",
+                "errors": 0
+              },
+              "rb": {
+                "counts": 2264,
+                "ab": "0/0",
+                "errors": 0
+              }
+            }
+          },
+          "control": {
+            "state": 0,
+            "faults": 0,
+            "drivers": 0,
+            "valid": 15,
+            "readings": {
+              "lf": {
+                "rpm": 80,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 200
+              },
+              "rf": {
+                "rpm": 79,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 210
+              },
+              "lb": {
+                "rpm": 78,
+                "countsPerTurn": 1132.1,
+                "sign": -1,
+                "dutyMilli": 220
+              },
+              "rb": {
+                "rpm": 77,
+                "countsPerTurn": 1132.1,
+                "sign": 1,
+                "dutyMilli": 230
+              }
+            },
+            "time": 3000
+          },
+          "receivedAt": 15056.69999999553,
+          "source": "usb",
+          "boot_id": 91,
+          "frame_seq": 1,
+          "wheel_diameter_um": 68000,
+          "track_um": 200000
+        },
+        "speed": {
+          "velocity": 0.27949702641437196,
+          "time": 3000,
+          "receivedAt": 15056.69999999553,
+          "poseEpoch": "91:1:68000:200000"
+        },
+        "imu": {
+          "boot_id": 91,
+          "origin_seq": 1,
+          "seq": 20,
+          "time_ms": 3000,
+          "age_ms": 0,
+          "flags": 31,
+          "calibration": 2,
+          "fault": 0,
+          "yaw_mdeg": 45000,
+          "rate_mdps": 0
+        },
+        "imuExpiresAt": 15557.29999999702,
+        "map": {
+          "pose": {
+            "boot_id": 91,
+            "frame_seq": 1,
+            "seq": 20,
+            "time_ms": 3000,
+            "valid": 1,
+            "x_mm": 1500,
+            "y_mm": -2000,
+            "heading_mdeg": 90000,
+            "wheel_diameter_um": 68000,
+            "track_um": 200000
+          },
+          "source": "usb",
+          "ageMs": 2674.7999999970198,
+          "expiresAt": 13563
+        },
+        "route": {
+          "schema": "acar-route",
+          "version": 1,
+          "name": "Ruta QA original",
+          "frame": {
+            "id": "local-map",
+            "units": "m",
+            "origin": "start",
+            "pose_origin": {
+              "boot_id": 91,
+              "frame_seq": 1
+            }
+          },
+          "points": [
+            {
+              "x": 1.5,
+              "y": -2
+            },
+            {
+              "x": 1.5,
+              "y": 1
+            }
+          ]
+        },
+        "values": [
+          "0.00 m",
+          "0.00 m",
+          "0°",
+          "0°"
+        ]
+      },
+      "cleared": {
+        "disconnected": true,
+        "newSessionDisabled": true,
+        "mapSample": null,
+        "imuObservation": null
+      }
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.37",
+  "source_hashes": {
+    "app.js": "b5caa3beebf83f058c99e797e5b494bdd63e9cfebadfae24b0866ebe3a41a6f0",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "espnow.js": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "imu.js": "5e63f58c7967db1fcbfc9f302ebb74a20422de330e45e66a030ce7ccddf9c4ca",
+    "index.html": "2916ed3c33cdbf2dc2ac42f4c30ad69c2c05dd4598bd13216f1e70ac07d72d6d",
+    "navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "waypoints.js": "d9d3a55d010e0d7c81d4031915e00cf35813b5d6b320ab3b894eef8705c6b337",
+    "wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0"
+  },
+  "source_hashes_unchanged": true,
+  "checked_utc": "2026-11-26T04:56:15.703Z"
+}
