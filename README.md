@@ -4,6 +4,16 @@ Firmware de la NUCLEO-H753ZI para cuatro motores GM25-370 con drivers
 DRV8874. El objetivo inmediato es regular la velocidad de cada rueda y
 conservar una adquisición reproducible por USB.
 
+## Respaldo funcional de referencia
+
+El equipo eligió la versión del **25 de noviembre de 2026** como respaldo
+funcional actual. La guía central reúne versiones, conexiones, manejo,
+telemetría, Reset, evidencia, pendientes y recuperación:
+[RESPALDO_FUNCIONAL_2026-11-25.md](docs/RESPALDO_FUNCIONAL_2026-11-25.md).
+La etiqueta `backup-functional-2026-11-25` identifica el conjunto en los
+repositorios de firmware y GUI. Los binarios exactos y sus SHA-256 están
+inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
+
 ## Estado
 
 - ESP-NOW: emisor v23 del carrito y receptor USB v2 cargados y verificados.

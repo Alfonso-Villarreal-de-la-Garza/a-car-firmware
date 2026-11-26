@@ -4,6 +4,12 @@ Esta base conecta los cuatro encoders con el regulador y TIM1 en la
 NUCLEO-H753ZI. La telemetría y los comandos usan USART3 PD8/PD9,
 USB ST-LINK a 230400 baudios, 8N1.
 
+El perfil instalado actualmente es `manual-imu`. Sus versiones exactas,
+conexiones y recuperación se fijaron en
+[el respaldo funcional del 25 de noviembre](../docs/RESPALDO_FUNCIONAL_2026-11-25.md).
+Los bancos DRV8871 y ensayos de diagnóstico descritos aquí son perfiles
+separados; la PCB actual tiene cuatro DRV8874 y cuatro lazos independientes.
+
 ## Funcionamiento
 
 - Muestreo y control cada 10 ms en SysTick con tiempo real de DWT.

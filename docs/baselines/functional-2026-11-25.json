@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "date_local": "2026-11-25",
+  "timezone": "America/Mexico_City",
+  "name": "A-CAR functional baseline",
+  "tag": "backup-functional-2026-11-25",
+  "scope": "Known working offline telemetry and local reference reset. Xbox coexistence with ESP-NOW, PID tuning and autonomous navigation remain pending.",
+  "tested_firmware_commit": "6d9d2de",
+  "tested_gui_commit": "cd843dd7354b8fb1af648961f5d59b93363f12cf",
+  "repositories": {
+    "firmware": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware",
+    "gui": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-telemetry-hub"
+  },
+  "stm32": {
+    "board": "NUCLEO-H753ZI",
+    "profile": "manual-imu",
+    "source_sha256": "44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f"
+  },
+  "sender": {
+    "version": 23,
+    "mac": "8c:8c:29:b2:a0:e8",
+    "flash_bytes": 8388608,
+    "sdk": "Bluepad32 4.1.0 / ESP-IDF 4.4.7"
+  },
+  "receiver": {
+    "version": 2,
+    "mac": "08:d1:f9:a3:95:98",
+    "flash_bytes": 4194304,
+    "sdk": "Arduino-ESP32 3.3.8 / ESP-IDF 5.5.4"
+  },
+  "nvs_preserved_range": {
+    "start": "0x9000",
+    "end_exclusive": "0xe000"
+  },
+  "excluded": [
+    "NetworkCredentials.h",
+    ".env files",
+    "NVS dumps",
+    "Bluetooth pairing keys",
+    "merged whole-flash receiver image",
+    "untracked legacy workspace files"
+  ],
+  "private_state_not_archived": [
+    "Browser localStorage routes: export JSON separately",
+    "IMU RAM calibration: repeat after power cycle",
+    "NVS pairing: preserve existing chip or pair a replacement"
+  ],
+  "boot_app0_provenance": "Installed Espressif SDK helper, identical SHA256 in both installed SDK versions; no SDK license designation inferred.",
+  "assets": [
+    {
+      "source": "build/manual-imu/manual-imu.hex",
+      "archive_path": "images/stm32/manual-imu.hex",
+      "bytes": 197993,
+      "sha256": "361109c0e930ff3e4ed657439db5637f90b85b0d64993374a7efd7c5d6bdb8e3",
+      "target": "stm32"
+    },
+    {
+      "source": "build/esp32-manual-drive-espnow/manual_drive.ino.bootloader.bin",
+      "archive_path": "images/sender/manual_drive.ino.bootloader.bin",
+      "bytes": 18992,
+      "sha256": "b61058ae1ecd791a372322a941baaa4e1f2f78c81dab71cd0f24cefb04ed45e6",
+      "flash_address": "0x1000",
+      "target": "sender"
+    },
+    {
+      "source": "build/esp32-manual-drive-espnow/manual_drive.ino.partitions.bin",
+      "archive_path": "images/sender/manual_drive.ino.partitions.bin",
+      "bytes": 3072,
+      "sha256": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd",
+      "flash_address": "0x8000",
+      "target": "sender"
+    },
+    {
+      "source": "build/esp32-manual-drive-espnow/manual_drive.ino.bin",
+      "archive_path": "images/sender/manual_drive.ino.bin",
+      "bytes": 1149664,
+      "sha256": "7207cfff2242202e9303fdd0e21fd575123b8beb2179c4e6b6f3f2dfe89bc3ff",
+      "flash_address": "0x10000",
+      "target": "sender"
+    },
+    {
+      "source": "build/esp32-espnow-receiver/espnow_receiver.ino.bootloader.bin",
+      "archive_path": "images/receiver/espnow_receiver.ino.bootloader.bin",
+      "bytes": 25024,
+      "sha256": "1191eb3d913873c709c2fa100f829f4b824971000c0b8831b33f05f98be3282a",
+      "flash_address": "0x1000",
+      "target": "receiver"
+    },
+    {
+      "source": "build/esp32-espnow-receiver/espnow_receiver.ino.partitions.bin",
+      "archive_path": "images/receiver/espnow_receiver.ino.partitions.bin",
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1",
+      "flash_address": "0x8000",
+      "target": "receiver"
+    },
+    {
+      "source": "build/esp32-espnow-receiver/espnow_receiver.ino.bin",
+      "archive_path": "images/receiver/espnow_receiver.ino.bin",
+      "bytes": 892352,
+      "sha256": "507e9678cc17d2aabdda93d08f5110608dbae4d5b932d8eeb4fba7f4c5c3d4e1",
+      "flash_address": "0x10000",
+      "target": "receiver"
+    },
+    {
+      "source": "esp32-bluepad32/4.1.0/tools/partitions/boot_app0.bin",
+      "archive_path": "images/common/boot_app0.bin",
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+      "flash_address": "0xe000",
+      "target": "sender,receiver",
+      "external_input": "boot_app0"
+    },
+    {
+      "source": "build/manual-imu/build_info.json",
+      "archive_path": "metadata/stm32_build_info.json",
+      "bytes": 290,
+      "sha256": "9c908965960c3cd4bed0a9887514bd7e160d9b6b014f11f5315c5f2c16e8e213"
+    },
+    {
+      "source": "Tests/evidence/espnow_20261125/sender_v23_candidate_build_info.json",
+      "archive_path": "metadata/sender_v23_build_info.json",
+      "bytes": 6456,
+      "sha256": "3fba1a5c5d8d4dea61d5a2b3ba0bfed02ed2c4e385b611e6d80408659393f173"
+    },
+    {
+      "source": "Tests/evidence/espnow_20261125/sender_v23_preflash.json",
+      "archive_path": "metadata/sender_v23_preflash.json",
+      "bytes": 1575,
+      "sha256": "9d1f6e9a648b38f71365dac2e625493fe7fb5d790d95dcfceee143c4f3b4e9a2"
+    },
+    {
+      "source": "Tests/evidence/espnow_20261125/receiver_v2_build_info.json",
+      "archive_path": "metadata/receiver_v2_build_info.json",
+      "bytes": 1185,
+      "sha256": "d4814376d1a056bd9878e7cc31746915dbe7d3d9d1f124c403771d66b78c85f5"
+    },
+    {
+      "source": "build/espnow_v23_validation/firmware_ci.json",
+      "archive_path": "metadata/firmware_ci.json",
+      "bytes": 1044,
+      "sha256": "abf795d35e6e58cd1fa29659fa4a9f8e77bd0f5ea1a83f8490de53dcec3d8eb2"
+    }
+  ]
+}

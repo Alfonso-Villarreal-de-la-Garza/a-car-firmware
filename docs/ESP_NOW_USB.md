@@ -138,8 +138,9 @@ La evidencia anterior/posterior está en `Tests/evidence/gui_reset_20261125/live
 
 Cada instantánea JSON conserva las cuatro ruedas, referencias, ganancias,
 fallos, estado del mando, IMU y navegación disponibles en el firmware.
-Su máximo es 4095 bytes y la cadencia programada es 5 Hz; la observada
-con el emisor v22 todavía ronda 1 Hz. Se fragmenta en cargas de
+Su máximo es 4095 bytes y la cadencia programada es 5 Hz. V23 recibió
+215 mensajes en 45 s; la observación de aproximadamente 1 Hz y ráfagas
+con pausas largas corresponde al emisor histórico v22. Se fragmenta en cargas de
 220 bytes con encabezado de 28 bytes: 248 bytes por datagrama, compatible
 con ESP-NOW v1 del ESP-IDF 4.4.7 usado por Bluepad32.
 
@@ -178,8 +179,9 @@ recepción real en la GUI ya se completaron. V23 eliminó las pausas largas
 en el ensayo de 45 s; se observaron cuentas/RPM cambiantes y ángulo IMU
 calibrado en la GUI. La retención y borrado a cinco segundos, los duplicados
 y los bloqueos se comprobaron en regresión y navegador con datos sintéticos.
-Falta comprobar el mando conectado, el restablecimiento físico de referencias
-y la calibración con el montaje final. El contador UART rx_bad subió cuatro
+El restablecimiento local se verificó por COM9 y quedó documentado en
+`Tests/evidence/gui_reset_20261125/live_reset.json`. Falta comprobar el mando
+conectado y la calibración con el montaje final. El contador UART rx_bad subió cuatro
 durante el registro del emisor; el control permaneció desarmado y el ACK
 no superó 194 ms. El ensayo en reposo no valida conducción ni sintonía PID.
 

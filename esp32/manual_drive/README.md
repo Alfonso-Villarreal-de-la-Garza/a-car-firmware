@@ -7,17 +7,23 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
 ## Estado — 25 de noviembre de 2026
 
-El nuevo perfil `build.ps1 -Transport espnow` compila el emisor v22 en
+La referencia vigente está en
+[el respaldo funcional del conjunto](../../docs/RESPALDO_FUNCIONAL_2026-11-25.md),
+etiqueta `backup-functional-2026-11-25`. El perfil
+`build.ps1 -Transport espnow` compila el emisor **v23** en
 `build/esp32-manual-drive-espnow`. Usa canal 6, sin AP ni servidor HTTP,
-conservando Xbox y la seguridad de manejo. Está cargado y el arranque
-fue recuperado tras retirar un ajuste de energía que abortaba al iniciar
-la coexistencia Bluetooth. Los tiempos de callback de radio siguen siendo
-irregulares (máximo observado 1743 ms); la cadencia aún no está aceptada.
-Su receptor separado está en
-`esp32/espnow_receiver`; la GUI corre en localhost mediante USB. La carga
-y validación de recepción física están en proceso. El perfil anterior
+conservando Xbox y la seguridad de manejo. Está cargado y verificado;
+el receptor USB v2 recibió 215 mensajes válidos en 45 s, sin saltos de
+secuencia observados y con separación máxima de 249.8 ms. El callback
+máximo observado bajó de 1743 ms en v22 a 30 ms en v23 tras confirmar
+la cancelación de búsqueda clásica y conservar BLE. El ensayo se hizo
+con Xbox apagado; su convivencia con ESP-NOW sigue pendiente.
+El receptor está en `esp32/espnow_receiver`; la GUI funciona en localhost
+mediante USB y Reset local quedó verificado. El perfil anterior
 sigue disponible con `-Transport wifi`. Véase
 [el procedimiento de conexión](../../docs/ESP_NOW_USB.md).
+
+### Histórico de Wi-Fi anterior al respaldo ESP-NOW
 
 Antes del cambio a ESP-NOW, v19 se cargó y verificó en sus cuatro regiones, con NVS conservada,
 en el ESP32 MAC `8c:8c:29:b2:a0:e8`, COM9. Aplicación SHA-256

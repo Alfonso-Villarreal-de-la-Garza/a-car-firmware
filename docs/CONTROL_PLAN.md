@@ -6,7 +6,18 @@ Controlar las RPM de LF, RF, LB y RB con cuatro lazos independientes
 en el STM32. El ESP32 y el navegador serán supervisores de comandos y
 telemetría. El tiempo del lazo pertenece al STM32.
 
-## Estado y siguiente prioridad — 25 de noviembre de 2026
+## Respaldo y siguiente prioridad actuales — 25 de noviembre de 2026
+
+La referencia vigente es [el respaldo funcional](RESPALDO_FUNCIONAL_2026-11-25.md),
+etiquetado `backup-functional-2026-11-25` en ambos repositorios. El STM32
+usa `manual-imu` (fuente `44cc40fe…1a68f`); el ESP32 del carrito usa
+ESP-NOW v23 y el extra receptor USB v2. La GUI local pasó 144 pruebas y
+15 comprobaciones headless, y Reset se verificó físicamente por COM9.
+La prioridad es probar Xbox, X y Y al 80 % simultáneamente con ESP-NOW;
+después fijar/calibrar IMU, validar odometría en piso y ajustar cada PID.
+El escaneo LiDAR, el ultrasónico y Pure Pursuit siguen pendientes.
+
+## Histórico de IMU y Wi-Fi v16/v17 — anterior al respaldo actual
 
 El STM32 `manual-imu` nuevo ya está cargado y verificado: fuente
 `ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`.
