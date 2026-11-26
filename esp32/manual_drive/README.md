@@ -7,14 +7,69 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
 ## Estado — 25 de noviembre de 2026
 
-La candidata v18 está compilada y verificada, pendiente de carga y prueba
-en iPhone. Su recuperación mantiene HTTP durante dos segundos de prueba
+v19 está cargada y verificada en sus cuatro regiones, con NVS conservada,
+en el ESP32 MAC `8c:8c:29:b2:a0:e8`, COM9. Aplicación SHA-256
+`c5b8866fe9ca4d3103d79985332526eb9859b207b532af3116452b30714e2c9e`.
+El arranque físico posterior confirmó `identity` 19, AP listo y H/ACK en
+estado desarmado, con `rx_bad=0` y sin reinicios anómalos observados.
+[Captura de arranque v19](../../captures/imu_20261125/v19_boot_20261125_201439_791_esp.log).
+Se inició una captura de 120 s para repetir la aceptación de Safari;
+su evaluación de estabilidad y cero sigue pendiente. El arranque correcto
+no acredita estabilidad de Wi-Fi.
+
+La prueba v19 configura `TCP_NODELAY` en `OpenConnection` antes de instalar
+los callbacks acotados. Una opción fallida cuenta el error y continúa
+con el transporte anterior; no añade una nueva ruta de rechazo de apertura.
+`nodelay_set` cuenta configuraciones correctas de la opción y
+`socket_config_errors` cuenta fallos de esa opción o de instalación de
+callbacks. Son acumulativos y se leen con atómicos en `GetTransportStats`,
+sin consultar la red desde el lazo de manejo. Se imprimen en la línea
+`wifi_transport` existente cada dos segundos. La prueba solo queda
+acreditada con `nodelay_set` creciente y `socket_config_errors=0`.
+
+El callback de cierre solo ejecuta `lwip_close` si el socket sigue
+registrado: la apertura fallida limpia su registro y el SDK cierra el fd.
+Esto evita el doble cierre de esa ruta de ESP-IDF 4.4.7; no modifica el SDK.
+Se conservan el plazo de 500 ms, publicación de 5 Hz, búfer TCP, límites
+de sockets, JSON de 4096 bytes/esquema 1, GUI v18, BLE y motores.
+Desactivar Nagle es una prueba de latencia, no una causa confirmada ni
+una solución ya validada.
+
+El STM32 volvió al perfil normal `manual-imu`, cargado y verificado, fuente
+`44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f`,
+HEX `361109c0e930ff3e4ed657439db5637f90b85b0d64993374a7efd7c5d6bdb8e3`.
+El arranque posterior confirmó estado desarmado y las cuatro mediciones
+válidas, sin reinicios anómalos observados. El perfil temporal
+`lidar-diagnostic` ya no está cargado. La restauración borró la calibración
+provisional anterior de IMU en RAM.
+
+La IMU presentó inicialmente NACK y `fault=2`. `IMU RETRY` recuperó IDs
+30/15, configuración y muestras válidas. La calibración de las 20:16
+aceptó 201 muestras con cero rechazos, sesgos X/Y/Z de 91/152/111
+miligrados/s, cero errores y huecos, `cal=2`, todas las banderas válidas
+y ángulo próximo a 0.009°. Es la nueva calibración **provisional**; el
+montaje continúa suelto y no se ha validado precisión ni deriva. Los
+valores de calibraciones anteriores descritos abajo son históricos.
+
+### Resultado de v18 y recuperación conservada en v19
+
+Con v18, el usuario siguió observando cortes y alternancia WebSocket/HTTP
+en Safari en primer plano. La captura registró dos vencimientos con
+`errno=11` (`EAGAIN`): solicitudes de 1513 bytes con 1204 y 1127 aceptados
+antes del fallo. Después hubo errores 104 (`ECONNRESET`) al enviar 2 u 11
+bytes, sin progreso. No hubo reinicio ni assert de ESP32 en esa captura;
+`imu_bad=0` y el STM32 permaneció desarmado. Estos bytes son aceptación
+local por TCP, no bytes entregados al navegador; el registro no distingue
+por sí solo la causa de la presión sobre el envío.
+[Captura v18](../../captures/imu_20261125/v18_wifi_recovery_20261125_190721_898_esp.log).
+
+La recuperación de v18 mantiene HTTP durante dos segundos de prueba
 de WebSocket con datos vigentes y secuencias que avancen. Una conexión
 breve conserva el backoff de 1/2/4/8/10 s; vuelve al mínimo después de
 diez segundos saludables en WebSocket. La prueba tiene un límite fijo de
 cinco segundos, separado de la espera inicial de conexión y del watchdog
 de silencio de 1.5 s. Los límites de vigencia de sensores no cambian.
-Pasaron las 100 pruebas de GUI, incluidas 32 del transporte.
+En v18 pasaron las 100 pruebas de GUI, incluidas 32 del transporte.
 
 En v17 se observaron seis nuevos vencimientos del plazo de envío y seis
 fallos WebSocket durante una captura de 60 s. Esto identifica la ruta de
@@ -30,8 +85,10 @@ significa que no hubo un fallo lwIP previo que suministrara uno. Se leen
 atómicos independientes; una lectura puede cruzar dos fallos consecutivos.
 `tx_errors` conserva su significado de fallo terminal, separado de timeout.
 
-v16 añadió IMU I1 y su carga quedó verificada. v17 añade el cero local
-de referencias y ya está cargada, con hashes verificados en las cuatro
+### Histórico de integración IMU y cero local — v16/v17
+
+v16 añadió IMU I1 y su carga quedó verificada. v17 añadió el cero local
+de referencias y se cargó entonces, con hashes verificados en las cuatro
 regiones y NVS conservada. Se identificó el ESP32 clásico ESP32-D0WD-V3
 rev. 3.1, MAC `8c:8c:29:b2:a0:e8`, en COM9 (antes COM10).
 Compilación y preflight con 40 fuentes y diez assets.
@@ -45,19 +102,20 @@ assets verificados.
 [Registro de carga v17](../../Tests/evidence/imu_20261125/esp32_v17_flash.log).
 La captura posterior de 45 s confirmó `identity` versión 17, AP listo
 en `192.168.4.1`, estado desarmado y ausencia de errores.
-El STM32 `manual-imu` nuevo sí se cargó y verificó, fuente
+El STM32 `manual-imu` de esa etapa se cargó y verificó, fuente
 `ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`.
 Solo hubo lecturas y `IMU CAL`, sin órdenes de movimiento. El usuario
-indicó que la IMU no tenía base estable: la calibración es provisional.
+indicó que la IMU no tenía base estable: aquella calibración fue provisional.
 Una calibración provisional anterior aceptó 200 muestras sin rechazos,
 con sesgos X/Y/Z de 102/158/106 miligrados/s. El ciclo de alimentación
-posterior borró la calibración en RAM. El STM32 en COM8 conserva la fuente
-indicada, está desarmado y tiene las cuatro salidas en cero; la IMU está
-presente, configurada y con muestras válidas. La repetición provisional
-de las 18:45, con reposo confirmado por el usuario, completó 200 muestras
+posterior borró la calibración en RAM. En esa captura el STM32 en COM8
+tenía la fuente indicada, estaba desarmado y tenía las cuatro salidas en
+cero; la IMU estaba presente, configurada y con muestras válidas. La
+repetición provisional de las 18:45, con reposo confirmado por el usuario, completó 200 muestras
 sin rechazos (`cal=2`), sesgos X/Y/Z de 118/127/93 miligrados/s, banderas 31
-y ángulo próximo a −0.062°, sin errores ni huecos de muestreo. Se pierde
-de nuevo al cortar alimentación.
+y ángulo próximo a −0.062°, sin errores ni huecos de muestreo. Las cargas
+posteriores de diagnóstico LiDAR y restauración normal borraron esa
+calibración; también se pierde al cortar alimentación.
 Faltan montaje rígido, calibración final y aceptación física del giro y
 del botón de cero por Wi-Fi en la GUI del ESP32.
 [Recalibración provisional](../../Tests/evidence/imu_20261125/imu_calibrate_20261125_184535_402.log).
@@ -90,13 +148,13 @@ reinicios y cambios de origen invalidan la referencia anterior. La
 orientación es relativa al giróscopo: no se fusiona con P1 ni constituye
 un rumbo absoluto, y no ejecuta Pure Pursuit ni concede permiso de motor.
 
-Después de cargar STM32 se aceptaron 200 muestras de calibración sin
+En un ensayo histórico anterior se aceptaron 200 muestras de calibración sin
 rechazos; los sesgos X/Y/Z fueron 117/140/94 miligrados/s y el último
 ángulo fue −0.162°. La base no era estable, por lo que el resultado sigue
 provisional y se perdió en RAM al cortar alimentación después. Debe
 repetirse sobre una base fija; la repetición de las 18:45 sigue siendo
-provisional. Quedan pendientes el giro/cero de la GUI
-por Wi-Fi y la calibración final; la aceptación de
+provisional y ya no está vigente tras las recargas posteriores. Quedan
+pendientes el giro/cero de la GUI por Wi-Fi y la calibración final; la aceptación de
 Safari descrita debajo corresponde únicamente a v15 y a encoders.
 
 ### Aceptación Wi-Fi previa — v15
@@ -142,7 +200,7 @@ del banner entre datos recientes y **Sin datos**. No se declara estabilidad
 con Xbox ni aceptación de X/Y: el mando no está disponible.
 [Resultados de render](../../Tests/evidence/wireless_20261125/render_diagnosis/results.json).
 
-La v15 instalada usa CSP con WebSocket explícito
+La v15 usó CSP con WebSocket explícito
 a la IP de la interfaz y `acar.local`; presupuesto nuevo para el handshake
 en un socket HTTP reutilizado; actualización de LRU tras envíos exitosos.
 No se amplían TTL, pools ni plazos. `wifi_transport` informa por USB cada
@@ -362,10 +420,12 @@ la causa de los fallos anteriores ni garantiza el resultado de esta placa.
 
 **Transporte.** El servidor nativo esp_http_server ofrece /ws para
 WebSocket del mismo origen y /api/telemetry como alternativa HTTP.
-startWirelessTelemetry() intenta WebSocket y mantiene polling hasta
-recibir un mensaje válido. Si falla, tarda más de 2 segundos en iniciar
+startWirelessTelemetry() intenta WebSocket y mantiene polling durante la
+comprobación de dos segundos con datos vigentes y secuencias que avancen.
+Si falla, tarda más de 2 segundos en iniciar
 o permanece 1.5 segundos sin mensajes, usa polling y vuelve a intentar
-WebSocket con espera de 1 a 10 segundos. El polling no superpone peticiones,
+WebSocket con espera de 1 a 10 segundos; solo diez segundos saludables
+devuelven esa espera al mínimo. El polling no superpone peticiones,
 consulta después de 200 ms y aborta una petición a los 1.2 segundos.
 startWirelessPolling() permanece disponible para los clientes anteriores.
 No se transmite ninguna orden desde estos dos transportes.

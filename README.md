@@ -6,28 +6,62 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
-- Prueba local del RPLIDAR C1 del 25 de noviembre: está cargado el perfil
+- Estado actual del STM32: se restauró y verificó el perfil normal
+  `manual-imu`, fuente
+  `44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f`,
+  HEX `361109c0e930ff3e4ed657439db5637f90b85b0d64993374a7efd7c5d6bdb8e3`.
+  El arranque físico posterior confirmó H/ACK, estado desarmado y las
+  cuatro mediciones válidas, sin reinicios anómalos observados. La recarga
+  borró la calibración previa en RAM. La IMU presentó inicialmente NACK
+  (`fault=2`); `IMU RETRY` recuperó IDs 30/15 y muestras configuradas/válidas.
+  La nueva calibración de las 20:16 aceptó 201 muestras sin rechazos,
+  sesgos X/Y/Z de 91/152/111 miligrados/s, cero errores/huecos, `cal=2`,
+  banderas válidas y ángulo próximo a 0.009°. Sigue **provisional** porque
+  el montaje continúa suelto; no valida precisión ni deriva.
+
+- ESP32 v19 cargada y verificada en sus cuatro regiones, con NVS conservada,
+  MAC `8c:8c:29:b2:a0:e8` en COM9. Aplicación SHA-256
+  `c5b8866fe9ca4d3103d79985332526eb9859b207b532af3116452b30714e2c9e`.
+  Es una prueba de `TCP_NODELAY` por socket: si la opción falla, cuenta el
+  error y conserva el transporte anterior. `wifi_transport` añade
+  `nodelay_set` y `socket_config_errors`; el cierre solo cierra sockets
+  registrados para evitar el doble cierre de la ruta de apertura fallida
+  del SDK. Conserva los 500 ms, 5 Hz, límites de sockets, JSON, recuperación
+  GUI de v18, BLE y motores. El arranque confirmó `identity` 19, AP listo,
+  H/ACK y estado desarmado, con `rx_bad=0` y sin reinicios anómalos observados.
+  [Captura de arranque v19](captures/imu_20261125/v19_boot_20261125_201439_791_esp.log).
+  Se inició una captura de 120 s para repetir la aceptación de Safari;
+  su evaluación sigue pendiente y no se declara resuelta la inestabilidad.
+
+- Prueba histórica del RPLIDAR C1 del 25 de noviembre: se cargó temporalmente
   `lidar-diagnostic`, que bloquea las cuatro salidas de motor. `LIDAR CHECK`
   terminó por timeout de INFO, sin bytes recibidos ni errores UART durante
   la consulta. No se envió SCAN. Falta medir la alimentación del sensor y
   comprobar su conexión; no hay todavía un escaneo validado. Pasaron las
   35 suites portables. [Diagnóstico y conexiones](docs/LIDAR_C1_DIAGNOSTIC.md)
   y [evidencia de banco](Tests/evidence/lidar_20261125/summary.json).
-  Para volver a conducir hay que restaurar el perfil normal; la recarga
-  del STM32 borró la calibración provisional de IMU almacenada en RAM.
+  Después se restauró el perfil normal `manual-imu` indicado arriba;
+  `lidar-diagnostic` ya no es el firmware actual del STM32.
 
-- Recuperación Wi-Fi v18 cargada y verificada; pasó preflight y 100
-  pruebas de GUI aprobadas. Mantiene HTTP durante la comprobación de
-  WebSocket y conserva el backoff después de conexiones breves. Añade
+- En la aceptación de Wi-Fi v18, el usuario siguió viendo cortes y cambios
+  entre WebSocket y HTTP en Safari en primer plano. La captura registró
+  dos timeouts con `errno=11` (`EAGAIN`): de 1513 bytes solicitados se
+  aceptaron 1204 y 1127 antes del fallo; después hubo `ECONNRESET` (104).
+  Los bytes aceptados son progreso local de TCP, no entrega al celular;
+  la causa del atasco sigue sin confirmar.
+  [Captura v18](captures/imu_20261125/v18_wifi_recovery_20261125_190721_898_esp.log).
+  v18 había pasado preflight y 100 pruebas de GUI. Mantiene HTTP durante
+  la comprobación de WebSocket y conserva el backoff después de conexiones breves. Añade
   diagnóstico de fallos de envío, sin cambiar los límites de tiempo ni
-  el control de motores. Todavía falta validarla en el iPhone.
+  el control de motores. v19 conserva esa recuperación y añade únicamente
+  la prueba de socket y sus contadores, pendiente de aceptación física.
 
-- Integración IMU del 25 de noviembre: se cargó y verificó el nuevo perfil
-  STM32 `manual-imu`, fuente
+- Histórico de integración IMU del 25 de noviembre: se cargó y verificó
+  el perfil STM32 `manual-imu`, fuente
   `ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`,
   HEX `004e0e6312b339ea302075bc5d7fed5d6d73ef522d147155310e675413bfe0a5`.
-  ESP32 v16 incorporó I1 y su carga quedó verificada. La versión 17 añade
-  el cero local de referencias y ya está cargada, con hashes verificados
+  ESP32 v16 incorporó I1 y su carga quedó verificada. La versión 17 añadió
+  el cero local de referencias y se cargó entonces, con hashes verificados
   en las cuatro regiones y NVS conservada. Se identificó el ESP32 clásico
   ESP32-D0WD-V3 rev. 3.1, MAC `8c:8c:29:b2:a0:e8`, en COM9 (antes COM10).
   Aplicación SHA-256
@@ -43,16 +77,19 @@ conservar una adquisición reproducible por USB.
   ni ejecución de Pure Pursuit. Pasaron 33 suites portables, 91 pruebas
   Node, 16 Python y 13 comprobaciones visuales en tres resoluciones sin
   scroll. La CI de los siete perfiles STM32 pasó en `99427f4`.
-- La calibración sigue **provisional**: el usuario indicó que la IMU no
-  estaba sobre una base estable y no solicita una calibración final.
+- Los resultados de calibración anteriores son **provisionales**: el
+  usuario indicó que la IMU no estaba sobre una base estable y no solicita
+  una calibración final.
   Una repetición anterior aceptó 200 muestras, sin rechazos; esto no
   establece precisión ni deriva formal. El ciclo de alimentación posterior
   borró la calibración en RAM. La repetición de las 18:45, con reposo
   confirmado por el usuario, completó 200 muestras sin rechazos, sesgos
   X/Y/Z de 118/127/93 miligrados/s, banderas 31 y ángulo próximo a −0.062°,
   sin errores ni huecos de muestreo. Esa captura precede a la carga del
-  diagnóstico LiDAR, que borró la calibración en RAM y mantiene las cuatro
-  salidas en cero. La calibración también se pierde al cortar alimentación.
+  diagnóstico LiDAR y a la posterior restauración del perfil normal;
+  ambas recargas borraron aquella calibración en RAM. Sus sesgos y banderas
+  son históricos; la nueva repetición provisional de las 20:16 se describe
+  en el estado actual. La calibración también se pierde al cortar alimentación.
   Montaje rígido y calibración
   final siguen pendientes.
   [Recalibración provisional](Tests/evidence/imu_20261125/imu_calibrate_20261125_184535_402.log).
@@ -97,7 +134,7 @@ conservar una adquisición reproducible por USB.
   mismas el parpadeo físico. El usuario confirmó Safari en iPhone,
   transporte **HTTP** y alternancia entre datos recientes y **Sin datos**.
   [Diagnóstico de render](Tests/evidence/wireless_20261125/render_diagnosis/results.json).
-- La v15 instalada añade permiso WebSocket
+- La v15 incorporó permiso WebSocket
   explícito para Safari, corrige el plazo del handshake en sockets reutilizados
   y actualiza LRU con los envíos activos. El usuario confirmó **WebSocket**
   en Safari y lecturas estables tras recargar. En un tramo posterior de

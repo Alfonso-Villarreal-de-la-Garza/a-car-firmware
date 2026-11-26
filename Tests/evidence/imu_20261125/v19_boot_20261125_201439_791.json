@@ -1,0 +1,61 @@
+{
+  "started_utc": "2026-11-26T02:14:39.7944076Z",
+  "ended_utc": "2026-11-26T02:15:32.8987732Z",
+  "seconds": 53.0176142,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "failure": null,
+  "cleanup_errors": [],
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 355667,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v19_boot_20261125_201439_791_stm.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v19_boot_20261125_201439_791_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=62123 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=51e0d0ed60dd0bad990c1814cab2ed827fca88a1 git_dirty=1 source_sha256=44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f"
+      ],
+      "manual_tail": [
+        "manual t=61524 session=1745409919 ackseq=54 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=61732 session=1745409919 ackseq=55 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=61932 session=1745409919 ackseq=56 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=62136 session=1745409919 ackseq=57 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM9",
+      "baud": 115200,
+      "bytes": 37012,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v19_boot_20261125_201439_791_esp.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\imu_20261125\\v19_boot_20261125_201439_791_esp.log",
+      "events": [
+        "event=wifi_early_init ready=1",
+        "event=wifi_server_ready profile=ap ip=192.168.4.1 reset=1 telemetry=read_only heap=64352",
+        "event=ready manual=disarmed",
+        "bt_guard t=694 safe=0 ble=0 verified=0 handle=0 interval_units=0 latency=0 timeout_ms=0 attempts=0 request_result=0 update_status=0 invalidations=0",
+        "bt_guard t=741 safe=0 ble=0 verified=0 handle=65535 interval_units=0 latency=0 timeout_ms=0 attempts=0 request_result=0 update_status=255 invalidations=0"
+      ],
+      "identity_last": [
+        "identity profile=xbox-manual version=19 capture_button=X session=1745409919 reset_reason=1 normal_rpm=80 max_rpm=264 high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27"
+      ],
+      "manual_tail": [
+        "manual t=11827 connected=0 ble_guard=0 bt_loop_age=19 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=56 ackseq=56 ack_age=23 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=11927 connected=0 ble_guard=0 bt_loop_age=17 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=56 ackseq=56 ack_age=123 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=12117 connected=0 ble_guard=0 bt_loop_age=3 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=57 ackseq=57 ack_age=113 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=12217 connected=0 ble_guard=0 bt_loop_age=1 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=58 ackseq=58 ack_age=15 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0"
+      ],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

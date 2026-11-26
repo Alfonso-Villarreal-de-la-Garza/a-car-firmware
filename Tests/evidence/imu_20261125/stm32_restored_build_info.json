@@ -1,0 +1,7 @@
+{
+  "target": "manual-imu",
+  "git_revision": "51e0d0ed60dd0bad990c1814cab2ed827fca88a1",
+  "git_dirty": true,
+  "source_sha256": "44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f",
+  "hex_sha256": "361109c0e930ff3e4ed657439db5637f90b85b0d64993374a7efd7c5d6bdb8e3"
+}

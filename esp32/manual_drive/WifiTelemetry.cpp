@@ -49,6 +49,7 @@ AcarNetwork::LatestOnlyWork publish_work;
 httpd_handle_t server = nullptr;
 volatile uint8_t network_state = 0;
 uint32_t api_requests = 0, tx_timeouts = 0, rx_timeouts = 0, tx_errors = 0;
+uint32_t nodelay_set = 0, socket_config_errors = 0;
 int32_t last_tx_errno = 0;
 uint32_t last_tx_requested_length = 0, last_tx_bytes_written = 0;
 uint32_t ws_accepts = 0, ws_rejects = 0, ws_sends = 0, ws_send_errors = 0;
@@ -126,8 +127,15 @@ esp_err_t OpenConnection(httpd_handle_t handle, int fd) {
   for (Connection &c : connections) {
     if (c.fd >= 0) continue;
     c.fd = fd; c.receive.Reset(); c.transmit.Reset();
+    const int one = 1;
+    if (lwip_setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one)) != 0) {
+      Count(socket_config_errors);
+    } else {
+      Count(nodelay_set);
+    }
     if (httpd_sess_set_send_override(handle, fd, BoundedSend) == ESP_OK &&
         httpd_sess_set_recv_override(handle, fd, BoundedReceive) == ESP_OK) return ESP_OK;
+    Count(socket_config_errors);
     c.fd = -1;
     return ESP_FAIL;
   }
@@ -136,8 +144,10 @@ esp_err_t OpenConnection(httpd_handle_t handle, int fd) {
 void CloseConnection(httpd_handle_t, int fd) {
   ws_clients.Remove(fd);
   Connection *c = FindConnection(fd);
-  if (c) { c->fd = -1; c->receive.Reset(); c->transmit.Reset(); }
-  // Installing close_fn transfers socket-close responsibility to this callback.
+  // IDF's failed-open path also closes the accepted fd after this callback.
+  // OpenConnection clears its slot on failure; only own successful opens here.
+  if (!c) return;
+  c->fd = -1; c->receive.Reset(); c->transmit.Reset();
   lwip_close(fd);
 }
 void BeginResponse(int fd) {
@@ -392,6 +402,8 @@ TransportStats GetTransportStats() {
   stats.ws_send_errors = __atomic_load_n(&ws_send_errors, __ATOMIC_RELAXED);
   stats.tx_timeouts = __atomic_load_n(&tx_timeouts, __ATOMIC_RELAXED);
   stats.tx_errors = __atomic_load_n(&tx_errors, __ATOMIC_RELAXED);
+  stats.nodelay_set = __atomic_load_n(&nodelay_set, __ATOMIC_RELAXED);
+  stats.socket_config_errors = __atomic_load_n(&socket_config_errors, __ATOMIC_RELAXED);
   stats.last_tx_errno = __atomic_load_n(&last_tx_errno, __ATOMIC_RELAXED);
   stats.last_tx_requested_length = __atomic_load_n(&last_tx_requested_length, __ATOMIC_RELAXED);
   stats.last_tx_bytes_written = __atomic_load_n(&last_tx_bytes_written, __ATOMIC_RELAXED);
