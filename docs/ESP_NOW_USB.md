@@ -15,7 +15,30 @@ sin punto de acceso y sin servidor HTTP en el carrito. La computadora
 sirve los archivos locales de la GUI. El dominio y la conexión a internet
 son opcionales y no intervienen en este recorrido.
 
+## Estado verificado y límites
+
+El emisor v22 y el receptor USB v2 están cargados y verificados. El receptor
+extra, MAC `08:d1:f9:a3:95:98`, está actualmente en COM9, conectado solo
+por USB y con todos sus pines libres. La v2 selecciona el reloj UART APB
+a 230400 baudios y corrigió la salida ilegible en la prueba aislada:
+12 s, 624 bytes, seis líneas de estadísticas limpias y cero bytes con
+el bit alto activo. El carrito estaba apagado; los contadores de paquetes
+y de instantáneas permanecieron en cero.
+[Captura UART del receptor](../Tests/evidence/espnow_20261125/receiver_20261125_212922_619.json).
+
+La recepción de JSON real por radio y su visualización en la GUI siguen
+pendientes de alimentar el carrito. El emisor v22 ronda 1 Hz con latencias
+altas de callback; todavía no se considera estable. El Xbox no está disponible,
+por lo que su coexistencia con ESP-NOW tampoco está comprobada.
+
+La GUI local tiene Odometría, Navegación y PID. Pasaron 114 pruebas de GUI
+y 12 comprobaciones visuales sin scroll en 1280×720, 1366×768 y 1920×1080.
+Esta versión se usa en `http://localhost:8766`, sin internet; aún no está
+publicada en el dominio. Las pruebas de software no sustituyen la aceptación de radio.
+
 ## Preparar y cargar las dos placas
+
+Ambas placas ya están cargadas. Estos pasos describen cómo repetir la preparación.
 
 1. Mantener inicialmente el ESP32 extra como puente de programación del
    carrito: EN del extra unido a su propio GND, y las conexiones de
@@ -49,7 +72,7 @@ mediante `-Transport wifi`; cambiar el perfil requiere cargarlo.
 
 La GUI se inicia desde `telemetry_hub` con `npm run offline`, sin instalar
 dependencias. Solo necesita un Node.js ya instalado. Abrir la URL local
-indicada por ese comando en Chrome o Edge y seleccionar **Conectar USB**,
+indicada por ese comando en Chrome o Edge y seleccionar **Conectar**,
 eligiendo el puerto del receptor a 230400 baudios. El puerto debe estar
 libre de monitores serie. La GUI carga todos sus recursos desde disco;
 no usa fuentes, bibliotecas ni servicios remotos para esta operación.
@@ -65,7 +88,8 @@ reinicia los microcontroladores.
 
 Cada instantánea JSON conserva las cuatro ruedas, referencias, ganancias,
 fallos, estado del mando, IMU y navegación disponibles en el firmware.
-Su máximo es 4095 bytes y se publica a 5 Hz. Se fragmenta en cargas de
+Su máximo es 4095 bytes y la cadencia programada es 5 Hz; la observada
+con el emisor v22 todavía ronda 1 Hz. Se fragmenta en cargas de
 220 bytes con encabezado de 28 bytes: 248 bytes por datagrama, compatible
 con ESP-NOW v1 del ESP-IDF 4.4.7 usado por Bluepad32.
 
@@ -99,9 +123,10 @@ pendiente; este cambio no crea un mapa LiDAR validado.
 
 ## Validación pendiente de banco
 
-Compilar ambos firmwares y ejecutar las regresiones portables y de GUI.
-Después comprobar la identidad de cada chip, verificar las escrituras y
-observar paquetes completos en el receptor. Girar una rueda a mano,
+La compilación, identificación de las dos placas, carga y comprobación
+UART aislada del receptor ya se completaron. Falta, con el carrito
+alimentado, observar paquetes completos y JSON real en el receptor y
+comprobarlo en la GUI local. Después girar una rueda a mano,
 comprobar IMU y Reset, apagar el carrito para verificar la caducidad y
 repetir la prueba con Xbox conectado. La compilación por sí sola no
 demuestra la recepción por radio ni el funcionamiento simultáneo del mando.

@@ -6,16 +6,23 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
-- ESP-NOW implementado: emisor del carrito y receptor USB separado,
-  ambos compilados. La GUI funciona en localhost sin internet, con pestañas
+- ESP-NOW: emisor v22 del carrito y receptor USB v2 cargados y verificados.
+  El extra es el receptor de MAC `08:d1:f9:a3:95:98`, actualmente en COM9,
+  con todos sus pines libres. Seleccionar el reloj UART APB corrigió la
+  salida ilegible a 230400 baudios: en 12 s se recibieron 624 bytes,
+  seis líneas de estadísticas limpias y cero bytes con el bit alto activo.
+  Esa prueba aislada se hizo con el carrito apagado; no valida radio.
+  [Captura del receptor v2](Tests/evidence/espnow_20261125/receiver_20261125_212922_619.json).
+  Sigue pendiente recibir JSON real por radio y comprobarlo en la GUI
+  al alimentar el carrito. El emisor v22 todavía ronda 1 Hz con latencias
+  altas de callback; la estabilidad no está aceptada. El Xbox no está disponible.
+  [Estado y conexión](docs/ESP_NOW_USB.md).
+
+- La GUI local abre en `http://localhost:8766`, sin internet, con pestañas
   Odometría del vehículo, Navegación con todos los instrumentos y PID.
   Pasaron 36 suites portables, 114 pruebas de GUI y 12 comprobaciones
-  visuales sin scroll. El emisor v22 está cargado y arranca; el receptor
-  aún requiere convertir el ESP32 extra de puente a receptor USB. La
-  cadencia de radio todavía no está aceptada: se observaron callbacks
-  de hasta 1743 ms con el mando apagado, frente al plazo de trama de
-  100 ms. El STM32 permaneció desarmado. La prueba continúa según
-  el [procedimiento de conexión](docs/ESP_NOW_USB.md).
+  visuales sin scroll. Esta versión de la GUI todavía no está publicada
+  en el dominio.
 
 - Estado actual del STM32: se restauró y verificó el perfil normal
   `manual-imu`, fuente
@@ -30,8 +37,8 @@ conservar una adquisición reproducible por USB.
   banderas válidas y ángulo próximo a 0.009°. Sigue **provisional** porque
   el montaje continúa suelto; no valida precisión ni deriva.
 
-- ESP32 v19 cargada y verificada en sus cuatro regiones, con NVS conservada,
-  MAC `8c:8c:29:b2:a0:e8` en COM9. Aplicación SHA-256
+- Histórico de Wi-Fi: ESP32 v19 se cargó y verificó en sus cuatro regiones,
+  con NVS conservada y MAC `8c:8c:29:b2:a0:e8`, entonces en COM9. Aplicación SHA-256
   `c5b8866fe9ca4d3103d79985332526eb9859b207b532af3116452b30714e2c9e`.
   Es una prueba de `TCP_NODELAY` por socket: si la opción falla, cuenta el
   error y conserva el transporte anterior. `wifi_transport` añade
@@ -105,7 +112,7 @@ conservar una adquisición reproducible por USB.
   final siguen pendientes.
   [Recalibración provisional](Tests/evidence/imu_20261125/imu_calibrate_20261125_184535_402.log).
   [Ensayo y límites](Tests/evidence/imu_20261125/summary.json).
-- La GUI publicada en [hub.kimi3d.com](https://hub.kimi3d.com) incluye «Poner referencias en
+- La versión anterior de la GUI publicada en [hub.kimi3d.com](https://hub.kimi3d.com) incluye «Poner referencias en
   cero»: giro, posición y cuentas/vueltas de esta sesión. Requiere todas
   las fuentes vigentes, conserva las coordenadas originales de las rutas
   y pausa la captura X. No cambia RPM, PID ni estado del vehículo.

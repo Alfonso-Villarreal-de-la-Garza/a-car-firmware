@@ -1,0 +1,6 @@
+gateway_stats t=10000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0
+gateway_stats t=12000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0
+gateway_stats t=14000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0
+gateway_stats t=16000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0
+gateway_stats t=18000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0
+gateway_stats t=20000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0

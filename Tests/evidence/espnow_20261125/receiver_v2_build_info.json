@@ -1,0 +1,21 @@
+{
+  "profile": "espnow-usb-receiver",
+  "fqbn": "esp32:esp32:esp32",
+  "channel": 6,
+  "serial_baud": 230400,
+  "expected_car_mac": "8c:8c:29:b2:a0:e8",
+  "motor_commands": false,
+  "source_pre_post_verified": true,
+  "source_files_sha256": {
+    "esp32/espnow_receiver/espnow_receiver.ino": "b3a9cf589f4fa61b1dc204e11068e01902cace531015a5e397f0256d6d5bac81",
+    "esp32/espnow_receiver/build.ps1": "2b866455ab6e635f77842f7f19dd8904eded71d7b67ef84a84e8c65e43e6b08d",
+    "shared/AcEspNowProtocol/src/AcEspNowProtocol.h": "360c05b2ed4b341d3524732b72e75ff8fccdea99fbe097d034c8f07391d920fe",
+    "shared/AcEspNowProtocol/library.properties": "9958aabff154c8e43c7904cf0e5bd6269d8db1f6a17a58cd3adbbbe8edd003e9"
+  },
+  "binaries_sha256": {
+    "espnow_receiver.ino.bin": "507e9678cc17d2aabdda93d08f5110608dbae4d5b932d8eeb4fba7f4c5c3d4e1",
+    "espnow_receiver.ino.bootloader.bin": "1191eb3d913873c709c2fa100f829f4b824971000c0b8831b33f05f98be3282a",
+    "espnow_receiver.ino.merged.bin": "85902123ba4272bb4687bcf8069b73774dcdda67377c4a21df35d59db9461b8f",
+    "espnow_receiver.ino.partitions.bin": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+  }
+}

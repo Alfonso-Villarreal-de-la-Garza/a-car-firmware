@@ -1,0 +1,39 @@
+{
+  "started_utc": "2026-11-26T03:29:22.6417461Z",
+  "ended_utc": "2026-11-26T03:29:34.7154285Z",
+  "port": "COM9",
+  "baud": 230400,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "bytes": 624,
+  "failure": null,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\receiver_20261125_212922_619.log",
+  "frames": 0,
+  "invalid_json_lines": 0,
+  "receiver_sessions": [],
+  "sender_sessions": [],
+  "source_ages_ms": [
+    {
+      "Minimum": null,
+      "Maximum": null,
+      "Average": null
+    }
+  ],
+  "transport_age_estimates_ms": [
+    {
+      "Minimum": null,
+      "Maximum": null,
+      "Average": null
+    }
+  ],
+  "gateway_tail": [
+    "gateway_stats t=14000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0",
+    "gateway_stats t=16000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0",
+    "gateway_stats t=18000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0",
+    "gateway_stats t=20000 ready=1 packets=0 wrong_sender=0 queue_drops=0 rejected=0 snapshots=0 usb_drops=0"
+  ],
+  "first_frame": [],
+  "last_frame": []
+}

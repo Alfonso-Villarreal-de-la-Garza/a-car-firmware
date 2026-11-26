@@ -29,12 +29,14 @@
   "motor_commands_sent": [],
   "motor_state": "Disarmed, all duties zero in captures",
   "pending": [
-    "Connect extra ESP32 alone via USB and flash receiver",
-    "Validate actual packet reconstruction and GUI data",
-    "Recalibrate IMU after powering off STM32 for rewiring",
-    "Confirm Xbox coexistence and radio cadence before claiming stability"
+    "Validate actual receiver JSON and GUI data after car power-on",
+    "Measure host arrival gaps and optimize radio cadence",
+    "Recalibrate IMU after powering off STM32",
+    "Confirm Xbox coexistence when controller is available"
   ],
   "transport_age": "Allowance/residence/nominal UART estimate; not an absolute clock sync or host-buffering bound",
   "receiver_mac": "08:d1:f9:a3:95:98",
-  "receiver_v1_result": "RF reconstruction counted317snapshots with9rejections and0queue/USBdrops. USB bytes corrupted evenisolated fromcar; no validJSON in90s. v2 explicit APB clock compiled, pendingload."
+  "receiver_v1_result": "RF reconstruction counted317 snapshots with9rejections and0queue/USBdrops, but USBbytes were corrupted evenwithcaroff. ExplicitAPBclock v2 isolated trial passed.",
+  "receiver_version": 2,
+  "receiver_v2_result": "APB UART clock flash verified. Car powered off and all receiver header pins empty: 12s capture624bytes,6cleanASCIIstats,0high-bitbytes/controls. RealRF/GUI delivery trial pending carpower."
 }
