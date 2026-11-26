@@ -6,6 +6,17 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
+- ESP-NOW implementado: emisor del carrito y receptor USB separado,
+  ambos compilados. La GUI funciona en localhost sin internet, con pestañas
+  Odometría del vehículo, Navegación con todos los instrumentos y PID.
+  Pasaron 36 suites portables, 114 pruebas de GUI y 12 comprobaciones
+  visuales sin scroll. El emisor v22 está cargado y arranca; el receptor
+  aún requiere convertir el ESP32 extra de puente a receptor USB. La
+  cadencia de radio todavía no está aceptada: se observaron callbacks
+  de hasta 1743 ms con el mando apagado, frente al plazo de trama de
+  100 ms. El STM32 permaneció desarmado. La prueba continúa según
+  el [procedimiento de conexión](docs/ESP_NOW_USB.md).
+
 - Estado actual del STM32: se restauró y verificó el perfil normal
   `manual-imu`, fuente
   `44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f`,
@@ -29,7 +40,7 @@ conservar una adquisición reproducible por USB.
   del SDK. Conserva los 500 ms, 5 Hz, límites de sockets, JSON, recuperación
   GUI de v18, BLE y motores. El arranque confirmó `identity` 19, AP listo,
   H/ACK y estado desarmado, con `rx_bad=0` y sin reinicios anómalos observados.
-  [Captura de arranque v19](captures/imu_20261125/v19_boot_20261125_201439_791_esp.log).
+  [Captura de arranque v19](Tests/evidence/imu_20261125/v19_boot_20261125_201439_791_esp.log).
   Se inició una captura de 120 s para repetir la aceptación de Safari;
   su evaluación sigue pendiente y no se declara resuelta la inestabilidad.
 
@@ -49,7 +60,7 @@ conservar una adquisición reproducible por USB.
   aceptaron 1204 y 1127 antes del fallo; después hubo `ECONNRESET` (104).
   Los bytes aceptados son progreso local de TCP, no entrega al celular;
   la causa del atasco sigue sin confirmar.
-  [Captura v18](captures/imu_20261125/v18_wifi_recovery_20261125_190721_898_esp.log).
+  [Captura v18](Tests/evidence/imu_20261125/v18_wifi_recovery_20261125_190721_898_esp.log).
   v18 había pasado preflight y 100 pruebas de GUI. Mantiene HTTP durante
   la comprobación de WebSocket y conserva el backoff después de conexiones breves. Añade
   diagnóstico de fallos de envío, sin cambiar los límites de tiempo ni

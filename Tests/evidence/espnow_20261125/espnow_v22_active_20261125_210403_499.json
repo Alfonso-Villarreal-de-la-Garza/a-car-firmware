@@ -1,0 +1,53 @@
+{
+  "started_utc": "2026-11-26T03:04:03.5015853Z",
+  "ended_utc": "2026-11-26T03:05:03.5881468Z",
+  "seconds": 60.0087434,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "failure": null,
+  "cleanup_errors": [],
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 427040,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_active_20261125_210403_499_stm.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_active_20261125_210403_499_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=3045734 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=51e0d0ed60dd0bad990c1814cab2ed827fca88a1 git_dirty=1 source_sha256=44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f"
+      ],
+      "manual_tail": [
+        "manual t=3045134 session=1530131217 ackseq=368 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=3045335 session=1530131217 ackseq=369 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=3045543 session=1530131217 ackseq=370 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=3045754 session=1530131217 ackseq=372 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM9",
+      "baud": 115200,
+      "bytes": 192260,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_active_20261125_210403_499_esp.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_active_20261125_210403_499_esp.log",
+      "events": [],
+      "identity_last": [],
+      "manual_tail": [
+        "manual t=74525 connected=0 ble_guard=0 bt_loop_age=41 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=370 ackseq=370 ack_age=106 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=74625 connected=0 ble_guard=0 bt_loop_age=39 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=371 ackseq=371 ack_age=7 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=74725 connected=0 ble_guard=0 bt_loop_age=37 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=371 ackseq=371 ack_age=107 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0",
+        "manual t=74825 connected=0 ble_guard=0 bt_loop_age=35 input=0 input_age=0 permission=0 x=0 y=0 a=0 b=0 rb=0 y_button=0 full_power=0 left=0 right=0 txseq=372 ackseq=372 ack_age=8 stm_state=0 faults=0 valid=15 reason=1 op=H rx_bad=0 tx_failed=0"
+      ],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

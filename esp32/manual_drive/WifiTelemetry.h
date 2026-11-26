@@ -6,6 +6,10 @@
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
 
+#ifndef ACAR_ESPNOW_TELEMETRY
+#define ACAR_ESPNOW_TELEMETRY 0
+#endif
+
 namespace WifiTelemetry {
 struct ManualState {
   bool connected, ble_guard;
@@ -22,6 +26,20 @@ struct TransportStats {
   // that callback, not the complete HTTP/WS response. Fields load independently.
   int32_t last_tx_errno;
   uint32_t last_tx_requested_length, last_tx_bytes_written;
+  // ESP-NOW callback success is local MAC completion, not receiver delivery.
+  // Aborted frames are never resumed; a late callback only retires its packet.
+  uint32_t espnow_snapshots_sent, espnow_snapshots_aborted;
+  uint32_t espnow_packets_sent, espnow_packets_failed, espnow_callback_timeouts;
+  uint32_t espnow_radio_init_attempts, espnow_radio_init_errors, espnow_radio_ready;
+  uint32_t espnow_packet_pending, publisher_stack_hwm_bytes;
+  int32_t espnow_last_error;
+  uint32_t espnow_ps_mode, espnow_wifi_mode, espnow_channel, espnow_config_errors;
+  int32_t espnow_config_result;
+  uint32_t espnow_packet_callback_last_ms, espnow_packet_callback_max_ms;
+  uint32_t espnow_send_call_last_ms, espnow_send_call_max_ms;
+  uint32_t espnow_callback_consume_last_ms, espnow_callback_consume_max_ms;
+  uint32_t espnow_frame_duration_last_ms, espnow_frame_duration_max_ms;
+  uint32_t espnow_last_abort_stage, espnow_last_fragment_index;
 };
 
 bool Begin(uint32_t session);

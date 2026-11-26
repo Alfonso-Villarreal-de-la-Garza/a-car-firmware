@@ -1,0 +1,39 @@
+{
+  "started_utc": "2026-11-26T03:15:09.7851072Z",
+  "ended_utc": "2026-11-26T03:16:39.8989357Z",
+  "port": "COM9",
+  "baud": 230400,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "bytes": 121535,
+  "failure": null,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\receiver_20261125_211509_762.log",
+  "frames": 0,
+  "invalid_json_lines": 45,
+  "receiver_sessions": [],
+  "sender_sessions": [],
+  "source_ages_ms": [
+    {
+      "Minimum": null,
+      "Maximum": null,
+      "Average": null
+    }
+  ],
+  "transport_age_estimates_ms": [
+    {
+      "Minimum": null,
+      "Maximum": null,
+      "Average": null
+    }
+  ],
+  "gateway_tail": [
+    "gateway_stats t=54023 ready=1 packets=443 wrong_sender=\u0002�Օue_drops=0 rejectedO&��apshots=57 usb_drop��R{\"bridge\":\"espn�,\"receiver_session\":112092417MI��blication_sequence\":3572,\"t����ort_age_ms\":289,\"snapshot\":/��,����:1,\"session\":15&������b\u0012���Օ����:3404,\"age_ms$�&Sb\u0012b���͉:[\"t=3730651 LF=0 A/B=0/1 e.��\u0002�RF=0 A/B=1/0 err=0 | LB=2 A/B=1/1*���0 | RB=0 A/B=1/1 err=0\",\"control stXWV�\u00022�ձ���0 drivers=0 valid=15 rpm_mi���0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100\t������b�������b�������\u0002�����1,1,1,1\",\"���t=3730651 ref_milli=0,0,0,0 ���}milli=0,0,0,0 kp_bi��981668463,981668463,981668463)��¢��\u0002Z�_bits=0,0,0,0 kd_bits=0,0,0\t\u0012�\"manual\":{\"connected\":0,\"blYuՅrd\":0,\"permission\":0,\"stm_sWѕ�:0,\"faults\":0,\"vali�Ҋ�b\u0012���ͽ��:1,\"ack_agY$����\"navigation\":{\"pose\":\"@PL)������b�b����¢b373ª�b�b�b�b��b���b������R2\u0011�,\"pose_age_ms\":165,\"even׉:[],\"dropped\":0},\"diagnostic\"�/$��}���:188203645,\"reset_flags\":4587520,\"eve�}͕q\":0,\"event_ms\":0,\"XV��͉:6,\"present\":0,\"source\":0ij��ual_reason\":0,\"faults\":0,\"d�˕�s\":0,\"bad_feedback\"'b\u0012r�}ɕ����͕�:0,\"liveEɥ�ers\":0,\"current_valZ�Ҋ�b\u0012����ٕ��}ɕ���:b\u0012��f_milli\":[0,0,0,0],$.�}milli\":[0,0,0,0],\"d]W}�illi\":[0,0,0,0]},\"imu\":{\"wire\":\"@I1,188203645,4,55364,3731005,5,31,2,0,48,-66*3C54\",\"age_ms$���\"network\":{\"mode\":����ow\",\"connected\":1,\"Z�:\"0.0.0.0\",\"stations\"'b\u0012*ٕ�щ:0,\"event_ms\":b\u0012\"�sconnect_reason\":0,\"heap\":7\u0013b\u0012j��}�����:75856,\"mX}��ock\":57332,\"http_stack_hwm_bytes\":0i�Չlisher_stack_hwm_byW։:4792,\"sdk_version\":$��r�\u0012b\u0012����݅ɕ}�����ѕ����:1I��͕�}ɕ�ͽ��:1,\"ws_clients\":0i��}timeouts\":0,\"rx_timY���\":0,\"tx_errors\":0},\"boot\":{���}͕�ͥ���:1530131217,\"esp_reset_reas�:1,\"stm_boot_id\":188203645}}}�{\"bridge\":\"espnow\",\"recYZW�}͕�ͥ���:112092417MI��blication_sequence\"����b\u0012�Ʌ������}���}�͉:300,\"snX͡�t\":{\"schema\":1,\"ses���KҊ���������b\u0012���uence\":3405,\"age_ms$��S\u0013Ib���͉:[\"t=3730851 LF=0 A/B=0/1 err=0 | RT�\u0002",
+    "gateway_stats t=58023 ready=1 packets=486 wrong_sender=0 queue_����=0 rejected=2 snaps����63 usb_drops=0",
+    "gateway_stats tO\u0013\u0013��\u0002������1 packets=531 wrong5������0 queue_drops=0 rejectedO&��apshots=69 usb_drops=0",
+    "gateway_stats t=68077 ready=1 pX��\u0016��576 wrong_sender=0 queue_����=0 rejected=2 snapshots=75 ].�Eɽ���0"
+  ],
+  "first_frame": [],
+  "last_frame": []
+}

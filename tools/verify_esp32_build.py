@@ -15,7 +15,7 @@ BINS = {"manual_drive.ino.bootloader.bin": 0x1000,
         "manual_drive.ino.bin": 0x10000}
 SOURCE_EXTENSIONS = {".ino", ".h", ".hpp", ".c", ".cpp", ".cc", ".cxx", ".s", ".ps1"}
 GUI_ASSETS = ("index.html", "app.js", "telemetry.js", "pid.js", "wireless.js",
-              "diagnostics.js", "routes.js", "navigation.js", "waypoints.js", "imu.js")
+              "diagnostics.js", "routes.js", "navigation.js", "waypoints.js", "imu.js", "espnow.js")
 
 
 class PreflightError(ValueError):
@@ -51,20 +51,23 @@ def source_path(root, key):
     return candidate
 
 
-def source_inventory(root):
+def source_inventory(root, transport="wifi"):
     """Match the build generator's production inputs; omit unrelated tests."""
     sketch = root / "esp32/manual_drive"
     files = {path for path in sketch.glob("*") if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS}
+    if transport == "espnow":
+        files.discard(sketch / "GuiAssets.h")
     files.update(path for path in (sketch / "src").rglob("*")
                  if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS)
-    for name in ("AcManualProtocol", "AcTelemetryProtocol", "AcDiagnosticProtocol", "AcNavigationProtocol", "AcImuProtocol"):
+    for name in ("AcManualProtocol", "AcTelemetryProtocol", "AcDiagnosticProtocol", "AcNavigationProtocol", "AcImuProtocol", "AcEspNowProtocol"):
         library = root / "shared" / name
         files.update(path for path in (library / "src").rglob("*")
                      if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS)
         if (library / "library.properties").is_file():
             files.add(library / "library.properties")
-    files.update(path for path in [sketch / "gui_assets.json", *(root / "telemetry_hub/public" / name for name in GUI_ASSETS)]
-                 if path.is_file())
+    if transport != "espnow":
+        files.update(path for path in [sketch / "gui_assets.json", *(root / "telemetry_hub/public" / name for name in GUI_ASSETS)]
+                     if path.is_file())
     return {path.relative_to(root).as_posix() for path in files}
 
 
@@ -155,7 +158,9 @@ def verify_build(build_dir, boot_app0, workspace_root=None):
         require(normalized not in paths, "Duplicate resolved source path.")
         paths.add(normalized)
         require(hash_matches(candidate, expected), f"Source hash mismatch at entry {index}; rebuild first.")
-    require(set(sources) == source_inventory(root), "Production source inventory changed; rebuild first.")
+    transport = metadata.get("telemetry_transport", "wifi")
+    require(transport in {"wifi", "espnow"}, "Unsupported telemetry transport in build metadata.")
+    require(set(sources) == source_inventory(root, transport), "Production source inventory changed; rebuild first.")
     hashes = metadata.get("binaries_sha256")
     require(isinstance(hashes, dict) and set(hashes) == set(BINS), "Expected hashes for exactly three ESP32 binaries.")
     binaries = {}

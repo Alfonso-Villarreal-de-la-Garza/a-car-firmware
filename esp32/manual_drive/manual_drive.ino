@@ -300,11 +300,21 @@ void setup() {
   session = esp_random();
   if (session == 0) { session = 1; }
   navigation.SetSession(session);
-  if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
+#if ACAR_ESPNOW_TELEMETRY
+  constexpr unsigned firmwareVersion = 22;
+  const char *transportName = "espnow";
+  const char *transportFailure = "event=espnow_task_failed";
+#else
+  constexpr unsigned firmwareVersion = 19;
+  const char *transportName = "wifi";
+  const char *transportFailure = "event=wifi_task_failed";
+#endif
+  if (!WifiTelemetry::Begin(session)) { Serial.println(transportFailure); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=19 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
-                (unsigned long)session, (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
+  Serial.printf("identity profile=xbox-manual version=%u transport=%s capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+                firmwareVersion, transportName, (unsigned long)session,
+                (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
 }
@@ -446,6 +456,36 @@ void loop() {
                   (unsigned long)navigationCaptureEvents, (unsigned long)navigationRelayDropped,
                   (unsigned long)imuFrames, (unsigned long)imuBadFrames);
     const WifiTelemetry::TransportStats transport = WifiTelemetry::GetTransportStats();
+#if ACAR_ESPNOW_TELEMETRY
+    Serial.printf("espnow_transport snapshots_sent=%lu snapshots_aborted=%lu packets_sent=%lu packets_failed=%lu callback_timeouts=%lu radio_init_attempts=%lu radio_init_errors=%lu radio_ready=%lu packet_pending=%lu last_error=%ld source_age_ms=%lu publisher_stack_hwm_bytes=%lu ps_mode=%lu wifi_mode=%lu channel=%lu config_errors=%lu config_result=%ld send_call_last_ms=%lu send_call_max_ms=%lu packet_callback_last_ms=%lu packet_callback_max_ms=%lu callback_consume_last_ms=%lu callback_consume_max_ms=%lu frame_duration_last_ms=%lu frame_duration_max_ms=%lu abort_stage=%lu last_fragment=%lu\n",
+                  (unsigned long)transport.espnow_snapshots_sent,
+                  (unsigned long)transport.espnow_snapshots_aborted,
+                  (unsigned long)transport.espnow_packets_sent,
+                  (unsigned long)transport.espnow_packets_failed,
+                  (unsigned long)transport.espnow_callback_timeouts,
+                  (unsigned long)transport.espnow_radio_init_attempts,
+                  (unsigned long)transport.espnow_radio_init_errors,
+                  (unsigned long)transport.espnow_radio_ready,
+                  (unsigned long)transport.espnow_packet_pending,
+                  (long)transport.espnow_last_error,
+                  (unsigned long)transport.last_source_age_ms,
+                  (unsigned long)transport.publisher_stack_hwm_bytes,
+                  (unsigned long)transport.espnow_ps_mode,
+                  (unsigned long)transport.espnow_wifi_mode,
+                  (unsigned long)transport.espnow_channel,
+                  (unsigned long)transport.espnow_config_errors,
+                  (long)transport.espnow_config_result,
+                  (unsigned long)transport.espnow_send_call_last_ms,
+                  (unsigned long)transport.espnow_send_call_max_ms,
+                  (unsigned long)transport.espnow_packet_callback_last_ms,
+                  (unsigned long)transport.espnow_packet_callback_max_ms,
+                  (unsigned long)transport.espnow_callback_consume_last_ms,
+                  (unsigned long)transport.espnow_callback_consume_max_ms,
+                  (unsigned long)transport.espnow_frame_duration_last_ms,
+                  (unsigned long)transport.espnow_frame_duration_max_ms,
+                  (unsigned long)transport.espnow_last_abort_stage,
+                  (unsigned long)transport.espnow_last_fragment_index);
+#else
     Serial.printf("wifi_transport api=%lu ws_accepts=%lu ws_rejects=%lu ws_sends=%lu ws_errors=%lu tx_timeouts=%lu rx_timeouts=%lu source_age_ms=%lu tx_errors=%lu last_tx_errno=%ld last_tx_requested_length=%lu last_tx_bytes_written=%lu nodelay_set=%lu socket_config_errors=%lu\n",
                   (unsigned long)transport.api_requests, (unsigned long)transport.ws_accepts,
                   (unsigned long)transport.ws_rejects, (unsigned long)transport.ws_sends,
@@ -454,6 +494,7 @@ void loop() {
                   (unsigned long)transport.tx_errors, (long)transport.last_tx_errno,
                   (unsigned long)transport.last_tx_requested_length, (unsigned long)transport.last_tx_bytes_written,
                   (unsigned long)transport.nodelay_set, (unsigned long)transport.socket_config_errors);
+#endif
     Serial.printf("bt_memory_recovery waiting=%u checks=%lu waits=%lu resumes=%lu free=%lu largest=%lu\n",
         diagnostic.recovery_waiting, (unsigned long)diagnostic.recovery_checks,
         (unsigned long)diagnostic.recovery_memory_waits,

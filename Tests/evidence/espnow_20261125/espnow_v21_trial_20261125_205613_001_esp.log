@@ -1,0 +1,2766 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0
+event=espnow_early_init transport=espnow ready=1
+Bluepad32 (C) 2016-2024 Ricardo Quesada and contributors.
+Version: v4.1.0
+BTstack: Copyright (C) 2017 BlueKitchen GmbH.
+
+abort() was called at PC 0x40151634 on core 0
+
+
+Backtrace: 0x40083745:0x3ffbbff0 0x400943a9:0x3ffbc010 0x40099bc5:0x3ffbc030 0x40151634:0x3ffbc0b0 0x40151453:0x3ffbc0d0 0x401018e5:0x3ffbc0f0 0x401249e7:0x3ffbc110 0x401040cb:0x3ffbc160 0x40108ca0:0x3ffbc180 0x4010b1e4:0x3ffbc1a0 0x4011569b:0x3ffbc1c0 0x40115660:0x3ffbc1e0 0x400d3c51:0x3ffbc200 0x4019cedb:0x3ffbc220
+
+
+
+
+ELF file SHA256: c426273a2da990c3
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:1344
+load:0x40078000,len:13964
+load:0x40080400,len:3600
+entry 0x400805f0

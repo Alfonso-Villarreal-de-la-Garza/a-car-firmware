@@ -31,6 +31,10 @@ extern "C" void __wrap_initArduino(void) {
 extern "C" void __wrap_app_main(void) {
   initArduino();
   bool ready = WifiTelemetry::EarlyInitialize();
+#if ACAR_ESPNOW_TELEMETRY
+  esp_rom_printf("event=espnow_early_init transport=espnow ready=%u\n", (unsigned)ready);
+#else
   esp_rom_printf("event=wifi_early_init ready=%u\n", (unsigned)ready);
+#endif
   __real_app_main();
 }

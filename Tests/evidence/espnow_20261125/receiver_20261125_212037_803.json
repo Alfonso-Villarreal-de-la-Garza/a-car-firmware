@@ -1,0 +1,39 @@
+{
+  "started_utc": "2026-11-26T03:20:37.8216678Z",
+  "ended_utc": "2026-11-26T03:20:49.8999689Z",
+  "port": "COM9",
+  "baud": 230400,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "bytes": 636,
+  "failure": null,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\receiver_20261125_212037_803.log",
+  "frames": 0,
+  "invalid_json_lines": 0,
+  "receiver_sessions": [],
+  "sender_sessions": [],
+  "source_ages_ms": [
+    {
+      "Minimum": null,
+      "Maximum": null,
+      "Average": null
+    }
+  ],
+  "transport_age_estimates_ms": [
+    {
+      "Minimum": null,
+      "Maximum": null,
+      "Average": null
+    }
+  ],
+  "gateway_tail": [
+    "gateway5х�s tO�����\u0002�����=1 packets=2405 wrong_sender=0 queue_drops=0 rejected=9 snapshots=317 usb_drops=0",
+    "gateway_stats t=314337 �V��=1 packets=2405 wrong_sender=0 queue_drops=\u0002���ected=9 snapshots=317 usb_drops=0",
+    "gateway_stats tO�����\u0002�����=1 packets=2405 wrong_sender=0 queue_drops=0 rejected=9 sna͡����3L\u0013�͉}�ɽ���0",
+    "gateway_stats tO�37 �V��=1 ����ts=2405 wrong_sender=0 queue_drops=\u0002���ected=9 snapshots=317 usb_d�\u000b��0"
+  ],
+  "first_frame": [],
+  "last_frame": []
+}

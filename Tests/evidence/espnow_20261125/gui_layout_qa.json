@@ -1,0 +1,463 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "external_network": false,
+  "synthetic_demo": true,
+  "checks": [
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "telemetry",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "telemetry-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "telemetry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#telemetry-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "sensors",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "sensors-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "sensors-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#sensors-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 262,
+          "clientHeight": 262,
+          "scrollWidth": 870,
+          "clientWidth": 870
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 262,
+          "clientHeight": 262,
+          "scrollWidth": 870,
+          "clientWidth": 870
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 171,
+          "clientHeight": 171,
+          "scrollWidth": 870,
+          "clientWidth": 870
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 440,
+          "clientHeight": 440,
+          "scrollWidth": 339,
+          "clientWidth": 339
+        }
+      ],
+      "waypointCanvasHeight": 101.234375,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "pid-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 265,
+          "clientHeight": 265,
+          "scrollWidth": 1246,
+          "clientWidth": 1246
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1280,
+      "height": 720,
+      "menu": {
+        "x": 1040,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "telemetry",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "telemetry-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "telemetry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#telemetry-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "sensors",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "sensors-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "sensors-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#sensors-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 290,
+          "clientHeight": 290,
+          "scrollWidth": 933,
+          "clientWidth": 933
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 290,
+          "clientHeight": 290,
+          "scrollWidth": 933,
+          "clientWidth": 933
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 191,
+          "clientHeight": 191,
+          "scrollWidth": 933,
+          "clientWidth": 933
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 488,
+          "clientHeight": 488,
+          "scrollWidth": 362,
+          "clientWidth": 362
+        }
+      ],
+      "waypointCanvasHeight": 129.234375,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "pid-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 313,
+          "clientHeight": 313,
+          "scrollWidth": 1332,
+          "clientWidth": 1332
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1366,
+      "height": 768,
+      "menu": {
+        "x": 1126,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "telemetry",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "telemetry-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "telemetry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#telemetry-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "sensors",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "sensors-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "sensors-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#sensors-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 472,
+          "clientHeight": 472,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 472,
+          "clientHeight": 472,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 321,
+          "clientHeight": 321,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 800,
+          "clientHeight": 800,
+          "scrollWidth": 515,
+          "clientWidth": 515
+        }
+      ],
+      "waypointCanvasHeight": 311.234375,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "pid-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 625,
+          "clientHeight": 625,
+          "scrollWidth": 1886,
+          "clientWidth": 1886
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1920,
+      "height": 1080,
+      "menu": {
+        "x": 1680,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.37",
+  "source_hashes": {
+    "app.js": "584770c1a400a595d1939c0b7e708db65f6a3f216f9b5e6df019dc1ae831c3b2",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "espnow.js": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "imu.js": "ab897d6dfccbc0ec1540a6da2adec1ca4eac224cd2ea2d9c113e23f0ce9fb4da",
+    "index.html": "a3e4dec610d780a7cce1d98791e50199b5f8f5a27479ae02b8e48de3217c631d",
+    "navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "waypoints.js": "81238232ebe3df78be58606d3eaeeb8f1bfce9420c3a04987d7dff193a723d11",
+    "wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0"
+  },
+  "source_hashes_unchanged": true,
+  "checked_utc": "2026-11-26T02:40:09.8978856Z"
+}

@@ -1,12 +1,16 @@
 param(
     [string] $ArduinoCli = (Join-Path $env:LOCALAPPDATA 'Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe'),
     [string] $ArduinoData = (Join-Path $env:LOCALAPPDATA 'Arduino15'),
-    [ValidateSet('4M', '8M')][string] $FlashSize = '8M'
+    [ValidateSet('4M', '8M')][string] $FlashSize = '8M',
+    [ValidateSet('wifi', 'espnow')][string] $Transport = 'espnow'
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
-$output = Join-Path $root 'build\esp32-manual-drive'
+$espNowProfile = $Transport -eq 'espnow'
+$outputName = if ($espNowProfile) { 'build\esp32-manual-drive-espnow' } else { 'build\esp32-manual-drive' }
+$output = Join-Path $root $outputName
+$transportDefine = '-DACAR_ESPNOW_TELEMETRY=' + [int]$espNowProfile
 $sharedLibraries = Join-Path $root 'shared'
 $protocol = Join-Path $sharedLibraries 'AcManualProtocol\src\AcManualProtocol.h'
 $telemetryProtocol = Join-Path $sharedLibraries 'AcTelemetryProtocol\src\AcTelemetryProtocol.h'
@@ -16,10 +20,12 @@ $navigationProtocol = Join-Path $sharedLibraries 'AcNavigationProtocol\src\AcNav
 $navigationProperties = Join-Path $sharedLibraries 'AcNavigationProtocol\library.properties'
 $imuProtocol = Join-Path $sharedLibraries 'AcImuProtocol\src\AcImuProtocol.h'
 $imuProperties = Join-Path $sharedLibraries 'AcImuProtocol\library.properties'
+$espNowProtocol = Join-Path $sharedLibraries 'AcEspNowProtocol\src\AcEspNowProtocol.h'
+$espNowProperties = Join-Path $sharedLibraries 'AcEspNowProtocol\library.properties'
 $credentials = Join-Path $PSScriptRoot 'NetworkCredentials.h'
 $guiManifest = Join-Path $PSScriptRoot 'gui_assets.json'
 $guiPublic = Join-Path $root 'telemetry_hub\public'
-$guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js', 'imu.js')
+$guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js', 'imu.js', 'espnow.js')
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
 $bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino,--wrap=gap_connect'
@@ -30,8 +36,9 @@ if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform
     !(Test-Path -LiteralPath $diagnosticProtocol) -or !(Test-Path -LiteralPath $diagnosticProperties) -or
     !(Test-Path -LiteralPath $navigationProtocol) -or !(Test-Path -LiteralPath $navigationProperties) -or
     !(Test-Path -LiteralPath $imuProtocol) -or !(Test-Path -LiteralPath $imuProperties) -or
+    !(Test-Path -LiteralPath $espNowProtocol) -or !(Test-Path -LiteralPath $espNowProperties) -or
     !(Test-Path -LiteralPath $sdkBootApp0)) {
-    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry, diagnostic, navigation and IMU libraries are required.'
+    throw 'Arduino CLI, esp32-bluepad32 4.1.0 and the shared manual, telemetry, diagnostic, navigation, IMU and ESP-NOW libraries are required.'
 }
 $sdkRoot = Join-Path (Split-Path $platform) 'tools\sdk\esp32'
 $sdkVersionHeader = Join-Path $sdkRoot 'include\esp_common\include\esp_idf_version.h'
@@ -54,7 +61,7 @@ foreach ($sdkConfiguration in $sdkConfigurations) {
     $sdkConfigurationHashes[$sdkRelativePath] = (Get-FileHash -LiteralPath $sdkConfiguration.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 $null = New-Item -ItemType Directory -Path $output -Force
-if (!(Test-Path -LiteralPath $credentials)) {
+if (!$espNowProfile -and !(Test-Path -LiteralPath $credentials)) {
     $randomBytes = [byte[]]::new(12)
     [Security.Cryptography.RandomNumberGenerator]::Fill($randomBytes)
     $password = [Convert]::ToHexString($randomBytes).ToLowerInvariant()
@@ -74,26 +81,32 @@ directories:
 function Get-SourceSnapshot {
     $sourceHashes = [ordered]@{}
     $fingerprint = [Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
-    $fingerprint.AppendData([Text.Encoding]::UTF8.GetBytes($fqbn + '|build.partitions=huge_app|compiler.c.elf.extra_flags=' + $bootstrapLinkerFlags))
+    $fingerprint.AppendData([Text.Encoding]::UTF8.GetBytes($fqbn + '|build.partitions=huge_app|compiler.c.elf.extra_flags=' + $bootstrapLinkerFlags + '|transport=' + $Transport + '|compiler.cpp.extra_flags=' + $transportDefine + '|compiler.c.extra_flags=' + $transportDefine))
     $fingerprint.AppendData([byte[]]@(0))
     $productionExtensions = @('.ino', '.h', '.hpp', '.c', '.cpp', '.cc', '.cxx', '.s', '.ps1')
     $sourceFiles = @(Get-ChildItem -LiteralPath $PSScriptRoot -File |
         Where-Object { $_.Extension -in $productionExtensions })
+    if ($espNowProfile) {
+        $sourceFiles = @($sourceFiles | Where-Object { $_.Name -ne 'GuiAssets.h' })
+    }
     $sketchSources = Join-Path $PSScriptRoot 'src'
     if (Test-Path -LiteralPath $sketchSources -PathType Container) {
         $sourceFiles += Get-ChildItem -LiteralPath $sketchSources -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
     }
-    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol')) {
+    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol', 'AcEspNowProtocol')) {
         $libraryRoot = Join-Path $sharedLibraries $libraryName
         $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $libraryRoot 'src') -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
         $sourceFiles += Get-Item -LiteralPath (Join-Path $libraryRoot 'library.properties')
     }
+    # The radio-only build does not compile or serve GUI assets. Its provenance
+    # must remain independent while the offline dashboard is being edited.
+    if (!$espNowProfile) {
     $sourceFiles += Get-Item -LiteralPath $guiManifest
     $guiAssets = Get-Content -LiteralPath $guiManifest -Raw | ConvertFrom-Json
     if (@($guiAssets.PSObject.Properties).Count -ne $guiAssetNames.Count) {
-        throw 'Embedded GUI manifest must contain all ten expected assets.'
+        throw 'Embedded GUI manifest must contain all eleven expected assets.'
     }
     foreach ($assetName in $guiAssetNames) {
         $assetFile = Get-Item -LiteralPath (Join-Path $guiPublic $assetName)
@@ -103,6 +116,7 @@ function Get-SourceSnapshot {
             throw "Embedded GUI manifest is stale for $assetName; regenerate the GUI assets before building."
         }
         $sourceFiles += $assetFile
+    }
     }
     foreach ($sourceFile in ($sourceFiles | Sort-Object FullName -Unique)) {
         $relativePath = $sourceFile.FullName.Substring($root.Length + 1).Replace('\', '/')
@@ -130,7 +144,7 @@ function Get-SourceSnapshot {
 $sourcesBefore = Get-SourceSnapshot
 $buildInfo = Join-Path $output 'build_info.json'
 if (Test-Path -LiteralPath $buildInfo) { Remove-Item -LiteralPath $buildInfo }
-& $ArduinoCli --config-file $config compile --fqbn $fqbn --libraries $sharedLibraries --build-property 'build.partitions=huge_app' --build-property "compiler.c.elf.extra_flags=$bootstrapLinkerFlags" --build-path (Join-Path $output 'cache') --output-dir $output $PSScriptRoot 2>&1 |
+& $ArduinoCli --config-file $config compile --fqbn $fqbn --libraries $sharedLibraries --build-property 'build.partitions=huge_app' --build-property "compiler.c.elf.extra_flags=$bootstrapLinkerFlags" --build-property "compiler.cpp.extra_flags=$transportDefine" --build-property "compiler.c.extra_flags=$transportDefine" --build-path (Join-Path $output 'cache') --output-dir $output $PSScriptRoot 2>&1 |
     Tee-Object -FilePath (Join-Path $output 'compile.log')
 if ($LASTEXITCODE -ne 0) { throw 'Manual drive sketch compilation failed.' }
 $sourcesAfter = Get-SourceSnapshot
@@ -143,6 +157,14 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 }
 [ordered]@{
     profile = 'xbox-manual'
+    telemetry_transport = $Transport
+    firmware_version = if ($espNowProfile) { 22 } else { 19 }
+    espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
+    compiler_cpp_extra_flags = $transportDefine
+    compiler_c_extra_flags = $transportDefine
+    telemetry_radio_channel = if ($espNowProfile) { 6 } else { $null }
+    telemetry_serves_http = !$espNowProfile
+    espnow_snapshot_deadline_ms = if ($espNowProfile) { 100 } else { $null }
     fqbn = $fqbn
     core_version = $coreVersion
     esp_idf_version = $sdkVersion
@@ -156,7 +178,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     flash_size = $FlashSize.Replace('M', 'MB')
     build_partitions = 'huge_app'
     linker_extra_flags = $bootstrapLinkerFlags
-    startup_order = 'Arduino initialization once, boot-time Wi-Fi STA-first when locally configured otherwise protected AP (STA timeout falls back to AP), original Bluepad32 bootstrap'
+    startup_order = if ($espNowProfile) { 'Arduino initialization once, Wi-Fi STA fixed channel 6 and ESP-NOW before Bluetooth, no AP or HTTP server, original Bluepad32 bootstrap' } else { 'Arduino initialization once, boot-time Wi-Fi STA-first when locally configured otherwise protected AP (STA timeout falls back to AP), original Bluepad32 bootstrap' }
     arduino_initialization_wrapped_once = $true
     original_bluepad32_bootstrap_preserved = $true
     gap_connect_observer_preserves_arguments_and_result = $true

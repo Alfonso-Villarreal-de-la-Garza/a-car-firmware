@@ -3,15 +3,20 @@
 #include "SnapshotReadClock.h"
 #include <Arduino.h>
 #include <WiFi.h>
-#include <esp_http_server.h>
 #include <esp_idf_version.h>
 #include <esp_system.h>
 #include <esp_wifi.h>
+#include <stdarg.h>
+#if ACAR_ESPNOW_TELEMETRY
+#include <AcEspNowProtocol.h>
+#include <esp_now.h>
+#else
+#include <esp_http_server.h>
 #include <lwip/sockets.h>
 #include <errno.h>
-#include <stdarg.h>
 #include "GuiAssets.h"
 #include "NetworkCredentials.h"
+#endif
 #include "NetworkPolicy.h"
 #ifndef ACAR_WIFI_STA_SSID
 #define ACAR_WIFI_STA_SSID ""
@@ -37,16 +42,18 @@ struct Snapshot {
   uint32_t navigation_ms;
   bool have_telemetry, have_manual, have_diagnostic;
 };
+Snapshot shared = {};
+portMUX_TYPE snapshot_mux = portMUX_INITIALIZER_UNLOCKED;
+#if !ACAR_ESPNOW_TELEMETRY
 struct Connection {
   int fd = -1;
   AcarNetwork::Deadline receive, transmit;
 };
-Snapshot shared = {};
-portMUX_TYPE snapshot_mux = portMUX_INITIALIZER_UNLOCKED;
 Connection connections[AcarNetwork::kMaxConnections];
 AcarNetwork::WebSocketClients ws_clients;
 AcarNetwork::LatestOnlyWork publish_work;
 httpd_handle_t server = nullptr;
+#endif
 volatile uint8_t network_state = 0;
 uint32_t api_requests = 0, tx_timeouts = 0, rx_timeouts = 0, tx_errors = 0;
 uint32_t nodelay_set = 0, socket_config_errors = 0;
@@ -56,13 +63,43 @@ uint32_t ws_accepts = 0, ws_rejects = 0, ws_sends = 0, ws_send_errors = 0;
 uint32_t last_source_age_ms = UINT32_MAX;
 uint32_t last_wifi_event = 0, wifi_event_ms = 0, wifi_disconnect_reason = 0;
 uint32_t publisher_stack_hwm_bytes = 0;
+uint32_t espnow_snapshots_sent = 0, espnow_snapshots_aborted = 0;
+uint32_t espnow_packets_sent = 0, espnow_packets_failed = 0, espnow_callback_timeouts = 0;
+uint32_t espnow_radio_init_attempts = 0, espnow_radio_init_errors = 0, espnow_radio_ready = 0;
+int32_t espnow_last_error = 0;
+uint32_t espnow_ps_mode = UINT32_MAX, espnow_wifi_mode = UINT32_MAX, espnow_channel = 0;
+uint32_t espnow_config_errors = 0;
+int32_t espnow_config_result = 0;
+uint32_t espnow_packet_callback_last_ms = 0, espnow_packet_callback_max_ms = 0;
+uint32_t espnow_send_call_last_ms = 0, espnow_send_call_max_ms = 0;
+uint32_t espnow_callback_consume_last_ms = 0, espnow_callback_consume_max_ms = 0;
+uint32_t espnow_frame_duration_last_ms = 0, espnow_frame_duration_max_ms = 0;
+uint32_t espnow_last_abort_stage = 0, espnow_last_fragment_index = UINT32_MAX;
+#if ACAR_ESPNOW_TELEMETRY
+static constexpr uint8_t kEspNowChannel = 6;
+static constexpr uint32_t kEspNowTransferBudgetMs = 100;
+static constexpr uint8_t kBroadcastAddress[6] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
+enum EspNowSendState : uint32_t { kSendIdle, kSendPending, kSendSucceeded, kSendFailed };
+uint32_t espnow_send_state = kSendIdle;
+uint32_t espnow_session = 0;
+uint32_t espnow_submitted_ms = 0, espnow_callback_ms = 0;
+uint32_t espnow_active_fragment = UINT32_MAX;
+enum EspNowAbortStage : uint32_t {
+  kAbortFormat = 1, kAbortPendingPrevious = 2, kAbortEncode = 3,
+  kAbortBudgetBeforeSend = 4, kAbortSendApi = 5, kAbortCallbackFailed = 6,
+  kAbortCallbackTimeout = 7, kAbortBudgetAfterCompletion = 8
+};
+#endif
 #if defined(CONFIG_ESP32_WIFI_SW_COEXIST_ENABLE) && CONFIG_ESP32_WIFI_SW_COEXIST_ENABLE
 static constexpr unsigned kSoftwareCoexistence = 1;
 #else
 static constexpr unsigned kSoftwareCoexistence = 0;
 #endif
-bool early_attempted = false, early_ready = false, station_profile = false;
-// Accessed only by the HTTP task; queued jobs contain no payload copies.
+bool early_attempted = false, early_ready = false;
+#if !ACAR_ESPNOW_TELEMETRY
+bool station_profile = false;
+#endif
+// Owned by the HTTP task in Wi-Fi builds or the single ESP-NOW radio task.
 // Existing bounded schema <=1919 bytes. Navigation adds at most nine bounded
 // CRC wire strings plus JSON keys/quotes; retain room for the NUL terminator.
 static constexpr size_t kNavigationJsonBound =
@@ -71,10 +108,13 @@ static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
 static_assert(1919U + kNavigationJsonBound + kImuJsonBound < 4096U,
               "navigation and IMU JSON must fit fixed server buffer");
 char json_buffer[4096];
+#if !ACAR_ESPNOW_TELEMETRY
 // httpd_resp_set_hdr retains the pointer until the response is sent. The
 // single HTTP task owns this storage throughout the complete request.
 char content_security_policy[AcarNetwork::kContentSecurityPolicyBytes];
+#endif
 void Count(uint32_t &counter) { __atomic_add_fetch(&counter, 1U, __ATOMIC_RELAXED); }
+#if !ACAR_ESPNOW_TELEMETRY
 Connection *FindConnection(int fd) {
   for (Connection &c : connections) if (c.fd == fd) return &c;
   return nullptr;
@@ -167,6 +207,7 @@ void Headers(httpd_req_t *request) {
     httpd_resp_set_hdr(request, "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
   }
 }
+#endif
 bool Append(char *destination, size_t capacity, size_t &used, const char *format, ...) {
   if (used >= capacity) return false;
   va_list args;
@@ -248,24 +289,36 @@ bool FormatPayload(size_t &used, bool &ready) {
         ",\"imu\":{\"wire\":\"%.*s\",\"age_ms\":%lu}", (int)length, imu_wire,
         (unsigned long)ImuSnapshot_TransportAge(snapshot.imu, now))) return false;
   } else if (!Append(json_buffer, sizeof(json_buffer), used, ",\"imu\":null")) return false;
+#if ACAR_ESPNOW_TELEMETRY
+  const IPAddress ip(0, 0, 0, 0);
+  const char *mode = "espnow";
+  const unsigned connected = __atomic_load_n(&espnow_radio_ready, __ATOMIC_RELAXED);
+  const unsigned stations = 0, websocket_count = 0, http_stack_hwm = 0;
+#else
   const IPAddress ip = station_profile ? WiFi.localIP() : WiFi.softAPIP();
+  const char *mode = station_profile ? "sta" : "ap";
+  const unsigned connected = station_profile ? WiFi.status() == WL_CONNECTED : (WiFi.getStatusBits() & AP_STARTED_BIT) != 0;
+  const unsigned stations = station_profile ? 0 : WiFi.softAPgetStationNum();
+  const unsigned websocket_count = ws_clients.Count();
+  const unsigned http_stack_hwm = (unsigned)uxTaskGetStackHighWaterMark(nullptr);
+#endif
   return Append(json_buffer, sizeof(json_buffer), used,
       ",\"network\":{\"mode\":\"%s\",\"connected\":%u,\"ip\":\"%u.%u.%u.%u\",\"stations\":%u,\"event\":%lu,\"event_ms\":%lu,\"disconnect_reason\":%lu,\"heap\":%u,\"min_heap\":%u,\"max_block\":%u,\"http_stack_hwm_bytes\":%u,\"publisher_stack_hwm_bytes\":%lu,\"sdk_version\":\"%u.%u.%u\",\"software_coexistence\":%u,\"reset_reason\":%u,\"ws_clients\":%u,\"tx_timeouts\":%lu,\"rx_timeouts\":%lu,\"tx_errors\":%lu},\"boot\":{\"esp_session\":%lu,\"esp_reset_reason\":%u,\"stm_boot_id\":%lu}}",
-      station_profile ? "sta" : "ap", station_profile ? WiFi.status() == WL_CONNECTED : (WiFi.getStatusBits() & AP_STARTED_BIT) != 0,
-      ip[0], ip[1], ip[2], ip[3], station_profile ? 0 : WiFi.softAPgetStationNum(),
+      mode, connected, ip[0], ip[1], ip[2], ip[3], stations,
       (unsigned long)__atomic_load_n(&last_wifi_event, __ATOMIC_RELAXED),
       (unsigned long)__atomic_load_n(&wifi_event_ms, __ATOMIC_RELAXED),
       (unsigned long)__atomic_load_n(&wifi_disconnect_reason, __ATOMIC_RELAXED),
       ESP.getFreeHeap(), ESP.getMinFreeHeap(), ESP.getMaxAllocHeap(),
-      (unsigned)uxTaskGetStackHighWaterMark(nullptr),
+      http_stack_hwm,
       (unsigned long)__atomic_load_n(&publisher_stack_hwm_bytes, __ATOMIC_RELAXED),
       (unsigned)ESP_IDF_VERSION_MAJOR, (unsigned)ESP_IDF_VERSION_MINOR,
       (unsigned)ESP_IDF_VERSION_PATCH, kSoftwareCoexistence,
       (unsigned)esp_reset_reason(),
-      ws_clients.Count(), (unsigned long)tx_timeouts, (unsigned long)rx_timeouts, (unsigned long)tx_errors,
+      websocket_count, (unsigned long)tx_timeouts, (unsigned long)rx_timeouts, (unsigned long)tx_errors,
       (unsigned long)snapshot.session, (unsigned)esp_reset_reason(),
       (unsigned long)(snapshot.have_diagnostic ? snapshot.diagnostic.boot_id : 0));
 }
+#if !ACAR_ESPNOW_TELEMETRY
 esp_err_t Telemetry(httpd_req_t *request) {
   Count(api_requests);
   Headers(request);
@@ -392,6 +445,195 @@ void NetworkTask(void *) {
     vTaskDelay(pdMS_TO_TICKS(20));
   }
 }
+#else
+static_assert(AcEspNow::kMaxSnapshotBytes + 1U == sizeof(json_buffer),
+              "ESP-NOW snapshot limit must match the fixed JSON buffer");
+static_assert(AcEspNow::kMaxPacketBytes < ESP_NOW_MAX_DATA_LEN,
+              "ESP-NOW fragments must fit the IDF 4.4 packet limit");
+
+// Runs in the high-priority Wi-Fi task: no logs, allocation, network calls or
+// snapshot work. There is only one submitted packet until this status arrives.
+void EspNowSent(const uint8_t *, esp_now_send_status_t status) {
+  __atomic_store_n(&espnow_callback_ms, millis(), __ATOMIC_RELAXED);
+  uint32_t expected = kSendPending;
+  __atomic_compare_exchange_n(&espnow_send_state, &expected,
+      status == ESP_NOW_SEND_SUCCESS ? kSendSucceeded : kSendFailed, false,
+      __ATOMIC_RELEASE, __ATOMIC_RELAXED);
+}
+
+bool InitializeEspNow() {
+  Count(espnow_radio_init_attempts);
+  esp_err_t error = WiFi.mode(WIFI_STA) ? ESP_OK : ESP_FAIL;
+  bool initialized = false;
+  if (error == ESP_OK) {
+    wifi_ps_type_t mode;
+    error = esp_wifi_get_ps(&mode);
+    if (error == ESP_OK) __atomic_store_n(&espnow_ps_mode, (uint32_t)mode, __ATOMIC_RELAXED);
+  }
+  if (error == ESP_OK) error = esp_wifi_set_channel(kEspNowChannel, WIFI_SECOND_CHAN_NONE);
+  if (error == ESP_OK) {
+    wifi_mode_t mode;
+    error = esp_wifi_get_mode(&mode);
+    if (error == ESP_OK) __atomic_store_n(&espnow_wifi_mode, (uint32_t)mode, __ATOMIC_RELAXED);
+  }
+  if (error == ESP_OK) {
+    uint8_t primary = 0;
+    wifi_second_chan_t secondary;
+    error = esp_wifi_get_channel(&primary, &secondary);
+    if (error == ESP_OK) __atomic_store_n(&espnow_channel, (uint32_t)primary, __ATOMIC_RELAXED);
+  }
+  if (error == ESP_OK &&
+      (__atomic_load_n(&espnow_wifi_mode, __ATOMIC_RELAXED) != WIFI_MODE_STA ||
+       __atomic_load_n(&espnow_channel, __ATOMIC_RELAXED) != kEspNowChannel))
+    error = ESP_ERR_INVALID_STATE;
+  __atomic_store_n(&espnow_config_result, (int32_t)error, __ATOMIC_RELAXED);
+  if (error != ESP_OK) Count(espnow_config_errors);
+  if (error == ESP_OK) {
+    error = esp_now_init();
+    initialized = error == ESP_OK;
+  }
+  if (error == ESP_OK) error = esp_now_register_send_cb(EspNowSent);
+  if (error == ESP_OK) {
+    esp_now_peer_info_t peer = {};
+    memcpy(peer.peer_addr, kBroadcastAddress, sizeof(kBroadcastAddress));
+    peer.channel = kEspNowChannel;
+    peer.ifidx = WIFI_IF_STA;
+    peer.encrypt = false;
+    error = esp_now_add_peer(&peer);
+  }
+  if (error != ESP_OK) {
+    Count(espnow_radio_init_errors);
+    __atomic_store_n(&espnow_last_error, (int32_t)error, __ATOMIC_RELAXED);
+    if (initialized) {
+      esp_now_unregister_send_cb();
+      esp_now_deinit();
+    }
+    return false;
+  }
+  __atomic_store_n(&espnow_radio_ready, 1U, __ATOMIC_RELEASE);
+  return true;
+}
+
+// Only the radio task consumes completions. A late callback after a frame
+// timeout still retires its one packet before any later frame can submit one.
+void ObserveEspNowDuration(uint32_t &last, uint32_t &maximum, uint32_t elapsed) {
+  __atomic_store_n(&last, elapsed, __ATOMIC_RELAXED);
+  if (elapsed > __atomic_load_n(&maximum, __ATOMIC_RELAXED))
+    __atomic_store_n(&maximum, elapsed, __ATOMIC_RELAXED);
+}
+
+bool AbortEspNowSnapshot(EspNowAbortStage stage) {
+  __atomic_store_n(&espnow_last_fragment_index, espnow_active_fragment, __ATOMIC_RELAXED);
+  __atomic_store_n(&espnow_last_abort_stage, (uint32_t)stage, __ATOMIC_RELAXED);
+  return false;
+}
+
+uint32_t ConsumeEspNowCompletion() {
+  const uint32_t state = __atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE);
+  if (state == kSendSucceeded || state == kSendFailed) {
+    const uint32_t completed = __atomic_load_n(&espnow_callback_ms, __ATOMIC_RELAXED);
+    ObserveEspNowDuration(espnow_packet_callback_last_ms, espnow_packet_callback_max_ms,
+                         (uint32_t)(completed - espnow_submitted_ms));
+    ObserveEspNowDuration(espnow_callback_consume_last_ms, espnow_callback_consume_max_ms,
+                         (uint32_t)(millis() - completed));
+    if (state == kSendSucceeded) {
+      Count(espnow_packets_sent);
+    } else {
+      Count(espnow_packets_failed);
+      __atomic_store_n(&espnow_last_error, (int32_t)ESP_FAIL, __ATOMIC_RELAXED);
+    }
+    __atomic_store_n(&espnow_send_state, (uint32_t)kSendIdle, __ATOMIC_RELEASE);
+  }
+  return state;
+}
+
+bool EspNowBudgetExpired(uint32_t started) {
+  return (uint32_t)(millis() - started) >= kEspNowTransferBudgetMs;
+}
+
+bool SendEspNowSnapshot(size_t length, uint32_t sequence, uint32_t started) {
+  // A timed-out packet cannot be cancelled or distinguished from another
+  // packet in the SDK callback. Quarantine transmission until it completes.
+  if (__atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) != kSendIdle)
+    return AbortEspNowSnapshot(kAbortPendingPrevious);
+  const uint8_t count = AcEspNow::FragmentCount(length);
+  if (!count) return AbortEspNowSnapshot(kAbortEncode);
+  const uint32_t crc = AcEspNow::Crc32(json_buffer, length);
+  uint8_t packet[AcEspNow::kMaxPacketBytes];
+  for (uint8_t index = 0; index < count; ++index) {
+    espnow_active_fragment = index;
+    if (EspNowBudgetExpired(started)) return AbortEspNowSnapshot(kAbortBudgetBeforeSend);
+    const size_t packet_length = AcEspNow::Encode(packet, sizeof(packet),
+        espnow_session, sequence, json_buffer, length, crc, index);
+    if (!packet_length) return AbortEspNowSnapshot(kAbortEncode);
+    if (EspNowBudgetExpired(started)) return AbortEspNowSnapshot(kAbortBudgetBeforeSend);
+    espnow_submitted_ms = millis();
+    __atomic_store_n(&espnow_send_state, (uint32_t)kSendPending, __ATOMIC_RELEASE);
+    const uint32_t send_call_started = millis();
+    const esp_err_t error = esp_now_send(kBroadcastAddress, packet, packet_length);
+    ObserveEspNowDuration(espnow_send_call_last_ms, espnow_send_call_max_ms,
+                         (uint32_t)(millis() - send_call_started));
+    if (error != ESP_OK) {
+      __atomic_store_n(&espnow_send_state, (uint32_t)kSendIdle, __ATOMIC_RELEASE);
+      __atomic_store_n(&espnow_last_error, (int32_t)error, __ATOMIC_RELAXED);
+      Count(espnow_packets_failed);
+      return AbortEspNowSnapshot(kAbortSendApi);
+    }
+    for (;;) {
+      const uint32_t state = ConsumeEspNowCompletion();
+      if (state == kSendFailed) return AbortEspNowSnapshot(kAbortCallbackFailed);
+      if (state == kSendSucceeded) {
+        // Let the high-priority callback return before the next submission.
+        vTaskDelay(1);
+        break;
+      }
+      if (EspNowBudgetExpired(started)) {
+        Count(espnow_callback_timeouts);
+        __atomic_store_n(&espnow_last_error, (int32_t)ESP_ERR_TIMEOUT, __ATOMIC_RELAXED);
+        // Leave kSendPending intact: no new packet until the late callback.
+        return AbortEspNowSnapshot(kAbortCallbackTimeout);
+      }
+      vTaskDelay(1);
+    }
+  }
+  return EspNowBudgetExpired(started) ? AbortEspNowSnapshot(kAbortBudgetAfterCompletion) : true;
+}
+
+void NetworkTask(void *) {
+  if (!EarlyInitialize()) {
+    __atomic_store_n(&network_state, 2, __ATOMIC_RELEASE);
+    vTaskDelete(nullptr); return;
+  }
+  __atomic_store_n(&network_state, 1, __ATOMIC_RELEASE);
+  uint32_t last_publish = millis() - AcarNetwork::kPublishPeriodMs;
+  uint32_t sequence = 0;
+  for (;;) {
+    ConsumeEspNowCompletion();
+    const uint32_t now = millis();
+    __atomic_store_n(&publisher_stack_hwm_bytes,
+        (uint32_t)uxTaskGetStackHighWaterMark(nullptr), __ATOMIC_RELAXED);
+    if ((uint32_t)(now - last_publish) >= AcarNetwork::kPublishPeriodMs) {
+      last_publish = now;
+      ++sequence;
+      size_t length = 0;
+      bool ready = false;
+      if (__atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) == kSendIdle)
+        espnow_active_fragment = UINT32_MAX;
+      // Format exactly one current copy; there is no queued/history payload.
+      const bool formatted = FormatPayload(length, ready);
+      if (!formatted) AbortEspNowSnapshot(kAbortFormat);
+      const bool sent = formatted && SendEspNowSnapshot(length, sequence, now);
+      ObserveEspNowDuration(espnow_frame_duration_last_ms, espnow_frame_duration_max_ms,
+                           (uint32_t)(millis() - now));
+      if (sent)
+        Count(espnow_snapshots_sent);
+      else
+        Count(espnow_snapshots_aborted);
+    }
+    vTaskDelay(pdMS_TO_TICKS(20));
+  }
+}
+#endif
 }
 TransportStats GetTransportStats() {
   TransportStats stats;
@@ -409,6 +651,36 @@ TransportStats GetTransportStats() {
   stats.last_tx_bytes_written = __atomic_load_n(&last_tx_bytes_written, __ATOMIC_RELAXED);
   stats.rx_timeouts = __atomic_load_n(&rx_timeouts, __ATOMIC_RELAXED);
   stats.last_source_age_ms = __atomic_load_n(&last_source_age_ms, __ATOMIC_RELAXED);
+  stats.espnow_snapshots_sent = __atomic_load_n(&espnow_snapshots_sent, __ATOMIC_RELAXED);
+  stats.espnow_snapshots_aborted = __atomic_load_n(&espnow_snapshots_aborted, __ATOMIC_RELAXED);
+  stats.espnow_packets_sent = __atomic_load_n(&espnow_packets_sent, __ATOMIC_RELAXED);
+  stats.espnow_packets_failed = __atomic_load_n(&espnow_packets_failed, __ATOMIC_RELAXED);
+  stats.espnow_callback_timeouts = __atomic_load_n(&espnow_callback_timeouts, __ATOMIC_RELAXED);
+  stats.espnow_radio_init_attempts = __atomic_load_n(&espnow_radio_init_attempts, __ATOMIC_RELAXED);
+  stats.espnow_radio_init_errors = __atomic_load_n(&espnow_radio_init_errors, __ATOMIC_RELAXED);
+  stats.espnow_radio_ready = __atomic_load_n(&espnow_radio_ready, __ATOMIC_RELAXED);
+  stats.espnow_last_error = __atomic_load_n(&espnow_last_error, __ATOMIC_RELAXED);
+  stats.publisher_stack_hwm_bytes = __atomic_load_n(&publisher_stack_hwm_bytes, __ATOMIC_RELAXED);
+  stats.espnow_ps_mode = __atomic_load_n(&espnow_ps_mode, __ATOMIC_RELAXED);
+  stats.espnow_wifi_mode = __atomic_load_n(&espnow_wifi_mode, __ATOMIC_RELAXED);
+  stats.espnow_channel = __atomic_load_n(&espnow_channel, __ATOMIC_RELAXED);
+  stats.espnow_config_errors = __atomic_load_n(&espnow_config_errors, __ATOMIC_RELAXED);
+  stats.espnow_config_result = __atomic_load_n(&espnow_config_result, __ATOMIC_RELAXED);
+  stats.espnow_packet_callback_last_ms = __atomic_load_n(&espnow_packet_callback_last_ms, __ATOMIC_RELAXED);
+  stats.espnow_packet_callback_max_ms = __atomic_load_n(&espnow_packet_callback_max_ms, __ATOMIC_RELAXED);
+  stats.espnow_send_call_last_ms = __atomic_load_n(&espnow_send_call_last_ms, __ATOMIC_RELAXED);
+  stats.espnow_send_call_max_ms = __atomic_load_n(&espnow_send_call_max_ms, __ATOMIC_RELAXED);
+  stats.espnow_callback_consume_last_ms = __atomic_load_n(&espnow_callback_consume_last_ms, __ATOMIC_RELAXED);
+  stats.espnow_callback_consume_max_ms = __atomic_load_n(&espnow_callback_consume_max_ms, __ATOMIC_RELAXED);
+  stats.espnow_frame_duration_last_ms = __atomic_load_n(&espnow_frame_duration_last_ms, __ATOMIC_RELAXED);
+  stats.espnow_frame_duration_max_ms = __atomic_load_n(&espnow_frame_duration_max_ms, __ATOMIC_RELAXED);
+  stats.espnow_last_abort_stage = __atomic_load_n(&espnow_last_abort_stage, __ATOMIC_RELAXED);
+  stats.espnow_last_fragment_index = __atomic_load_n(&espnow_last_fragment_index, __ATOMIC_RELAXED);
+#if ACAR_ESPNOW_TELEMETRY
+  stats.espnow_packet_pending = __atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) == kSendPending;
+#else
+  stats.espnow_packet_pending = 0;
+#endif
   return stats;
 }
 bool EarlyInitialize() {
@@ -418,6 +690,10 @@ bool EarlyInitialize() {
   // boot left no malloc-capable 3732-byte block for a BTstack connection.
   // Existing socket limits, queue bounds and deadlines still limit traffic.
   WiFi.persistent(false); WiFi.useStaticBuffers(false);
+#if ACAR_ESPNOW_TELEMETRY
+  early_ready = InitializeEspNow();
+  return early_ready;
+#else
   WiFi.onEvent([](arduino_event_id_t event, arduino_event_info_t info) {
     __atomic_store_n(&last_wifi_event, (uint32_t)event, __ATOMIC_RELAXED);
     __atomic_store_n(&wifi_event_ms, millis(), __ATOMIC_RELAXED);
@@ -440,19 +716,31 @@ bool EarlyInitialize() {
   while (early_ready && (WiFi.getStatusBits() & AP_STARTED_BIT) == 0 && millis() - started < 3000) delay(10);
   early_ready = early_ready && (WiFi.getStatusBits() & AP_STARTED_BIT) != 0;
   return early_ready;
+#endif
 }
 bool Begin(uint32_t session) {
   portENTER_CRITICAL(&snapshot_mux); shared.session = session; portEXIT_CRITICAL(&snapshot_mux);
+#if ACAR_ESPNOW_TELEMETRY
+  espnow_session = session;
+  // FormatPayload previously ran on HTTPD's 8 KiB stack, not its publisher.
+  if (xTaskCreatePinnedToCore(NetworkTask, "acar-espnow", 8192, nullptr, 0, nullptr, 1) != pdPASS) return false;
+#else
   if (xTaskCreatePinnedToCore(NetworkTask, "acar-wifi", 4096, nullptr, 0, nullptr, 1) != pdPASS) return false;
+#endif
   uint32_t started = millis();
   while (__atomic_load_n(&network_state, __ATOMIC_ACQUIRE) == 0 && millis() - started < 3000) delay(10);
   bool ready = __atomic_load_n(&network_state, __ATOMIC_ACQUIRE) == 1;
   // Console output belongs to setup/main, never to the network task: sharing
   // HardwareSerial's unbounded mutex would couple a slow log to manual control.
   if (ready) {
+#if ACAR_ESPNOW_TELEMETRY
+    Serial.printf("event=espnow_sender_ready transport=espnow channel=%u reset=%u telemetry=read_only\n",
+        (unsigned)kEspNowChannel, (unsigned)esp_reset_reason());
+#else
     Serial.printf("event=wifi_server_ready profile=%s ip=%s reset=%u telemetry=read_only heap=%u\n",
         station_profile ? "sta" : "ap", (station_profile ? WiFi.localIP() : WiFi.softAPIP()).toString().c_str(),
         (unsigned)esp_reset_reason(), ESP.getFreeHeap());
+#endif
   }
   return ready;
 }

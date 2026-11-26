@@ -7,12 +7,24 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
 ## Estado — 25 de noviembre de 2026
 
-v19 está cargada y verificada en sus cuatro regiones, con NVS conservada,
+El nuevo perfil `build.ps1 -Transport espnow` compila el emisor v22 en
+`build/esp32-manual-drive-espnow`. Usa canal 6, sin AP ni servidor HTTP,
+conservando Xbox y la seguridad de manejo. Está cargado y el arranque
+fue recuperado tras retirar un ajuste de energía que abortaba al iniciar
+la coexistencia Bluetooth. Los tiempos de callback de radio siguen siendo
+irregulares (máximo observado 1743 ms); la cadencia aún no está aceptada.
+Su receptor separado está en
+`esp32/espnow_receiver`; la GUI corre en localhost mediante USB. La carga
+y validación de recepción física están en proceso. El perfil anterior
+sigue disponible con `-Transport wifi`. Véase
+[el procedimiento de conexión](../../docs/ESP_NOW_USB.md).
+
+Antes del cambio a ESP-NOW, v19 se cargó y verificó en sus cuatro regiones, con NVS conservada,
 en el ESP32 MAC `8c:8c:29:b2:a0:e8`, COM9. Aplicación SHA-256
 `c5b8866fe9ca4d3103d79985332526eb9859b207b532af3116452b30714e2c9e`.
 El arranque físico posterior confirmó `identity` 19, AP listo y H/ACK en
 estado desarmado, con `rx_bad=0` y sin reinicios anómalos observados.
-[Captura de arranque v19](../../captures/imu_20261125/v19_boot_20261125_201439_791_esp.log).
+[Captura de arranque v19](../../Tests/evidence/imu_20261125/v19_boot_20261125_201439_791_esp.log).
 Se inició una captura de 120 s para repetir la aceptación de Safari;
 su evaluación de estabilidad y cero sigue pendiente. El arranque correcto
 no acredita estabilidad de Wi-Fi.
@@ -61,7 +73,7 @@ bytes, sin progreso. No hubo reinicio ni assert de ESP32 en esa captura;
 `imu_bad=0` y el STM32 permaneció desarmado. Estos bytes son aceptación
 local por TCP, no bytes entregados al navegador; el registro no distingue
 por sí solo la causa de la presión sobre el envío.
-[Captura v18](../../captures/imu_20261125/v18_wifi_recovery_20261125_190721_898_esp.log).
+[Captura v18](../../Tests/evidence/imu_20261125/v18_wifi_recovery_20261125_190721_898_esp.log).
 
 La recuperación de v18 mantiene HTTP durante dos segundos de prueba
 de WebSocket con datos vigentes y secuencias que avancen. Una conexión

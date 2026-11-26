@@ -54,6 +54,7 @@ TESTS = [
     ("diagnostic-protocol-c", "c", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], []),
     ("diagnostic-protocol-cpp", "cpp", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], ["-x", "c++"]),
     ("network-policy", "cpp", ["esp32/manual_drive/tests/network_policy_test.cpp"], []),
+    ("espnow-protocol", "cpp", ["shared/AcEspNowProtocol/tests/esp_now_protocol_test.cpp"], ["-Ishared/AcEspNowProtocol/src"]),
     ("odometry", "c", ["acar_control/odometry.c", "acar_control/tests/odometry_test.c"], []),
     ("navigation-protocol-c", "c", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], []),
     ("navigation-protocol-cpp", "cpp", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], ["-x", "c++"]),
@@ -130,7 +131,7 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.

@@ -63,6 +63,20 @@ class Esp32PreflightTests(unittest.TestCase):
         (self.build / name).write_bytes(data)
         self.metadata["binaries_sha256"][name] = hashlib.sha256(data).hexdigest()
 
+    def test_radio_build_ignores_uncompiled_gui_but_wifi_still_requires_it(self):
+        self.metadata["telemetry_transport"] = "espnow"
+        (self.source.parent / "GuiAssets.h").write_text("old GUI", encoding="utf-8")
+        (self.source.parent / "gui_assets.json").write_text("{}", encoding="utf-8")
+        public = self.root / "telemetry_hub/public"
+        public.mkdir(parents=True)
+        (public / "app.js").write_text("offline dashboard", encoding="utf-8")
+        self.assertTrue(self.verify()["verified"])
+        (public / "app.js").write_text("edited independently", encoding="utf-8")
+        self.assertTrue(self.verify()["verified"])
+        self.metadata["telemetry_transport"] = "wifi"
+        with self.assertRaisesRegex(VERIFY.PreflightError, "source inventory changed"):
+            self.verify()
+
     def verify(self):
         (self.build / "build_info.json").write_text(json.dumps(self.metadata), encoding="utf-8-sig")
         return VERIFY.verify_build(self.build, self.sdk, self.root)

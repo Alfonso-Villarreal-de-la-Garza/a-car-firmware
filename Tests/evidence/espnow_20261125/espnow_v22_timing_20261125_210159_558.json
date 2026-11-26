@@ -1,0 +1,48 @@
+{
+  "started_utc": "2026-11-26T03:01:59.5610051Z",
+  "ended_utc": "2026-11-26T03:03:29.6467574Z",
+  "seconds": 90.0091282,
+  "commands_sent": [],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "failure": null,
+  "cleanup_errors": [],
+  "channels": {
+    "stm": {
+      "port": "COM8",
+      "baud": 230400,
+      "bytes": 638759,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_timing_20261125_210159_558_stm.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_timing_20261125_210159_558_stm.log",
+      "events": [],
+      "identity_last": [
+        "identity t=2951493 profile=4DRV8874_MANUAL_IMU target=manual-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=51e0d0ed60dd0bad990c1814cab2ed827fca88a1 git_dirty=1 source_sha256=44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f"
+      ],
+      "manual_tail": [
+        "manual t=2950885 session=49741130 ackseq=3170 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=2951089 session=49741130 ackseq=3170 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=2951298 session=49741130 ackseq=3170 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80",
+        "manual t=2951505 session=49741130 ackseq=3170 state=0 faults=0 valid=15 reason=1 calibrated=1 full_power=0 max_rpm=80"
+      ],
+      "control_tail": [
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+        "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+      ],
+      "errors": []
+    },
+    "esp": {
+      "port": "COM9",
+      "baud": 115200,
+      "bytes": 0,
+      "raw": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_timing_20261125_210159_558_esp.bin",
+      "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\espnow_20261125\\espnow_v22_timing_20261125_210159_558_esp.log",
+      "events": [],
+      "identity_last": [],
+      "manual_tail": [],
+      "control_tail": [],
+      "errors": []
+    }
+  }
+}

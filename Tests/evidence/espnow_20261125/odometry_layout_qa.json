@@ -1,0 +1,601 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "external_network": false,
+  "data_source": "Synthetic wheel/control/PID/sensor lines and CRC-valid P1; no serial port opened.",
+  "checks": [
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "odometry",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "odometry-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "odometry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#odometry-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".odometry-stage",
+          "scrollHeight": 551,
+          "clientHeight": 551,
+          "scrollWidth": 936,
+          "clientWidth": 936
+        },
+        {
+          "selector": ".odometry-metrics",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 300,
+          "clientWidth": 300
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": {
+        "x": "1.50 m",
+        "y": "-2.00 m",
+        "speed": "0.28 m/s",
+        "heading": "+90°",
+        "status": "Odometría P1 · pose vigente · giro antihorario + · Desarmado"
+      },
+      "vehicleVisible": true,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "navigation",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "navigation-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "navigation-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#navigation-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".vehicle",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 588,
+          "clientWidth": 588
+        },
+        {
+          "selector": ".wheel-grid",
+          "scrollHeight": 292,
+          "clientHeight": 292,
+          "scrollWidth": 588,
+          "clientWidth": 588
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 280,
+          "clientHeight": 280,
+          "scrollWidth": 623,
+          "clientWidth": 623
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 280,
+          "clientHeight": 280,
+          "scrollWidth": 623,
+          "clientWidth": 623
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 163,
+          "clientHeight": 163,
+          "scrollWidth": 623,
+          "clientWidth": 623
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 155,
+          "clientHeight": 155,
+          "scrollWidth": 586,
+          "clientWidth": 586
+        }
+      ],
+      "waypointCanvasHeight": 119.3125,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": true,
+      "odometry": null,
+      "vehicleVisible": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1280,
+      "height": 720,
+      "screenshot": "pid-1280x720.png",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1248,
+        "height": 552.734375,
+        "bottom": 681.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 553,
+          "clientHeight": 553,
+          "scrollWidth": 1248,
+          "clientWidth": 1248
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 265,
+          "clientHeight": 265,
+          "scrollWidth": 1246,
+          "clientWidth": 1246
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": null,
+      "vehicleVisible": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1280,
+      "height": 720,
+      "menu": {
+        "x": 1040,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "odometry",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "odometry-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "odometry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#odometry-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".odometry-stage",
+          "scrollHeight": 599,
+          "clientHeight": 599,
+          "scrollWidth": 1001,
+          "clientWidth": 1001
+        },
+        {
+          "selector": ".odometry-metrics",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 321,
+          "clientWidth": 321
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": {
+        "x": "1.50 m",
+        "y": "-2.00 m",
+        "speed": "0.28 m/s",
+        "heading": "+90°",
+        "status": "Odometría P1 · pose vigente · giro antihorario + · Desarmado"
+      },
+      "vehicleVisible": true,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "navigation",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "navigation-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "navigation-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#navigation-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".vehicle",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 629,
+          "clientWidth": 629
+        },
+        {
+          "selector": ".wheel-grid",
+          "scrollHeight": 334,
+          "clientHeight": 334,
+          "scrollWidth": 629,
+          "clientWidth": 629
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 309,
+          "clientHeight": 309,
+          "scrollWidth": 669,
+          "clientWidth": 669
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 309,
+          "clientHeight": 309,
+          "scrollWidth": 669,
+          "clientWidth": 669
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 182,
+          "clientHeight": 182,
+          "scrollWidth": 669,
+          "clientWidth": 669
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 161,
+          "clientHeight": 161,
+          "scrollWidth": 627,
+          "clientWidth": 627
+        }
+      ],
+      "waypointCanvasHeight": 148.484375,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": true,
+      "odometry": null,
+      "vehicleVisible": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1366,
+      "height": 768,
+      "screenshot": "pid-1366x768.png",
+      "scrollWidth": 1366,
+      "scrollHeight": 768,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1334,
+        "height": 600.734375,
+        "bottom": 729.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 601,
+          "clientHeight": 601,
+          "scrollWidth": 1334,
+          "clientWidth": 1334
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 313,
+          "clientHeight": 313,
+          "scrollWidth": 1332,
+          "clientWidth": 1332
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": null,
+      "vehicleVisible": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1366,
+      "height": 768,
+      "menu": {
+        "x": 1126,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "odometry",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "odometry-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "odometry-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#odometry-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".odometry-stage",
+          "scrollHeight": 911,
+          "clientHeight": 911,
+          "scrollWidth": 1420,
+          "clientWidth": 1420
+        },
+        {
+          "selector": ".odometry-metrics",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 455,
+          "clientWidth": 455
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": {
+        "x": "1.50 m",
+        "y": "-2.00 m",
+        "speed": "0.28 m/s",
+        "heading": "+90°",
+        "status": "Odometría P1 · pose vigente · giro antihorario + · Desarmado"
+      },
+      "vehicleVisible": true,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "navigation",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "navigation-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "navigation-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#navigation-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".vehicle",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 892,
+          "clientWidth": 892
+        },
+        {
+          "selector": ".wheel-grid",
+          "scrollHeight": 613,
+          "clientHeight": 613,
+          "scrollWidth": 892,
+          "clientWidth": 892
+        },
+        {
+          "selector": "#waypoint-editor",
+          "scrollHeight": 499,
+          "clientHeight": 499,
+          "scrollWidth": 959,
+          "clientWidth": 959
+        },
+        {
+          "selector": "#lidar-map-view",
+          "scrollHeight": 499,
+          "clientHeight": 499,
+          "scrollWidth": 959,
+          "clientWidth": 959
+        },
+        {
+          "selector": "#lidar-live-view",
+          "scrollHeight": 304,
+          "clientHeight": 304,
+          "scrollWidth": 959,
+          "clientWidth": 959
+        },
+        {
+          "selector": ".imu",
+          "scrollHeight": 194,
+          "clientHeight": 194,
+          "scrollWidth": 890,
+          "clientWidth": 890
+        }
+      ],
+      "waypointCanvasHeight": 338.125,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": true,
+      "odometry": null,
+      "vehicleVisible": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "desktop-view-fits-without-scroll",
+      "view": "pid",
+      "width": 1920,
+      "height": 1080,
+      "screenshot": "pid-1920x1080.png",
+      "scrollWidth": 1920,
+      "scrollHeight": 1080,
+      "visibleViews": [
+        "pid-view"
+      ],
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "width": 1888,
+        "height": 912.734375,
+        "bottom": 1041.703125
+      },
+      "regions": [
+        {
+          "selector": "#pid-view",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".pid-shell",
+          "scrollHeight": 913,
+          "clientHeight": 913,
+          "scrollWidth": 1888,
+          "clientWidth": 1888
+        },
+        {
+          "selector": ".pid-chart",
+          "scrollHeight": 625,
+          "clientHeight": 625,
+          "scrollWidth": 1886,
+          "clientWidth": 1886
+        }
+      ],
+      "waypointCanvasHeight": null,
+      "controlsVisible": true,
+      "allEncoderCardsVisible": null,
+      "odometry": null,
+      "vehicleVisible": null,
+      "bodyBackground": "rgba(0, 0, 0, 0)",
+      "rootBackground": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "overflow-menu-and-diagnostic-dialog",
+      "width": 1920,
+      "height": 1080,
+      "menu": {
+        "x": 1680,
+        "y": 67.1875,
+        "width": 224,
+        "height": 181.078125
+      }
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.37",
+  "source_hashes": {
+    "app.js": "d656e351c7690901b790ece22922a81f40071eda21db253a18c63fdbd2a9b39c",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "espnow.js": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "imu.js": "ab897d6dfccbc0ec1540a6da2adec1ca4eac224cd2ea2d9c113e23f0ce9fb4da",
+    "index.html": "d7dcf0ea358e654ad947a9ba86561ff07d03166772fbb0033f0b71aa8ff4570c",
+    "navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "waypoints.js": "81238232ebe3df78be58606d3eaeeb8f1bfce9420c3a04987d7dff193a723d11",
+    "wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0"
+  },
+  "source_hashes_unchanged": true,
+  "checked_utc": "2026-11-26T03:03:55.783Z"
+}

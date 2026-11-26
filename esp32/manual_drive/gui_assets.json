@@ -1,18 +1,18 @@
 {
   "index.html": {
-    "sha256": "fffbffccbfd9c031c9db37f8f678106eaf26cf70363ebd0a650580bd7a3fa979",
-    "bytes": 25542,
-    "gzip_bytes": 6379
+    "sha256": "d7dcf0ea358e654ad947a9ba86561ff07d03166772fbb0033f0b71aa8ff4570c",
+    "bytes": 33650,
+    "gzip_bytes": 7837
   },
   "app.js": {
-    "sha256": "a1d5416648978c007764021f45cd3e5a669412a073576733bfd9b6ed7335e4e4",
-    "bytes": 31777,
-    "gzip_bytes": 9072
+    "sha256": "d656e351c7690901b790ece22922a81f40071eda21db253a18c63fdbd2a9b39c",
+    "bytes": 36999,
+    "gzip_bytes": 10420
   },
   "telemetry.js": {
-    "sha256": "78c68c9bc36195c55b23525a47973c238d521f3b95b8d3b2d0dffbccb002455a",
-    "bytes": 6265,
-    "gzip_bytes": 1925
+    "sha256": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "bytes": 6731,
+    "gzip_bytes": 2102
   },
   "pid.js": {
     "sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
@@ -45,8 +45,13 @@
     "gzip_bytes": 10291
   },
   "imu.js": {
-    "sha256": "e16c8fabe0311c21e517d8bc3d6331677e69b74722c7dd82fc45b3c1b5dfa766",
-    "bytes": 7264,
-    "gzip_bytes": 2320
+    "sha256": "ab897d6dfccbc0ec1540a6da2adec1ca4eac224cd2ea2d9c113e23f0ce9fb4da",
+    "bytes": 7281,
+    "gzip_bytes": 2319
+  },
+  "espnow.js": {
+    "sha256": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "bytes": 5485,
+    "gzip_bytes": 1762
   }
 }

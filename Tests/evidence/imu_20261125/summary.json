@@ -94,7 +94,7 @@
     "gui_source_hashes_unchanged": true,
     "headless_zero_scope": "13 checks cover the v17 zero-reference GUI; v18 transport behavior is covered by 100 Node tests, including 32 wireless tests."
   },
-  "physical_wifi_acceptance": "v19 loaded and boot verified; Safari foreground acceptance and GUI zero-reference validation pending.",
+  "physical_wifi_acceptance": "Direct AP GUI testing deferred at user request while evaluating ESP-NOW telemetry to USB receiver.",
   "pending": [
     "Final rigid mounting and recalibration",
     "Measured repeatability and drift assessment",
@@ -276,6 +276,6 @@
       "BLE and motor control"
     ],
     "boot": "Identity version 19; AP 192.168.4.1 ready; manual disarmed; H/ACK active; rx_bad=0; no reset/assert/brownout errors captured.",
-    "physical_safari_acceptance": "Pending foreground iPhone test and transport-counter analysis."
+    "physical_safari_acceptance": "Not accepted. NODELAY applied with socket_config_errors=0, but capture showed HTTP bootstrap send timeouts before any API/WS session. User proposed switching to an ESP-NOW USB receiver."
   }
 }
