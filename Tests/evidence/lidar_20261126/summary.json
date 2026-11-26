@@ -1,0 +1,81 @@
+{
+  "date_local": "2026-11-26",
+  "timezone": "America/Mexico_City",
+  "result": "communication_check_passed",
+  "sensor": "RPLIDAR C1",
+  "port": "COM8",
+  "sensor_uart": "UART4 PC10/TX PC11/RX 460800 8N1",
+  "command": "LIDAR CHECK",
+  "info": {
+    "model": 65,
+    "firmware": "1.2",
+    "hardware": 18
+  },
+  "health_status": 0,
+  "health_error_code": 0,
+  "transaction_rx_bytes": 37,
+  "transaction_uart_errors": 0,
+  "transaction_overruns": 0,
+  "check_ok": true,
+  "reason": "check_complete",
+  "scan_requested": false,
+  "scan_validated": false,
+  "stop_sent": true,
+  "quiet_after_stop": true,
+  "vehicle_outputs_enabled": false,
+  "vehicle_motor_commands_sent": [],
+  "restore": {
+    "profile": "manual-imu",
+    "hex_sha256": "361109c0e930ff3e4ed657439db5637f90b85b0d64993374a7efd7c5d6bdb8e3",
+    "source_sha256": "44cc40feab5538418e26d9089e6863749b6eb27d1ad264b1e6408c9759d1a68f",
+    "flash_verified": true,
+    "complete_matching_usb_identities": 20,
+    "control_state": 0,
+    "faults": 0,
+    "drivers": 0,
+    "encoder_valid_mask": 15,
+    "all_duties_zero": true,
+    "imu_present_and_sampling": true,
+    "imu_calibration": "cleared by firmware reload; calibration must be repeated before heading use"
+  },
+  "limits": [
+    "No SCAN command or motor-rotor test",
+    "No measured sensor supply voltage, ripple, current or startup margin",
+    "No distance, angular accuracy or map acceptance"
+  ],
+  "baseline_tag_unchanged": "backup-functional-2026-11-25",
+  "files": {
+    "before_diagnostic.json": {
+      "bytes": 1573,
+      "sha256": "f870164e1a25dff9672e0001c1de813951894e534d4300eeb8bbd9487f2bd994"
+    },
+    "before_diagnostic.log": {
+      "bytes": 27487,
+      "sha256": "9e9083fdd138a79f3908567302d66a139979e8b1df42fdf70f6016880359f927"
+    },
+    "connection_check.json": {
+      "bytes": 1724,
+      "sha256": "f50692c2bfdea2c057d44cd59867138d3d3cf205987673f2b8210f1f52fade5c"
+    },
+    "connection_check.log": {
+      "bytes": 47964,
+      "sha256": "e785abb9971ddae854a21241eab532767ff4c7ac6db8212cdb0138166b27d58c"
+    },
+    "diagnostic_flash.log": {
+      "bytes": 1743,
+      "sha256": "b26a25dbdccabe88ec491a873f3aab4577962cbd711afff14b2e2521dd01babd"
+    },
+    "manual_restore_flash.log": {
+      "bytes": 1731,
+      "sha256": "525c31326f5969df98c0dcc7f1576d38e67621c9382220b52de3d5217c96eff9"
+    },
+    "restored_manual.json": {
+      "bytes": 1530,
+      "sha256": "01bb5b635c7937503f4e922e927000f31565ceb9b91c6c5830937277041d75af"
+    },
+    "restored_manual.log": {
+      "bytes": 32991,
+      "sha256": "bd399a254456fed3509584db9f5728f82890de2b43e8e0995f7899d38ab3efe1"
+    }
+  }
+}

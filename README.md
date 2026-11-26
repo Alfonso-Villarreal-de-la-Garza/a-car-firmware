@@ -16,6 +16,14 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- LiDAR, 26 de noviembre: `LIDAR CHECK` ya obtuvo identidad del C1
+  (modelo 65, firmware 1.2, hardware 18) y salud normal, sin código de error.
+  Recibió 37 bytes sin errores UART ni desbordamientos. No se envió SCAN.
+  Se restauró y verificó `manual-imu` del respaldo; cuatro salidas cero,
+  desarmado y cuatro encoders válidos. La recarga borró la calibración IMU
+  en RAM; repetirla antes de usar el giro. Escaneo e integración siguen
+  pendientes. [Evidencia de conexión](Tests/evidence/lidar_20261126/summary.json).
+
 - ESP-NOW: emisor v23 del carrito y receptor USB v2 cargados y verificados.
   El extra es el receptor de MAC `08:d1:f9:a3:95:98`, actualmente en COM9,
   con todos sus pines libres. Seleccionar el reloj UART APB corrigió la

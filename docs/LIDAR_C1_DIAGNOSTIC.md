@@ -1,11 +1,35 @@
 # Diagnóstico del RPLIDAR C1 en PCB1
 
+## Estado actual — 26 de noviembre de 2026
+
+**La conexión UART ya respondió correctamente.** `LIDAR CHECK` obtuvo
+modelo 65, firmware 1.2, hardware 18 y salud `status=0 error_code=0`.
+La transacción recibió 37 bytes, sin errores UART ni desbordamientos;
+terminó con `check_ok=1 reason=check_complete stop_sent=1 quiet=1`.
+Se ejecutó desde el perfil diagnóstico que bloquea los cuatro motores.
+No se transmitió SCAN ni se inició una prueba de giro del rotor.
+
+Después se restauró y verificó el firmware funcional `manual-imu`, HEX
+`361109c0e930ff3e4ed657439db5637f90b85b0d64993374a7efd7c5d6bdb8e3`.
+Las identidades USB completas confirmaron la fuente `44cc40fe…1a68f`,
+estado desarmado, cuatro encoders válidos y cuatro salidas cero. La IMU
+sigue presente y adquiriendo, pero su calibración en RAM se borró al recargar.
+Repetirla antes de usar el ángulo.
+
+La respuesta acredita comunicación bidireccional y el estado reportado por
+el sensor. Siguen pendientes la medida de alimentación, el escaneo,
+la distancia/orientación y la integración del flujo en el firmware normal
+y la GUI. La etiqueta del respaldo funcional del 25 permanece intacta.
+[Evidencia completa](../Tests/evidence/lidar_20261126/summary.json).
+
+## Antecedente — 25 de noviembre de 2026
+
 El perfil `lidar-diagnostic` prepara una prueba local por USB del RPLIDAR C1
 conectado al conector `LIDAR` de PCB1. La primera revisión cargada el
 25 de noviembre de 2026 permitió consultar el estado de UART4. La revisión
 posterior incorpora `LIDAR CHECK` y fue cargada y verificada: la consulta
-física terminó con `query_timeout` sin recibir bytes del sensor. **La
-comunicación con el C1 y el escaneo siguen sin validar.** Está pendiente
+física terminó con `query_timeout` sin recibir bytes del sensor. En aquella
+sesión no quedaron validados comunicación ni escaneo. Estaba pendiente
 medir su alimentación entre los pines 1 y 4; la prueba con giro requiere
 además confirmar que el rotor esté libre.
 
