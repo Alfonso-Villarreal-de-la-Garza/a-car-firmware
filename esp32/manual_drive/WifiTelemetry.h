@@ -15,6 +15,12 @@ struct ManualState {
 struct TransportStats {
   uint32_t api_requests, ws_accepts, ws_rejects, ws_sends, ws_send_errors;
   uint32_t tx_timeouts, rx_timeouts, last_source_age_ms;
+  uint32_t tx_errors;
+  // Last timeout or terminal lwIP send failure; retained across successful sends.
+  // Zero errno means no failed lwIP call supplied one. Length/written apply to
+  // that callback, not the complete HTTP/WS response. Fields load independently.
+  int32_t last_tx_errno;
+  uint32_t last_tx_requested_length, last_tx_bytes_written;
 };
 
 bool Begin(uint32_t session);

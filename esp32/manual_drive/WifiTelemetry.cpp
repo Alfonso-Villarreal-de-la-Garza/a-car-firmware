@@ -49,6 +49,8 @@ AcarNetwork::LatestOnlyWork publish_work;
 httpd_handle_t server = nullptr;
 volatile uint8_t network_state = 0;
 uint32_t api_requests = 0, tx_timeouts = 0, rx_timeouts = 0, tx_errors = 0;
+int32_t last_tx_errno = 0;
+uint32_t last_tx_requested_length = 0, last_tx_bytes_written = 0;
 uint32_t ws_accepts = 0, ws_rejects = 0, ws_sends = 0, ws_send_errors = 0;
 uint32_t last_source_age_ms = UINT32_MAX;
 uint32_t last_wifi_event = 0, wifi_event_ms = 0, wifi_disconnect_reason = 0;
@@ -76,19 +78,33 @@ Connection *FindConnection(int fd) {
   for (Connection &c : connections) if (c.fd == fd) return &c;
   return nullptr;
 }
-bool Retryable() {
-  return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR || errno == ENOMEM || errno == ENOBUFS;
+bool Retryable(int error) {
+  return error == EAGAIN || error == EWOULDBLOCK || error == EINTR || error == ENOMEM || error == ENOBUFS;
+}
+void RecordSendFailure(int error, size_t requested, size_t written) {
+  __atomic_store_n(&last_tx_errno, error, __ATOMIC_RELAXED);
+  __atomic_store_n(&last_tx_requested_length, (uint32_t)requested, __ATOMIC_RELAXED);
+  __atomic_store_n(&last_tx_bytes_written, (uint32_t)written, __ATOMIC_RELAXED);
 }
 int BoundedSend(httpd_handle_t, int fd, const char *bytes, size_t length, int flags) {
   Connection *c = FindConnection(fd);
   if (!c) return HTTPD_SOCK_ERR_FAIL;
   if (!c->transmit.Active()) c->transmit.Start(millis());
   size_t written = 0;
+  int last_retry_errno = 0;
   while (written < length) {
-    if (c->transmit.Expired(millis(), AcarNetwork::kResponseTimeoutMs)) { Count(tx_timeouts); return HTTPD_SOCK_ERR_TIMEOUT; }
+    if (c->transmit.Expired(millis(), AcarNetwork::kResponseTimeoutMs)) {
+      RecordSendFailure(last_retry_errno, length, written);
+      Count(tx_timeouts); return HTTPD_SOCK_ERR_TIMEOUT;
+    }
     int result = lwip_send(fd, bytes + written, length - written, flags | MSG_DONTWAIT);
+    const int send_errno = result < 0 ? errno : 0;
     if (result > 0) { written += (size_t)result; continue; }
-    if (result < 0 && Retryable()) { vTaskDelay(1); continue; }
+    if (result < 0 && Retryable(send_errno)) {
+      last_retry_errno = send_errno;
+      vTaskDelay(1); continue;
+    }
+    RecordSendFailure(send_errno, length, written);
     Count(tx_errors);
     return HTTPD_SOCK_ERR_FAIL;
   }
@@ -102,7 +118,7 @@ int BoundedReceive(httpd_handle_t, int fd, char *bytes, size_t length, int flags
     if (c->receive.Expired(millis(), AcarNetwork::kRequestTimeoutMs)) { Count(rx_timeouts); return HTTPD_SOCK_ERR_TIMEOUT; }
     int result = lwip_recv(fd, bytes, length, flags | MSG_DONTWAIT);
     if (result >= 0) return result;
-    if (!Retryable()) return HTTPD_SOCK_ERR_FAIL;
+    if (!Retryable(errno)) return HTTPD_SOCK_ERR_FAIL;
     vTaskDelay(1);
   }
 }
@@ -375,6 +391,10 @@ TransportStats GetTransportStats() {
   stats.ws_sends = __atomic_load_n(&ws_sends, __ATOMIC_RELAXED);
   stats.ws_send_errors = __atomic_load_n(&ws_send_errors, __ATOMIC_RELAXED);
   stats.tx_timeouts = __atomic_load_n(&tx_timeouts, __ATOMIC_RELAXED);
+  stats.tx_errors = __atomic_load_n(&tx_errors, __ATOMIC_RELAXED);
+  stats.last_tx_errno = __atomic_load_n(&last_tx_errno, __ATOMIC_RELAXED);
+  stats.last_tx_requested_length = __atomic_load_n(&last_tx_requested_length, __ATOMIC_RELAXED);
+  stats.last_tx_bytes_written = __atomic_load_n(&last_tx_bytes_written, __ATOMIC_RELAXED);
   stats.rx_timeouts = __atomic_load_n(&rx_timeouts, __ATOMIC_RELAXED);
   stats.last_source_age_ms = __atomic_load_n(&last_source_age_ms, __ATOMIC_RELAXED);
   return stats;

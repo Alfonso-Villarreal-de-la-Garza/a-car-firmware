@@ -1,0 +1,88 @@
+{
+  "url": "https://hub.kimi3d.com",
+  "version_id": "e48434cb-4086-4d45-a087-533f2c7157b2",
+  "verified_at": "2026-11-26T01:03:01.771Z",
+  "passed": true,
+  "files": [
+    {
+      "name": "index.html",
+      "status": 200,
+      "bytes": 25542,
+      "remote_sha256": "fffbffccbfd9c031c9db37f8f678106eaf26cf70363ebd0a650580bd7a3fa979",
+      "local_sha256": "fffbffccbfd9c031c9db37f8f678106eaf26cf70363ebd0a650580bd7a3fa979",
+      "match": true
+    },
+    {
+      "name": "app.js",
+      "status": 200,
+      "bytes": 31777,
+      "remote_sha256": "a1d5416648978c007764021f45cd3e5a669412a073576733bfd9b6ed7335e4e4",
+      "local_sha256": "a1d5416648978c007764021f45cd3e5a669412a073576733bfd9b6ed7335e4e4",
+      "match": true
+    },
+    {
+      "name": "telemetry.js",
+      "status": 200,
+      "bytes": 6265,
+      "remote_sha256": "78c68c9bc36195c55b23525a47973c238d521f3b95b8d3b2d0dffbccb002455a",
+      "local_sha256": "78c68c9bc36195c55b23525a47973c238d521f3b95b8d3b2d0dffbccb002455a",
+      "match": true
+    },
+    {
+      "name": "pid.js",
+      "status": 200,
+      "bytes": 15155,
+      "remote_sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+      "local_sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+      "match": true
+    },
+    {
+      "name": "wireless.js",
+      "status": 200,
+      "bytes": 13124,
+      "remote_sha256": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0",
+      "local_sha256": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0",
+      "match": true
+    },
+    {
+      "name": "diagnostics.js",
+      "status": 200,
+      "bytes": 6490,
+      "remote_sha256": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+      "local_sha256": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+      "match": true
+    },
+    {
+      "name": "routes.js",
+      "status": 200,
+      "bytes": 5134,
+      "remote_sha256": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+      "local_sha256": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+      "match": true
+    },
+    {
+      "name": "navigation.js",
+      "status": 200,
+      "bytes": 10978,
+      "remote_sha256": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+      "local_sha256": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+      "match": true
+    },
+    {
+      "name": "waypoints.js",
+      "status": 200,
+      "bytes": 37505,
+      "remote_sha256": "81238232ebe3df78be58606d3eaeeb8f1bfce9420c3a04987d7dff193a723d11",
+      "local_sha256": "81238232ebe3df78be58606d3eaeeb8f1bfce9420c3a04987d7dff193a723d11",
+      "match": true
+    },
+    {
+      "name": "imu.js",
+      "status": 200,
+      "bytes": 7264,
+      "remote_sha256": "e16c8fabe0311c21e517d8bc3d6331677e69b74722c7dd82fc45b3c1b5dfa766",
+      "local_sha256": "e16c8fabe0311c21e517d8bc3d6331677e69b74722c7dd82fc45b3c1b5dfa766",
+      "match": true
+    }
+  ]
+}

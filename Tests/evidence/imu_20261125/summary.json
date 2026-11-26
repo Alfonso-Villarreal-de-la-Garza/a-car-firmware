@@ -30,9 +30,9 @@
     "last_accepted_samples": 200,
     "last_rejected_samples": 0,
     "last_bias_millidegrees_per_second": [
-      102,
-      158,
-      106
+      118,
+      127,
+      93
     ],
     "sample_valid": true,
     "bias_valid": true,
@@ -40,8 +40,8 @@
     "read_errors": 0,
     "sample_gaps": 0,
     "earlier_attempt": "First quiet-window calibration rejected; second succeeded with cumulative rejection counter 90.",
-    "current_after_reset": "Recalibrated provisionally at 10:28 local time; RAM calibration, lost on STM32 reset.",
-    "latest_log": "imu_calibrate_20261125_102800_300.log"
+    "current_after_reset": "Recalibrated provisionally at 18:45 local time; calibration is RAM-only and lost on STM32 reset.",
+    "latest_log": "imu_calibrate_20261125_184535_402.log"
   },
   "manual_turn": {
     "peak_clockwise_deg": 93.932,
@@ -84,9 +84,10 @@
     "node_tests_with_zero_button_passed": 91,
     "headless_zero_checks_passed": 13,
     "headless_zero_page_errors": 0,
-    "gui_source_hashes_unchanged": true
+    "gui_source_hashes_unchanged": true,
+    "headless_zero_scope": "13 checks cover the v17 zero-reference GUI; v18 transport behavior is covered by 100 Node tests, including 32 wireless tests."
   },
-  "physical_wifi_acceptance": "Pending user response and captured post-flash traffic.",
+  "physical_wifi_acceptance": "User confirmed page opened on iPhone. User then observed repeated WebSocket/HTTP transitions; zero-reference acceptance remains pending.",
   "pending": [
     "Final rigid mounting and recalibration",
     "Measured repeatability and drift assessment",
@@ -125,7 +126,7 @@
     "freshness_required": "All four wheels and calibrated IMU/odometry, matching source identities.",
     "pauses_x_recording": true,
     "source_identity_changes_clear_offsets": true,
-    "hardware_acceptance": "Pending firmware revision 17 upload and user test."
+    "hardware_acceptance": "Not yet verified because transport is unstable; no claim that zero succeeded."
   },
   "post_calibration_uart": {
     "seconds": 90.0030034,
@@ -144,16 +145,100 @@
   "esp32_v17": {
     "compiled": true,
     "preflight_verified": true,
-    "loaded_verified": false,
+    "loaded_verified": true,
     "app_sha256": "bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8",
     "program_bytes": 1215781,
     "static_ram_bytes": 111980,
-    "embedded_gui_gzip_bytes": 45525
+    "embedded_gui_gzip_bytes": 45525,
+    "verified_flash_regions": 4,
+    "nvs_erased": false,
+    "port": "COM9",
+    "target_mac": "8c:8c:29:b2:a0:e8",
+    "post_reset_boot": {
+      "identity_version": 17,
+      "wifi_profile": "ap",
+      "ip": "192.168.4.1",
+      "motors": "disarmed",
+      "faults": 0,
+      "uart_errors": 0,
+      "log": "v17_imu_boot_20261125_184419_356_esp.log"
+    }
   },
   "gui_deployment": {
     "url": "https://hub.kimi3d.com",
     "version_id": "c2c84782-3164-4567-90c9-86126a0ef5da",
     "matching_remote_local_assets": 10,
     "gui_commit": "2244d93"
+  },
+  "v17_wifi_instability": {
+    "capture": "v17_gui_connected_20261125_185059_626.json",
+    "seconds": 60.0124346,
+    "first": {
+      "api": 12,
+      "ws_accepts": 6,
+      "ws_rejects": 0,
+      "ws_sends": 52,
+      "ws_errors": 6,
+      "tx_timeouts": 6,
+      "rx_timeouts": 0,
+      "source_age_ms": 167
+    },
+    "last": {
+      "api": 44,
+      "ws_accepts": 15,
+      "ws_rejects": 0,
+      "ws_sends": 101,
+      "ws_errors": 12,
+      "tx_timeouts": 12,
+      "rx_timeouts": 0,
+      "source_age_ms": 364
+    },
+    "delta": {
+      "api": 32,
+      "ws_accepts": 9,
+      "ws_sends": 49,
+      "ws_errors": 6,
+      "tx_timeouts": 6,
+      "rx_timeouts": 0
+    },
+    "interpretation": "Six additional server TX deadline expirations caused six WS send failures. Cause of backpressure or delay not established. End of capture contains an idle interval, so this is not a continuous foreground-rate test. GUI first-message promotion also resets backoff prematurely, amplifying flapping.",
+    "foreground_single_tab_check": "A later 60s capture had no advancing API/WS counters; foreground use has not been confirmed by the user."
+  },
+  "esp32_v18_candidate": {
+    "compiled": true,
+    "preflight_verified": true,
+    "loaded_verified": false,
+    "app_sha256": "5589d89299600f687b77c4cfb9852aca2256285a05b91f49f5bb34b78518cd18",
+    "program_bytes": 1216445,
+    "static_ram_bytes": 111988,
+    "embedded_gui_gzip_bytes": 45981,
+    "source_pre_post_verified": true,
+    "production_sources": 40,
+    "assets": 10,
+    "gui_tests_passed": 100,
+    "wireless_tests_passed": 32,
+    "gui_commit": "12404bf2846784d5800cbf915b3651255816a514",
+    "changes": [
+      "HTTP retained during >=2 s fresh advancing WS probation",
+      "At least three advancing snapshots required for promotion",
+      "5 s bounded probation and unchanged 1.5 s silence watchdog",
+      "Backoff reset only after 10 s healthy LIVE; short connections retain 1/2/4/8/10 s retries",
+      "Read-only last-send errno/requested/written diagnostics"
+    ],
+    "unchanged": [
+      "sensor freshness deadlines",
+      "500 ms server send deadline",
+      "socket limits",
+      "Wi-Fi configuration",
+      "BLE settings",
+      "motor control"
+    ],
+    "remaining": "Underlying cause of TX deadline expiry and physical iPhone acceptance unresolved; BOOT requested for load."
+  },
+  "gui_recovery_deployment": {
+    "url": "https://hub.kimi3d.com",
+    "version_id": "e48434cb-4086-4d45-a087-533f2c7157b2",
+    "matching_remote_local_assets": 10,
+    "gui_commit": "12404bf2846784d5800cbf915b3651255816a514"
   }
 }

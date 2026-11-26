@@ -221,10 +221,28 @@ El 25 de noviembre se cargó y verificó `manual-imu`, fuente
 `ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`,
 HEX `004e0e6312b339ea302075bc5d7fed5d6d73ef522d147155310e675413bfe0a5`.
 ESP32 v16 se cargó y verificó con la GUI I1. v17 añade el cero de vista
-local y está compilada, pendiente de carga y prueba física de giro/cero
-por Wi-Fi. Pasaron 33 suites portables,
+local y ya está cargada, con hashes verificados en sus cuatro regiones
+y NVS conservada. Se identificó el ESP32 clásico ESP32-D0WD-V3 rev. 3.1,
+MAC `8c:8c:29:b2:a0:e8`, en COM9 (antes COM10). SHA-256 de aplicación:
+`bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8`.
+[Registro de carga v17](../Tests/evidence/imu_20261125/esp32_v17_flash.log).
+La captura posterior de 45 s confirmó `identity` versión 17, AP listo
+en `192.168.4.1`, estado desarmado y ausencia de errores.
+La prueba física de giro/cero por Wi-Fi sigue pendiente. Pasaron 33 suites portables,
 91 pruebas Node, 16 Python y 13 comprobaciones visuales sin scroll en
-tres resoluciones; ambos perfiles STM32 compilaron para ARM.
+tres resoluciones; la CI de los siete perfiles STM32 pasó en `99427f4`.
+La GUI `2244d93` está publicada en [hub.kimi3d.com](https://hub.kimi3d.com),
+con sus diez assets verificados.
+
+El STM32 en COM8 conserva la fuente `ae554a12…d0612fd02`, está desarmado
+y tiene las cuatro salidas en cero. La IMU está presente, configurada
+y con muestras válidas. El ciclo de alimentación borró la calibración
+en RAM; la repetición provisional de las 18:45, con reposo confirmado por
+el usuario, completó 200 muestras sin rechazos (`cal=2`), sesgos X/Y/Z
+de 118/127/93 miligrados/s, banderas 31 y ángulo próximo a −0.062°, sin
+errores ni huecos de muestreo. Se pierde de nuevo al cortar alimentación.
+Montaje rígido y calibración final pendientes.
+[Recalibración provisional](../Tests/evidence/imu_20261125/imu_calibrate_20261125_184535_402.log).
 
 | Señal de la BMI088 | Conexión de PCB1 a la NUCLEO-H753ZI |
 |---|---|
@@ -314,6 +332,9 @@ grados ni constituyen un ensayo formal de deriva.
 Tras cargar el STM32 nuevo, `IMU CAL` aceptó 200 muestras y cero rechazos,
 con sesgos X/Y/Z de 117/140/94 miligrados/s y último ángulo de −0.162°.
 Solo se consultó el sensor y se calibró, sin órdenes de movimiento.
+Ese resultado es histórico: la calibración en RAM se perdió con el ciclo
+de alimentación posterior y se repitió provisionalmente a las 18:45,
+como se indica arriba.
 La aceptación requiere una base estable, repetir la calibración y medir
 giros conocidos en ambos sentidos con retorno a cero. La prueba de I1,
 la flecha y su caducidad por Wi-Fi sigue pendiente de aceptación en el celular.

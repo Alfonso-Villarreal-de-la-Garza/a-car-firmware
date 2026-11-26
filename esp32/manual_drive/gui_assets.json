@@ -20,9 +20,9 @@
     "gzip_bytes": 4747
   },
   "wireless.js": {
-    "sha256": "2af1d73b7e24d821ef409f40da46de3ea2f3a1871d99224ac6303b22d1c79820",
-    "bytes": 11255,
-    "gzip_bytes": 3473
+    "sha256": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0",
+    "bytes": 13124,
+    "gzip_bytes": 3929
   },
   "diagnostics.js": {
     "sha256": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",

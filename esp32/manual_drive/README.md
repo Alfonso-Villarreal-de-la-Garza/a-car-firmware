@@ -7,21 +7,60 @@ y TX GPIO17 a 115200 baudios, mediante las conexiones de PCB1 al STM32.
 
 ## Estado — 25 de noviembre de 2026
 
-v16 añadió IMU I1 y ya está cargada y verificada en cuatro regiones,
-conservando NVS. v17 añade el cero local de referencias; compila y pasa
-preflight con 40 fuentes y diez assets, pendiente de BOOT para cargarla.
+La candidata v18 está compilada y verificada, pendiente de carga y prueba
+en iPhone. Su recuperación mantiene HTTP durante dos segundos de prueba
+de WebSocket con datos vigentes y secuencias que avancen. Una conexión
+breve conserva el backoff de 1/2/4/8/10 s; vuelve al mínimo después de
+diez segundos saludables en WebSocket. La prueba tiene un límite fijo de
+cinco segundos, separado de la espera inicial de conexión y del watchdog
+de silencio de 1.5 s. Los límites de vigencia de sensores no cambian.
+Pasaron las 100 pruebas de GUI, incluidas 32 del transporte.
+
+En v17 se observaron seis nuevos vencimientos del plazo de envío y seis
+fallos WebSocket durante una captura de 60 s. Esto identifica la ruta de
+cierre, pero no demuestra interferencia, baja señal o suspensión de Safari.
+La recuperación del navegador mejora el reintento; no se declara resuelta
+la causa de esos envíos. v18 conserva el límite de envío de 500 ms.
+
+El registro serie `wifi_transport` añade `tx_errors`, `last_tx_errno`,
+`last_tx_requested_length` y `last_tx_bytes_written`. Los últimos tres
+campos describen el último callback de envío fallido y persisten tras un
+envío correcto; no representan una respuesta completa. Cero en errno
+significa que no hubo un fallo lwIP previo que suministrara uno. Se leen
+atómicos independientes; una lectura puede cruzar dos fallos consecutivos.
+`tx_errors` conserva su significado de fallo terminal, separado de timeout.
+
+v16 añadió IMU I1 y su carga quedó verificada. v17 añade el cero local
+de referencias y ya está cargada, con hashes verificados en las cuatro
+regiones y NVS conservada. Se identificó el ESP32 clásico ESP32-D0WD-V3
+rev. 3.1, MAC `8c:8c:29:b2:a0:e8`, en COM9 (antes COM10).
+Compilación y preflight con 40 fuentes y diez assets.
 Aplicación SHA-256
 `bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8`,
 RAM estática 111 980 bytes. Pasaron 33 suites portables, 91 pruebas Node,
 16 Python y 13 comprobaciones visuales sin scroll en tres resoluciones.
+La CI de los siete perfiles STM32 pasó en `99427f4`. La GUI `2244d93`
+está publicada en [hub.kimi3d.com](https://hub.kimi3d.com), con sus diez
+assets verificados.
+[Registro de carga v17](../../Tests/evidence/imu_20261125/esp32_v17_flash.log).
+La captura posterior de 45 s confirmó `identity` versión 17, AP listo
+en `192.168.4.1`, estado desarmado y ausencia de errores.
 El STM32 `manual-imu` nuevo sí se cargó y verificó, fuente
 `ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`.
 Solo hubo lecturas y `IMU CAL`, sin órdenes de movimiento. El usuario
 indicó que la IMU no tenía base estable: la calibración es provisional.
-La última calibración provisional aceptó 200 muestras sin rechazos,
-con sesgos X/Y/Z de 102/158/106 miligrados/s. Un reinicio del STM32
-borra esta calibración en RAM. Falta la aceptación de giro por Wi-Fi y
-cargar v17 para probar el botón de cero en la GUI del ESP32.
+Una calibración provisional anterior aceptó 200 muestras sin rechazos,
+con sesgos X/Y/Z de 102/158/106 miligrados/s. El ciclo de alimentación
+posterior borró la calibración en RAM. El STM32 en COM8 conserva la fuente
+indicada, está desarmado y tiene las cuatro salidas en cero; la IMU está
+presente, configurada y con muestras válidas. La repetición provisional
+de las 18:45, con reposo confirmado por el usuario, completó 200 muestras
+sin rechazos (`cal=2`), sesgos X/Y/Z de 118/127/93 miligrados/s, banderas 31
+y ángulo próximo a −0.062°, sin errores ni huecos de muestreo. Se pierde
+de nuevo al cortar alimentación.
+Faltan montaje rígido, calibración final y aceptación física del giro y
+del botón de cero por Wi-Fi en la GUI del ESP32.
+[Recalibración provisional](../../Tests/evidence/imu_20261125/imu_calibrate_20261125_184535_402.log).
 [Ensayo IMU y límites](../../Tests/evidence/imu_20261125/summary.json).
 
 ### IMU I1 incorporada desde v16
@@ -54,8 +93,10 @@ un rumbo absoluto, y no ejecuta Pure Pursuit ni concede permiso de motor.
 Después de cargar STM32 se aceptaron 200 muestras de calibración sin
 rechazos; los sesgos X/Y/Z fueron 117/140/94 miligrados/s y el último
 ángulo fue −0.162°. La base no era estable, por lo que el resultado sigue
-provisional. Debe repetirse sobre una base fija. Quedan pendientes la
-carga de ESP32 v17 y el giro/cero de la GUI por Wi-Fi; la aceptación de
+provisional y se perdió en RAM al cortar alimentación después. Debe
+repetirse sobre una base fija; la repetición de las 18:45 sigue siendo
+provisional. Quedan pendientes el giro/cero de la GUI
+por Wi-Fi y la calibración final; la aceptación de
 Safari descrita debajo corresponde únicamente a v15 y a encoders.
 
 ### Aceptación Wi-Fi previa — v15

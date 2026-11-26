@@ -303,7 +303,7 @@ void setup() {
   if (!WifiTelemetry::Begin(session)) { Serial.println("event=wifi_task_failed"); }
   BP32.setup(&onConnectedController, &onDisconnectedController);
   BtLinkGuard::Begin();
-  Serial.printf("identity profile=xbox-manual version=17 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
+  Serial.printf("identity profile=xbox-manual version=18 capture_button=X session=%lu reset_reason=%u normal_rpm=%u max_rpm=%u high_output_limit_pct=80 uart2_rx=16 uart2_tx=17 led2_gpio=27\n",
                 (unsigned long)session, (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
@@ -446,11 +446,13 @@ void loop() {
                   (unsigned long)navigationCaptureEvents, (unsigned long)navigationRelayDropped,
                   (unsigned long)imuFrames, (unsigned long)imuBadFrames);
     const WifiTelemetry::TransportStats transport = WifiTelemetry::GetTransportStats();
-    Serial.printf("wifi_transport api=%lu ws_accepts=%lu ws_rejects=%lu ws_sends=%lu ws_errors=%lu tx_timeouts=%lu rx_timeouts=%lu source_age_ms=%lu\n",
+    Serial.printf("wifi_transport api=%lu ws_accepts=%lu ws_rejects=%lu ws_sends=%lu ws_errors=%lu tx_timeouts=%lu rx_timeouts=%lu source_age_ms=%lu tx_errors=%lu last_tx_errno=%ld last_tx_requested_length=%lu last_tx_bytes_written=%lu\n",
                   (unsigned long)transport.api_requests, (unsigned long)transport.ws_accepts,
                   (unsigned long)transport.ws_rejects, (unsigned long)transport.ws_sends,
                   (unsigned long)transport.ws_send_errors, (unsigned long)transport.tx_timeouts,
-                  (unsigned long)transport.rx_timeouts, (unsigned long)transport.last_source_age_ms);
+                  (unsigned long)transport.rx_timeouts, (unsigned long)transport.last_source_age_ms,
+                  (unsigned long)transport.tx_errors, (long)transport.last_tx_errno,
+                  (unsigned long)transport.last_tx_requested_length, (unsigned long)transport.last_tx_bytes_written);
     Serial.printf("bt_memory_recovery waiting=%u checks=%lu waits=%lu resumes=%lu free=%lu largest=%lu\n",
         diagnostic.recovery_waiting, (unsigned long)diagnostic.recovery_checks,
         (unsigned long)diagnostic.recovery_memory_waits,

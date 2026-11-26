@@ -6,32 +6,52 @@ conservar una adquisición reproducible por USB.
 
 ## Estado
 
+- Recuperación Wi-Fi v18 preparada: compila y pasa preflight, con 100
+  pruebas de GUI aprobadas. Mantiene HTTP durante la comprobación de
+  WebSocket y conserva el backoff después de conexiones breves. Añade
+  diagnóstico de fallos de envío, sin cambiar los límites de tiempo ni
+  el control de motores. Todavía falta cargarla y validarla en el iPhone.
+
 - Integración IMU del 25 de noviembre: se cargó y verificó el nuevo perfil
   STM32 `manual-imu`, fuente
   `ae554a12a5f8ee7eb1d8b75e49f0617f2a52712054a06ffd4723457d0612fd02`,
   HEX `004e0e6312b339ea302075bc5d7fed5d6d73ef522d147155310e675413bfe0a5`.
-  ESP32 v16 ya se cargó y verificó en sus cuatro regiones, conservando NVS.
-  La versión 17 añade el cero local de referencias y está compilada y
-  verificada, pendiente de BOOT para cargarla: aplicación
+  ESP32 v16 incorporó I1 y su carga quedó verificada. La versión 17 añade
+  el cero local de referencias y ya está cargada, con hashes verificados
+  en las cuatro regiones y NVS conservada. Se identificó el ESP32 clásico
+  ESP32-D0WD-V3 rev. 3.1, MAC `8c:8c:29:b2:a0:e8`, en COM9 (antes COM10).
+  Aplicación SHA-256
   `bba028b0946f6f517d2c9ca37c32418ddd977b5cc10e5daee7ea5725971370a8`,
   40 fuentes, diez assets y RAM estática de 111 980 bytes.
+  [Registro de carga v17](Tests/evidence/imu_20261125/esp32_v17_flash.log).
+  El arranque posterior confirmó `identity` versión 17, AP listo en
+  `192.168.4.1`, estado desarmado y ausencia de errores en la captura de 45 s.
 - I1 añade ángulo relativo de IMU con CRC, edad, origen y validez. Se
   alterna con P1 a 10 Hz por flujo, con ACK primero y hasta 394 bytes
   frente al presupuesto UART de 480. La GUI tiene vigencia
   IMU independiente de las ruedas, de 500 ms. No hay fusión con odometría
   ni ejecución de Pure Pursuit. Pasaron 33 suites portables, 91 pruebas
   Node, 16 Python y 13 comprobaciones visuales en tres resoluciones sin
-  scroll; `manual-imu` y `manual-control` compilan para ARM.
+  scroll. La CI de los siete perfiles STM32 pasó en `99427f4`.
 - La calibración sigue **provisional**: el usuario indicó que la IMU no
   estaba sobre una base estable y no solicita una calibración final.
-  La repetición tras un reinicio aceptó 200 muestras, sin rechazos;
-  esto no establece precisión ni deriva formal. Solo se consultó la IMU
-  y se ejecutó `IMU CAL`, sin órdenes de movimiento.
+  Una repetición anterior aceptó 200 muestras, sin rechazos; esto no
+  establece precisión ni deriva formal. El ciclo de alimentación posterior
+  borró la calibración en RAM. La repetición de las 18:45, con reposo
+  confirmado por el usuario, completó 200 muestras sin rechazos, sesgos
+  X/Y/Z de 118/127/93 miligrados/s, banderas 31 y ángulo próximo a −0.062°,
+  sin errores ni huecos de muestreo. El STM32 en COM8 conserva la fuente
+  indicada, desarmado y con las cuatro salidas en cero. La calibración
+  vuelve a perderse al cortar alimentación. Montaje rígido y calibración
+  final siguen pendientes.
+  [Recalibración provisional](Tests/evidence/imu_20261125/imu_calibrate_20261125_184535_402.log).
   [Ensayo y límites](Tests/evidence/imu_20261125/summary.json).
-- La GUI publicada en https://hub.kimi3d.com incluye «Poner referencias en
+- La GUI publicada en [hub.kimi3d.com](https://hub.kimi3d.com) incluye «Poner referencias en
   cero»: giro, posición y cuentas/vueltas de esta sesión. Requiere todas
   las fuentes vigentes, conserva las coordenadas originales de las rutas
   y pausa la captura X. No cambia RPM, PID ni estado del vehículo.
+  La publicación de `2244d93` verificó los diez assets. La aceptación física
+  del ángulo por Wi-Fi y del botón de cero en el celular sigue pendiente.
 - El 25 de noviembre se cargó la versión 15 al ESP32 de PCB1, MAC base
   `8c:8c:29:b2:a0:e8`, observado en COM10. Las cuatro regiones escritas
   verificaron sus hashes y se conservó NVS. Se observaron los contadores
