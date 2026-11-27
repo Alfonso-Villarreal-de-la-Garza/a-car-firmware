@@ -1,0 +1,129 @@
+{
+  "date_local": "2026-11-26",
+  "timezone": "America/Mexico_City",
+  "status": "actual_chrome_live_points_verified",
+  "source": "Physical RPLIDAR C1 -> STM32 UART4 -> ST-LINK COM8 -> Chrome local GUI",
+  "firmware_profile": "lidar-diagnostic",
+  "firmware_source_sha256": "2f6fe4f549258f4e24658a0992aa2e31a65f41230835e8de3fda73b7120f37a0",
+  "firmware_hex_sha256": "ff7a316ed1e7fae25d33f6989e9da02ebf1d5b77b4975502049f8b8eb441f2c8",
+  "first_attempt": {
+    "result": "uart_rx_error",
+    "hardware_overrun_bits": 8,
+    "ring_overruns": 0,
+    "error_episodes": 1,
+    "firmware_prepared_clouds": 29
+  },
+  "correction": "Continuous RXFNE FIFO drain, max32 bytes per IRQ; priority8 and strict abort on PE/FE/NE/ORE preserved; no DMA",
+  "corrected_30s_test": {
+    "clouds": 128,
+    "parts": 384,
+    "invalid_crc": 0,
+    "incomplete_clouds": 0,
+    "uart_errors": 0,
+    "ring_overruns": 0,
+    "stop_sent": true,
+    "quiet": true,
+    "irq_max_bytes_observed": 16
+  },
+  "browser_test": {
+    "actual_live": true,
+    "transport": "direct USB COM8 at230400",
+    "range_m": 4,
+    "first_sequence": "3014072990:2:1",
+    "second_sequence": "3014072990:2:121",
+    "first_drawn_points": 154,
+    "second_drawn_points": 161,
+    "source_sequence_advanced": true,
+    "end_state": "Escaneo terminado \u00b7 \u00faltima lectura retenida 5 s",
+    "end_points_after_expiry": 0,
+    "automatic_60s_finish_observed": true,
+    "screenshot": "live_chrome_4m.jpg"
+  },
+  "vehicle_motors_locked": true,
+  "vehicle_rpm_all_zero": true,
+  "current_scan_state": "stopped after automatic completion",
+  "tests": {
+    "portable_suites": 38,
+    "preflight": 17,
+    "arm_diagnostic_build": "passed",
+    "gui_existing_suite": 154,
+    "headless_existing_checks": 18
+  },
+  "remaining": [
+    "Investigate IMU read fault reported by GUI during concurrent LiDAR test; cause unconfirmed",
+    "Calibrate LiDAR angular/translation mounting before world-map projection",
+    "Integrate normal-drive firmware and ESP-NOW cloud transport separately",
+    "Restore baseline manual-imu before Xbox driving; recalibrate IMU after reload"
+  ],
+  "baseline_tag_unchanged": "backup-functional-2026-11-25",
+  "files": {
+    "ci_verified.json": {
+      "bytes": 425,
+      "sha256": "8b7724753803e19203f4c4adf248ae97cee78fe935425ffa7f698f10dcdc6fbe"
+    },
+    "first_browser_attempt.json": {
+      "bytes": 553,
+      "sha256": "ddac9acf1a2694af6d6468f4cc645ebf99fe533c37566a4474cdb3eda1839a36"
+    },
+    "initial_uart_status.bin": {
+      "bytes": 35718,
+      "sha256": "9bb8e46cb960c3270a88957abeb6b9201f48a71ff548881acb3dfa9a3e11fa7a"
+    },
+    "initial_uart_status.json": {
+      "bytes": 1554,
+      "sha256": "b6d076abfb49392b921b03a4b805f91737415385c83d866659ee9328aac19595"
+    },
+    "initial_uart_status.log": {
+      "bytes": 35718,
+      "sha256": "9bb8e46cb960c3270a88957abeb6b9201f48a71ff548881acb3dfa9a3e11fa7a"
+    },
+    "live_chrome_4m.jpg": {
+      "bytes": 92858,
+      "sha256": "3e49ca6fa3d237d1522ac7a6b5b9870dfb2e35cf0c7a0c81025c2f975ca9c687"
+    },
+    "live_chrome_observation.json": {
+      "bytes": 1583,
+      "sha256": "9f2790473521784d1653f5d64b2fe5cb5286c724522f99f1383f9ba8035b2f6b"
+    },
+    "rx_drain_30s.bin": {
+      "bytes": 328851,
+      "sha256": "ecf61e55fa8279d384ed8d3e00885b80110d57ffbdbb8508ff4b0806b78826f6"
+    },
+    "rx_drain_30s.json": {
+      "bytes": 1872,
+      "sha256": "de662dbee546e4e9924874d0d782f442834ab972853911cb0ff72747ac63b754"
+    },
+    "rx_drain_30s.log": {
+      "bytes": 328851,
+      "sha256": "ecf61e55fa8279d384ed8d3e00885b80110d57ffbdbb8508ff4b0806b78826f6"
+    },
+    "rx_drain_30s_analysis.json": {
+      "bytes": 700,
+      "sha256": "57e09d34c5c288405c9756d2807697dce8618c1ac25863b158be2c23a5d928c3"
+    },
+    "rx_drain_build_info.json": {
+      "bytes": 296,
+      "sha256": "4896e55f97d1e0ae8763699191302be1c831ff72516cc2a8cc6cf632a8479527"
+    },
+    "rx_drain_flash.log": {
+      "bytes": 1743,
+      "sha256": "ef1e77082f28b17d88bd8a9ec4decc3dc2985c60a79bae593aab30cf2def799d"
+    },
+    "rx_drain_host_tests.json": {
+      "bytes": 49484,
+      "sha256": "8ff60ed22d906c15543637d74acf4fc7ba2810795b64ad54d11d04f159d47839"
+    },
+    "rx_drain_status.bin": {
+      "bytes": 27595,
+      "sha256": "e29d1cda7b106b71eb3cdd9712a53dc189920e2bf05ac1b7af6db49997fe77ef"
+    },
+    "rx_drain_status.json": {
+      "bytes": 1588,
+      "sha256": "391a81136fe26527e5a8c34fdae5c289542dc7933b47f5bbb66343e15c5163d1"
+    },
+    "rx_drain_status.log": {
+      "bytes": 27595,
+      "sha256": "e29d1cda7b106b71eb3cdd9712a53dc189920e2bf05ac1b7af6db49997fe77ef"
+    }
+  }
+}

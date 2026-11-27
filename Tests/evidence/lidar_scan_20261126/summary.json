@@ -1,10 +1,10 @@
 {
   "date_local": "2026-11-26",
-  "status": "paused_by_user_before_live_browser_connection",
+  "status": "actual_browser_verified_in_followup",
   "initial_scan_passed": true,
   "live_usb_stream_passed": true,
-  "actual_browser_live_points_verified": false,
-  "actual_browser_reason": "User needed to disconnect before selecting COM8. No additional hardware access after pause.",
+  "actual_browser_live_points_verified": true,
+  "actual_browser_reason": "Physical Chrome/COM8 verified after UART RX correction; original paused scan evidence is retained unchanged.",
   "firmware_profile_left_on_board": "lidar-diagnostic",
   "firmware_source_sha256": "cfcb37460f466041ef6eb9f91c7dbdd95a2140a4ecbe686e7c44294ba79b098a",
   "firmware_hex_sha256": "f7bc54818d646e0e11b16a0cfe8f70c35ea862c6cf6ac59e6512ebbb5349e666",
@@ -20,7 +20,7 @@
   "recorded_stream_invalid_clouds": 0,
   "baseline_tag_unchanged": "backup-functional-2026-11-25",
   "next": [
-    "Connect NUCLEO ST-LINK COM8 in local GUI and verify live points using Escanear 60 s",
+    "Investigate IMU read fault observed during concurrent LiDAR test",
     "Keep rotor clear; car motors remain locked in diagnostic",
     "Restore baseline manual-imu before Xbox driving; recalibrate IMU after reload",
     "Integrate point transport with ESP-NOW and normal drive profile in a later stage"
@@ -98,5 +98,6 @@
       "bytes": 917,
       "sha256": "ea6f2bba1e1b7e40244ea3047ecefeca2c65e5707bb03651a2bc230030bf92c8"
     }
-  }
+  },
+  "followup": "../lidar_gui_20261126/summary.json"
 }

@@ -1,15 +1,20 @@
 # RPLIDAR C1: escaneo y visualización local por USB
 
-## Estado al pausar — 26 de noviembre de 2026
+## Estado verificado — 26 de noviembre de 2026
 
-El equipo necesitó desconectar el carrito antes de seleccionar COM8 en
-Chrome. El escaneo físico y el flujo USB ya pasaron; la GUI pasó sus
-pruebas y una reproducción del flujo medido. **Todavía falta observar
-los puntos actualizándose en el navegador con el USB real.**
-El último ensayo envió STOP y confirmó silencio. El STM32 conserva el
-perfil diagnóstico nuevo, con los motores bloqueados. Al retomar, conectar
-pila/NUCLEO por USB, abrir la GUI, seleccionar COM8 y pulsar Escanear 60 s
-con el rotor libre. Para conducir, restaurar primero el firmware normal.
+**La vista física en Chrome/COM8 quedó comprobada.** La GUI mostró 154 puntos
+en la primera observación y 161 en otra posterior, con secuencia creciente
+`3014072990:2:1` → `3014072990:2:121`, radio visible de 4 m y recepción menor
+de un segundo según el observador. La sesión terminó automáticamente con
+«Escaneo terminado · última lectura retenida 5 s»; después se borraron los
+puntos según el plazo previsto. Se conserva la captura real y el registro
+DOM en `Tests/evidence/lidar_gui_20261126/`.
+
+El STM32 conserva el perfil diagnóstico, con motores bloqueados y escaneo
+detenido. Para repetir, pulsar Escanear 60 s con el rotor libre; para
+conducir, restaurar primero el firmware normal. Durante este ensayo la GUI
+reportó «Falla de lectura de la IMU»; su causa aún no se determinó y debe
+revisarse antes de integrar navegación con ambos sensores.
 
 ## Alcance de esta etapa
 
@@ -135,7 +140,32 @@ La revisión de navegador aprobó 18 comprobaciones headless, incluidas las
 nueve combinaciones de vista/resolución sin scroll, comandos limitados,
 ensamblado, CRC, vencimiento y desconexión. La reproducción de los primeros
 tres fragmentos USB reales mostró 164 puntos sin recodificarlos. Es una
-prueba de compatibilidad y render, distinta de la vista física pendiente.
+prueba de compatibilidad y render, separada de la vista física posterior.
+
+## Corrección de recepción y repetición física
+
+El primer intento de Chrome produjo nubes y luego terminó con
+`uart_rx_error`. STATUS registró un error hardware ORE (`hal_error_bits=8`),
+cero desbordamientos del anillo y 29 nubes preparadas. La FIFO ya estaba
+habilitada; `HAL_UART_Receive_IT` de un byte seleccionaba la ruta individual
+y rearmaba la recepción tras cada byte.
+
+La revisión usa recepción RXFNE continua y drena como máximo 32 bytes por
+IRQ. Conserva UART4 en prioridad 8, SysTick en 7 y USB/manual en 6.
+Cualquier PE/FE/NE/ORE mantiene el contador y detiene la transacción; no se
+acepta una pérdida como un escaneo correcto. La recuperación de foreground
+descarta datos sospechosos y permite enviar STOP. No se añadió DMA.
+
+La revisión cargada es fuente
+`2f6fe4f549258f4e24658a0992aa2e31a65f41230835e8de3fda73b7120f37a0`,
+HEX `ff7a316ed1e7fae25d33f6989e9da02ebf1d5b77b4975502049f8b8eb441f2c8`.
+Pasaron 38 suites portables, replay, 17 pruebas preflight y compilación ARM.
+La captura real de 30 s recibió 141 967 registros originales y 128 nubes
+completas, sin CRC inválidos, partes incompletas, errores UART o pérdidas de
+anillo. STOP y silencio posterior fueron confirmados. Se observaron lotes
+de hasta 16 bytes por IRQ. Después se completó la prueba Chrome de 60 s
+indicada arriba. Son ventanas de banco; no acreditan operación indefinida
+ni conducción simultánea.
 
 ## Regresar al manejo normal
 

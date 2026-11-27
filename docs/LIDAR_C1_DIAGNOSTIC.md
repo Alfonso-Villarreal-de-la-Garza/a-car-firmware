@@ -1,10 +1,10 @@
 # Diagnóstico del RPLIDAR C1 en PCB1
 
 El escaneo y la transmisión en vivo se comprobaron después de la consulta
-de conexión descrita abajo. La nueva vista y el estado de la pausa están
-en [LIDAR_LIVE_USB.md](LIDAR_LIVE_USB.md). El STM32 quedó en diagnóstico,
-motores bloqueados y escaneo detenido; la vista física en Chrome queda
-pendiente de conectar COM8.
+de conexión descrita abajo. La vista física Chrome/COM8 ya mostró puntos
+en actualización y completó su sesión de 60 s tras corregir la recepción
+UART. Ver [LIDAR_LIVE_USB.md](LIDAR_LIVE_USB.md). El STM32 quedó en diagnóstico,
+motores bloqueados y escaneo detenido.
 
 ## Estado actual — 26 de noviembre de 2026
 
@@ -83,7 +83,9 @@ arranque envía STOP al LiDAR. Los demás perfiles conservan su selección
 normal de compilación.
 
 UART4 recibe por interrupción en un anillo de 8192 bytes atendido por CPU,
-sin DMA. Su prioridad 8 permite que SysTick de control, prioridad 7, y los
+sin DMA. La revisión de recepción del 26 drena la FIFO en lotes de hasta
+32 bytes por IRQ; conserva errores acumulados y parada por pérdida.
+Su prioridad 8 permite que SysTick de control, prioridad 7, y los
 enlaces USB/manual, prioridad 6, lo interrumpan. Se cuentan bytes,
 desbordamientos del anillo, errores HAL y fallos de rearme.
 

@@ -1,0 +1,18 @@
+{
+  "source": "Real Chrome COM8 first resumed scan",
+  "observed_result": "uart_rx_error",
+  "points_visible_at_observation": 0,
+  "vehicle_state": "Desarmado",
+  "all_rpm_zero": true,
+  "stop_confirmed_in_gui": "LiDAR detenido",
+  "uart_status": {
+    "rx_bytes": 171742,
+    "ring_overruns": 0,
+    "errors": 1,
+    "hal_error_bits": 8,
+    "rearm_failures": 0,
+    "stream_frames": 29,
+    "stream_dropped": 0
+  },
+  "interpretation": "Hardware UART overrun observed; exact scheduling cause not established. Reception implementation under review."
+}

@@ -21,11 +21,17 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
   El flujo nuevo entregó 34 nubes completas en diez segundos, sin partes
   inválidas ni errores UART. La GUI añade nube de 180 sectores, radio
   configurable y controles de escaneo acotado a 60 s; 154 pruebas y
-  18 comprobaciones headless aprobadas. La prueba física de los puntos en
-  el navegador se pausó antes de conectar COM8.
+  18 comprobaciones headless aprobadas. La prueba física posterior en
+  Chrome/COM8 mostró puntos reales, secuencias en avance y cierre automático
+  correcto de la sesión de 60 s. Se corrigió una pérdida UART por overrun:
+  recepción FIFO por lotes acotados, con prioridades y parada por error
+  conservadas. Pasaron 38 suites portables; la repetición de 30 s recibió
+  128 nubes completas sin errores ni desbordamientos. Durante el ensayo la
+  GUI reportó una falla de lectura IMU, pendiente de diagnóstico separado.
   **El STM32 quedó en `lidar-diagnostic`, con motores bloqueados y LiDAR
   detenido por STOP.** Restaurar `manual-imu` para recuperar manejo Xbox.
-  El respaldo etiquetado sigue intacto. [Operación y límites](docs/LIDAR_LIVE_USB.md).
+  El respaldo etiquetado sigue intacto. [Operación y límites](docs/LIDAR_LIVE_USB.md)
+  y [prueba real en Chrome](Tests/evidence/lidar_gui_20261126/live_chrome_observation.json).
 
 - LiDAR, 26 de noviembre: `LIDAR CHECK` ya obtuvo identidad del C1
   (modelo 65, firmware 1.2, hardware 18) y salud normal, sin código de error.

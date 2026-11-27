@@ -321,8 +321,9 @@ void LidarProbe_RequestStatus(void)
        (unsigned)have_info, (unsigned)have_health, (unsigned long)current.rx_bytes, (unsigned long)current.overruns,
        (unsigned long)current.error_count, (unsigned long)current.hal_error_bits, (unsigned long)current.rearm_failures,
        (unsigned long)current.rx_level, (unsigned)sample_count, (unsigned long)report_dropped);
-  Emit("lidar event=stream_status live=%u boot=%lu frames=%lu dropped=%lu bins=180 period_ms=200 pending_ms=400\r\n",
-       (unsigned)live_mode, (unsigned long)stream_boot, (unsigned long)stream_frames, (unsigned long)stream_dropped);
+  Emit("lidar event=stream_status live=%u boot=%lu frames=%lu dropped=%lu bins=180 period_ms=200 pending_ms=400 uart_irqs=%lu irq_max_bytes=%lu\r\n",
+       (unsigned)live_mode, (unsigned long)stream_boot, (unsigned long)stream_frames, (unsigned long)stream_dropped,
+       (unsigned long)current.irq_count, (unsigned long)current.irq_max_bytes);
 }
 
 bool LidarProbe_RequestDump(void)

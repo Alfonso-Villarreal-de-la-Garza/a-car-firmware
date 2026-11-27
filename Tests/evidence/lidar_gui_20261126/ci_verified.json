@@ -1,0 +1,12 @@
+{
+  "firmware": {
+    "commit": "a8a20af9d9597577f4efbee23331491dd7dd9621",
+    "conclusion": "success",
+    "url": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-firmware/actions/runs/45913756297"
+  },
+  "gui": {
+    "commit": "91090f59952a5df1c403f5af932f3a8950afff98",
+    "conclusion": "success",
+    "url": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-telemetry-hub/actions/runs/45913756113"
+  }
+}

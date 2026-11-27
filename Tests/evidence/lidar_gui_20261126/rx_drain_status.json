@@ -1,0 +1,32 @@
+{
+  "started_utc": "2026-11-27T02:04:19.6038653Z",
+  "ended_utc": "2026-11-27T02:04:23.7197647Z",
+  "port": "COM8",
+  "baud": 230400,
+  "expected_source": "2f6fe4f549258f4e24658a0992aa2e31a65f41230835e8de3fda73b7120f37a0",
+  "commands_sent": [
+    "LIDAR STATUS"
+  ],
+  "reset_requested": false,
+  "dtr_enable": false,
+  "rts_enable": false,
+  "bytes": 27595,
+  "log": "D:\\Documents\\DC_Motor_Encoder\\captures\\lidar_gui_20261126\\lidar_status_20261126_200419_589.log",
+  "failure": null,
+  "identity_last": [
+    "identity t=72927 profile=LIDAR_C1_DIAGNOSTIC target=lidar-diagnostic motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=a8a20af9d9597577f4efbee23331491dd7dd9621 git_dirty=1 source_sha256=2f6fe4f549258f4e24658a0992aa2e31a65f41230835e8de3fda73b7120f37a0"
+  ],
+  "lidar_events": [
+    "lidar event=status ready=1 busy=0 state=9 probe=1 info=1 health=1 rx_bytes=709884 overruns=0 errors=0 hal_error_bits=0 rearm_failures=0 rx_level=0 saved=400 report_dropped=0",
+    "lidar event=stream_status live=1 boot=3014072990 frames=128 dropped=0 bins=180 period_ms=200 pending_ms=400 uart_irqs=652642 irq_max_bytes=16"
+  ],
+  "point_lines": 0,
+  "live_chunk_lines": 0,
+  "control_tail": [
+    "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1",
+    "control state=0 faults=0 drivers=0 valid=15 rpm_milli=0,0,0,0 duty_milli=0,0,0,0 cpr_milli=1132100,1132100,1132100,1132100 sign=1,1,1,1"
+  ],
+  "acknowledgements": [
+    "ack OK"
+  ]
+}

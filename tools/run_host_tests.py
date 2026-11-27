@@ -47,6 +47,7 @@ TESTS = [
     ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
     ("lidar-protocol", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_protocol_test.c"], []),
     ("lidar-probe", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
+    ("lidar-uart", "c", ["acar_control/tests/lidar_uart_test.c"], ["-Iacar_control/tests/fake_lidar_hal"]),
     ("imu-protocol-c", "c", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], []),
     ("imu-protocol-cpp", "cpp", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], ["-x", "c++"]),
     ("imu-snapshot", "cpp", ["esp32/manual_drive/tests/imu_snapshot_test.cpp"], ["-Ishared/AcImuProtocol/src"]),
@@ -132,7 +133,7 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.
@@ -145,7 +146,7 @@ def main():
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",
         "acar_control/tests/motor_response_replay.c", "acar_control/manual_uart_stm32.c",
-        "acar_control/lidar_probe.c",
+        "acar_control/lidar_probe.c", "acar_control/lidar_uart_stm32.c",
         "tools/verify_esp32_build.py", "Tests/test_verify_esp32_build.py",
     )))
     initial_hashes = {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_paths)}

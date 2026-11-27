@@ -9,11 +9,11 @@ _Static_assert((LIDAR_UART_RX_CAPACITY & LIDAR_UART_RX_MASK) == 0U,
                "LiDAR receive capacity must be a power of two");
 
 static UART_HandleTypeDef lidar_uart = {.Instance = UART4};
-static uint8_t received_byte;
 static volatile uint8_t receiving[LIDAR_UART_RX_CAPACITY];
 static volatile uint32_t head, tail;
 static volatile uint32_t rx_bytes, overruns, error_count, hal_error_bits;
 static volatile uint32_t rearm_failures;
+static volatile uint32_t irq_count, irq_max_bytes;
 static volatile bool restart;
 static bool initialized;
 
@@ -37,14 +37,40 @@ static void RecordError(void)
   hal_error_bits |= lidar_uart.ErrorCode;
 }
 
-static bool Rearm(void)
+static uint32_t ReceiveErrorBits(uint32_t status)
 {
-  if (HAL_UART_Receive_IT(&lidar_uart, &received_byte, 1U) == HAL_OK) {
-    return true;
-  }
-  ++rearm_failures;
+  uint32_t bits = HAL_UART_ERROR_NONE;
+  if ((status & USART_ISR_PE) != 0U) { bits |= HAL_UART_ERROR_PE; }
+  if ((status & USART_ISR_FE) != 0U) { bits |= HAL_UART_ERROR_FE; }
+  if ((status & USART_ISR_NE) != 0U) { bits |= HAL_UART_ERROR_NE; }
+  if ((status & USART_ISR_ORE) != 0U) { bits |= HAL_UART_ERROR_ORE; }
+  return bits;
+}
+
+static void DisableReceiveInterrupts(void)
+{
+  __HAL_UART_DISABLE_IT(&lidar_uart, UART_IT_RXFNE);
+  __HAL_UART_DISABLE_IT(&lidar_uart, UART_IT_PE);
+  __HAL_UART_DISABLE_IT(&lidar_uart, UART_IT_ERR);
+  __HAL_UART_DISABLE_IT(&lidar_uart, UART_IT_RXFT);
+}
+
+static void EnableReceiveInterrupts(void)
+{
+  /* RXFNE, rather than a FIFO threshold alone, also delivers the final odd
+   * byte of the 7/20/3-byte query replies without an idle timeout. */
+  __HAL_UART_ENABLE_IT(&lidar_uart, UART_IT_PE);
+  __HAL_UART_ENABLE_IT(&lidar_uart, UART_IT_ERR);
+  __HAL_UART_ENABLE_IT(&lidar_uart, UART_IT_RXFNE);
+}
+
+static void PauseAfterReceiveError(uint32_t bits)
+{
+  hal_error_bits |= bits;
+  lidar_uart.ErrorCode |= bits;
+  if (!restart) { ++error_count; }
   restart = true;
-  return false;
+  DisableReceiveInterrupts();
 }
 
 bool LidarUart_Init(void)
@@ -76,49 +102,60 @@ bool LidarUart_Init(void)
     RecordError();
     return false;
   }
+  DisableReceiveInterrupts();
   tail = head;
+  __HAL_UART_CLEAR_FLAG(&lidar_uart, UART_CLEAR_PEF | UART_CLEAR_FEF | UART_CLEAR_NEF | UART_CLEAR_OREF);
   __HAL_UART_SEND_REQ(&lidar_uart, UART_RXDATA_FLUSH_REQUEST);
   /* Main's control SysTick is priority 7; manual/USB serial IRQs are 6. */
   HAL_NVIC_SetPriority(UART4_IRQn, 8U, 0U);
   restart = false;
   initialized = true;
-  bool armed = Rearm();
+  EnableReceiveInterrupts();
   HAL_NVIC_EnableIRQ(UART4_IRQn);
-  return armed;
+  return true;
 }
 
 void UART4_IRQHandler(void)
 {
-  HAL_UART_IRQHandler(&lidar_uart);
+  if (!initialized || restart) { return; }
+  ++irq_count;
+  unsigned drained = 0U;
+  for (; drained < LIDAR_UART_IRQ_MAX_BYTES; ++drained) {
+    uint32_t status = READ_REG(lidar_uart.Instance->ISR);
+    uint32_t bits = ReceiveErrorBits(status);
+    if (bits != HAL_UART_ERROR_NONE) {
+      PauseAfterReceiveError(bits);
+      break;
+    }
+    if ((status & USART_ISR_RXNE_RXFNE) == 0U) { break; }
+    uint8_t value = (uint8_t)READ_REG(lidar_uart.Instance->RDR);
+    ++rx_bytes;
+    uint32_t write = head;
+    if (write - tail >= LIDAR_UART_RX_CAPACITY) { ++overruns; }
+    else {
+      receiving[write & LIDAR_UART_RX_MASK] = value;
+      __DMB();
+      head = write + 1U;
+    }
+  }
+  if (drained > irq_max_bytes) { irq_max_bytes = drained; }
+  /* If more than one bounded batch is ready, RXFNE remains asserted and
+   * requests another IRQ. Higher-priority control/UART IRQs can preempt. */
 }
 
 bool LidarUart_RxCallback(UART_HandleTypeDef *handle)
 {
   if (handle != &lidar_uart) { return false; }
-  ++rx_bytes;
-  /* HAL may deliver RX complete before its error callback. Do not enqueue a
-   * suspect byte or rearm here: Receive_IT would clear HAL's pending error. */
-  if (restart || handle->ErrorCode != HAL_UART_ERROR_NONE) {
-    restart = true;
-    return true;
-  }
-  uint32_t write = head;
-  if (write - tail >= LIDAR_UART_RX_CAPACITY) {
-    ++overruns;
-  } else {
-    receiving[write & LIDAR_UART_RX_MASK] = received_byte;
-    __DMB();
-    head = write + 1U;
-  }
-  (void)Rearm();
+  /* No HAL receive transfer is armed. An unexpected callback must not be
+   * mistaken for a clean byte or erase an error by calling Receive_IT. */
+  PauseAfterReceiveError(handle->ErrorCode);
   return true;
 }
 
 bool LidarUart_ErrorCallback(UART_HandleTypeDef *handle)
 {
   if (handle != &lidar_uart) { return false; }
-  RecordError();
-  restart = true;
+  PauseAfterReceiveError(handle->ErrorCode);
   return true;
 }
 
@@ -136,7 +173,7 @@ bool LidarUart_Send(const uint8_t *bytes, size_t length)
 
 size_t LidarUart_Read(uint8_t *bytes, size_t maximum)
 {
-  if (!initialized || bytes == NULL || maximum == 0U) { return 0U; }
+  if (!initialized || restart || bytes == NULL || maximum == 0U) { return 0U; }
   uint32_t read = tail;
   uint32_t available = head - read;
   __DMB();
@@ -162,15 +199,17 @@ void LidarUart_Poll(void)
 {
   if (!initialized || !restart) { return; }
   uint32_t enabled = LockUartIrq();
-  /* No DMA is configured, so AbortReceive has no polling or timeout loop. */
+  /* Reception has no HAL transfer to abort/rearm. Preserve all counters so
+   * the probe observes the loss and sends STOP; only discard suspect bytes
+   * and clear hardware flags here to make that foreground STOP possible. */
+  DisableReceiveInterrupts();
+  hal_error_bits |= ReceiveErrorBits(READ_REG(lidar_uart.Instance->ISR));
   tail = head;
-  if (HAL_UART_AbortReceive(&lidar_uart) == HAL_OK) {
-    restart = false;
-    (void)Rearm();
-  } else {
-    RecordError();
-    ++rearm_failures;
-  }
+  __HAL_UART_CLEAR_FLAG(&lidar_uart, UART_CLEAR_PEF | UART_CLEAR_FEF | UART_CLEAR_NEF | UART_CLEAR_OREF);
+  __HAL_UART_SEND_REQ(&lidar_uart, UART_RXDATA_FLUSH_REQUEST);
+  lidar_uart.ErrorCode = HAL_UART_ERROR_NONE;
+  restart = false;
+  EnableReceiveInterrupts();
   UnlockUartIrq(enabled);
 }
 
@@ -180,7 +219,7 @@ LidarUartStats LidarUart_GetStats(void)
   LidarUartStats snapshot = {
     .rx_bytes = rx_bytes, .overruns = overruns, .error_count = error_count,
     .hal_error_bits = hal_error_bits, .rearm_failures = rearm_failures,
-    .rx_level = head - tail
+    .rx_level = head - tail, .irq_count = irq_count, .irq_max_bytes = irq_max_bytes
   };
   UnlockUartIrq(enabled);
   return snapshot;

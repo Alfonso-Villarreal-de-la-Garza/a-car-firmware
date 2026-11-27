@@ -1,0 +1,48 @@
+{
+  "source": "Actual Chrome GUI using NUCLEO ST-LINK COM8, direct USB, physical C1 scan",
+  "observed_utc": "2026-11-27T02:08:00.727Z",
+  "first": {
+    "command": "Escaneando por USB \u00b7 motores bloqueados",
+    "detail": "155/180 sectores \u00b7 1 fuera de radio \u00b7 secuencia 1 \u00b7 recepci\u00f3n <1 s \u00b7 marco LiDAR",
+    "drawnPoints": 154,
+    "pointCount": 154,
+    "range": "4",
+    "rpm": [
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00"
+    ],
+    "sequence": "3014072990:2:1",
+    "status": "Desarmado"
+  },
+  "second": {
+    "command": "Escaneando por USB \u00b7 motores bloqueados",
+    "detail": "163/180 sectores \u00b7 2 fuera de radio \u00b7 secuencia 121 \u00b7 recepci\u00f3n <1 s \u00b7 marco LiDAR",
+    "drawnPoints": 161,
+    "pointCount": 161,
+    "sequence": "3014072990:2:121"
+  },
+  "afterAutoStop": {
+    "command": "Escaneo terminado \u00b7 \u00faltima lectura retenida 5 s",
+    "detail": "Marco del sensor \u00b7 montaje angular sin calibrar \u00b7 sin puntos recientes",
+    "drawnPoints": 0,
+    "pointCount": 0,
+    "range": "2",
+    "sequence": "",
+    "status": "Desarmado"
+  },
+  "final": {
+    "command": "Escaneo terminado \u00b7 \u00faltima lectura retenida 5 s",
+    "detail": "Marco del sensor \u00b7 montaje angular sin calibrar \u00b7 sin puntos recientes",
+    "imuStatus": "Falla de lectura de la IMU",
+    "pointCount": 0,
+    "status": "Desarmado"
+  },
+  "vehicle_motor_commands_sent": [],
+  "sensor_commands": [
+    "LIDAR LIVE"
+  ],
+  "screenshot": "live_chrome_4m.jpg",
+  "screenshot_at_later_instant": true
+}
