@@ -84,8 +84,9 @@ class ManualDriveIntent {
       return;
     }
     if (rising_y && HasPermission()) { full_power_ = !full_power_; }
+    // A is a deliberate enable edge; RB alone must stay held while driving.
+    // A deflected stick is allowed and takes effect after the STM32 ACK.
     if (rising_a && may_request_arm && !stop_request_ && !remote_activity_ &&
-        ManualDrive_Centered(input) &&
         permission_ == DISARMED) {
       permission_ = REQUESTED;
       arm_request_ = true;

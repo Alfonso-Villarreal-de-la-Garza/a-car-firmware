@@ -264,7 +264,12 @@ particiones y rangos de borrado; genera un recibo y no accede a hardware.
 ## Manejo
 
 - La palanca izquierda controla avance, retroceso y giro diferencial.
-- Mantener RB y pulsar A con la palanca centrada solicita permiso.
+- Desde la revisión ESP-NOW v25, mantener RB y después pulsar A solicita
+  permiso aunque la palanca izquierda ya esté inclinada. A se puede soltar;
+  RB es el único botón que debe permanecer pulsado para conducir.
+- Tras la confirmación del STM32 se aplica la posición actual de la palanca
+  con la rampa y los límites existentes. Soltar RB exige pulsar A de nuevo
+  para reanudar, incluso si se vuelve a mantener RB.
 - El permiso requiere la confirmación READY del STM32; conectar el mando
   o reiniciar un procesador nunca arma automáticamente los motores.
 - Mantener RB para conducir. Soltarlo o pulsar B cancela el permiso.
@@ -278,6 +283,16 @@ particiones y rangos de borrado; genera un recibo y no accede a hardware.
   normal. Y no arma los motores. El PID y la rampa siguen activos: 80 %
   es el límite permitido, no una orden de PWM fijo.
 - La inversión de sentido y el accionamiento final corresponden al supervisor STM32.
+
+La revisión ESP-NOW v25 se compiló y cargó el 27 de noviembre de 2026,
+con verificación de escritura y NVS idéntica antes/después. Pasaron cuatro
+suites nativas: intención manual, supervisor manual STM32, puerta de autonomía
+y UART de autonomía. La aceptación física del nuevo gesto sigue pendiente:
+el STM32 reportó un fallo de respuesta de LB y, durante doce segundos girando
+esa rueda a mano, sus 57 publicaciones oscilaron solo entre las cuentas −1
+y 0: A alternó, pero B permaneció en 1. Se conservan las protecciones y se
+revisará la conexión del encoder.
+Véase `Tests/evidence/manual_arm_v25_20261127/validation.json` en la raíz.
 
 El ESP32 transmite referencias, no PWM de motor. La calibración de dirección,
 las ganancias provisionales y el límite de duty se aplican en el STM32.

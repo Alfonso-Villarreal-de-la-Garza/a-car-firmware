@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-27",
+  "feature": "Manual RB then new A edge accepts already-deflected left stick; RB is the only held button required for driving",
+  "car_firmware_version": 25,
+  "app_sha256": "04f91f55879863f0d4796bc01fe557ba9c962c6352f8f7b0820d2607982c20be",
+  "source_pre_post_verified": true,
+  "source_file_count": 33,
+  "native_suite_count": 4,
+  "native_suites": [
+    "manual-uart-autonomy",
+    "remote-autonomy-gate",
+    "manual-drive",
+    "manual-intent-recovery"
+  ],
+  "native_checks_passed": true,
+  "test_scope": "Six deflected positions; zero targets until ACK; A release keeps authorization; RB/B stop; pending late ACK rejected; held-A reconnect cannot arm; autonomy regression unchanged",
+  "flash_verified": true,
+  "flashed_regions": [
+    "application at 0x10000; existing identical v24 bootloader/partitions retained"
+  ],
+  "nvs_identical_before_after": true,
+  "stm32_changed": false,
+  "usb_receiver_changed": false,
+  "boot_identity_captured": false,
+  "runtime_observed": true,
+  "physical_deflected_arm_trial_performed": false,
+  "runtime_block": {
+    "manual_state": 4,
+    "faults": 128,
+    "no_response_mask": 4,
+    "wheel": "LB",
+    "diagnostic_event_ms": 212586,
+    "measured_rpm_at_event": [
+      68.898,
+      68.898,
+      5.299,
+      68.898
+    ],
+    "reference_rpm_at_event": [
+      80.0,
+      80.0,
+      80.0,
+      80.0
+    ],
+    "current_live_driver_faults": 0,
+    "scope": "Sticky historical STM32 response fault observed after ESP reset; does not establish electrical, mechanical or encoder root cause",
+    "current_encoder_valid_mask": 15
+  },
+  "pending": [
+    "Reseat and inspect LB encoder B connection with all power off",
+    "Repeat LB hand-rotation test",
+    "Verify actual RB+A gesture with deflected stick after feedback is restored"
+  ],
+  "receiver_restored_and_receiving": true,
+  "lb_manual_test": {
+    "frames": 57,
+    "duration_seconds": 12,
+    "user_confirmed_turning": true,
+    "counts_min": -1,
+    "counts_max": 0,
+    "channel_states": [
+      "0/1",
+      "1/1"
+    ],
+    "all_motor_duty_zero": true,
+    "finding": "LB count only oscillated -1..0; A toggled while B remained1 during hand turning; root cause not yet established"
+  }
+}

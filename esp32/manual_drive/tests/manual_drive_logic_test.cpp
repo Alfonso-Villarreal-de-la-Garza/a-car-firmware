@@ -99,9 +99,6 @@ static void TestIntent() {
   assert(!intent.TakeArmRequest());  // Recovery never replays the old A press.
   intent.NewInput(Input(0, 0, false), true);
   intent.NewInput(Input(0, -512, true), true);
-  assert(!intent.TakeArmRequest());  // Arming requires a centered joystick.
-  intent.NewInput(Input(0, 0, false), true);
-  intent.NewInput(Input(0, 0, true), true);
   assert(intent.TakeArmRequest() && !intent.TakeArmRequest());
   assert(intent.ArmPending() && !intent.HasPermission());
   intent.NewInput(Input(0, -512, false), true);
@@ -121,6 +118,70 @@ static void TestIntent() {
   assert(!intent.HasPermission() && intent.TakeStopRequest());
   intent.NewInput(Input(0, 0, true, true), true);
   assert(!intent.TakeArmRequest());  // B wins even when A rises.
+}
+
+static void TestArmWithDeflectedStick() {
+  const ManualDriveInput positions[] = {
+      Input(0, -512), Input(0, 511), Input(511, 0),
+      Input(-512, 0), Input(511, -512), Input(-512, 511)};
+  for (ManualDriveInput input : positions) {
+    ManualDriveIntent intent;
+    input.rb = false;
+    intent.NewInput(input, true);
+    input.a = true;
+    intent.NewInput(input, true);
+    assert(!intent.TakeArmRequest());  // A without RB cannot enable motion.
+    input.rb = true;
+    intent.NewInput(input, true);
+    assert(!intent.TakeArmRequest());  // Holding A while pressing RB is no new A edge.
+    input.a = false;
+    intent.NewInput(input, true);
+    input.a = true;
+    intent.NewInput(input, true);
+    assert(intent.TakeArmRequest() && intent.ArmPending());
+    assert(intent.Targets().left == 0 && intent.Targets().right == 0);
+    intent.MarkArmSent();
+    intent.ConfirmArm();
+    const ManualDriveTargets expected = ManualDrive_Mix(input);
+    assert(intent.Targets().left == expected.left && intent.Targets().right == expected.right);
+    input.a = false;
+    intent.NewInput(input, true);
+    assert(intent.HasPermission() && intent.Targets().left == expected.left &&
+           intent.Targets().right == expected.right);  // A need not remain held.
+    input.rb = false;
+    intent.NewInput(input, true);
+    assert(!intent.HasPermission() && intent.TakeStopRequest());
+    assert(intent.Targets().left == 0 && intent.Targets().right == 0);
+    input.rb = true;
+    intent.NewInput(input, true);
+    assert(!intent.TakeArmRequest() && !intent.HasPermission());
+    input.a = true;
+    input.b = true;
+    intent.NewInput(input, true);
+    assert(!intent.TakeArmRequest() && !intent.HasPermission());  // B wins.
+    intent.ResetController();
+    input.b = false;
+    intent.NewInput(input, true);
+    assert(!intent.TakeArmRequest());  // Reconnect with A held cannot enable motion.
+  }
+
+  const bool stop_modes[] = {false, true};
+  for (bool stop_with_b : stop_modes) {
+    ManualDriveIntent pending;
+    pending.NewInput(Input(511, -512), true);
+    pending.NewInput(Input(511, -512, true), true);
+    assert(pending.TakeArmRequest());
+    pending.MarkArmSent();
+    pending.NewInput(Input(511, -512, true, stop_with_b, stop_with_b), true);
+    assert(pending.TakeStopRequest());
+    pending.ConfirmArm();
+    assert(!pending.HasPermission() && pending.Targets().left == 0);
+    pending.NewInput(Input(511, -512, true), true);
+    assert(!pending.TakeArmRequest());  // Held A cannot rearm after either stop.
+    pending.NewInput(Input(511, -512), true);
+    pending.NewInput(Input(511, -512, true), true);
+    assert(pending.TakeArmRequest());
+  }
 }
 
 static void TestCancellation() {
@@ -278,6 +339,7 @@ static void TestRecoveryAcknowledgement() {
 int main() {
   TestMix();
   TestIntent();
+  TestArmWithDeflectedStick();
   TestCancellation();
   TestPowerToggle();
   TestBleGuardRules();

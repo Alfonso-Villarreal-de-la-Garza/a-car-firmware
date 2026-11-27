@@ -437,7 +437,7 @@ void setup() {
   if (session == 0) { session = 1; }
   navigation.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 24;
+  constexpr unsigned firmwareVersion = 25;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else
