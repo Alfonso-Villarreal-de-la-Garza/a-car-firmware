@@ -23,7 +23,7 @@
   "usb_receiver_changed": false,
   "boot_identity_captured": false,
   "runtime_observed": true,
-  "physical_deflected_arm_trial_performed": false,
+  "physical_deflected_arm_trial_performed": true,
   "runtime_block": {
     "manual_state": 4,
     "faults": 128,
@@ -47,9 +47,9 @@
     "current_encoder_valid_mask": 15
   },
   "pending": [
-    "Reseat and inspect LB encoder B connection with all power off",
-    "Repeat LB hand-rotation test",
-    "Verify actual RB+A gesture with deflected stick after feedback is restored"
+    "Review intermittent LB connector reliability",
+    "Diagnose LF/RF driver alert recorded at high-mode264RPM before further powered tests",
+    "Repeat isolated RB-stop check after driver diagnosis"
   ],
   "receiver_restored_and_receiving": true,
   "lb_manual_test": {
@@ -64,5 +64,52 @@
     ],
     "all_motor_duty_zero": true,
     "finding": "LB count only oscillated -1..0; A toggled while B remained1 during hand turning; root cause not yet established"
+  },
+  "lb_after_reseat": {
+    "frames": 47,
+    "duration_seconds": 10,
+    "counts_span": 2731,
+    "channel_states": [
+      "0/0",
+      "0/1",
+      "1/0",
+      "1/1"
+    ],
+    "motor_state": 0,
+    "faults": 0,
+    "finding": "Encoder transitions returned after connector reseat and power cycle; lasting reliability and physical cause not established"
+  },
+  "physical_arm_result": {
+    "user_confirmed_stick_already_deflected_then_RB_A": true,
+    "frames": 29,
+    "authorized_active_frames": 10,
+    "all_captured_faults_zero": true,
+    "motor_actuation_observed": true,
+    "scope": "Human confirmed gesture order; telemetry confirms authorized motion; raw Xbox button/axis timing was not recorded over receiver"
+  },
+  "rb_release_observation": {
+    "user_confirmed_wheels_stopped": true,
+    "frames": 38,
+    "all_duty_zero": true,
+    "latest_permission": 0,
+    "isolation": "Driver fault also occurred; this capture does not isolate RB as the sole physical stop cause"
+  },
+  "later_driver_fault": {
+    "faults": 4,
+    "driver_mask": 3,
+    "wheels": [
+      "LF",
+      "RF"
+    ],
+    "event_ms": 28886,
+    "reference_rpm": [
+      264.0,
+      264.0,
+      264.0,
+      264.0
+    ],
+    "live_driver_mask_at_final_capture": 0,
+    "fault_remained_latched": true,
+    "cause": "Not established; no claim of overcurrent, thermal or undervoltage root cause"
   }
 }

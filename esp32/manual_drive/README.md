@@ -287,11 +287,22 @@ particiones y rangos de borrado; genera un recibo y no accede a hardware.
 La revisión ESP-NOW v25 se compiló y cargó el 27 de noviembre de 2026,
 con verificación de escritura y NVS idéntica antes/después. Pasaron cuatro
 suites nativas: intención manual, supervisor manual STM32, puerta de autonomía
-y UART de autonomía. La aceptación física del nuevo gesto sigue pendiente:
-el STM32 reportó un fallo de respuesta de LB y, durante doce segundos girando
+y UART de autonomía. Primero el STM32 reportó un fallo de respuesta de LB y,
+durante doce segundos girando
 esa rueda a mano, sus 57 publicaciones oscilaron solo entre las cuentas −1
 y 0: A alternó, pero B permaneció en 1. Se conservan las protecciones y se
-revisará la conexión del encoder.
+reinsertó el conector con todas las alimentaciones apagadas. Tras restaurar
+alimentación, 47 publicaciones mostraron un recorrido de 2731 cuentas,
+los cuatro estados A/B y cero fallos; queda pendiente comprobar la fiabilidad
+del contacto.
+
+El usuario confirmó después que mantuvo la palanca inclinada antes de RB+A;
+la telemetría confirmó permiso y movimiento sin fallos durante la captura.
+Confirmó también parada al soltar RB y las 38 publicaciones posteriores
+mostraron duty cero. Sin embargo, se registró además una alerta de driver
+LF/RF con referencia de 264 RPM, por lo que la parada física no queda aislada
+como efecto exclusivo de RB. La alerta permanece enclavada, con salidas cero;
+su causa requiere diagnóstico antes de otra prueba con potencia.
 Véase `Tests/evidence/manual_arm_v25_20261127/validation.json` en la raíz.
 
 El ESP32 transmite referencias, no PWM de motor. La calibración de dirección,
