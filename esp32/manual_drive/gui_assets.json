@@ -1,8 +1,8 @@
 {
   "index.html": {
-    "sha256": "92e037522e34e903d1b22072397d98108719e2b32d7419be22eaf0b2ebb03bba",
-    "bytes": 42028,
-    "gzip_bytes": 9168
+    "sha256": "89b376e182d2a9f99c0a825041742da6d620f6314920e8e81a0f4758d347453f",
+    "bytes": 42492,
+    "gzip_bytes": 9244
   },
   "app.js": {
     "sha256": "c09d0d50ac5d89514c276d1b86990c1fd4a9c9c9bd00b555cd73d49b7b6bfcaf",
@@ -64,14 +64,19 @@
     "bytes": 25206,
     "gzip_bytes": 7112
   },
+  "lidar-odometry.js": {
+    "sha256": "cca09e80549f25b23df083656379a7fa87dbb153ccd7a6a7d2df590ea58d5e85",
+    "bytes": 14110,
+    "gzip_bytes": 4489
+  },
   "mapping-ui.js": {
-    "sha256": "789cdd79f43c349b036c8883a659245406672c99932844fdf3151afb7fcab271",
-    "bytes": 31519,
-    "gzip_bytes": 9757
+    "sha256": "af43286395605180f19eeff55eb773063205c2ff95602f22999eed6a2b5a8428",
+    "bytes": 39692,
+    "gzip_bytes": 11813
   },
   "map-viewport.js": {
-    "sha256": "bd359e20e3a372a88be5016b44eacc5a61e12330907b57187eb3f1c9ed9716c1",
-    "bytes": 4240,
-    "gzip_bytes": 1313
+    "sha256": "1d4edc85ea0022fe44ebaf3e593134d2a04e02fe53ff1e46e152720a7a58fddb",
+    "bytes": 4317,
+    "gzip_bytes": 1363
   }
 }

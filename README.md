@@ -18,11 +18,19 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 - Corrección de latencia UART LiDAR, 26 de noviembre: UART4 ahora puede
   interrumpir el cálculo de control y sus secciones críticas en el perfil
-  diagnóstico. Pasaron 40 suites portables y dos escaneos físicos completos
-  de 60 s; STATUS final registró cero errores UART, desbordamientos o fallos
-  de rearme. Se comprobó el zoom con puntos nuevos en Chrome. La referencia
+  diagnóstico. La revisión final también protege las ventanas de lectura de
+  contadores y recuperación. Pasaron 40 suites portables y tres escaneos
+  físicos de 60 s (760 nubes), sin errores UART ni desbordamientos.
+  Se comprobó el zoom con puntos nuevos en Chrome. La referencia
   local de 155 nubes se conserva y el respaldo funcional etiquetado permanece
   intacto. [Causa, validación y límites](docs/LIDAR_LIVE_USB.md#corrección-de-latencia-de-recepción-26-de-noviembre).
+
+- La GUI local orienta 0° del LiDAR hacia arriba y estima ΔX/ΔY comparando
+  escaneos contra una referencia cruda fija, separada de Ruedas X/Y. Pasaron
+  199 pruebas Node y 30 comprobaciones de navegador. La prueba manual medida
+  de 20 cm reportó 20 cm en la pantalla; faltan repeticiones y validación de Y.
+  El nuevo mapa de 98 nubes está guardado localmente. La etiqueta del respaldo
+  funcional anterior no cambia y la estimación aún no alimenta el controlador.
 
 - Escaneo LiDAR por USB, 26 de noviembre: el ensayo de cinco segundos
   pasó con 14 315 mediciones y cobertura acumulada de 36/36 sectores.

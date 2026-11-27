@@ -2,6 +2,7 @@
 
 #include "lidar_uart_stm32.h"
 #include "interrupt_policy.h"
+#include "control_lock.h"
 
 #define LIDAR_UART_RX_MASK (LIDAR_UART_RX_CAPACITY - 1U)
 #define LIDAR_UART_TX_TIMEOUT_MS 5U
@@ -18,18 +19,28 @@ static volatile uint32_t irq_count, irq_max_bytes;
 static volatile bool restart;
 static bool initialized;
 
-/* Mask only this peripheral while touching HAL state or taking a snapshot.
- * Motor control, the HAL tick, and the manual/USB UARTs remain preemptible. */
-static uint32_t LockUartIrq(void)
+typedef struct {
+  uint32_t control_mask;
+  uint32_t irq_enabled;
+} LidarUartLock;
+
+/* A peripheral-only mask could be stretched beyond the FIFO deadline if a
+ * control tick preempted the foreground while UART4 was disabled. Establish
+ * the shared-state ceiling first, then mask this peripheral for the bounded
+ * snapshot/recovery. Restore UART reception before releasing the ceiling. */
+static LidarUartLock LockUartIrq(void)
 {
-  uint32_t enabled = NVIC_GetEnableIRQ(UART4_IRQn);
+  uint32_t previous = ControlLock_Enter();
+  LidarUartLock lock = { .control_mask = previous,
+                        .irq_enabled = NVIC_GetEnableIRQ(UART4_IRQn) };
   HAL_NVIC_DisableIRQ(UART4_IRQn);
-  return enabled;
+  return lock;
 }
 
-static void UnlockUartIrq(uint32_t enabled)
+static void UnlockUartIrq(LidarUartLock lock)
 {
-  if (enabled != 0U) { HAL_NVIC_EnableIRQ(UART4_IRQn); }
+  if (lock.irq_enabled != 0U) { HAL_NVIC_EnableIRQ(UART4_IRQn); }
+  ControlLock_Exit(lock.control_mask);
 }
 
 static void RecordError(void)
@@ -144,7 +155,7 @@ void UART4_IRQHandler(void)
   }
   if (drained > irq_max_bytes) { irq_max_bytes = drained; }
   /* If more than one bounded batch is ready, RXFNE remains asserted and
-   * requests another IRQ. Higher-priority control/UART IRQs can preempt. */
+   * requests another IRQ. The receive deadline takes priority over control. */
 }
 
 bool LidarUart_RxCallback(UART_HandleTypeDef *handle)
@@ -169,9 +180,9 @@ bool LidarUart_Send(const uint8_t *bytes, size_t length)
       length > LIDAR_UART_MAX_COMMAND_BYTES) { return false; }
   if (HAL_UART_Transmit(&lidar_uart, (uint8_t *)bytes, (uint16_t)length,
                         LIDAR_UART_TX_TIMEOUT_MS) == HAL_OK) { return true; }
-  uint32_t enabled = LockUartIrq();
+  LidarUartLock lock = LockUartIrq();
   RecordError();
-  UnlockUartIrq(enabled);
+  UnlockUartIrq(lock);
   return false;
 }
 
@@ -193,16 +204,16 @@ size_t LidarUart_Read(uint8_t *bytes, size_t maximum)
 void LidarUart_FlushRx(void)
 {
   if (!initialized) { return; }
-  uint32_t enabled = LockUartIrq();
+  LidarUartLock lock = LockUartIrq();
   tail = head;
   __HAL_UART_SEND_REQ(&lidar_uart, UART_RXDATA_FLUSH_REQUEST);
-  UnlockUartIrq(enabled);
+  UnlockUartIrq(lock);
 }
 
 void LidarUart_Poll(void)
 {
   if (!initialized || !restart) { return; }
-  uint32_t enabled = LockUartIrq();
+  LidarUartLock lock = LockUartIrq();
   /* Reception has no HAL transfer to abort/rearm. Preserve all counters so
    * the probe observes the loss and sends STOP; only discard suspect bytes
    * and clear hardware flags here to make that foreground STOP possible. */
@@ -214,18 +225,18 @@ void LidarUart_Poll(void)
   lidar_uart.ErrorCode = HAL_UART_ERROR_NONE;
   restart = false;
   EnableReceiveInterrupts();
-  UnlockUartIrq(enabled);
+  UnlockUartIrq(lock);
 }
 
 LidarUartStats LidarUart_GetStats(void)
 {
-  uint32_t enabled = LockUartIrq();
+  LidarUartLock lock = LockUartIrq();
   LidarUartStats snapshot = {
     .rx_bytes = rx_bytes, .overruns = overruns, .error_count = error_count,
     .hal_error_bits = hal_error_bits, .rearm_failures = rearm_failures,
     .rx_level = head - tail, .irq_count = irq_count, .irq_max_bytes = irq_max_bytes
   };
-  UnlockUartIrq(enabled);
+  UnlockUartIrq(lock);
   return snapshot;
 }
 

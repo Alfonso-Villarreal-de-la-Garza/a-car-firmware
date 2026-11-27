@@ -6,7 +6,9 @@ const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.ACAR_PLAYWRIGHT_MODULE || 'playwright');
 const publicRoot = path.resolve(__dirname, '../telemetry_hub/public');
-const output = path.resolve(__dirname, '../build/lidar-mapping-qa');
+const output = process.env.ACAR_LIDAR_QA_OUTPUT
+  ? path.resolve(process.env.ACAR_LIDAR_QA_OUTPUT)
+  : path.resolve(__dirname, '../build/lidar-mapping-qa');
 fs.mkdirSync(output, { recursive: true });
 const report = { passed: false, hardware_access: false, external_network: false,
   data_source: 'Synthetic room, real GUI modules and fake WebSerial byte stream; no physical observation', checks: [], errors: [] };
@@ -78,8 +80,14 @@ const viewport = () => page.locator('#map-canvas').evaluate(canvas => {
 const worldAtPixel = (camera, point) => {
   const side = Math.min(Math.max(60, camera.bounds.width - 62), Math.max(45, camera.bounds.height - 45));
   const scale = side / (2 * camera.radius);
-  return { x: camera.x + (point.x - camera.bounds.width / 2) / scale,
-    y: camera.y - (point.y - camera.bounds.height / 2) / scale };
+  return { x: camera.x - (point.y - camera.bounds.height / 2) / scale,
+    y: camera.y - (point.x - camera.bounds.width / 2) / scale };
+};
+const pixelForWorld = (camera, point) => {
+  const side = Math.min(Math.max(60, camera.bounds.width - 62), Math.max(45, camera.bounds.height - 45));
+  const scale = side / (2 * camera.radius);
+  return { x: camera.bounds.width / 2 - (point.y - camera.y) * scale,
+    y: camera.bounds.height / 2 - (point.x - camera.x) * scale };
 };
 const writes = () => page.evaluate(() => window.__mappingQA.writes);
 function startHeartbeat() {
@@ -142,12 +150,26 @@ async function stopHeartbeat() {
   assert.equal(await page.locator('#lidar-view #lidar-live-view').count(), 1);
   assert.equal(await page.locator('#navigation-view #mapping-panel').count(), 0);
   pass('Dedicated LiDAR pane owns map and live scan while encoders and IMU remain in Navigation');
-  assert(await page.locator('#map-create').isDisabled());
+  assert(await page.locator('#map-create').isEnabled());
+  await page.locator('#map-create').click();
+  assert(await page.locator('#map-setup-dialog').isVisible());
+  assert(await page.locator('#map-setup-start').isDisabled());
+  assert.match(await page.locator('#map-setup-note').textContent(), /confirma el montaje con la casilla/);
+  assert.match(await page.locator('#map-setup-note').textContent(), /espera una posición de ruedas reciente/);
+  assert.match(await page.locator('#map-setup-note').textContent(), /inicia Escanear 60 s y espera una nube reciente/);
+  await page.locator('#map-mount-confirm').check();
+  assert(await page.locator('#map-setup-start').isDisabled(), 'Confirming mount cannot bypass missing pose and scan');
+  assert.equal(await count(), 0);
+  assert.deepEqual(await writes(), []);
+  await page.locator('#map-mount-confirm').uncheck();
+  await page.locator('#map-setup-close').click();
+  pass('Create opens setup without data and explains each missing prerequisite; final creation remains guarded without serial writes');
   assert(await page.locator('#map-compare').isDisabled());
   await page.locator('#connect').click();
   await feed();
   startHeartbeat();
-  await page.waitForFunction(() => !document.querySelector('#map-create').disabled);
+  await page.waitForFunction(() => !document.querySelector('#map-reset-xy').disabled &&
+    document.querySelector('#lidar-live-status').textContent.includes('180/180 sectores'));
   pass('Real app accepts only fresh validated pose and complete scan before creating a map');
 
   await page.locator('#map-create').click();
@@ -168,6 +190,20 @@ async function stopHeartbeat() {
   assert(baseline.grid.data.some(value => value === -1));
   assert.deepEqual(await writes(), []);
   pass('Create builds three-state occupancy; Finalize freezes; Save exports actual map without serial writes', { integrated_scans: frozenCount });
+
+  const orientationCamera = await viewport(), zeroPixel = pixelForWorld(orientationCamera, { x: 0, y: 0 });
+  const markerPixels = await page.locator('#map-canvas').evaluate((canvas, origin) => {
+    const bounds = canvas.getBoundingClientRect(), context = canvas.getContext('2d');
+    const read = (x, y) => Array.from(context.getImageData(Math.round(x * canvas.width / bounds.width),
+      Math.round(y * canvas.height / bounds.height), 1, 1).data).slice(0, 3);
+    return { above: read(origin.x, origin.y - 5), right: read(origin.x + 8, origin.y) };
+  }, zeroPixel);
+  const isBlueMarker = color => color.every((value, index) => Math.abs(value - [35, 109, 145][index]) <= 4);
+  assert(isBlueMarker(markerPixels.above), `Zero-degree forward marker must point up: ${JSON.stringify(markerPixels)}`);
+  assert(!isBlueMarker(markerPixels.right), `Zero-degree marker must not point right: ${JSON.stringify(markerPixels)}`);
+  assert.equal(await page.locator('#map-canvas').getAttribute('data-forward-axis'), 'up');
+  assert.equal(await page.locator('#map-canvas').getAttribute('data-left-axis'), 'left');
+  pass('LiDAR zero-degree forward marker points up while canonical map coordinates remain unchanged', markerPixels);
 
   const positionBeforeZoom = { x: await page.locator('#map-x').textContent(), y: await page.locator('#map-y').textContent() };
   const originalViewport = await viewport();
@@ -197,7 +233,11 @@ async function stopHeartbeat() {
   await page.mouse.move(dragStart.x, dragStart.y); await page.mouse.down();
   await page.mouse.move(dragStart.x + 100, dragStart.y + 45, { steps: 8 }); await page.mouse.up();
   const afterDrag = await viewport();
-  assert(afterDrag.x < beforeDrag.x && afterDrag.y > beforeDrag.y, JSON.stringify({ beforeDrag, afterDrag }));
+  assert(afterDrag.x > beforeDrag.x && afterDrag.y > beforeDrag.y, JSON.stringify({ beforeDrag, afterDrag }));
+  const dragSide = Math.min(Math.max(60, beforeDrag.bounds.width - 62), Math.max(45, beforeDrag.bounds.height - 45));
+  const dragScale = dragSide / (2 * beforeDrag.radius);
+  assert(Math.abs(afterDrag.x - beforeDrag.x - 45 / dragScale) < .01, 'Vertical drag must change forward-X camera coordinate');
+  assert(Math.abs(afterDrag.y - beforeDrag.y - 100 / dragScale) < .01, 'Horizontal drag must change left-Y camera coordinate');
   assert.equal(afterDrag.radius, beforeDrag.radius);
   pass('Pointer drag pans the map in the image direction without changing scale');
 

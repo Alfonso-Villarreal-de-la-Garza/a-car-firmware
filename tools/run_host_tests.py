@@ -47,7 +47,7 @@ TESTS = [
     ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
     ("lidar-protocol", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_protocol_test.c"], []),
     ("lidar-probe", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
-    ("lidar-uart", "c", ["acar_control/tests/lidar_uart_test.c"], ["-Iacar_control/tests/fake_lidar_hal"]),
+    ("lidar-uart", "c", ["acar_control/tests/lidar_uart_test.c"], ["-Iacar_control/tests/fake_lidar_hal", "-Iacar_control/tests/fake_cmsis"]),
     ("control-lock-normal", "c", ["acar_control/tests/control_lock_test.c"], ["-Iacar_control/tests/fake_cmsis"]),
     ("control-lock-lidar", "c", ["acar_control/tests/control_lock_test.c"], ["-DACAR_LIDAR_C1", "-Iacar_control/tests/fake_cmsis"]),
     ("imu-protocol-c", "c", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], []),

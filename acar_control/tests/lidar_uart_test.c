@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "fake_lidar_hal/stm32h7xx_hal.h"
+#include "fake_cmsis/stm32h7xx.h"
 
 USART_TypeDef fake_uart4;
 static uint8_t fifo[20000];
@@ -14,8 +15,41 @@ static uint32_t next_error;
 static bool successful_init;
 static HAL_StatusTypeDef tx_result;
 static void (*barrier_hook)(void);
+static uint32_t basepri, primask;
+static bool pend_tick_on_disable, tick_pending, tick_saw_uart_disabled;
+static unsigned tick_runs;
 
-void HAL_NVIC_DisableIRQ(int irq) { assert(irq == UART4_IRQn); irq_enabled = 0U; }
+static uint32_t EncodedPriority(unsigned priority)
+{ return (uint32_t)priority << (8U - __NVIC_PRIO_BITS); }
+
+static void ServicePendingTick(void)
+{
+  if (tick_pending && primask == 0U &&
+      (basepri == 0U || EncodedPriority(7U) < basepri)) {
+    tick_pending = false;
+    ++tick_runs;
+    if (irq_enabled == 0U) { tick_saw_uart_disabled = true; }
+  }
+}
+
+uint32_t __get_BASEPRI(void) { return basepri; }
+uint32_t __get_PRIMASK(void) { return primask; }
+void __set_BASEPRI_MAX(uint32_t value)
+{ if (value != 0U && (basepri == 0U || value < basepri)) { basepri = value; } }
+void __set_BASEPRI(uint32_t value) { basepri = value; ServicePendingTick(); }
+void __disable_irq(void) { primask = 1U; }
+void __set_PRIMASK(uint32_t value) { primask = value; ServicePendingTick(); }
+void __DSB(void) {}
+void __ISB(void) {}
+
+void HAL_NVIC_DisableIRQ(int irq)
+{
+  assert(irq == UART4_IRQn); irq_enabled = 0U;
+  if (pend_tick_on_disable) {
+    pend_tick_on_disable = false; tick_pending = true;
+    ServicePendingTick();
+  }
+}
 void HAL_NVIC_EnableIRQ(int irq) { assert(irq == UART4_IRQn); irq_enabled = 1U; }
 void HAL_NVIC_SetPriority(int irq, uint32_t priority, uint32_t subpriority)
 { assert(irq == UART4_IRQn && subpriority == 0U); irq_priority = priority; }
@@ -70,6 +104,9 @@ static void Reset(void)
   fifo_head = fifo_tail = read_count = read_errors_at = 0U;
   interrupts = irq_enabled = irq_priority = clear_count = flush_count = tx_count = 0U;
   next_error = 0U; successful_init = true; tx_result = HAL_OK; barrier_hook = NULL;
+  basepri = primask = 0U;
+  pend_tick_on_disable = tick_pending = tick_saw_uart_disabled = false;
+  tick_runs = 0U;
   head = tail = rx_bytes = overruns = error_count = hal_error_bits = rearm_failures = 0U;
   irq_count = irq_max_bytes = 0U; restart = initialized = false; lidar_uart.ErrorCode = HAL_UART_ERROR_NONE;
   assert(LidarUart_Init());
@@ -188,6 +225,53 @@ static void DispatchAndTransmitBoundsStayConservative(void)
   assert(!LidarUart_Init() && !irq_enabled && error_count == 3U);
 }
 
+static void AssertTickDeferredUntilReceptionRestored(void)
+{
+  assert(!pend_tick_on_disable && !tick_pending && tick_runs == 1U);
+  assert(!tick_saw_uart_disabled && irq_enabled && basepri == 0U && primask == 0U);
+}
+
+static void ForegroundReceiveMasksCannotBeExtendedByControlTick(void)
+{
+  Reset(); pend_tick_on_disable = true;
+  LidarUartStats stats = LidarUart_GetStats();
+  assert(stats.error_count == 0U);
+  AssertTickDeferredUntilReceptionRestored();
+
+  Reset(); pend_tick_on_disable = true;
+  LidarUart_FlushRx();
+  AssertTickDeferredUntilReceptionRestored();
+
+  Reset(); fake_uart4.ISR |= USART_ISR_ORE; UART4_IRQHandler();
+  assert(restart && error_count == 1U);
+  pend_tick_on_disable = true; LidarUart_Poll();
+  assert(!restart && error_count == 1U && hal_error_bits == HAL_UART_ERROR_ORE);
+  AssertTickDeferredUntilReceptionRestored();
+
+  Reset(); tx_result = HAL_TIMEOUT; pend_tick_on_disable = true;
+  assert(!LidarUart_Send((const uint8_t *)"AB", 2U));
+  assert(error_count == 1U);
+  AssertTickDeferredUntilReceptionRestored();
+}
+
+static void ReceiveLocksPreserveNestingAndExistingMasks(void)
+{
+  for (unsigned global_mask = 0U; global_mask <= 1U; ++global_mask) {
+    Reset(); basepri = EncodedPriority(4U); primask = global_mask;
+    LidarUartLock outer = LockUartIrq();
+    assert(!irq_enabled && basepri == EncodedPriority(4U) && primask == global_mask);
+    LidarUartLock inner = LockUartIrq();
+    UnlockUartIrq(inner);
+    assert(!irq_enabled && basepri == EncodedPriority(4U) && primask == global_mask);
+    UnlockUartIrq(outer);
+    assert(irq_enabled && basepri == EncodedPriority(4U) && primask == global_mask);
+  }
+  Reset(); irq_enabled = 0U;
+  LidarUartLock previous_disabled = LockUartIrq();
+  UnlockUartIrq(previous_disabled);
+  assert(!irq_enabled && basepri == 0U && primask == 0U);
+}
+
 int main(void)
 {
   BatchesAreBoundedAndPreserveOrder();
@@ -196,6 +280,8 @@ int main(void)
   RingOverflowAndCounterWrapAreVisible();
   ConsumerSnapshotDoesNotLoseConcurrentBytes();
   DispatchAndTransmitBoundsStayConservative();
+  ForegroundReceiveMasksCannotBeExtendedByControlTick();
+  ReceiveLocksPreserveNestingAndExistingMasks();
   puts("lidar_uart_test: PASS");
   return 0;
 }

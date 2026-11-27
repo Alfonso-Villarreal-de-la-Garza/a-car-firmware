@@ -216,6 +216,34 @@ comprobación de reposo; no se cuentan como escaneos ni como fallos UART.
 Esa protección se mantuvo. Los registros completos y el mapa permanecen
 locales en `Reports/ZonaPruebas_2026-11-26/uart_fix/`.
 
+## Cierre de la ventana crítica del receptor
+
+La prueba extendida de la revisión anterior volvió a registrar un ORE:
+9 358 380 bytes acumulados, un error hardware y cero pérdidas del anillo.
+La prioridad por sí sola no cubría una ventana adicional: `LockUartIrq`
+deshabilitaba UART4 dejando que SysTick interrumpiera el código de lectura
+de contadores. Ese bloqueo podía prolongarse durante todo el cálculo de
+control aunque UART4 tuviera mayor prioridad.
+
+La revisión siguiente entra primero en el techo de control y después
+deshabilita UART4. Al salir restaura UART4 antes de liberar dicho techo.
+Se conservan el estado NVIC previo, máscaras más estrictas y anidamiento.
+Una regresión inyecta SysTick pendiente justo al deshabilitar UART4 para
+comprobar que no pueda ejecutarse con la recepción bloqueada. Pasaron las
+40 suites portables, replay/preflight y compilación ARM.
+
+Fuente cargada: `354e16e3d9117b23962b1d0a3a8a3f104399aad3e75d44b7853b364800139809`.
+HEX: `6f4b5eb732c582b66421f97228b5019c270a70af75a86a654efc3a0923623f6e`.
+La evidencia de esta revisión se conserva separada de los ensayos anteriores
+en `Reports/ZonaPruebas_2026-11-26/uart_fix/lock_revision/`.
+
+Esta revisión completó tres escaneos consecutivos de 60 s, con 253, 257 y
+250 nubes completas: 760 en total. Los tres finalizaron con `scan_ok=1`,
+STOP enviado y silencio confirmado; hubo cero errores UART, pérdidas del
+anillo, resincronizaciones del parser, fragmentos inválidos o nubes incompletas.
+Las salidas de los motores permanecieron deshabilitadas. Esta validación
+cubre esas tres ventanas y no acredita funcionamiento indefinido.
+
 ## Regresar al manejo normal
 
 Detener primero el escaneo y restaurar el HEX `manual-imu` del respaldo,

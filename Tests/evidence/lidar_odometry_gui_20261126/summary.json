@@ -1,0 +1,33 @@
+{
+  "date_local": "2026-11-26",
+  "firmware_source_sha256": "354e16e3d9117b23962b1d0a3a8a3f104399aad3e75d44b7853b364800139809",
+  "firmware_hex_sha256": "6f4b5eb732c582b66421f97228b5019c270a70af75a86a654efc3a0923623f6e",
+  "firmware_host_suites": 40,
+  "gui_node_tests": 199,
+  "gui_browser_checks": 30,
+  "gui_browser_data": "Synthetic room, isolated browser, no hardware",
+  "physical_scan_windows_seconds": [
+    60,
+    60,
+    60
+  ],
+  "physical_complete_clouds": [
+    253,
+    257,
+    250
+  ],
+  "physical_uart_errors": 0,
+  "physical_ring_overruns": 0,
+  "physical_parser_resyncs": 0,
+  "physical_crc_invalid_chunks": 0,
+  "motor_outputs": "disabled",
+  "lidar_displacement_frame": "Fixed raw sensor reference; X forward, Y left; estimated independently of wheel pose",
+  "manual_distance_test": {
+    "ruler_cm": 20,
+    "lidar_display_cm": 20,
+    "evidence": "Explicit team member report, not a synchronized ground-truth log",
+    "status": "Initial single trial; repeatability, Y and absolute accuracy still pending"
+  },
+  "private_evidence": "Raw serial logs and physical maps remain local under Reports/ZonaPruebas_2026-11-26/",
+  "gui_git_revision": "41236ef"
+}
