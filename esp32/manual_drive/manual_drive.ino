@@ -11,6 +11,7 @@
 #include "WifiTelemetry.h"
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
+#include "RemoteAutonomyGate.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -57,6 +58,18 @@ uint32_t navigationPoseFrames = 0;
 uint32_t navigationBadFrames = 0;
 uint32_t navigationCaptureEvents = 0;
 uint32_t navigationRelayDropped = 0;
+AcControlNavigation remoteNavigation = {};
+uint32_t remoteNavigationMs = 0;
+bool haveRemoteNavigation = false;
+RemoteAutonomyGate remoteGate;
+bool remoteStopPending = false;
+struct RemoteRequestRecord {
+  AcControlCommand command;
+  AcControlAck ack;
+  bool have, acknowledged;
+};
+RemoteRequestRecord remoteRequests[8] = {};
+unsigned remoteRequestNext = 0;
 char rxLine[AC_TELEMETRY_FRAME_BYTES];
 size_t rxUsed = 0;
 bool rxOverflow = false;
@@ -64,6 +77,115 @@ uint32_t rxLastByteMs = 0;
 
 bool IsConnected() {
   return gamepad != nullptr && gamepad->isConnected() && gamepad->isGamepad();
+}
+
+void RevokeRemoteMotion() {
+  if (remoteGate.State() != RemoteAutonomyGate::IDLE) remoteStopPending = true;
+  remoteGate.Revoke();
+}
+
+bool RemoteGuard(uint32_t now, const BtLinkGuard::State &guard) {
+  const ManualDriveInput &input = intent.Input();
+  return IsConnected() && guard.safe && intent.HasInput() &&
+      input.rb && !input.a && !input.b && ManualDrive_Centered(input) &&
+      AckHealthy(now) && stmStatus.session == session && stmStatus.faults == 0U && stmStatus.valid == 15U;
+}
+
+void RemoteAck(const AcControlCommand &command, uint32_t status, uint32_t detail, uint32_t now) {
+  AcControlAck ack = {command.client_session,command.request,command.op,status,command.boot_id,detail};
+  WifiTelemetry::UpdateRemoteAck(ack, now);
+  for (RemoteRequestRecord &record : remoteRequests) {
+    if (record.have && record.command.client_session == command.client_session && record.command.request == command.request) {
+      record.ack = ack; record.acknowledged = true; break;
+    }
+  }
+}
+
+bool ForwardRemote(const AcControlCommand &command) {
+  char wire[AC_CONTROL_FRAME_BYTES];
+  size_t length = AcControl_FormatCommand(wire, sizeof(wire), &command);
+  if (!length || Serial2.availableForWrite() < (int)length ||
+      Serial2.write((const uint8_t *)wire, length) != length) { ++txFailedFrames; return false; }
+  return true;
+}
+
+void OnRemoteAck(const char *line, size_t length, uint32_t now) {
+  AcControlAck ack;
+  if (!AcControl_ParseAck(line, length, &ack)) { ++rxBadFrames; return; }
+  for (RemoteRequestRecord &record : remoteRequests) {
+    if (record.have && record.command.client_session == ack.client_session &&
+        record.command.request == ack.request && record.command.op == ack.op &&
+        record.command.boot_id == ack.boot_id) {
+      record.ack = ack; record.acknowledged = true;
+      WifiTelemetry::UpdateRemoteAck(ack, now);
+      if (remoteGate.ObserveAck(ack)) RevokeRemoteMotion();
+      return;
+    }
+  }
+  // Heartbeats are deliberately not retained over a user-operation ACK.
+}
+
+void OnAutonomy(const char *line, size_t length, uint32_t now) {
+  AcControlNavigation value;
+  if (!AcControl_ParseNavigation(line, length, &value)) { ++rxBadFrames; return; }
+  if (haveRemoteNavigation && value.boot_id == remoteNavigation.boot_id &&
+      !AcControl_SequenceNewer(value.seq, remoteNavigation.seq)) return;
+  if (haveRemoteNavigation && value.boot_id != remoteNavigation.boot_id) RevokeRemoteMotion();
+  remoteNavigation = value; remoteNavigationMs = now; haveRemoteNavigation = true;
+  WifiTelemetry::UpdateAutonomy(line, length, now);
+  if (remoteGate.ObserveNavigation(value)) {
+    remoteStopPending = true; RevokeRemoteMotion();
+  }
+}
+
+void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
+  AcControlCommand command; uint32_t received_ms;
+  if (!WifiTelemetry::TakeCommand(&command, &received_ms)) return;
+  (void)received_ms;
+  if (command.op != AC_CONTROL_HEARTBEAT) {
+    for (RemoteRequestRecord &record : remoteRequests) {
+      if (!record.have || record.command.client_session != command.client_session || record.command.request != command.request) continue;
+      if (memcmp(&record.command, &command, sizeof(command))) {
+        WifiTelemetry::UpdateRemoteAck({command.client_session,command.request,command.op,AC_CONTROL_REPLAY,command.boot_id,0},now);
+      } else if (record.acknowledged) WifiTelemetry::UpdateRemoteAck(record.ack, now);
+      return; // A duplicate never resubmits NAV_START or a PID update.
+    }
+    remoteRequests[remoteRequestNext] = {command,{},true,false};
+    remoteRequestNext = (remoteRequestNext + 1U) % 8U;
+  }
+  if (command.op == AC_CONTROL_STOP) {
+    RevokeRemoteMotion(); intent.StopMotion();
+    Send('S',0,0,guard,nullptr);
+    if (!ForwardRemote(command)) RemoteAck(command,AC_CONTROL_UART,0,now);
+    return;
+  }
+  bool disarmed = stmStatus.state == AC_MANUAL_DISARMED && !intent.HasPermission() && !intent.ArmPending() &&
+      remoteGate.State() == RemoteAutonomyGate::IDLE && !remoteStopPending;
+  if (command.op == AC_CONTROL_PID) {
+    const uint32_t gains[3] = {command.a,command.b,command.c};
+    for (uint32_t bits : gains) {
+      if ((bits & UINT32_C(0x80000000)) || !AcControl_FiniteFloatBits(bits) || AcControl_BitsFloat(bits) > 10.0f) {
+        RemoteAck(command,AC_CONTROL_RANGE,0,now); return;
+      }
+    }
+    if (!disarmed || !AckHealthy(now)) { RemoteAck(command,AC_CONTROL_STATE,0,now); return; }
+  } else if (command.op == AC_CONTROL_NAV_START) {
+    if (!disarmed || !RemoteGuard(now,guard) || !haveRemoteNavigation ||
+        now - remoteNavigationMs >= 500U || remoteNavigation.boot_id != command.boot_id ||
+        (remoteNavigation.flags & 31U) != 31U || command.a != 1000U || command.b != 100U || command.c != 0U) {
+      RemoteAck(command,AC_CONTROL_GUARD,0,now); return;
+    }
+    if (!Send('D',0,0,guard,nullptr)) { RemoteAck(command,AC_CONTROL_UART,0,now); return; }
+  } else if (command.op == AC_CONTROL_HEARTBEAT) {
+    if (!remoteGate.HeartbeatAllowed(command,now,RemoteGuard(now,guard),haveRemoteNavigation,remoteNavigationMs)) {
+      RemoteAck(command,AC_CONTROL_GUARD,0,now); return;
+    }
+  } else if (!disarmed || !AckHealthy(now)) { RemoteAck(command,AC_CONTROL_STATE,0,now); return; }
+  if (!ForwardRemote(command)) { RemoteAck(command,AC_CONTROL_UART,0,now); return; }
+  if (command.op == AC_CONTROL_NAV_START) {
+    remoteGate.Begin(command,now);
+    lastDriveMs = now;
+  }
 }
 
 bool AckHealthy(uint32_t now) {
@@ -99,6 +221,10 @@ bool Send(char operation, int16_t left, int16_t right,
   command.seq = ++commandSequence;
   command.input = inputSequence;
   command.flags = Flags(guard);
+  if (operation == 'H' && intent.HasInput() &&
+      (intent.Input().a || intent.Input().b || !ManualDrive_Centered(intent.Input()))) {
+    command.flags &= (uint8_t)~1U;
+  }
   command.op = operation;
   command.left = left;
   command.right = right;
@@ -149,6 +275,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   if (status.session != session) {
     // A boot status (session zero) or changed owner revokes local permission.
     intent.Cancel();
+    RevokeRemoteMotion(); haveRemoteNavigation = false;
     recovery.Cancel();
     navigation.Invalidate();
     haveHandshake = false;
@@ -162,6 +289,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   }
   if (haveStatusUptime && status.uptime < lastStatusUptime) {
     intent.Cancel();
+    RevokeRemoteMotion(); haveRemoteNavigation = false;
     recovery.Cancel();
     navigation.Invalidate();
     haveHandshake = false;
@@ -176,6 +304,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
       (intent.HasPermission() && status.state == AC_MANUAL_DISARMED)) {
     // Revoke motion, but allow an explicit B hold to request safe recovery.
     intent.StopMotion();
+    RevokeRemoteMotion();
   }
   // CRC-valid duplicate/replayed ACKs never renew the link deadline.
   if ((haveAck && !AcManual_SequenceNewer(status.ackseq, lastAckSequence)) ||
@@ -221,7 +350,11 @@ void ReceiveStatus(uint32_t now) {
     rxLastByteMs = now;
     if (value == '\n') {
       if (!rxOverflow && rxUsed != 0) {
-        if (rxUsed >= 4 && memcmp(rxLine, "@I1,", 4) == 0) {
+        if (rxUsed >= 4 && memcmp(rxLine, "@A1,", 4) == 0) {
+          OnRemoteAck(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@N1,", 4) == 0) {
+          OnAutonomy(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@I1,", 4) == 0) {
           AcImuFrame frame;
           if (!AcImu_Parse(rxLine, rxUsed, &frame)) { ++imuBadFrames; }
           else if (imuTelemetry.Accept(frame, now)) {
@@ -271,6 +404,7 @@ void onConnectedController(ControllerPtr controller) {
   }
   gamepad = controller;
   intent.ResetController();
+  RevokeRemoteMotion();
   recovery.Cancel();
   navigation.Invalidate();
   const ControllerProperties properties = controller->getProperties();
@@ -284,6 +418,7 @@ void onDisconnectedController(ControllerPtr controller) {
   if (index >= 0 && index < BP32_MAX_CONTROLLERS) { rejectedControllers[index] = nullptr; }
   if (controller != gamepad) { return; }
   intent.ResetController();
+  RevokeRemoteMotion();
   recovery.Cancel();
   navigation.Invalidate();
   BtLinkGuard::ClearOwner();
@@ -296,12 +431,13 @@ void setup() {
   digitalWrite(led2Pin, LOW);
   Serial.begin(115200);
   Serial2.setRxBufferSize(4096);
+  Serial2.setTxBufferSize(512);
   Serial2.begin(115200, SERIAL_8N1, 16, 17);
   session = esp_random();
   if (session == 0) { session = 1; }
   navigation.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 23;
+  constexpr unsigned firmwareVersion = 24;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else
@@ -347,7 +483,7 @@ void loop() {
     ManualDriveInput input = {
         (int16_t)gamepad->axisX(), (int16_t)gamepad->axisY(),
         gamepad->a(), gamepad->b(), gamepad->r1(), gamepad->y()};
-    intent.NewInput(input, MayRequestArm(now, guard));
+    intent.NewInput(input, remoteGate.State() == RemoteAutonomyGate::IDLE && MayRequestArm(now, guard));
     captureReady = navigation.Input(gamepad->x(), guard.safe,
         AckHealthy(now) && stmStatus.session == session, now, &pendingCapture);
   }
@@ -361,11 +497,24 @@ void loop() {
   }
   intent.TickRecovery(now, MayRequestRecovery(now, guard));
 
-  if (intent.TakeStopRequest()) {
+  if (remoteGate.MustStop(now,RemoteGuard(now,guard),haveRemoteNavigation,remoteNavigationMs)) {
+    RevokeRemoteMotion();
+  }
+  ProcessRemote(now,guard);
+
+  if (remoteStopPending || intent.TakeStopRequest()) {
+    remoteStopPending = false;
     recovery.Cancel();
     Send('S', 0, 0, guard, nullptr);
     lastHelloMs = now;
     Serial.println("event=manual_stop");
+  } else if (remoteGate.State() != RemoteAutonomyGate::IDLE) {
+    // Centered D frames carry only the fresh physical Xbox permission. STM32
+    // intercepts them while autonomous, without replacing its control output.
+    if (now - lastDriveMs >= drivePeriodMs) {
+      if (!Send('D',0,0,guard,nullptr)) RevokeRemoteMotion();
+      lastDriveMs = now;
+    }
   } else if (intent.TakeArmRequest()) {
     if (MayRequestArm(now, guard) &&
         Send('A', 0, 0, guard, &armSequence)) {
@@ -382,7 +531,12 @@ void loop() {
     ManualDriveTargets targets = intent.Targets();
     if (!Send('D', targets.left, targets.right, guard, nullptr)) { intent.Cancel(); }
     lastDriveMs = now;
+  } else if (!intent.HasPermission() && !intent.ArmPending() && RemoteGuard(now,guard) &&
+             now - lastDriveMs >= drivePeriodMs) {
+    Send('D',0,0,guard,nullptr);
+    lastDriveMs = now;
   } else if (!intent.HasPermission() && !intent.ArmPending() && !recovery.Pending() &&
+             !RemoteGuard(now,guard) &&
              now - lastHelloMs >= helloPeriodMs) {
     Send('H', 0, 0, guard, nullptr);
     lastHelloMs = now;

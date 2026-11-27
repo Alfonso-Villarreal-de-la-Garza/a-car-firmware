@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-27",
+  "status": "software_verified_hardware_pending",
+  "physical_test_performed": false,
+  "firmware_uploaded": false,
+  "lidar_used_for_navigation": false,
+  "gui_commit": "b676a0f7e7051dd4211a9a947cfd9702b558abc1",
+  "checks": {
+    "portable_suites": 45,
+    "gui_node_tests": 236,
+    "gui_browser_checks": 8,
+    "arm_profiles": [
+      "autonomous-imu",
+      "manual-imu regression",
+      "lidar-diagnostic regression"
+    ],
+    "embedded_assets": 21
+  },
+  "stm32": {
+    "target": "autonomous-imu",
+    "source_sha256": "6705f9dd0d558e0c77e5d0623f5c55f5dfe94108ecec2d0638856bbf7d0c4a39",
+    "hex_sha256": "4d0cab1ed04fb1171061aa3b5f8f5d6d016b7ad5ed233a6d47f0e6ab10ebbff0",
+    "path": "build/autonomy-release/stm32/autonomous-imu.hex"
+  },
+  "car_esp32": {
+    "version": 24,
+    "app_sha256": "03dbfeb6b2a66870277e44bdb03fa8f350846acbabf1a1909d053ee11dbeb004",
+    "nvs_preserved": true,
+    "sources_verified": 33
+  },
+  "receiver_version": 3,
+  "limits": {
+    "distance_mm": 1000,
+    "speed_mps": 0.1,
+    "wheel_rpm": 45,
+    "maximum_pwm": 0.35,
+    "initial_pwm": 0.25,
+    "gui_lease_ms": 300
+  },
+  "scope": "Synthetic controller/transport/browser verification only. External one-meter accuracy, rigid IMU calibration and physical stop tests remain pending.",
+  "backup": "backup-functional-2026-11-25 unchanged",
+  "remaining": [
+    "Connect ST-LINK and program autonomous STM32 profile",
+    "Program car ESP32 v24 and receiver v3 preserving pairing NVS",
+    "Fix and calibrate IMU on chassis",
+    "Check motor/gyro signs and stops in bench test",
+    "Measure floor one-meter runs externally, retain CSV and measured errors"
+  ]
+}

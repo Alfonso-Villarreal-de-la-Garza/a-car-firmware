@@ -3,6 +3,7 @@
 
 #include <AcTelemetryProtocol.h>
 #include <AcDiagnosticProtocol.h>
+#include <AcControlProtocol.h>
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
 
@@ -51,6 +52,11 @@ void UpdateManual(const ManualState &state, uint32_t now);
 void UpdateDiagnostic(const AcDiagnostic &diagnostic, uint32_t now);
 void UpdateNavigation(const NavigationCaptureSnapshot &navigation, uint32_t now);
 void UpdateImu(const ImuSnapshotRecord &imu);
+// Only the known USB receiver may enqueue bounded C1 frames. Consumption is
+// on the Arduino loop; the radio callback never parses or touches UART.
+bool TakeCommand(AcControlCommand *command, uint32_t *received_ms);
+void UpdateRemoteAck(const AcControlAck &ack, uint32_t now);
+void UpdateAutonomy(const char *wire, size_t length, uint32_t now);
 }
 
 #endif

@@ -29,6 +29,11 @@ TESTS = [
     ("encoder-health", "c", ["acar_control/tests/encoder_peripheral_health_test.c"], []),
     ("speed-controller", "c", [CORE[0], "acar_control/tests/speed_controller_test.c"], []),
     ("motor-supervisor", "c", CORE + ["acar_control/tests/motor_supervisor_test.c"], []),
+    ("fused-navigation", "c", ["acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
+    ("remote-control", "c", ["acar_control/remote_control.c", "acar_control/tests/remote_control_test.c"], []),
+    ("control-protocol-c", "c", ["shared/AcControlProtocol/tests/control_protocol_test.c"], ["-Ishared/AcControlProtocol/src"]),
+    ("manual-uart-autonomy", "c", ["acar_control/tests/manual_uart_autonomy_test.c"], ["-Iacar_control/tests/fake_hal"]),
+    ("remote-autonomy-gate", "cpp", ["esp32/manual_drive/tests/remote_autonomy_gate_test.cpp"], ["-Ishared/AcControlProtocol/src"]),
     ("pcb-diagnostic-guard", "c", ["acar_control/tests/pcb_diagnostic_guard_test.c"], []),
     ("profile-pcb", "c", ["acar_control/tests/control_profile_test.c"], []),
     ("profile-single", "c", ["acar_control/tests/control_profile_test.c"], ["-DACAR_DRV8871_BENCH"]),
@@ -135,7 +140,7 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "acar_control/tests/fake_cmsis", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "acar_control/tests/fake_cmsis", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src", "shared/AcControlProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.

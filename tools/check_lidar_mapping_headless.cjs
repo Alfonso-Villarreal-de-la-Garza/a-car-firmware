@@ -31,7 +31,7 @@ const ranges = Array.from({ length: 180 }, (_, bin) => {
   const radians = (2 * bin + 1) * Math.PI / 180;
   return Math.round(Math.min(1.5 / Math.abs(Math.cos(radians)), 1.5 / Math.abs(Math.sin(radians))) * 4000);
 });
-function sample({ withScan = true, withPose = true, corrupted = false, diagnostic = true } = {}) {
+function sample({ withScan = true, withPose = true, corrupted = false, diagnostic = true, scanRanges = ranges } = {}) {
   time += 200; seq++;
   const lines = [
     `identity t=${time} profile=${diagnostic ? 'LIDAR_C1_DIAGNOSTIC' : '4DRV8874_MANUAL_IMU'} target=${diagnostic ? 'lidar-diagnostic' : 'manual-imu'} motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=qa git_dirty=1 source_sha256=${'a'.repeat(64)}`,
@@ -42,10 +42,36 @@ function sample({ withScan = true, withPose = true, corrupted = false, diagnosti
   if (withPose) lines.push(wire(`P1,${boot},${frame},${seq},${time},1,${pose.x},${pose.y},${pose.heading},68000,200000`));
   if (withScan) {
     scanSeq++;
-    for (let part = 0; part < 3; part++) lines.push(wire(`L1,${boot},${probe},${scanSeq},${time},${part},3,${part * 60},60,${ranges.slice(part * 60, part * 60 + 60).map(n => n.toString(16).toUpperCase().padStart(4, '0')).join('')}`));
+    for (let part = 0; part < 3; part++) lines.push(wire(`L1,${boot},${probe},${scanSeq},${time},${part},3,${part * 60},60,${scanRanges.slice(part * 60, part * 60 + 60).map(n => n.toString(16).toUpperCase().padStart(4, '0')).join('')}`));
     if (corrupted) lines[lines.length - 1] = lines.at(-1).slice(0, -1) + 'Z';
   }
   return lines;
+}
+function localizationFixture(kind = 'asymmetric') {
+  const inside = (x, y, left, right, bottom, top) => x >= left && x <= right && y >= bottom && y <= top;
+  return { schema: 'acar.lidar-map/v1', id: `qa-${kind}`, name: `Synthetic ${kind} global map`,
+    origin: { boot_id: 901, frame_seq: 1, seq: 1, time_ms: 1000, valid: 1, x_mm: 9000, y_mm: -10000,
+      heading_mdeg: -111000, wheel_diameter_um: 68000, track_um: 200000 },
+    mount: { x_m: 0, y_m: 0, yaw_deg_ccw: 0, confirmed: true },
+    frame: { id: 'map_local', x_positive: 'forward_at_creation', y_positive: 'left_at_creation', yaw_positive: 'counterclockwise' },
+    grid: { width: 250, height: 250, resolution_m: .1, origin_m: [-12.5, -12.5], row_order: 'x_fastest_y_increasing', data: Array.from({ length: 62500 }, (_, i) => {
+      const x = -12.5 + (i % 250 + .5) * .1, y = -12.5 + (Math.floor(i / 250) + .5) * .1;
+      if (!inside(x, y, -3, 3, -2.5, 2.5)) return -1;
+      let value = Math.abs(x + 3) < .1 || Math.abs(x - 3) < .1 || Math.abs(y + 2.5) < .1 || Math.abs(y - 2.5) < .1 ? 100 : 0;
+      if (kind === 'asymmetric' && value === 0 && (inside(x, y, -1.9, -1.2, .4, 1.25) || inside(x, y, .75, .85, -2.4, -.6))) value = 100;
+      return value;
+    }) }, metadata: { created_ms: 0, scan_count: 3, first_scan: { boot_id: 901, probe: 1, seq: 1, time_ms: 1000 }, last_scan: { boot_id: 901, probe: 1, seq: 3, time_ms: 1400 } } };
+}
+function localizationRanges(map, location) {
+  return Array.from({ length: 180 }, (_, bin) => {
+    const angle = (location.yaw - (2 * bin + 1)) * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle);
+    for (let d = .05; d < 12; d += .015) {
+      const col = Math.floor((location.x + c * d + 12.5) * 10), row = Math.floor((location.y + s * d + 12.5) * 10);
+      if (col < 0 || col >= 250 || row < 0 || row >= 250) return 0;
+      if (map.grid.data[row * 250 + col] === 100) return Math.round(d * 4000);
+    }
+    return 0;
+  });
 }
 const requests = [];
 const server = http.createServer((req, res) => {
@@ -57,8 +83,15 @@ const server = http.createServer((req, res) => {
     'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self';" });
   res.end(fs.readFileSync(target));
 });
-let browser, page, heartbeat = null, heartbeatBusy = false;
+let browser, page, heartbeat = null, heartbeatBusy = false, globalClock = null;
 const feed = async (options = {}) => {
+  // During global localization the synthetic MCU uptime follows elapsed host
+  // time, including actual UI/Worker scheduling. Explicit replay arrays retain
+  // their original timestamp and therefore cannot renew observation age.
+  if (globalClock && !Array.isArray(options)) {
+    const hostNow = await page.evaluate(() => performance.now());
+    time = globalClock.source + Math.round(hostNow - globalClock.host) - 200;
+  }
   const lines = Array.isArray(options) ? options : sample(options);
   await page.evaluate(lines => window.__mappingQA.feed(lines), lines);
   await page.waitForTimeout(80);
@@ -127,7 +160,26 @@ async function stopHeartbeat() {
       async open() {}, async close() {}, getInfo() { return { usbVendorId: 0xffff, usbProductId: 0xffff }; },
     });
     Object.defineProperty(navigator, 'serial', { configurable: true, value: { requestPort: async () => makePort() } });
-    window.__mappingQA = { writes,
+    const workerMessages = [];
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener('message', ({ data }) => {
+          workerMessages.push({ direction: 'in', type: data.type, generation: data.generation, jobId: data.jobId,
+            result: data.result, state: data.snapshot?.state, quality: data.snapshot?.quality, reason: data.snapshot?.reason,
+            scan: data.snapshot?.scan, ageMs: data.snapshot?.ageMs });
+          if (workerMessages.length > 160) workerMessages.shift();
+        });
+      }
+      postMessage(data, ...args) {
+        workerMessages.push({ direction: 'out', type: data.type, generation: data.generation, jobId: data.jobId,
+          seq: data.scan?.seq, now: data.now, ageMs: data.ageMs });
+        if (workerMessages.length > 160) workerMessages.shift();
+        return super.postMessage(data, ...args);
+      }
+    };
+    window.__mappingQA = { writes, workerMessages,
       feed(lines) { if (!input) throw new Error('Fake serial port not connected'); input.enqueue(new TextEncoder().encode(lines.join('\n') + '\n')); },
       end() { input.close(); input = null; },
       deferImport: false, pendingImport: null,
@@ -182,6 +234,17 @@ async function stopHeartbeat() {
   await page.locator('#map-setup-start').click();
   for (let index = 0; index < 5; index++) await feed();
   assert(await count() >= 3);
+  const orientationCamera = await viewport(), zeroPixel = pixelForWorld(orientationCamera, { x: 0, y: 0 });
+  const markerPixels = await page.locator('#map-canvas').evaluate((canvas, origin) => {
+    const bounds = canvas.getBoundingClientRect(), context = canvas.getContext('2d');
+    const read = (x, y) => Array.from(context.getImageData(Math.round(x * canvas.width / bounds.width),
+      Math.round(y * canvas.height / bounds.height), 1, 1).data).slice(0, 3);
+    return { above: read(origin.x, origin.y - 5), right: read(origin.x + 8, origin.y) };
+  }, zeroPixel);
+  const isBlueMarker = color => color.every((value, index) => Math.abs(value - [35, 109, 145][index]) <= 4);
+  assert(isBlueMarker(markerPixels.above), `Building wheel marker must point up: ${JSON.stringify(markerPixels)}`);
+  assert(!isBlueMarker(markerPixels.right), `Building marker must not point right: ${JSON.stringify(markerPixels)}`);
+  pass('During map creation the wheel marker points up at zero degrees without changing canonical coordinates', markerPixels);
   await page.locator('#map-finish').click();
   const frozenCount = await count();
   const baseline = await downloadMap();
@@ -191,19 +254,11 @@ async function stopHeartbeat() {
   assert.deepEqual(await writes(), []);
   pass('Create builds three-state occupancy; Finalize freezes; Save exports actual map without serial writes', { integrated_scans: frozenCount });
 
-  const orientationCamera = await viewport(), zeroPixel = pixelForWorld(orientationCamera, { x: 0, y: 0 });
-  const markerPixels = await page.locator('#map-canvas').evaluate((canvas, origin) => {
-    const bounds = canvas.getBoundingClientRect(), context = canvas.getContext('2d');
-    const read = (x, y) => Array.from(context.getImageData(Math.round(x * canvas.width / bounds.width),
-      Math.round(y * canvas.height / bounds.height), 1, 1).data).slice(0, 3);
-    return { above: read(origin.x, origin.y - 5), right: read(origin.x + 8, origin.y) };
-  }, zeroPixel);
-  const isBlueMarker = color => color.every((value, index) => Math.abs(value - [35, 109, 145][index]) <= 4);
-  assert(isBlueMarker(markerPixels.above), `Zero-degree forward marker must point up: ${JSON.stringify(markerPixels)}`);
-  assert(!isBlueMarker(markerPixels.right), `Zero-degree marker must not point right: ${JSON.stringify(markerPixels)}`);
+  assert.equal(await page.locator('#map-canvas').getAttribute('data-localized'), 'false');
+  assert.equal(await page.locator('#map-global-x').textContent(), '—');
   assert.equal(await page.locator('#map-canvas').getAttribute('data-forward-axis'), 'up');
   assert.equal(await page.locator('#map-canvas').getAttribute('data-left-axis'), 'left');
-  pass('LiDAR zero-degree forward marker points up while canonical map coordinates remain unchanged', markerPixels);
+  pass('Finalizing a symmetric reference cannot promote wheel pose to a trusted global LiDAR location');
 
   const positionBeforeZoom = { x: await page.locator('#map-x').textContent(), y: await page.locator('#map-y').textContent() };
   const originalViewport = await viewport();
@@ -290,12 +345,12 @@ async function stopHeartbeat() {
   await page.waitForFunction(() => !document.querySelector('#map-compare').disabled);
   await page.locator('#map-compare').click();
   await feed();
-  assert(await liveCount() > 0);
   assert.equal(await count(), frozenCount);
-  assert.notEqual((await page.locator('#map-coverage').textContent()).trim(), '—');
+  assert.match(await page.locator('#map-coverage').textContent(), /%/);
+  assert.equal(await page.locator('#map-global-x').textContent(), '—');
   assert.deepEqual((await downloadMap()).grid, baseline.grid);
   await page.screenshot({ path: path.join(output, 'lidar-comparing-1440x900.png') });
-  pass('Load and Compare overlays fresh independent scans while preserving the reference grid');
+  pass('Manual wheel comparison reports real coverage while the symmetric map cannot fabricate a global location');
 
   await page.locator('#map-file').setInputFiles({ name: 'invalid-map.json', mimeType: 'application/json', buffer: Buffer.from('{"schema":"wrong"}') });
   await page.waitForTimeout(100);
@@ -327,15 +382,15 @@ async function stopHeartbeat() {
   assert.deepEqual(afterReset.grid, baseline.grid);
   assert.deepEqual(afterReset.origin, baseline.origin);
   assert.deepEqual(await writes(), []);
-  pass('Reset X/Y works without IMU and changes view only, retaining canonical grid and saved origin');
+  pass('Cero ruedas works without IMU and retains canonical grid and saved map origin');
 
   await page.locator('#map-fit').click();
   const fittedAfterReset = await viewport();
-  assert(occupiedPoints.every(point => Math.abs(point.x - 1.5 - fittedAfterReset.x) <= fittedAfterReset.radius &&
-    Math.abs(point.y - 1.0 - fittedAfterReset.y) <= fittedAfterReset.radius), 'Fit must use displayed coordinates after X/Y reset');
+  assert(occupiedPoints.every(point => Math.abs(point.x - fittedAfterReset.x) <= fittedAfterReset.radius &&
+    Math.abs(point.y - fittedAfterReset.y) <= fittedAfterReset.radius), 'Fixed-map Fit must preserve canonical map coordinates after wheel reset');
   assert.equal(await page.locator('#map-x').textContent(), '0.00 m');
   assert.equal(await page.locator('#map-y').textContent(), '0.00 m');
-  pass('Fit respects the shifted display frame after X/Y reset while position remains zero');
+  pass('Fixed-map Fit stays canonical after wheel reset while secondary wheel position remains zero');
 
   await stopHeartbeat();
   pose = { x: 3000, y: -1000, heading: 0 };
@@ -412,7 +467,7 @@ async function stopHeartbeat() {
   await feed();
   await page.locator('#map-compare').click();
   await feed();
-  assert(await liveCount() > 0);
+  assert.match(await page.locator('#map-coverage').textContent(), /%/);
   await stopHeartbeat();
   await page.waitForTimeout(650);
   await feed({ withPose: false });
@@ -438,16 +493,121 @@ async function stopHeartbeat() {
   await page.waitForFunction(() => window.__mappingQA.writes.length === 2);
   assert.deepEqual(await writes(), ['LIDAR LIVE\n', 'LIDAR STOP\n']);
   pass('Existing scan controls still serialize only exact LIDAR LIVE/STOP commands, never ARM or SET');
+
+  // Exercise the actual module Worker and serial parser together. Global
+  // search receives only raw scan geometry, not P1 or a manual start position.
+  await stopHeartbeat();
+  globalClock = { source: time + 200, host: await page.evaluate(() => performance.now()) };
+  const globalMap = localizationFixture(), globalOriginal = JSON.stringify(globalMap);
+  const importFixture = async map => {
+    await page.locator('#map-load').click();
+    await page.locator('#map-file').setInputFiles({ name: `${map.id}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(map)) });
+    await page.waitForFunction(id => document.querySelector('#map-global-position').dataset.mapId === id, map.id);
+    if (await page.locator('#map-load-dialog').isVisible()) await page.locator('#map-load-close').click();
+  };
+  const globalPose = () => page.locator('#map-global-position').evaluate(node => ({
+    state: node.dataset.state, x: Number(node.dataset.x), y: Number(node.dataset.y), yaw: Number(node.dataset.yaw),
+    source: node.dataset.source, mapId: node.dataset.mapId, frame: node.dataset.frame, fresh: node.dataset.fresh,
+    ageMs: Number(node.dataset.ageMs), confirmations: Number(node.dataset.confirmations),
+  }));
+  const acquireGlobal = async (map, location) => {
+    const scanRanges = localizationRanges(map, location);
+    for (let index = 0; index < 8; index++) {
+      await feed({ withPose: false, scanRanges });
+      await page.waitForTimeout(220);
+      (report.localization_attempts ||= []).push({ truth: location, attempt: index + 1,
+        rawSequence: await page.locator('#lidar-live-view').getAttribute('data-scan-sequence'), ...await globalPose() });
+      if (await page.locator('#map-canvas').getAttribute('data-localized') === 'true') break;
+    }
+    await page.waitForFunction(() => document.querySelector('#map-canvas').dataset.localized === 'true', null, { timeout: 6000 });
+    return { pose: await globalPose(), scanRanges };
+  };
+  await importFixture(globalMap);
+  assert.equal(await page.locator('#map-global-x').textContent(), '—');
+  assert(await page.locator('#map-align-start').isVisible(), 'Global search must work while manual wheel alignment remains pending');
+  const truth = { x: 1.4, y: .55, yaw: 37 };
+  const acquired = await acquireGlobal(globalMap, truth);
+  assert(Math.hypot(acquired.pose.x - truth.x, acquired.pose.y - truth.y) < .15, JSON.stringify(acquired.pose));
+  assert(Math.abs(acquired.pose.yaw - truth.yaw) < 3, JSON.stringify(acquired.pose));
+  assert.equal(acquired.pose.source, 'lidar-map'); assert.equal(acquired.pose.frame, 'sensor');
+  assert(acquired.pose.confirmations >= 3);
+  assert.equal(await liveCount(), 180);
+  assert(requests.some(request => request.path === '/lidar-map-localization-worker.js'), 'The actual browser module Worker must be loaded');
+  assert(requests.some(request => request.path === '/lidar-map-localization.js'));
+  assert.match(await page.locator('#map-global-position').getAttribute('title'), /provisional hasta medirlo/);
+  await page.screenshot({ path: path.join(output, 'lidar-global-localized-nonzero-1440x900.png') });
+  pass('Actual module Worker localizes a nonzero unknown sensor pose from raw L1 scans without P1 or manual wheel alignment', acquired.pose);
+
+  pose = { x: 12000, y: -8000, heading: 80000 };
+  await feed({ withScan: false });
+  const beforeZeros = await globalPose();
+  await page.locator('#map-reset-xy').click();
+  await feed({ withPose: false, scanRanges: acquired.scanRanges });
+  const beforeDeltaZero = await globalPose();
+  await page.locator('#map-lidar-reference').click();
+  const afterZeros = await globalPose();
+  assert(Math.hypot(afterZeros.x - beforeZeros.x, afterZeros.y - beforeZeros.y) < .02);
+  assert(Math.abs(afterZeros.yaw - beforeDeltaZero.yaw) < .01);
+  assert.equal(await page.locator('#map-x').textContent(), '0.00 m');
+  await page.locator('#map-zoom-in').click(); await page.locator('#map-zoom-out').click(); await page.locator('#map-fit').click();
+  const afterGlobalZoom = await globalPose();
+  assert.equal(afterGlobalZoom.x, afterZeros.x); assert.equal(afterGlobalZoom.y, afterZeros.y); assert.equal(afterGlobalZoom.yaw, afterZeros.yaw);
+  const savedGlobal = await downloadMap();
+  assert.deepEqual(savedGlobal.grid, globalMap.grid); assert.deepEqual(savedGlobal.origin, globalMap.origin); assert.deepEqual(savedGlobal.mount, globalMap.mount);
+  assert.equal(JSON.stringify(globalMap), globalOriginal);
+  assert.deepEqual(await writes(), ['LIDAR LIVE\n', 'LIDAR STOP\n']);
+  pass('Cero ruedas, Cero Δ and zoom cannot shift global LiDAR pose or modify the fixed map origin, mounting or grid');
+
+  await page.locator('#map-relocalize').click();
+  assert.equal(await page.locator('#map-global-x').textContent(), '—');
+  assert.equal(await page.locator('#map-canvas').getAttribute('data-localized'), 'false');
+  const north = { x: 1.4, y: .55, yaw: 0 };
+  const northLock = await acquireGlobal(globalMap, north);
+  assert(Math.hypot(northLock.pose.x - north.x, northLock.pose.y - north.y) < .15, JSON.stringify(northLock.pose));
+  assert(Math.abs(northLock.pose.yaw) < 3, JSON.stringify(northLock.pose));
+  await page.locator('#map-fit').click();
+  const northCamera = await viewport(), northPixel = pixelForWorld(northCamera, northLock.pose);
+  const purplePixels = await page.locator('#map-canvas').evaluate((canvas, center) => {
+    const bounds = canvas.getBoundingClientRect(), context = canvas.getContext('2d');
+    const read = (x, y) => Array.from(context.getImageData(Math.round(x * canvas.width / bounds.width), Math.round(y * canvas.height / bounds.height), 1, 1).data).slice(0, 3);
+    return { above: read(center.x, center.y - 5), right: read(center.x + 8, center.y) };
+  }, northPixel);
+  const isPurple = color => color.every((value, index) => Math.abs(value - [124, 61, 184][index]) <= 4);
+  assert(isPurple(purplePixels.above), `Globally located zero-degree LiDAR marker must point up: ${JSON.stringify(purplePixels)}`);
+  assert(!isPurple(purplePixels.right), `Global zero-degree marker must not point right: ${JSON.stringify(purplePixels)}`);
+  await page.screenshot({ path: path.join(output, 'lidar-global-localized-1440x900.png') });
+  pass('Relocalizar clears old confidence, reacquires globally, and accepted zero-degree purple marker points up', { pose: northLock.pose, pixels: purplePixels });
+
+  const repeatLines = sample({ withPose: false, scanRanges: northLock.scanRanges });
+  await feed(repeatLines);
+  await page.waitForTimeout(4300); await feed(repeatLines); await page.waitForTimeout(1100);
+  assert.equal(await page.locator('#map-global-x').textContent(), '—');
+  assert.equal(await page.locator('#map-canvas').getAttribute('data-localized'), 'false');
+  assert.equal(await liveCount(), 0);
+  pass('Five-second global hold expires and replayed raw L1 packets cannot revive the marker or accepted point cloud');
+
+  const symmetricMap = localizationFixture('symmetric');
+  await importFixture(symmetricMap);
+  for (let index = 0; index < 4; index++) { await feed({ withPose: false, scanRanges: localizationRanges(symmetricMap, truth) }); await page.waitForTimeout(220); }
+  const ambiguousState = await page.locator('#map-global-position').getAttribute('data-state');
+  assert(['ambiguous', 'lost'].includes(ambiguousState), ambiguousState);
+  assert.equal(await page.locator('#map-global-x').textContent(), '—');
+  assert.equal(await page.locator('#map-canvas').getAttribute('data-localized'), 'false');
+  assert.equal(await liveCount(), 0);
+  pass('Symmetric loaded geometry remains ambiguous or insufficient instead of inventing a unique location', { state: ambiguousState });
+
   assert.equal(report.external_network, false);
   assert.deepEqual(report.errors, []);
   report.source_files_sha256 = sourceHashes();
   assert.deepEqual(report.source_files_sha256, startingHashes, 'Source changed while browser QA was running; repeat against a stable build');
   report.script_sha256 = crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
+  report.worker_trace = await page.evaluate(() => window.__mappingQA.workerMessages);
   report.requests = requests;
   report.passed = true;
   save();
   console.log(JSON.stringify({ passed: true, checks: report.checks.length, errors: report.errors, output }, null, 2));
 })().catch(async error => {
+  if (page) report.worker_trace = await page.evaluate(() => window.__mappingQA?.workerMessages || []).catch(() => []);
   report.errors.push(error.stack || String(error)); save();
   if (page) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
   console.error(error.stack); process.exitCode = 1;

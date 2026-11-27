@@ -37,9 +37,10 @@ def source_fingerprint(root, target, paths):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "manual-control", "manual-imu", "lidar-diagnostic", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"],
+    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "manual-control", "manual-imu", "autonomous-imu", "lidar-diagnostic", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"],
                         default="encoder-bench")
     parser.add_argument("--toolchain-bin", type=Path)
+    parser.add_argument("--output-dir", type=Path, help="Separate build directory, useful for regression profiles")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     executable = "arm-none-eabi-gcc"
@@ -48,11 +49,11 @@ def main():
         compiler = compiler.with_suffix(".exe")
     if not compiler or not Path(compiler).is_file():
         parser.error("GNU Arm compiler not found. Set --toolchain-bin.")
-    output = root / "build" / args.target
+    output = args.output_dir.resolve() if args.output_dir else root / "build" / args.target
     output.mkdir(parents=True, exist_ok=True)
     hal = root / "Drivers/STM32H7xx_HAL_Driver"
     hal_sources = sorted((hal / "Src").glob("*.c"))
-    if args.target not in {"manual-imu", "lidar-diagnostic"}:
+    if args.target not in {"manual-imu", "autonomous-imu", "lidar-diagnostic"}:
         hal_sources = [path for path in hal_sources
                        if path.name not in {"stm32h7xx_hal_i2c.c", "stm32h7xx_hal_i2c_ex.c"}]
     sources = [
@@ -70,6 +71,7 @@ def main():
             "motor-control": "motor_output_stm32.c",
             "manual-control": "motor_output_stm32.c",
             "manual-imu": "motor_output_stm32.c",
+            "autonomous-imu": "motor_output_stm32.c",
             "lidar-diagnostic": "motor_output_stm32.c",
             "drv8871-bench": "motor_output_drv8871.c",
             "drv8871-three": "motor_output_drv8871_three.c",
@@ -84,10 +86,12 @@ def main():
         "--specs=nano.specs", "--specs=nosys.specs",
         f"-T{root / 'STM32H753ZITX_FLASH.ld'}", "-Wl,--gc-sections", "-static",
     ]
-    if args.target in {"manual-control", "manual-imu", "lidar-diagnostic"}:
+    if args.target in {"manual-control", "manual-imu", "autonomous-imu", "lidar-diagnostic"}:
         flags.append("-DACAR_MANUAL_DRIVE")
-        if args.target in {"manual-imu", "lidar-diagnostic"}:
+        if args.target in {"manual-imu", "autonomous-imu", "lidar-diagnostic"}:
             flags.append("-DACAR_BMI088")
+        if args.target == "autonomous-imu":
+            flags.append("-DACAR_AUTONOMY")
         if args.target == "lidar-diagnostic":
             flags.append("-DACAR_LIDAR_C1")
     elif args.target == "drv8871-bench":

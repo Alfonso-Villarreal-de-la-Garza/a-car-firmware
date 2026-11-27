@@ -244,6 +244,20 @@ anillo, resincronizaciones del parser, fragmentos inválidos o nubes incompletas
 Las salidas de los motores permanecieron deshabilitadas. Esta validación
 cubre esas tres ventanas y no acredita funcionamiento indefinido.
 
+## Localización en el mapa desde la GUI
+
+La revisión del panel incorpora una búsqueda global de posición y orientación
+del sensor en un mapa fijo cargado. No utiliza encoders ni IMU para dar una
+pose inicial. Se ejecuta en un Worker, conserva el origen del archivo y rechaza
+ubicaciones ambiguas. Los ceros de ruedas y del desplazamiento relativo LiDAR
+no cambian esta localización. Ver `telemetry_hub/docs/MAPAS_LIDAR.md`.
+
+La revisión pasó 219 pruebas Node y 36 comprobaciones de navegador aislado,
+incluido el Worker real y una pose sintética no nula. Es evidencia de software,
+no de precisión física. No se modificó ni recargó el firmware STM32 para esta
+función; la versión UART diagnosticada arriba sigue siendo la base de captura.
+La GUI embebida se regeneró con 19 recursos, sin cargarla en el ESP32.
+
 ## Regresar al manejo normal
 
 Detener primero el escaneo y restaurar el HEX `manual-imu` del respaldo,

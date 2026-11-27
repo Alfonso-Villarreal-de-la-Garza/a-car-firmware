@@ -16,7 +16,9 @@ directories:
 "@ | Set-Content -LiteralPath $config -Encoding utf8
 $inputs=@((Join-Path $PSScriptRoot 'espnow_receiver.ino'),$PSCommandPath,
   (Join-Path $root 'shared/AcEspNowProtocol/src/AcEspNowProtocol.h'),
-  (Join-Path $root 'shared/AcEspNowProtocol/library.properties'))
+  (Join-Path $root 'shared/AcEspNowProtocol/library.properties'),
+  (Join-Path $root 'shared/AcControlProtocol/src/AcControlProtocol.h'),
+  (Join-Path $root 'shared/AcControlProtocol/library.properties'))
 $before=@{}; foreach($path in $inputs){$before[$path]=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
 & $ArduinoCli --config-file $config compile --fqbn $Board --libraries (Join-Path $root 'shared') --build-path (Join-Path $output 'cache') --output-dir $output $PSScriptRoot 2>&1 | Tee-Object -FilePath (Join-Path $output 'compile.log')
 if($LASTEXITCODE -ne 0){throw 'ESP-NOW receiver compilation failed.'}
@@ -28,4 +30,4 @@ foreach($path in $inputs){
 }
 $binaries=[ordered]@{}
 foreach($file in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File){$binaries[$file.Name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
-[ordered]@{profile='espnow-usb-receiver';fqbn=$Board;channel=6;serial_baud=230400;expected_car_mac='8c:8c:29:b2:a0:e8';motor_commands=$false;source_pre_post_verified=$true;source_files_sha256=$sources;binaries_sha256=$binaries} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'build_info.json') -Encoding utf8
+[ordered]@{profile='espnow-usb-receiver';firmware_version=3;fqbn=$Board;channel=6;serial_baud=230400;expected_car_mac='8c:8c:29:b2:a0:e8';motor_commands='bounded_C1_intent_to_supervised_car';source_pre_post_verified=$true;source_files_sha256=$sources;binaries_sha256=$binaries} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'build_info.json') -Encoding utf8

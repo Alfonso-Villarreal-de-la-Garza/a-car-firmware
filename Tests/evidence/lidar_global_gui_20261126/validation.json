@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-26",
+  "node_tests": 219,
+  "browser_checks": 36,
+  "core_tests": 12,
+  "worker_client_tests": 6,
+  "syntax": "passed",
+  "embedded_assets": 19,
+  "production_core_sha256": "3df5a812ca365e6caa51d3e90b37a7bd821fd54959e43154db6c7f47057a349a",
+  "browser_data": "Synthetic geometry, real browser Worker and fake WebSerial; no physical accuracy claim",
+  "hardware_firmware_changed": false,
+  "stm32_motors": "diagnostic profile blocked",
+  "physical_maps_public": false,
+  "backup_tag": "backup-functional-2026-11-25 unchanged",
+  "physical_validation": "Separate private live checks; external-pose motion validation pending"
+}

@@ -38,6 +38,10 @@ struct Snapshot {
   AcDiagnostic diagnostic;
   NavigationCaptureSnapshot navigation;
   ImuSnapshotRecord imu;
+  AcControlAck remote_ack;
+  AcControlNavigation autonomy;
+  uint32_t remote_ack_ms, autonomy_ms;
+  bool have_remote_ack, have_autonomy;
   uint32_t session, sequence, received_ms, manual_ms, diagnostic_ms;
   uint32_t navigation_ms;
   bool have_telemetry, have_manual, have_diagnostic;
@@ -79,6 +83,15 @@ uint32_t espnow_last_abort_stage = 0, espnow_last_fragment_index = UINT32_MAX;
 static constexpr uint8_t kEspNowChannel = 6;
 static constexpr uint32_t kEspNowTransferBudgetMs = 100;
 static constexpr uint8_t kBroadcastAddress[6] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
+static constexpr uint8_t kControlReceiverAddress[6] = {0x08,0xd1,0xf9,0xa3,0x95,0x98};
+struct ControlPacket { uint32_t received_ms; size_t length; char data[AC_CONTROL_FRAME_BYTES]; };
+ControlPacket control_packet = {};
+bool control_packet_waiting = false;
+portMUX_TYPE control_mux = portMUX_INITIALIZER_UNLOCKED;
+struct ControlEcho { uint32_t sequence, boot_id, published_ms, source_ms; };
+ControlEcho control_echoes[8] = {};
+unsigned control_echo_next = 0;
+uint32_t formatted_sequence = 0, formatted_boot = 0, formatted_source_ms = 0;
 enum EspNowSendState : uint32_t { kSendIdle, kSendPending, kSendSucceeded, kSendFailed };
 uint32_t espnow_send_state = kSendIdle;
 uint32_t espnow_session = 0;
@@ -102,11 +115,14 @@ bool station_profile = false;
 // Owned by the HTTP task in Wi-Fi builds or the single ESP-NOW radio task.
 // Existing bounded schema <=1919 bytes. Navigation adds at most nine bounded
 // CRC wire strings plus JSON keys/quotes; retain room for the NUL terminator.
+// Valid P1 fields encode in <=110 bytes; valid W1 fields in <=134 bytes.
+// These are wire bounds, distinct from the parsers' 192-byte capacity.
 static constexpr size_t kNavigationJsonBound =
-    (ACAR_NAV_CAPTURE_HISTORY + 1U) * AC_NAVIGATION_FRAME_BYTES + 128U;
+    110U + ACAR_NAV_CAPTURE_HISTORY * (134U + 3U) + 128U;
 static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
-static_assert(1919U + kNavigationJsonBound + kImuJsonBound < 4096U,
-              "navigation and IMU JSON must fit fixed server buffer");
+static constexpr size_t kControlJsonBound = AC_CONTROL_FRAME_BYTES + AC_CONTROL_NAVIGATION_BYTES + 128U;
+static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound < 4096U,
+              "navigation, IMU and remote-control JSON must fit fixed server buffer");
 char json_buffer[4096];
 #if !ACAR_ESPNOW_TELEMETRY
 // httpd_resp_set_hdr retains the pointer until the response is sent. The
@@ -231,6 +247,11 @@ bool FormatPayload(size_t &used, bool &ready) {
       snapshot.have_telemetry ? now - snapshot.received_ms : UINT32_MAX,
       __ATOMIC_RELAXED);
   ready = snapshot.have_telemetry && snapshot.have_manual && now - snapshot.manual_ms < 1000;
+#if ACAR_ESPNOW_TELEMETRY
+  formatted_sequence = snapshot.sequence;
+  formatted_boot = snapshot.have_diagnostic ? snapshot.diagnostic.boot_id : 0;
+  formatted_source_ms = snapshot.received_ms;
+#endif
   if (!Append(json_buffer, sizeof(json_buffer), used, "{\"schema\":1,\"session\":%lu,\"sequence\":%lu,\"age_ms\":%lu",
               (unsigned long)snapshot.session, (unsigned long)snapshot.sequence, (unsigned long)(now - snapshot.received_ms))) return false;
   if (ready) {
@@ -248,7 +269,7 @@ bool FormatPayload(size_t &used, bool &ready) {
   char navigation_wire[AC_NAVIGATION_FRAME_BYTES];
   if (navigation.have_pose) {
     size_t length = AcNavigation_FormatPose(navigation_wire, sizeof(navigation_wire), &navigation.pose);
-    if (length == 0) return false;
+    if (length == 0 || length > 110U) return false;
     while (length && (navigation_wire[length - 1] == '\r' || navigation_wire[length - 1] == '\n')) --length;
     if (!Append(json_buffer, sizeof(json_buffer), used, "\"%.*s\"", (int)length, navigation_wire)) return false;
   } else if (!Append(json_buffer, sizeof(json_buffer), used, "null")) return false;
@@ -256,11 +277,28 @@ bool FormatPayload(size_t &used, bool &ready) {
       (unsigned long)NavigationCapture_PoseAge(navigation, now))) return false;
   for (unsigned index = 0; index < navigation.event_count; ++index) {
     size_t length = AcNavigation_FormatCapture(navigation_wire, sizeof(navigation_wire), &navigation.events[index]);
-    if (length == 0) return false;
+    if (length == 0 || length > 134U) return false;
     while (length && (navigation_wire[length - 1] == '\r' || navigation_wire[length - 1] == '\n')) --length;
     if (!Append(json_buffer, sizeof(json_buffer), used, "%s\"%.*s\"", index ? "," : "", (int)length, navigation_wire)) return false;
   }
-  if (!Append(json_buffer, sizeof(json_buffer), used, "],\"dropped\":%lu}", (unsigned long)navigation.dropped)) return false;
+  if (!Append(json_buffer, sizeof(json_buffer), used, "],\"dropped\":%lu,\"autonomy\":", (unsigned long)navigation.dropped)) return false;
+  if (snapshot.have_autonomy) {
+    char wire[AC_CONTROL_NAVIGATION_BYTES];
+    size_t length = AcControl_FormatNavigation(wire, sizeof(wire), &snapshot.autonomy);
+    if (!length) return false;
+    while (length && (wire[length-1U] == '\r' || wire[length-1U] == '\n')) --length;
+    if (!Append(json_buffer, sizeof(json_buffer), used, "{\"wire\":\"%.*s\",\"age_ms\":%lu}",
+        (int)length, wire, (unsigned long)(now - snapshot.autonomy_ms))) return false;
+  } else if (!Append(json_buffer, sizeof(json_buffer), used, "null")) return false;
+  if (!Append(json_buffer, sizeof(json_buffer), used, "},\"remote_ack\":")) return false;
+  if (snapshot.have_remote_ack) {
+    char wire[AC_CONTROL_FRAME_BYTES];
+    size_t length = AcControl_FormatAck(wire, sizeof(wire), &snapshot.remote_ack);
+    if (!length) return false;
+    while (length && (wire[length-1U] == '\r' || wire[length-1U] == '\n')) --length;
+    if (!Append(json_buffer, sizeof(json_buffer), used, "{\"wire\":\"%.*s\",\"age_ms\":%lu}",
+        (int)length, wire, (unsigned long)(now - snapshot.remote_ack_ms))) return false;
+  } else if (!Append(json_buffer, sizeof(json_buffer), used, "null")) return false;
   if (snapshot.have_diagnostic) {
     const AcDiagnostic &d = snapshot.diagnostic;
     if (!Append(json_buffer, sizeof(json_buffer), used,
@@ -461,6 +499,27 @@ void EspNowSent(const uint8_t *, esp_now_send_status_t status) {
       __ATOMIC_RELEASE, __ATOMIC_RELAXED);
 }
 
+void EspNowControlReceived(const uint8_t *source, const uint8_t *bytes, int length) {
+  if (!source || memcmp(source, kControlReceiverAddress, sizeof(kControlReceiverAddress)) ||
+      !bytes || length < 12 || length >= (int)AC_CONTROL_FRAME_BYTES ||
+      memcmp(bytes, "@C1,", 4)) return;
+  portENTER_CRITICAL(&control_mux);
+  if (!control_packet_waiting) {
+    control_packet.received_ms = millis(); control_packet.length = (size_t)length;
+    memcpy(control_packet.data, bytes, (size_t)length);
+    control_packet_waiting = true;
+  }
+  portEXIT_CRITICAL(&control_mux);
+}
+
+void RememberControlEcho(uint32_t now) {
+  if (!formatted_boot) return;
+  portENTER_CRITICAL(&control_mux);
+  control_echoes[control_echo_next] = {formatted_sequence, formatted_boot, now, formatted_source_ms};
+  control_echo_next = (control_echo_next + 1U) % 8U;
+  portEXIT_CRITICAL(&control_mux);
+}
+
 bool InitializeEspNow() {
   Count(espnow_radio_init_attempts);
   esp_err_t error = WiFi.mode(WIFI_STA) ? ESP_OK : ESP_FAIL;
@@ -493,6 +552,7 @@ bool InitializeEspNow() {
     initialized = error == ESP_OK;
   }
   if (error == ESP_OK) error = esp_now_register_send_cb(EspNowSent);
+  if (error == ESP_OK) error = esp_now_register_recv_cb(EspNowControlReceived);
   if (error == ESP_OK) {
     esp_now_peer_info_t peer = {};
     memcpy(peer.peer_addr, kBroadcastAddress, sizeof(kBroadcastAddress));
@@ -506,6 +566,7 @@ bool InitializeEspNow() {
     __atomic_store_n(&espnow_last_error, (int32_t)error, __ATOMIC_RELAXED);
     if (initialized) {
       esp_now_unregister_send_cb();
+      esp_now_unregister_recv_cb();
       esp_now_deinit();
     }
     return false;
@@ -623,6 +684,7 @@ void NetworkTask(void *) {
       const bool formatted = FormatPayload(length, ready);
       if (!formatted) AbortEspNowSnapshot(kAbortFormat);
       const bool sent = formatted && SendEspNowSnapshot(length, sequence, now);
+      if (sent && ready) RememberControlEcho(millis());
       ObserveEspNowDuration(espnow_frame_duration_last_ms, espnow_frame_duration_max_ms,
                            (uint32_t)(millis() - now));
       if (sent)
@@ -734,7 +796,7 @@ bool Begin(uint32_t session) {
   // HardwareSerial's unbounded mutex would couple a slow log to manual control.
   if (ready) {
 #if ACAR_ESPNOW_TELEMETRY
-    Serial.printf("event=espnow_sender_ready transport=espnow channel=%u reset=%u telemetry=read_only\n",
+    Serial.printf("event=espnow_sender_ready transport=espnow channel=%u reset=%u control=bounded_C1\n",
         (unsigned)kEspNowChannel, (unsigned)esp_reset_reason());
 #else
     Serial.printf("event=wifi_server_ready profile=%s ip=%s reset=%u telemetry=read_only heap=%u\n",
@@ -755,7 +817,15 @@ void Invalidate() {
   shared.have_telemetry = false;
   shared.navigation.have_pose = false;
   shared.imu.have = false;
+  shared.have_autonomy = false;
+  shared.have_remote_ack = false;
   portEXIT_CRITICAL(&snapshot_mux);
+#if ACAR_ESPNOW_TELEMETRY
+  portENTER_CRITICAL(&control_mux);
+  memset(control_echoes, 0, sizeof(control_echoes));
+  control_packet_waiting = false;
+  portEXIT_CRITICAL(&control_mux);
+#endif
 }
 void UpdateManual(const ManualState &state, uint32_t now) {
   portENTER_CRITICAL(&snapshot_mux);
@@ -783,6 +853,56 @@ void UpdateImu(const ImuSnapshotRecord &imu) {
   if (imu.have && !AcImu_Valid(&imu.frame)) return;
   portENTER_CRITICAL(&snapshot_mux);
   shared.imu = imu;
+  portEXIT_CRITICAL(&snapshot_mux);
+}
+bool TakeCommand(AcControlCommand *command, uint32_t *received_ms) {
+#if ACAR_ESPNOW_TELEMETRY
+  if (!command || !received_ms) return false;
+  ControlPacket packet;
+  portENTER_CRITICAL(&control_mux);
+  bool waiting = control_packet_waiting;
+  if (waiting) { packet = control_packet; control_packet_waiting = false; }
+  portEXIT_CRITICAL(&control_mux);
+  if (!waiting || !AcControl_ParseCommand(packet.data, packet.length, command)) return false;
+  uint32_t car_session, boot_id;
+  portENTER_CRITICAL(&snapshot_mux);
+  car_session = shared.session; boot_id = shared.have_diagnostic ? shared.diagnostic.boot_id : 0;
+  portEXIT_CRITICAL(&snapshot_mux);
+  uint32_t now = millis(), status = AC_CONTROL_OK;
+  if (command->car_session != car_session || command->boot_id != boot_id) status = AC_CONTROL_IDENTITY;
+  else if (now - packet.received_ms >= 150U) status = AC_CONTROL_STALE;
+  else if (command->op != AC_CONTROL_STOP && command->op != AC_CONTROL_HEARTBEAT) {
+    bool fresh = false;
+    portENTER_CRITICAL(&control_mux);
+    for (const ControlEcho &echo : control_echoes) {
+      if (echo.boot_id == boot_id && echo.sequence == command->telemetry_sequence &&
+          now - echo.published_ms < AC_CONTROL_ECHO_MAX_AGE_MS &&
+          now - echo.source_ms < AC_CONTROL_ECHO_MAX_AGE_MS) fresh = true;
+    }
+    portEXIT_CRITICAL(&control_mux);
+    if (!fresh) status = AC_CONTROL_STALE;
+  }
+  if (status != AC_CONTROL_OK) {
+    UpdateRemoteAck({command->client_session,command->request,command->op,status,boot_id,0},now);
+    return false;
+  }
+  *received_ms = packet.received_ms; return true;
+#else
+  (void)command; (void)received_ms; return false;
+#endif
+}
+void UpdateRemoteAck(const AcControlAck &ack, uint32_t now) {
+  char wire[AC_CONTROL_FRAME_BYTES];
+  if (ack.op == AC_CONTROL_HEARTBEAT || !AcControl_FormatAck(wire, sizeof(wire), &ack)) return;
+  portENTER_CRITICAL(&snapshot_mux);
+  shared.remote_ack = ack; shared.remote_ack_ms = now; shared.have_remote_ack = true;
+  portEXIT_CRITICAL(&snapshot_mux);
+}
+void UpdateAutonomy(const char *wire, size_t length, uint32_t now) {
+  AcControlNavigation value;
+  if (!AcControl_ParseNavigation(wire, length, &value)) return;
+  portENTER_CRITICAL(&snapshot_mux);
+  shared.autonomy = value; shared.autonomy_ms = now; shared.have_autonomy = true;
   portEXIT_CRITICAL(&snapshot_mux);
 }
 }

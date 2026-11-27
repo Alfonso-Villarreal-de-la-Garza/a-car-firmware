@@ -1,13 +1,13 @@
 {
   "index.html": {
-    "sha256": "89b376e182d2a9f99c0a825041742da6d620f6314920e8e81a0f4758d347453f",
-    "bytes": 42492,
-    "gzip_bytes": 9244
+    "sha256": "c3c6a14d26483b5d59be820768fd1ece4b00c18772bb5a9ae05e6be3ee93b6c8",
+    "bytes": 43126,
+    "gzip_bytes": 9327
   },
   "app.js": {
-    "sha256": "c09d0d50ac5d89514c276d1b86990c1fd4a9c9c9bd00b555cd73d49b7b6bfcaf",
-    "bytes": 49223,
-    "gzip_bytes": 13454
+    "sha256": "78b506c7ecde875a605ea5933be2ddc3db01aafafd15e603d4a6b435fc7ee93a",
+    "bytes": 53421,
+    "gzip_bytes": 14636
   },
   "telemetry.js": {
     "sha256": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
@@ -15,9 +15,9 @@
     "gzip_bytes": 2102
   },
   "pid.js": {
-    "sha256": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
-    "bytes": 15155,
-    "gzip_bytes": 4747
+    "sha256": "5e8ae7a9863f08484173618f0a54eedc24d8ede75cada18821526e7aeafffdac",
+    "bytes": 20454,
+    "gzip_bytes": 6083
   },
   "wireless.js": {
     "sha256": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0",
@@ -50,9 +50,9 @@
     "gzip_bytes": 2779
   },
   "espnow.js": {
-    "sha256": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
-    "bytes": 5485,
-    "gzip_bytes": 1762
+    "sha256": "99c4963bcdbcf7849b35015edb82dba5bbb976968aaae59fb25171d4dfeacd50",
+    "bytes": 6288,
+    "gzip_bytes": 1935
   },
   "lidar.js": {
     "sha256": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
@@ -69,14 +69,39 @@
     "bytes": 14110,
     "gzip_bytes": 4489
   },
+  "lidar-map-localization.js": {
+    "sha256": "3df5a812ca365e6caa51d3e90b37a7bd821fd54959e43154db6c7f47057a349a",
+    "bytes": 21135,
+    "gzip_bytes": 6948
+  },
+  "lidar-map-localization-client.js": {
+    "sha256": "821a5284d53ea9040c9133643713b97886009f5d1e889b08c0af159beaeec41a",
+    "bytes": 5643,
+    "gzip_bytes": 1949
+  },
+  "lidar-map-localization-worker.js": {
+    "sha256": "2515481bcd2215faa3456ace4e72f9a87c594cfd743b8221e7f9567d6033f7f6",
+    "bytes": 1915,
+    "gzip_bytes": 799
+  },
   "mapping-ui.js": {
-    "sha256": "af43286395605180f19eeff55eb773063205c2ff95602f22999eed6a2b5a8428",
-    "bytes": 39692,
-    "gzip_bytes": 11813
+    "sha256": "b8d8d7c55ec3aed69fb0eeb8d8ee74445de767ba089bc67441d2bd56a0d47f66",
+    "bytes": 46081,
+    "gzip_bytes": 13263
   },
   "map-viewport.js": {
     "sha256": "1d4edc85ea0022fe44ebaf3e593134d2a04e02fe53ff1e46e152720a7a58fddb",
     "bytes": 4317,
     "gzip_bytes": 1363
+  },
+  "remote-control.js": {
+    "sha256": "72b939f202b64b816cbec51df6c07aca1de80de9197c9acf47b9e369f1a0dd4f",
+    "bytes": 10699,
+    "gzip_bytes": 3835
+  },
+  "autonomy-ui.js": {
+    "sha256": "439971f70d7c7747b67c46965438021c9fb120e79a8b4b948d0b3f73a1aa99bb",
+    "bytes": 15399,
+    "gzip_bytes": 5275
   }
 }

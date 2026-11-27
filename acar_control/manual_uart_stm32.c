@@ -138,8 +138,20 @@ bool ManualUart_ReportReady(uint32_t now)
 bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
                          const AcDiagnostic *diagnostic, const AcNavigationPose *pose,
                          const AcImuFrame *imu, uint32_t now)
+#ifdef ACAR_AUTONOMY
+{
+  return ManualUart_ReportExtended(status, telemetry, diagnostic, pose, imu, NULL, NULL, now);
+}
+bool ManualUart_ReportExtended(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic, const AcNavigationPose *pose, const AcImuFrame *imu,
+    const AcControlAck *ack, const AcControlNavigation *navigation, uint32_t now)
+#endif
 {
   if (!ManualUart_ReportReady(now) || (pose != NULL && imu != NULL)) { return false; }
+#ifdef ACAR_AUTONOMY
+  if ((navigation != NULL && (pose != NULL || imu != NULL)) ||
+      (ack != NULL && (telemetry != NULL || diagnostic != NULL || pose != NULL || imu != NULL || navigation != NULL))) return false;
+#endif
   size_t length = AcManual_FormatStatus(transmitting, sizeof(transmitting), status);
   /* Status/ACK always precedes telemetry. The shared transfer is bounded to
    * less than 42 ms at 115200 baud, leaving room before the next 50 ms slot.
@@ -166,6 +178,14 @@ bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *tel
     if (extra == 0U || length + extra > 480U) { return false; }
     length += extra;
   }
+#ifdef ACAR_AUTONOMY
+  if (length != 0U && (ack != NULL || navigation != NULL)) {
+    size_t extra = ack != NULL ? AcControl_FormatAck(transmitting + length, sizeof(transmitting) - length, ack) :
+        AcControl_FormatNavigation(transmitting + length, sizeof(transmitting) - length, navigation);
+    if (extra == 0U || length + extra > 480U) return false;
+    length += extra;
+  }
+#endif
   if (length != 0U &&
       HAL_UART_Transmit_IT(&link, (uint8_t *)transmitting, (uint16_t)length) == HAL_OK) {
     last_report = now;

@@ -5,8 +5,10 @@
 #include <esp_system.h>
 #include <esp_idf_version.h>
 #include <AcEspNowProtocol.h>
+#include <AcControlProtocol.h>
 
-// This receiver has no motor connection or radio transmit path.
+// USB accepts only CRC-valid bounded C1 intents, sent to one known car.
+// Motor authorization remains on the car and STM32, never on this bridge.
 constexpr uint8_t radioChannel = 6;
 constexpr uint32_t serialBaud = 230400;
 constexpr uint8_t carAddress[6] = {0x8c, 0x8c, 0x29, 0xb2, 0xa0, 0xe8};
@@ -25,6 +27,48 @@ char usbLine[4352];
 size_t usbLength, usbOffset;
 uint32_t usbStarted;
 bool ready;
+char commandLine[AC_CONTROL_FRAME_BYTES];
+size_t commandLength = 0;
+bool commandOverflow = false;
+uint32_t commandLastByteMs = 0, commandsSent = 0, commandsRejected = 0;
+uint32_t commandTxBusy = 0, commandTxFailed = 0;
+
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 5, 0)
+static void CommandSent(const esp_now_send_info_t *, esp_now_send_status_t status) {
+#else
+static void CommandSent(const uint8_t *, esp_now_send_status_t status) {
+#endif
+  if (status != ESP_NOW_SEND_SUCCESS) __atomic_add_fetch(&commandTxFailed, 1U, __ATOMIC_RELAXED);
+  __atomic_store_n(&commandTxBusy, 0U, __ATOMIC_RELEASE);
+}
+
+static void ReadCommands(uint32_t now) {
+  if ((commandLength || commandOverflow) && now - commandLastByteMs >= 100U) {
+    commandLength = 0; commandOverflow = false; ++commandsRejected;
+  }
+  for (unsigned budget = 0; budget < 256U && Serial.available(); ++budget) {
+    int byte = Serial.read();
+    if (byte < 0) break;
+    commandLastByteMs = now;
+    if (byte == '\n') {
+      AcControlCommand command;
+      if (commandOverflow || !ready || !AcControl_ParseCommand(commandLine, commandLength, &command) ||
+          __atomic_load_n(&commandTxBusy, __ATOMIC_ACQUIRE) != 0U) ++commandsRejected;
+      else {
+        char wire[AC_CONTROL_FRAME_BYTES];
+        size_t length = AcControl_FormatCommand(wire, sizeof(wire), &command);
+        __atomic_store_n(&commandTxBusy, 1U, __ATOMIC_RELEASE);
+        if (!length || esp_now_send(carAddress, (const uint8_t *)wire, length) != ESP_OK) {
+          __atomic_store_n(&commandTxBusy, 0U, __ATOMIC_RELEASE); ++commandsRejected;
+        } else ++commandsSent;
+      }
+      commandLength = 0; commandOverflow = false;
+    } else if (!commandOverflow) {
+      if (commandLength < sizeof(commandLine) - 1U) commandLine[commandLength++] = (char)byte;
+      else commandOverflow = true;
+    }
+  }
+}
 
 static void Count(uint32_t &value) { __atomic_add_fetch(&value, 1U, __ATOMIC_RELAXED); }
 static void ReceivePacket(const uint8_t *source, const uint8_t *data, int length) {
@@ -103,8 +147,15 @@ void setup() {
   if (started) started = esp_wifi_set_ps(WIFI_PS_NONE) == ESP_OK;
   if (started) started = esp_now_init() == ESP_OK;
   if (started) started = esp_now_register_recv_cb(Receive) == ESP_OK;
+  if (started) started = esp_now_register_send_cb(CommandSent) == ESP_OK;
+  if (started) {
+    esp_now_peer_info_t peer = {};
+    memcpy(peer.peer_addr, carAddress, sizeof(carAddress));
+    peer.channel = radioChannel; peer.ifidx = WIFI_IF_STA; peer.encrypt = false;
+    started = esp_now_add_peer(&peer) == ESP_OK;
+  }
   ready = started;
-  Serial.printf("gateway profile=espnow-usb version=2 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s uart_clock_apb=%u actual_baud=%lu\n",
+  Serial.printf("gateway profile=espnow-usb version=3 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s uart_clock_apb=%u actual_baud=%lu control=C1\n",
       (unsigned)ready, radioChannel, (unsigned long)serialBaud,
       (unsigned long)receiverSession, WiFi.macAddress().c_str(),
       (unsigned)uartClockSelected, (unsigned long)Serial.baudRate());
@@ -112,6 +163,7 @@ void setup() {
 
 void loop() {
   const uint32_t now = millis();
+  ReadCommands(now);
   PumpUsb(now);
   RadioPacket packet;
   for (unsigned drained = 0; ready && drained < queueDepth && xQueueReceive(radioQueue, &packet, 0) == pdTRUE; ++drained) {
@@ -124,12 +176,14 @@ void loop() {
   static uint32_t lastStats;
   if (now - lastStats >= 2000U && usbLength == 0U && Serial.availableForWrite() >= 180) {
     lastStats = now;
-    Serial.printf("gateway_stats t=%lu ready=%u packets=%lu wrong_sender=%lu queue_drops=%lu rejected=%lu snapshots=%lu usb_drops=%lu\n",
+    Serial.printf("gateway_stats t=%lu ready=%u packets=%lu wrong_sender=%lu queue_drops=%lu rejected=%lu snapshots=%lu usb_drops=%lu commands_sent=%lu commands_rejected=%lu command_tx_failed=%lu\n",
         (unsigned long)now, (unsigned)ready,
         (unsigned long)__atomic_load_n(&packetsReceived, __ATOMIC_RELAXED),
         (unsigned long)__atomic_load_n(&wrongSender, __ATOMIC_RELAXED),
         (unsigned long)__atomic_load_n(&queueDrops, __ATOMIC_RELAXED),
-        (unsigned long)rejectedPackets, (unsigned long)snapshots, (unsigned long)usbDrops);
+        (unsigned long)rejectedPackets, (unsigned long)snapshots, (unsigned long)usbDrops,
+        (unsigned long)commandsSent, (unsigned long)commandsRejected,
+        (unsigned long)__atomic_load_n(&commandTxFailed, __ATOMIC_RELAXED));
   }
   delay(1);
 }

@@ -1,0 +1,3078 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "external_network": false,
+  "data_source": "Synthetic room, real GUI modules and fake WebSerial byte stream; no physical observation",
+  "checks": [
+    {
+      "name": "Dedicated LiDAR pane owns map and live scan while encoders and IMU remain in Navigation",
+      "passed": true
+    },
+    {
+      "name": "Create opens setup without data and explains each missing prerequisite; final creation remains guarded without serial writes",
+      "passed": true
+    },
+    {
+      "name": "Real app accepts only fresh validated pose and complete scan before creating a map",
+      "passed": true
+    },
+    {
+      "name": "During map creation the wheel marker points up at zero degrees without changing canonical coordinates",
+      "passed": true,
+      "above": [
+        35,
+        109,
+        145
+      ],
+      "right": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "Create builds three-state occupancy; Finalize freezes; Save exports actual map without serial writes",
+      "passed": true,
+      "integrated_scans": 8
+    },
+    {
+      "name": "Finalizing a symmetric reference cannot promote wheel pose to a trusted global LiDAR location",
+      "passed": true
+    },
+    {
+      "name": "Map plus/minus controls change only viewport magnification",
+      "passed": true
+    },
+    {
+      "name": "Mouse wheel zoom anchors to the map cursor without scrolling or zooming the page",
+      "passed": true,
+      "worldBeforeWheel": {
+        "x": 0.3479052867437778,
+        "y": -0.9949542784472836
+      },
+      "worldAfterWheel": {
+        "x": 0.34888436413385904,
+        "y": -0.9925049877822109
+      }
+    },
+    {
+      "name": "Pointer drag pans the map in the image direction without changing scale",
+      "passed": true
+    },
+    {
+      "name": "Fit frames observed reference and Origin recenters without changing zoom or odometry",
+      "passed": true
+    },
+    {
+      "name": "Repeated wheel zoom respects 0.25–25 m bounds without drifting or producing invalid coordinates",
+      "passed": true
+    },
+    {
+      "name": "Zoom, pan, fit and recenter preserve saved map, origin, mounting, X/Y, scan count and serial output",
+      "passed": true
+    },
+    {
+      "name": "Manual wheel comparison reports real coverage while the symmetric map cannot fabricate a global location",
+      "passed": true
+    },
+    {
+      "name": "Invalid imported JSON leaves the valid frozen map intact",
+      "passed": true
+    },
+    {
+      "name": "Reset invalidates an asynchronous older file load so late completion cannot overwrite the current map",
+      "passed": true
+    },
+    {
+      "name": "Corrupted partial scan cannot alter the map or valid comparison overlay",
+      "passed": true
+    },
+    {
+      "name": "Cero ruedas works without IMU and retains canonical grid and saved map origin",
+      "passed": true
+    },
+    {
+      "name": "Fixed-map Fit stays canonical after wheel reset while secondary wheel position remains zero",
+      "passed": true
+    },
+    {
+      "name": "Recurring normal-firmware identities pause LiDAR only and preserve X/Y reset origin across later P1 positions",
+      "passed": true
+    },
+    {
+      "name": "New MCU boot invalidates map alignment until explicit physical-start re-anchoring",
+      "passed": true
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: odometry 1280x720",
+      "passed": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: navigation 1280x720",
+      "passed": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: lidar 1280x720",
+      "passed": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 708
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 942.65625,
+        "height": 381.03125
+      },
+      "lidarSize": {
+        "width": 231.015625,
+        "height": 272
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: pid 1280x720",
+      "passed": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: odometry 1440x900",
+      "passed": true,
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1424,
+        "bottom": 861.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: navigation 1440x900",
+      "passed": true,
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1424,
+        "bottom": 861.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: lidar 1440x900",
+      "passed": true,
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1424,
+        "bottom": 888
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 1069.640625,
+        "height": 561.03125
+      },
+      "lidarSize": {
+        "width": 264.015625,
+        "height": 272
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: pid 1440x900",
+      "passed": true,
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1424,
+        "bottom": 861.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "A stale pose blocks new comparison and five-second display expires without fake refresh",
+      "passed": true
+    },
+    {
+      "name": "Disconnect clears live data and permission but retains the frozen map for export",
+      "passed": true
+    },
+    {
+      "name": "Existing scan controls still serialize only exact LIDAR LIVE/STOP commands, never ARM or SET",
+      "passed": true
+    },
+    {
+      "name": "Actual module Worker localizes a nonzero unknown sensor pose from raw L1 scans without P1 or manual wheel alignment",
+      "passed": true,
+      "state": "tracking",
+      "x": 1.4000000000000015,
+      "y": 0.5500000000000007,
+      "yaw": 36.5,
+      "source": "lidar-map",
+      "mapId": "qa-asymmetric",
+      "frame": "sensor",
+      "fresh": "true",
+      "ageMs": 220.5,
+      "confirmations": 3
+    },
+    {
+      "name": "Cero ruedas, Cero Δ and zoom cannot shift global LiDAR pose or modify the fixed map origin, mounting or grid",
+      "passed": true
+    },
+    {
+      "name": "Relocalizar clears old confidence, reacquires globally, and accepted zero-degree purple marker points up",
+      "passed": true,
+      "pose": {
+        "state": "tracking",
+        "x": 1.4000000000000015,
+        "y": 0.5500000000000007,
+        "yaw": 0,
+        "source": "lidar-map",
+        "mapId": "qa-asymmetric",
+        "frame": "sensor",
+        "fresh": "true",
+        "ageMs": 157.80000001192093,
+        "confirmations": 3
+      },
+      "pixels": {
+        "above": [
+          124,
+          61,
+          184
+        ],
+        "right": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "name": "Five-second global hold expires and replayed raw L1 packets cannot revive the marker or accepted point cloud",
+      "passed": true
+    },
+    {
+      "name": "Symmetric loaded geometry remains ambiguous or insufficient instead of inventing a unique location",
+      "passed": true,
+      "state": "ambiguous"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.37",
+  "localization_attempts": [
+    {
+      "truth": {
+        "x": 1.4,
+        "y": 0.55,
+        "yaw": 37
+      },
+      "attempt": 1,
+      "rawSequence": "72:1:26",
+      "state": "searching",
+      "x": 0,
+      "y": 0,
+      "yaw": 0,
+      "source": "lidar-map",
+      "mapId": "qa-asymmetric",
+      "frame": "sensor",
+      "fresh": "false",
+      "ageMs": 0,
+      "confirmations": 1
+    },
+    {
+      "truth": {
+        "x": 1.4,
+        "y": 0.55,
+        "yaw": 37
+      },
+      "attempt": 2,
+      "rawSequence": "72:1:27",
+      "state": "searching",
+      "x": 0,
+      "y": 0,
+      "yaw": 0,
+      "source": "lidar-map",
+      "mapId": "qa-asymmetric",
+      "frame": "sensor",
+      "fresh": "false",
+      "ageMs": 0,
+      "confirmations": 2
+    },
+    {
+      "truth": {
+        "x": 1.4,
+        "y": 0.55,
+        "yaw": 37
+      },
+      "attempt": 3,
+      "rawSequence": "72:1:28",
+      "state": "tracking",
+      "x": 1.4000000000000015,
+      "y": 0.5500000000000007,
+      "yaw": 36.5,
+      "source": "lidar-map",
+      "mapId": "qa-asymmetric",
+      "frame": "sensor",
+      "fresh": "true",
+      "ageMs": 220.5,
+      "confirmations": 3
+    },
+    {
+      "truth": {
+        "x": 1.4,
+        "y": 0.55,
+        "yaw": 0
+      },
+      "attempt": 1,
+      "rawSequence": "72:1:30",
+      "state": "searching",
+      "x": 0,
+      "y": 0,
+      "yaw": 0,
+      "source": "lidar-map",
+      "mapId": "qa-asymmetric",
+      "frame": "sensor",
+      "fresh": "false",
+      "ageMs": 0,
+      "confirmations": 1
+    },
+    {
+      "truth": {
+        "x": 1.4,
+        "y": 0.55,
+        "yaw": 0
+      },
+      "attempt": 2,
+      "rawSequence": "72:1:31",
+      "state": "searching",
+      "x": 0,
+      "y": 0,
+      "yaw": 0,
+      "source": "lidar-map",
+      "mapId": "qa-asymmetric",
+      "frame": "sensor",
+      "fresh": "false",
+      "ageMs": 0,
+      "confirmations": 2
+    },
+    {
+      "truth": {
+        "x": 1.4,
+        "y": 0.55,
+        "yaw": 0
+      },
+      "attempt": 3,
+      "rawSequence": "72:1:32",
+      "state": "tracking",
+      "x": 1.4000000000000015,
+      "y": 0.5500000000000007,
+      "yaw": 0,
+      "source": "lidar-map",
+      "mapId": "qa-asymmetric",
+      "frame": "sensor",
+      "fresh": "true",
+      "ageMs": 157.80000001192093,
+      "confirmations": 3
+    }
+  ],
+  "source_files_sha256": {
+    "app.js": "c09d0d50ac5d89514c276d1b86990c1fd4a9c9c9bd00b555cd73d49b7b6bfcaf",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "espnow.js": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "imu.js": "5e63f58c7967db1fcbfc9f302ebb74a20422de330e45e66a030ce7ccddf9c4ca",
+    "index.html": "c3c6a14d26483b5d59be820768fd1ece4b00c18772bb5a9ae05e6be3ee93b6c8",
+    "lidar-map-localization-client.js": "821a5284d53ea9040c9133643713b97886009f5d1e889b08c0af159beaeec41a",
+    "lidar-map-localization-worker.js": "2515481bcd2215faa3456ace4e72f9a87c594cfd743b8221e7f9567d6033f7f6",
+    "lidar-map-localization.js": "3df5a812ca365e6caa51d3e90b37a7bd821fd54959e43154db6c7f47057a349a",
+    "lidar-map.js": "657d163d104293544801c8cabde1bbd806ffc282696ada1f61162835ab9044e5",
+    "lidar-odometry.js": "cca09e80549f25b23df083656379a7fa87dbb153ccd7a6a7d2df590ea58d5e85",
+    "lidar.js": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
+    "map-viewport.js": "1d4edc85ea0022fe44ebaf3e593134d2a04e02fe53ff1e46e152720a7a58fddb",
+    "mapping-ui.js": "ebd97734777b3e75f7d587a867cd14a0cc12daf665e3f3574084f30cc367207c",
+    "navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "waypoints.js": "d9d3a55d010e0d7c81d4031915e00cf35813b5d6b320ab3b894eef8705c6b337",
+    "wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0"
+  },
+  "script_sha256": "b337f9e6c0ae9e2cad80ee2617b14a6df77e0c757ae957bc4af7e47fff36eb65",
+  "worker_trace": [
+    {
+      "direction": "out",
+      "type": "clear",
+      "generation": 1,
+      "now": 717.5
+    },
+    {
+      "direction": "out",
+      "type": "clear",
+      "generation": 2,
+      "now": 719.7999999970198
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 1,
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "Sin escaneos recientes para localizar el LiDAR.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 2,
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "Sin escaneos recientes para localizar el LiDAR.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 1,
+      "seq": 1,
+      "now": 744.0999999940395,
+      "ageMs": 2.2000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 1,
+      "result": {
+        "kind": "notlocalized"
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 2,
+      "seq": 2,
+      "now": 977.6999999880791,
+      "ageMs": 5.299999997019768
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 2,
+      "result": {
+        "kind": "notlocalized"
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 3,
+      "seq": 3,
+      "now": 1024.8999999910593,
+      "ageMs": 2.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 3,
+      "result": {
+        "kind": "notlocalized"
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 4,
+      "seq": 4,
+      "now": 1086.199999988079,
+      "ageMs": 0.8999999910593033
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 4,
+      "result": {
+        "kind": "notlocalized"
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 5,
+      "seq": 5,
+      "now": 1194.0999999940395,
+      "ageMs": 1.0999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 5,
+      "result": {
+        "kind": "notlocalized"
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 6,
+      "seq": 6,
+      "now": 1210.5999999940395,
+      "ageMs": 1.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 6,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 7,
+      "seq": 7,
+      "now": 1303.0999999940395,
+      "ageMs": 0.9000000059604645
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 7,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 8,
+      "seq": 8,
+      "now": 1398.8999999910593,
+      "ageMs": 1.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 8,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 2,
+      "jobId": 9,
+      "seq": 9,
+      "now": 1425.5,
+      "ageMs": 13.300000011920929
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 2,
+      "jobId": 9,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "notlocalized",
+      "quality": null,
+      "reason": "El mapa no contiene suficiente espacio conocido y obstáculos.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "map",
+      "generation": 3,
+      "now": 1562.3999999910593
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 3,
+      "result": {
+        "kind": "map"
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 10,
+      "seq": 10,
+      "now": 1582.0999999940395,
+      "ageMs": 1.2000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 10,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 11,
+      "seq": 11,
+      "now": 1766.7999999970198,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 11,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 12,
+      "seq": 12,
+      "now": 1951,
+      "ageMs": 1.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 12,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 13,
+      "seq": 13,
+      "now": 2138.699999988079,
+      "ageMs": 1
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 13,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 14,
+      "seq": 14,
+      "now": 2324.3999999910593,
+      "ageMs": 0.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 14,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 15,
+      "seq": 15,
+      "now": 2511.199999988079,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 15,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 16,
+      "seq": 16,
+      "now": 2695.8999999910593,
+      "ageMs": 1
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 16,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 17,
+      "seq": 17,
+      "now": 2882.5,
+      "ageMs": 1
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 17,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 3,
+      "jobId": 18,
+      "seq": 18,
+      "now": 3063.5999999940395,
+      "ageMs": 1.5999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 3,
+      "jobId": 18,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "map",
+      "generation": 4,
+      "now": 3184.8999999910593
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 4,
+      "result": {
+        "kind": "map"
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 19,
+      "seq": 19,
+      "now": 3252.2999999970198,
+      "ageMs": 2.2000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 19,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 20,
+      "seq": 20,
+      "now": 3298.7999999970198,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 20,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 21,
+      "seq": 21,
+      "now": 3415.3999999910593,
+      "ageMs": 0.8999999910593033
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 21,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 22,
+      "seq": 22,
+      "now": 3438.7999999970198,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 22,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 23,
+      "seq": 23,
+      "now": 3629.5,
+      "ageMs": 1.2000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 23,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 24,
+      "seq": 24,
+      "now": 3807.8999999910593,
+      "ageMs": 0.8999999910593033
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 24,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 25,
+      "seq": 25,
+      "now": 4002,
+      "ageMs": 0.800000011920929
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 25,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 26,
+      "seq": 26,
+      "now": 4188.79999999702,
+      "ageMs": 0.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 26,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 27,
+      "seq": 28,
+      "now": 4299,
+      "ageMs": 0.800000011920929
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 27,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 28,
+      "seq": 29,
+      "now": 4371.899999991059,
+      "ageMs": 0.8999999910593033
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 28,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 29,
+      "seq": 30,
+      "now": 4553,
+      "ageMs": 1
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 29,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 30,
+      "seq": 31,
+      "now": 5015.899999991059,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 30,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 31,
+      "seq": 1,
+      "now": 5114.699999988079,
+      "ageMs": 1.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 31,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 24.900000005960464
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 32,
+      "seq": 2,
+      "now": 5269.79999999702,
+      "ageMs": 0.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 32,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 13.099999994039536
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 33,
+      "seq": 3,
+      "now": 5298.899999991059,
+      "ageMs": 0.5999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 33,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 14.599999994039536
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 34,
+      "seq": 4,
+      "now": 5438.699999988079,
+      "ageMs": 0.5999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 34,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 35,
+      "seq": 5,
+      "now": 5484.199999988079,
+      "ageMs": 0.699999988079071
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 35,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 36,
+      "seq": 6,
+      "now": 5603.899999991059,
+      "ageMs": 0.5999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 36,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 37,
+      "seq": 7,
+      "now": 5668.399999991059,
+      "ageMs": 0.5999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 37,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 38,
+      "seq": 8,
+      "now": 5769.899999991059,
+      "ageMs": 0.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 38,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 39,
+      "seq": 9,
+      "now": 5853.5999999940395,
+      "ageMs": 0.9000000059604645
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 39,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 40,
+      "seq": 10,
+      "now": 6013.0999999940395,
+      "ageMs": 0.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 40,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 41,
+      "seq": 11,
+      "now": 6038,
+      "ageMs": 0.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 41,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 42,
+      "seq": 12,
+      "now": 6185,
+      "ageMs": 0.6000000089406967
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 42,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 43,
+      "seq": 13,
+      "now": 6225.29999999702,
+      "ageMs": 0.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 43,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 44,
+      "seq": 14,
+      "now": 6351.5999999940395,
+      "ageMs": 0.9000000059604645
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 44,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 45,
+      "seq": 15,
+      "now": 6413.5999999940395,
+      "ageMs": 0.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 45,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 46,
+      "seq": 16,
+      "now": 6514.899999991059,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 46,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 47,
+      "seq": 17,
+      "now": 6600.5999999940395,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 47,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 48,
+      "seq": 18,
+      "now": 6765.0999999940395,
+      "ageMs": 0.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 48,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 49,
+      "seq": 19,
+      "now": 6784,
+      "ageMs": 0.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 49,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 50,
+      "seq": 20,
+      "now": 6922.199999988079,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 50,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 51,
+      "seq": 21,
+      "now": 6968.699999988079,
+      "ageMs": 0.699999988079071
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 51,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 52,
+      "seq": 22,
+      "now": 7046.0999999940395,
+      "ageMs": 0.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 52,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 53,
+      "seq": 23,
+      "now": 7795.899999991059,
+      "ageMs": 0.8999999910593033
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 53,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 4,
+      "jobId": 54,
+      "seq": 24,
+      "now": 12504.79999999702,
+      "ageMs": 0.7999999970197678
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 4,
+      "jobId": 54,
+      "result": {
+        "kind": "invalid",
+        "reason": "Los tiempos del escaneo y de recepción no son coherentes; no se renueva la posición."
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "clear",
+      "generation": 5,
+      "now": 12590.59999999404
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 5,
+      "state": "lost",
+      "quality": null,
+      "reason": "Sin escaneos recientes para localizar el LiDAR.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "clear",
+      "generation": 6,
+      "now": 12741.29999999702
+    },
+    {
+      "direction": "out",
+      "type": "clear",
+      "generation": 7,
+      "now": 12743
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 6,
+      "state": "lost",
+      "quality": null,
+      "reason": "Sin escaneos recientes para localizar el LiDAR.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 7,
+      "state": "lost",
+      "quality": null,
+      "reason": "Sin escaneos recientes para localizar el LiDAR.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 7,
+      "jobId": 55,
+      "seq": 25,
+      "now": 12757.5,
+      "ageMs": 0.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 7,
+      "jobId": 55,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9083033519071224,
+        "coverage": 0.9924698795180723,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.04472136021639598,
+        "matched": 70,
+        "rays_known": 1251,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.4142940576721089,
+        "observable_points": 70,
+        "margin": 0,
+        "hypotheses": 8,
+        "confirmations": 0,
+        "search_ms": 12.099999994039536
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "map",
+      "generation": 8,
+      "now": 12962.09999999404
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 8,
+      "result": {
+        "kind": "map"
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 8,
+      "jobId": 56,
+      "seq": 26,
+      "now": 12989.89999999106,
+      "ageMs": 0.5999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 8,
+      "jobId": 56,
+      "result": {
+        "kind": "searching"
+      },
+      "state": "searching",
+      "quality": {
+        "score": 0.9054903788641385,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.0462910056784173,
+        "matched": 70,
+        "rays_known": 2088,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.33785784127909435,
+        "observable_points": 69,
+        "margin": 0.06947264588973612,
+        "hypotheses": 15,
+        "confirmations": 1,
+        "search_ms": 23.5
+      },
+      "reason": "Hipótesis encontrada; esperando tres escaneos nuevos y coherentes antes de mostrar posición.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 8,
+      "jobId": 57,
+      "seq": 27,
+      "now": 13333.59999999404,
+      "ageMs": 1
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 8,
+      "jobId": 57,
+      "result": {
+        "kind": "searching"
+      },
+      "state": "searching",
+      "quality": {
+        "score": 0.9054903788641385,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.0462910056784173,
+        "matched": 70,
+        "rays_known": 2088,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.33785784127909435,
+        "observable_points": 69,
+        "margin": 0.06947264588973612,
+        "hypotheses": 15,
+        "confirmations": 2,
+        "search_ms": 18.099999994039536
+      },
+      "reason": "Hipótesis encontrada; esperando tres escaneos nuevos y coherentes antes de mostrar posición.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 8,
+      "jobId": 58,
+      "seq": 28,
+      "now": 13668.29999999702,
+      "ageMs": 1.1000000089406967
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 8,
+      "jobId": 58,
+      "result": {
+        "kind": "tracking"
+      },
+      "state": "tracking",
+      "quality": {
+        "score": 0.9054903788641385,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.0462910056784173,
+        "matched": 70,
+        "rays_known": 2088,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.33785784127909435,
+        "observable_points": 69,
+        "margin": 0.06947264588973612,
+        "hypotheses": 15,
+        "confirmations": 3,
+        "search_ms": 19.599999994039536
+      },
+      "reason": "Posición global estimada por correspondencia LiDAR con el mapa fijo.",
+      "scan": {
+        "boot_id": 72,
+        "probe": 1,
+        "seq": 28,
+        "time_ms": 14051
+      },
+      "ageMs": 21.000097662210464
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 8,
+      "jobId": 59,
+      "seq": 29,
+      "now": 14191.699999988079,
+      "ageMs": 1
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 8,
+      "jobId": 59,
+      "result": {
+        "kind": "tracking"
+      },
+      "state": "tracking",
+      "quality": {
+        "score": 0.9054903788641385,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.0462910056784173,
+        "matched": 70,
+        "rays_known": 2088,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.33785784127909435,
+        "observable_points": 69,
+        "margin": 0.9054903788641385,
+        "hypotheses": 1,
+        "confirmations": 3,
+        "search_ms": 0.5
+      },
+      "reason": "Posición global estimada por correspondencia LiDAR con el mapa fijo.",
+      "scan": {
+        "boot_id": 72,
+        "probe": 1,
+        "seq": 29,
+        "time_ms": 14573
+      },
+      "ageMs": 1.6002441346645355
+    },
+    {
+      "direction": "out",
+      "type": "relocalize",
+      "generation": 9,
+      "now": 14529.59999999404
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 9,
+      "state": "searching",
+      "quality": null,
+      "reason": "Buscando posición y orientación dentro del mapa.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 9,
+      "jobId": 60,
+      "seq": 30,
+      "now": 14560.79999999702,
+      "ageMs": 12
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 9,
+      "jobId": 60,
+      "result": {
+        "kind": "searching"
+      },
+      "state": "searching",
+      "quality": {
+        "score": 1,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0,
+        "matched": 70,
+        "rays_known": 2081,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.337966124219747,
+        "observable_points": 67,
+        "margin": 0.14145429375110063,
+        "hypotheses": 13,
+        "confirmations": 1,
+        "search_ms": 16.200000002980232
+      },
+      "reason": "Hipótesis encontrada; esperando tres escaneos nuevos y coherentes antes de mostrar posición.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 9,
+      "jobId": 61,
+      "seq": 31,
+      "now": 14893.199999988079,
+      "ageMs": 2
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 9,
+      "jobId": 61,
+      "result": {
+        "kind": "searching"
+      },
+      "state": "searching",
+      "quality": {
+        "score": 1,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0,
+        "matched": 70,
+        "rays_known": 2081,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.337966124219747,
+        "observable_points": 67,
+        "margin": 0.14145429375110063,
+        "hypotheses": 13,
+        "confirmations": 2,
+        "search_ms": 20.299999997019768
+      },
+      "reason": "Hipótesis encontrada; esperando tres escaneos nuevos y coherentes antes de mostrar posición.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 9,
+      "jobId": 62,
+      "seq": 32,
+      "now": 15229.59999999404,
+      "ageMs": 1.9000000059604645
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 9,
+      "jobId": 62,
+      "result": {
+        "kind": "tracking"
+      },
+      "state": "tracking",
+      "quality": {
+        "score": 1,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0,
+        "matched": 70,
+        "rays_known": 2081,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.337966124219747,
+        "observable_points": 67,
+        "margin": 0.14145429375110063,
+        "hypotheses": 13,
+        "confirmations": 3,
+        "search_ms": 15.399999991059303
+      },
+      "reason": "Posición global estimada por correspondencia LiDAR con el mapa fijo.",
+      "scan": {
+        "boot_id": 72,
+        "probe": 1,
+        "seq": 32,
+        "time_ms": 15611
+      },
+      "ageMs": 17.400000005960464
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 9,
+      "jobId": 63,
+      "seq": 33,
+      "now": 15662.199999988079,
+      "ageMs": 2.0999999940395355
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 9,
+      "jobId": 63,
+      "result": {
+        "kind": "tracking"
+      },
+      "state": "tracking",
+      "quality": {
+        "score": 1,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0,
+        "matched": 70,
+        "rays_known": 2081,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.337966124219747,
+        "observable_points": 67,
+        "margin": 1,
+        "hypotheses": 1,
+        "confirmations": 3,
+        "search_ms": 1
+      },
+      "reason": "Posición global estimada por correspondencia LiDAR con el mapa fijo.",
+      "scan": {
+        "boot_id": 72,
+        "probe": 1,
+        "seq": 33,
+        "time_ms": 15811
+      },
+      "ageMs": 3.2000000029802322
+    },
+    {
+      "direction": "out",
+      "type": "map",
+      "generation": 10,
+      "now": 21334.29999999702
+    },
+    {
+      "direction": "in",
+      "type": "ack",
+      "generation": 10,
+      "result": {
+        "kind": "map"
+      },
+      "state": "searching",
+      "quality": null,
+      "reason": "Mapa fijo cargado. Buscando la ubicación del LiDAR sin usar encoders.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 10,
+      "jobId": 64,
+      "seq": 34,
+      "now": 21359.39999999106,
+      "ageMs": 0.5
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 10,
+      "jobId": 64,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9216173441391861,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.043094581010726024,
+        "matched": 70,
+        "rays_known": 2227,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.2898897481992631,
+        "observable_points": 70,
+        "margin": 0.007418874137072207,
+        "hypotheses": 12,
+        "confirmations": 0,
+        "search_ms": 14.700000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 10,
+      "jobId": 65,
+      "seq": 35,
+      "now": 21696.39999999106,
+      "ageMs": 0.8999999910593033
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 10,
+      "jobId": 65,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9216173441391861,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.043094581010726024,
+        "matched": 70,
+        "rays_known": 2227,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.2898897481992631,
+        "observable_points": 70,
+        "margin": 0.007418874137072207,
+        "hypotheses": 12,
+        "confirmations": 0,
+        "search_ms": 19.200000002980232
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 10,
+      "jobId": 66,
+      "seq": 36,
+      "now": 22032.5,
+      "ageMs": 0.7000000029802322
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 10,
+      "jobId": 66,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9216173441391861,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.043094581010726024,
+        "matched": 70,
+        "rays_known": 2227,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.2898897481992631,
+        "observable_points": 70,
+        "margin": 0.007418874137072207,
+        "hypotheses": 12,
+        "confirmations": 0,
+        "search_ms": 16.5
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    },
+    {
+      "direction": "out",
+      "type": "scan",
+      "generation": 10,
+      "jobId": 67,
+      "seq": 37,
+      "now": 22355.79999999702,
+      "ageMs": 1.1000000089406967
+    },
+    {
+      "direction": "in",
+      "type": "result",
+      "generation": 10,
+      "jobId": 67,
+      "result": {
+        "kind": "ambiguous"
+      },
+      "state": "ambiguous",
+      "quality": {
+        "score": 0.9216173441391861,
+        "coverage": 1,
+        "free_consistency": 1,
+        "endpoint_fit": 1,
+        "rmse_m": 0.043094581010726024,
+        "matched": 70,
+        "rays_known": 2227,
+        "blocked_cells": 0,
+        "blocked_ray_fraction": 0,
+        "occupied_ray_length_m": 0,
+        "external_matches": 70,
+        "external_quadrants": 4,
+        "observability_ratio": 0.2898897481992631,
+        "observable_points": 70,
+        "margin": 0.007418874137072207,
+        "hypotheses": 12,
+        "confirmations": 0,
+        "search_ms": 15.799999997019768
+      },
+      "reason": "Hay varias ubicaciones compatibles; faltan rasgos únicos del entorno.",
+      "scan": null,
+      "ageMs": null
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    },
+    {
+      "method": "GET",
+      "path": "/map-viewport.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-odometry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map-localization-client.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map-localization.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map-localization-worker.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map-localization.js"
+    }
+  ]
+}

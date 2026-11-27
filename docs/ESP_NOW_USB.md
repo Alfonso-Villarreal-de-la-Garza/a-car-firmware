@@ -2,6 +2,13 @@
 
 ## Distribución
 
+La versión v23/receptor v2 descrita en el ensayo del 27 de noviembre era
+solo de recepción. La revisión candidata v24/receptor v3 añade órdenes
+acotadas desde la GUI, ganancias PID y la prueba autónoma de un metro.
+Su compilación y pruebas de software están completas; la carga y aceptación
+física se registran aparte en [Navegación de un metro](AUTONOMY_ONE_METER.md).
+Las restricciones de solo lectura que siguen describen el respaldo v23.
+
 STM32 → UART de PCB1 → ESP32 del carrito → ESP-NOW → ESP32 receptor → USB → GUI local.
 
 El STM32 conserva los encoders, el control de motores, sus límites y la
@@ -184,6 +191,45 @@ El restablecimiento local se verificó por COM9 y quedó documentado en
 conectado y la calibración con el montaje final. El contador UART rx_bad subió cuatro
 durante el registro del emisor; el control permaneció desarmado y el ACK
 no superó 194 ms. El ensayo en reposo no valida conducción ni sintonía PID.
+
+## Prueba Xbox + GUI del 27 de noviembre de 2026
+
+Se comprobó el recorrido Xbox → Bluetooth → ESP32 del carrito → ESP-NOW →
+ESP32 receptor → USB/COM10 → GUI local. El receptor cambió de asignación COM;
+no debe suponerse que siempre será COM9. No se cargó firmware en esta prueba.
+La identidad leída del STM32 fue `LIDAR_C1_DIAGNOSTIC`, fuente
+`354e16e3d9117b23962b1d0a3a8a3f104399aad3e75d44b7853b364800139809`;
+las cuatro salidas de motor permanecieron bloqueadas.
+
+Una captura pasiva de 45 s recibió 212 sobres válidos y validó los 212 CRC y
+formatos P1/I1. Hubo 102 mensajes con Xbox conectado; los últimos 101 tenían
+la guardia BLE válida. En el tramo conectado de 21.04 s, la separación media
+entre lecturas USB fue 208.28 ms, el percentil 95 fue 232.46 ms y el máximo
+235.08 ms. No hubo saltos de publicación, duplicados ni reinicios durante ese
+tramo. Los tres saltos globales ocurrieron antes de conectar el mando.
+Son tiempos de recepción USB del host, no medidas directas de latencia RF.
+
+La GUI real mostró las cuatro ruedas y el estado Xbox conectado. Con la pila
+encendida y JP2 en EXT, el equipo retiró el USB ST-LINK y giró LF a mano:
+confirmó actualización de cuentas, vueltas y RPM, y se observó después
+−1875 cuentas / −1.66 vueltas. Al apagar el Xbox, LED2 volvió a parpadear y
+la GUI cambió a Xbox desconectado sin perder telemetría. Al encenderlo sin
+Pair, LED2 volvió a quedar fija y la GUI indicó Xbox conectado. La tabla PID
+siguió recibiendo las cuatro filas válidas con referencias y duty en cero.
+
+La IMU fue detectada/configurada y entregó muestras sin fallo, pero estaba
+sin calibrar: no se considera validado su ángulo ni el Reset general. Las
+ruedas conservaron vigencia durante todo el tramo conectado; P1 cumplió su
+plazo interno de 500 ms en el 43 % de ese tramo al sumar las edades del
+transporte. La retención visual de cinco segundos no convierte esas poses
+en recientes. Falta evaluar captura X y navegación que necesite pose reciente.
+
+Esta prueba verifica coexistencia inicial y visualización sin cable al carrito;
+no valida conducción, botones X/Y en movimiento, sintonía PID, alcance de radio
+ni carga sostenida. El perfil diagnóstico del LiDAR sigue impidiendo conducir.
+Los registros y capturas están guardados localmente en
+`captures/espnow_xbox_20261127/`, con el análisis agregado en
+`analysis_initial_coexistence.json`.
 
 Referencias: [ESP-NOW en ESP-IDF 4.4.7](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/network/esp_now.html),
 [ESP-NOW en ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html).

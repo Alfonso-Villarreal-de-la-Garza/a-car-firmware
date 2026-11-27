@@ -7,6 +7,9 @@
 #include "../shared/AcDiagnosticProtocol/src/AcDiagnosticProtocol.h"
 #include "../shared/AcNavigationProtocol/src/AcNavigationProtocol.h"
 #include "../shared/AcImuProtocol/src/AcImuProtocol.h"
+#ifdef ACAR_AUTONOMY
+#include "../shared/AcControlProtocol/src/AcControlProtocol.h"
+#endif
 
 bool ManualUart_Init(void);
 bool ManualUart_RxCallback(UART_HandleTypeDef *handle);
@@ -19,5 +22,10 @@ bool ManualUart_ReportReady(uint32_t now);
 bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
                          const AcDiagnostic *diagnostic, const AcNavigationPose *pose,
                          const AcImuFrame *imu, uint32_t now);
+#ifdef ACAR_AUTONOMY
+bool ManualUart_ReportExtended(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic, const AcNavigationPose *pose, const AcImuFrame *imu,
+    const AcControlAck *ack, const AcControlNavigation *navigation, uint32_t now);
+#endif
 
 #endif

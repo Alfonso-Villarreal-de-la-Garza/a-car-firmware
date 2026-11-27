@@ -94,7 +94,7 @@ function Get-SourceSnapshot {
         $sourceFiles += Get-ChildItem -LiteralPath $sketchSources -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
     }
-    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol', 'AcEspNowProtocol')) {
+    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol', 'AcEspNowProtocol', 'AcControlProtocol')) {
         $libraryRoot = Join-Path $sharedLibraries $libraryName
         $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $libraryRoot 'src') -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
@@ -158,7 +158,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 23 } else { 19 }
+    firmware_version = if ($espNowProfile) { 24 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine

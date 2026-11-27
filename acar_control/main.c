@@ -6,6 +6,10 @@
 #include "motor_supervisor.h"
 #include "motor_diagnostics.h"
 #include "odometry.h"
+#ifdef ACAR_AUTONOMY
+#include "fused_navigation.h"
+#include "remote_control.h"
+#endif
 #include "vehicle_geometry.h"
 #include "control_profile.h"
 #include "rear_pair.h"
@@ -34,6 +38,10 @@
 #if defined(ACAR_LIDAR_C1)
 #define FIRMWARE_PROFILE "LIDAR_C1_DIAGNOSTIC"
 #define FIRMWARE_TARGET "lidar-diagnostic"
+#define ACAR_PCB4_PROFILE 1
+#elif defined(ACAR_AUTONOMY)
+#define FIRMWARE_PROFILE "4DRV8874_AUTONOMOUS_IMU"
+#define FIRMWARE_TARGET "autonomous-imu"
 #define ACAR_PCB4_PROFILE 1
 #elif defined(ACAR_BMI088)
 #define FIRMWARE_PROFILE "4DRV8874_MANUAL_IMU"
@@ -119,6 +127,17 @@ static ManualDrive manual;
 static MotorSupervisorConfig manual_configuration;
 static float usb_counts_per_revolution[4] = ACAR_ODOMETRY_CPR;
 static int8_t usb_encoder_sign[4] = {1, 1, 1, 1};
+#endif
+#ifdef ACAR_AUTONOMY
+static ACarFusedNavigation fused;
+static RemoteControlServer remote_control;
+static AcControlAck remote_ack;
+static bool remote_ack_present, gyro_ready;
+static float gyro_ccw_rad_s;
+static uint32_t gyro_sample_ms, remote_ack_ms, remote_ack_sent_ms;
+static uint32_t fused_frame = 1U, fused_sequence;
+static uint32_t xbox_guard_ms, xbox_guard_session;
+static bool xbox_guard_valid;
 #endif
 
 static void BoardLed_Init(void)
@@ -207,6 +226,10 @@ static AcDiagnostic DiagnosticSnapshot(uint32_t now)
 
 static void Stop(void)
 {
+#ifdef ACAR_AUTONOMY
+  ACarFusedNavigation_Stop(&fused, ACAR_FUSED_REASON_REQUESTED);
+  xbox_guard_valid = false;
+#endif
   RecordDiagnostic(AC_DIAG_SOURCE_NONE);
   MotorOutput_Sleep();
   hardware_awake = false;
@@ -224,10 +247,78 @@ static AcNavigationPose NavigationPose(uint32_t now)
 {
   uint32_t mask = Lock();
   AcNavigationPose pose = Odometry_Snapshot(&odometry, diagnostics.record.boot_id);
+#ifdef ACAR_AUTONOMY
+  pose.frame_seq = fused_frame; pose.seq = fused_sequence; pose.time_ms = fused.last_update_ms;
+  pose.valid = fused.valid && diagnostics.record.boot_id != 0U ? 1U : 0U;
+  pose.x_mm = (int32_t)lround(fused.x_m * 1000.0); pose.y_mm = (int32_t)lround(fused.y_m * 1000.0);
+  pose.heading_mdeg = (int32_t)lround(fused.yaw_rad * 180000.0 / 3.141592653589793);
+#endif
   if (now - pose.time_ms > 50U) { pose.valid = 0; }
   Unlock(mask);
   return pose;
 }
+
+#ifdef ACAR_AUTONOMY
+static bool AutonomyQuiet(uint32_t now)
+{
+  if (supervisor.enabled || supervisor.status != MOTOR_DISARMED || manual.authorized ||
+      !supervisor.tracking_standstill || now - supervisor.standstill_since_ms < MOTOR_STANDSTILL_MS ||
+      now - supervisor.last_update_ms > 50U || supervisor.faults != 0U) return false;
+  for (unsigned w=0; w<4; ++w) if (!encoder_readings[w].valid ||
+      now - encoder_readings[w].sample_ms > 50U || fabsf(encoder_readings[w].rpm) > 2.0f) return false;
+  return true;
+}
+static bool AutonomyXboxGuard(uint32_t now)
+{
+  return xbox_guard_valid && xbox_guard_session == manual.session &&
+      !manual.usb_owner && now - xbox_guard_ms < (fused.state==ACAR_FUSED_RUNNING?150U:300U);
+}
+static void AutonomyHalt(ACarFusedNavigationReason reason)
+{
+  ACarFusedNavigation_Stop(&fused, reason);
+  MotorOutput_Sleep(); hardware_awake=false; MotorSupervisor_Stop(&supervisor);
+  manual.authorized=false; manual.full_power=false; manual.have_input=false;
+  memset(manual.requested,0,sizeof(manual.requested));
+  manual.state=AC_MANUAL_DISARMED; manual.reason=AC_MANUAL_REASON_STOPPED;
+}
+static AcControlNavigation AutonomySnapshot(uint32_t now)
+{
+  uint32_t mask=Lock();
+  bool imu_fresh=gyro_ready && now-gyro_sample_ms<=30U;
+  bool quiet=AutonomyQuiet(now);
+  AcControlNavigation n={.boot_id=diagnostics.record.boot_id,.frame_seq=fused_frame,
+    .seq=fused_sequence,.time_ms=fused.last_update_ms,.state=(uint32_t)fused.state,.reason=(uint32_t)fused.reason,
+    .flags=(fused.valid && now-fused.last_update_ms<=50U?1U:0U)|(gyro_ready?2U:0U)|
+        (imu_fresh?4U:0U)|(quiet?8U:0U)|(AutonomyXboxGuard(now)?16U:0U)|(quiet?32U:0U),
+    .x_mm=(int32_t)lround(fused.x_m*1000),.y_mm=(int32_t)lround(fused.y_m*1000),
+    .heading_mdeg=(int32_t)lround(fused.yaw_rad*180000/3.141592653589793),
+    .goal_mm=(uint32_t)lroundf(fused.goal_distance_m*1000),
+    .progress_mm=(int32_t)lroundf(fused.progress_m*1000),.lateral_mm=(int32_t)lroundf(fused.lateral_error_m*1000),
+    .heading_error_mdeg=(int32_t)lroundf(fused.heading_error_rad*180000/3.141592653589793),
+    .left_rpm_milli=(int32_t)lroundf(fused.target_rpm[0]*1000),
+    .right_rpm_milli=(int32_t)lroundf(fused.target_rpm[1]*1000),
+    .remaining_mm=(int32_t)lroundf(fused.remaining_m*1000)};
+  Unlock(mask); return n;
+}
+static void AutonomyTick(uint32_t now, float elapsed)
+{
+  bool was_running=fused.state==ACAR_FUSED_RUNNING;
+  if (was_running && !AutonomyXboxGuard(now)) AutonomyHalt(ACAR_FUSED_REASON_LEASE);
+  ACarFusedNavigationInput in={.now_ms=now,.dt_s=elapsed,.gyro_sample_ms=gyro_sample_ms,
+    .gyro_ccw_rad_s=gyro_ccw_rad_s,.gyro_valid=gyro_ready,.gyro_calibrated=gyro_ready,
+    .encoders_valid=true,.supervisor_ok=supervisor.faults==0U};
+  for(unsigned w=0;w<4;w++){in.raw_delta[w]=encoder_readings[w].delta;
+    in.encoders_valid=in.encoders_valid&&encoder_readings[w].valid;}
+  (void)ACarFusedNavigation_Step(&fused,&in); ++fused_sequence;
+  if(fused.state==ACAR_FUSED_RUNNING){
+    if(!MotorSupervisor_Command(&supervisor,fused.target_rpm,now)) AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
+  }else if(was_running){
+    /* Preserve COMPLETE/FAULT as the test result while resetting motor PID state. */
+    MotorOutput_Sleep();hardware_awake=false;MotorSupervisor_Stop(&supervisor);
+    manual.authorized=false;manual.state=AC_MANUAL_DISARMED;
+  }
+}
+#endif
 
 static void ApplyOutputs(void)
 {
@@ -362,6 +453,9 @@ void SysTick_Handler(void)
     valid[wheel] = !selected || encoder_readings[wheel].valid;
   }
   MotorDiagnosticEvent update_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, now);
+#ifdef ACAR_AUTONOMY
+  AutonomyTick(now,elapsed);
+#endif
 #ifdef ACAR_DRV8871_REAR_PAIR
   float control_rpm[4];
   bool control_valid[4];
@@ -646,9 +740,81 @@ static bool ImuCommand(CommandType type)
 }
 #endif
 
+#ifdef ACAR_AUTONOMY
+static bool ProcessRemoteFrame(const char *line, size_t length)
+{
+  AcControlCommand command;
+  if (!AcControl_ParseCommand(line,length,&command)) return false;
+  uint32_t now=HAL_GetTick(),mask=Lock(); bool duplicate=false;
+  RemoteControlContext context={manual.session,diagnostics.record.boot_id,
+    fused.state==ACAR_FUSED_RUNNING,AutonomyQuiet(now),AutonomyXboxGuard(now)};
+  AcControlResult result=RemoteControl_Check(&remote_control,&command,&context,&duplicate);
+  if (!duplicate && result==AC_CONTROL_OK) {
+    if (command.op==AC_CONTROL_STOP) {
+      AutonomyHalt(ACAR_FUSED_REASON_REQUESTED); xbox_guard_valid=false;
+    } else if (command.op==AC_CONTROL_PID) {
+      unsigned w=command.wheel;
+      SpeedControllerConfig candidate=manual_configuration.speed[w];
+      candidate.kp=AcControl_BitsFloat(command.a); candidate.ki=AcControl_BitsFloat(command.b);
+      candidate.kd=AcControl_BitsFloat(command.c);
+      SpeedControllerState check={0};float output=0;
+      if (!SpeedController_Step(&candidate,&check,0,0,.01f,&output)) result=AC_CONTROL_RANGE;
+      else {
+        manual_configuration.speed[w]=candidate; configuration.speed[w]=candidate;
+        supervisor.config.speed[w]=candidate; SpeedController_Reset(&supervisor.controller[w]);
+        manual.configuration=manual_configuration;manual.normal_configuration=manual_configuration;
+      }
+    } else if (command.op==AC_CONTROL_NAV_START) {
+      fused.config.cruise_speed_mps=(float)command.b/1000.0f;
+      if (!ACarFusedNavigation_StartDistance(&fused,now,(float)command.a)) result=AC_CONTROL_STATE;
+      else {
+        MotorSupervisorConfig safe=manual_configuration;
+        safe.response=(MotorResponseConfig){.enabled=true,.min_target_rpm=8.0f,
+          .min_ramped_rpm=5.0f,.min_duty=.08f,.min_revolutions=.02f,.window_ms=1000U};
+        for(unsigned w=0;w<4;w++){
+          safe.speed[w].output_limit=fminf(safe.speed[w].output_limit,.35f);
+          counts_per_revolution[w]=odometry_cpr[w];
+          encoder_sign[w]=safe.forward_phase[w]?-1:1;
+        }
+        const float zero[4]={0};
+        if (!MotorSupervisor_Command(&supervisor,zero,now) || !MotorSupervisor_Arm(&supervisor,&safe,now)) {
+          result=AC_CONTROL_STATE; AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
+        }
+      }
+    } else if (command.op==AC_CONTROL_HEARTBEAT) {
+      if (!ACarFusedNavigation_Heartbeat(&fused,now)) result=AC_CONTROL_STATE;
+    } else if (command.op==AC_CONTROL_NAV_ZERO) {
+      Unlock(mask);bool zeroed=ImuStm32_Zero();mask=Lock();
+      if (!zeroed||!ACarFusedNavigation_ResetPose(&fused,0,0,0)) result=AC_CONTROL_STATE;
+      else { if(++fused_frame==0)fused_frame=1; (void)Odometry_Zero(&odometry,now); }
+    } else if (command.op==AC_CONTROL_IMU_CAL) {
+      /* Bus access remains in the foreground with IRQs enabled. No competing
+         command can arm in this foreground interval; readiness was checked. */
+      Unlock(mask); bool accepted=ImuStm32_Calibrate(); mask=Lock();
+      if(!accepted)result=AC_CONTROL_STATE;
+      else { gyro_ready=false;(void)ACarFusedNavigation_ResetPose(&fused,0,0,0);
+        if(++fused_frame==0)fused_frame=1; }
+    }
+    RemoteControl_Reply(&remote_control,&command,result,(uint32_t)fused.reason);
+  }
+  if(command.op!=AC_CONTROL_HEARTBEAT){
+    if(duplicate)remote_ack=remote_control.ack;
+    else remote_ack=(AcControlAck){command.client_session,command.request,command.op,result,
+      diagnostics.record.boot_id,(uint32_t)fused.reason};
+    remote_ack_present=true;remote_ack_ms=now;remote_ack_sent_ms=now-500U;
+  }
+  ApplyOutputs(); Unlock(mask); return true;
+}
+#endif
+
 static bool Command(const ParsedCommand *command)
 {
   uint32_t now = HAL_GetTick();
+#ifdef ACAR_AUTONOMY
+  /* Autonomous profile accepts bounded C1 motion only. Legacy USB bench
+     commands cannot bypass its direction, speed or physical-permission gates. */
+  if(command->type==COMMAND_CONFIG||command->type==COMMAND_SET||command->type==COMMAND_ARM)return false;
+#endif
   if (command->type == COMMAND_STOP)
   {
     Stop();
@@ -751,6 +917,8 @@ static void ProcessCommand(void)
     if (line[index] == '\0') { break; }
   }
   rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
+  /* C1 is accepted only from the supervised ESP32 UART path. Direct USB
+     cannot bypass its radio-session and telemetry-echo freshness checks. */
   ParsedCommand command = ParseCommand(line);
 #ifdef ACAR_LIDAR_C1
   if (command.type >= COMMAND_LIDAR_STATUS && command.type <= COMMAND_LIDAR_LIVE) {
@@ -792,6 +960,15 @@ static void ProcessCommand(void)
     } else if (command.type == COMMAND_ODOMETRY_ZERO && quiet) {
       accepted = Odometry_Zero(&odometry, now);
     }
+#ifdef ACAR_AUTONOMY
+    if(accepted&&command.type!=COMMAND_ODOMETRY_STATUS){
+      ACarFusedNavigationConfig adjusted=fused.config;
+      adjusted.wheel_diameter_mm=(float)odometry.wheel_diameter_mm;
+      adjusted.track_mm=(float)odometry.track_mm;
+      accepted=ACarFusedNavigation_Init(&fused,&adjusted);
+      if(++fused_frame==0)fused_frame=1;
+    }
+#endif
     Unlock(mask);
     (void)snprintf(reply, sizeof(reply), accepted ? "ack OK\r\n" : "ack ERROR\r\n");
     reply_pending = true;
@@ -939,6 +1116,10 @@ static void ProcessManual(void)
 {
   uint32_t mask = Lock();
   if (ManualUart_TakeFault()) {
+#ifdef ACAR_AUTONOMY
+    if(fused.state==ACAR_FUSED_RUNNING)AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
+    xbox_guard_valid=false;
+#endif
     bool had_permission = manual.authorized;
     MotorDiagnosticEvent link_event = DiagnosticContext(AC_DIAG_SOURCE_LINK, HAL_GetTick());
     ManualDrive_LinkFault(&manual, &supervisor);
@@ -951,10 +1132,13 @@ static void ProcessManual(void)
   bool received = ManualUart_Pop(line, &length);
   Unlock(mask);
   if (received) {
+#ifdef ACAR_AUTONOMY
+    if(ProcessRemoteFrame(line,length))return;
+#endif
     AcNavigationCapture capture;
     if (AcNavigation_ParseCapture(line, length, &capture)) {
       mask = Lock();
-      AcNavigationPose pose = Odometry_Snapshot(&odometry, diagnostics.record.boot_id);
+      AcNavigationPose pose = NavigationPose(HAL_GetTick());
       bool same_frame = !capture.accepted ||
           (capture.boot_id == pose.boot_id && capture.frame_seq == pose.frame_seq);
       bool fresh_event = !navigation_have_sequence || capture.session != navigation_session ||
@@ -977,6 +1161,26 @@ static void ProcessManual(void)
       mask = Lock();
       bool was_authorized = manual.authorized;
       MotorDiagnosticEvent manual_event = DiagnosticContext(AC_DIAG_SOURCE_NONE, HAL_GetTick());
+#ifdef ACAR_AUTONOMY
+      bool fresh_manual=command.session==manual.session && command.session!=0U &&
+        (!manual.have_sequence||AcManual_SequenceNewer(command.seq,manual.sequence));
+      if(fresh_manual && command.op=='D'){
+        xbox_guard_valid=(command.flags&AC_MANUAL_REQUIRED_FLAGS)==AC_MANUAL_REQUIRED_FLAGS &&
+          command.left==0 && command.right==0;
+        xbox_guard_ms=HAL_GetTick();xbox_guard_session=command.session;
+      }
+      if(command.op=='S')xbox_guard_valid=false;
+      if(fused.state==ACAR_FUSED_RUNNING){
+        if(fresh_manual && command.op=='D' && xbox_guard_valid){
+          manual.sequence=command.seq;manual.have_sequence=true;
+        }else if(command.op=='S'||command.op=='H'||command.op=='A'||
+                 (fresh_manual&&command.op=='D')){
+          AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);xbox_guard_valid=false;
+          if(fresh_manual)manual.sequence=command.seq;
+        }
+        ApplyOutputs();Unlock(mask);return;
+      }
+#endif
       bool allow_manual_arm = DIRECTION_CALIBRATED != 0;
 #ifdef ACAR_LIDAR_C1
       allow_manual_arm = false;
@@ -994,6 +1198,11 @@ static void ProcessManual(void)
       FinishDiagnostic(&manual_event);
       if (accepted && command.op == 'H') {
         (void)MotorDiagnostics_Identify(&diagnostics, ManualBootTag(command.session, command.seq));
+#ifdef ACAR_AUTONOMY
+        xbox_guard_valid=(command.flags&AC_MANUAL_REQUIRED_FLAGS)==AC_MANUAL_REQUIRED_FLAGS &&
+          command.left==0&&command.right==0;
+        xbox_guard_ms=HAL_GetTick();xbox_guard_session=command.session;
+#endif
       }
       if (accepted && (command.op == 'R' || command.op == 'A')) {
         MotorDiagnostics_EndEpisode(&diagnostics);
@@ -1021,6 +1230,15 @@ static void ProcessManual(void)
   static uint32_t last_pose_report;
 #endif
   if (ManualUart_ReportReady(now)) {
+#ifdef ACAR_AUTONOMY
+    static unsigned auxiliary_slot;
+    if(remote_ack_present&&now-remote_ack_ms<2000U&&now-remote_ack_sent_ms>=500U){
+      AcManualStatus ack_status=ManualStatus();
+      if(ManualUart_ReportExtended(&ack_status,NULL,NULL,NULL,NULL,&remote_ack,NULL,now)){
+        remote_ack_sent_ms=now;return;
+      }
+    }
+#endif
     bool diagnostic_due = now - last_diagnostic_report >= 500U;
     if (!diagnostic_due && manual_telemetry_wheel == 0U) { CaptureManualTelemetry(); }
     AcManualStatus status = ManualStatus();
@@ -1034,13 +1252,26 @@ static void ProcessManual(void)
       motion = ImuStm32_Frame(diagnostics.record.boot_id, now);
       imu_frame = &motion;
     }
+#ifdef ACAR_AUTONOMY
+    AcControlNavigation autonomy_status=AutonomySnapshot(now);
+    const AcControlNavigation *autonomy_frame=auxiliary_slot==2U?&autonomy_status:NULL;
+    pose_due=auxiliary_slot==0U;imu_frame=NULL;
+    if(auxiliary_slot==1U){motion=ImuStm32_Frame(diagnostics.record.boot_id,now);imu_frame=&motion;}
+#endif
 #else
     bool pose_due = now - last_pose_report >= 100U;
     const AcImuFrame *imu_frame = NULL;
 #endif
+#ifdef ACAR_AUTONOMY
+    if (ManualUart_ReportExtended(&status,
+        diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
+        diagnostic_due?&diagnostic:NULL,pose_due?&pose:NULL,imu_frame,NULL,autonomy_frame,now)) {
+      auxiliary_slot=(auxiliary_slot+1U)%3U;
+#else
     if (ManualUart_Report(&status,
         diagnostic_due ? NULL : &manual_telemetry[manual_telemetry_wheel],
         diagnostic_due ? &diagnostic : NULL, pose_due ? &pose : NULL, imu_frame, now)) {
+#endif
 #ifdef ACAR_BMI088
       /* Advance only after HAL accepted the complete report. This preserves
          both 10 Hz auxiliary streams without changing the 20 Hz ACK slots. */
@@ -1338,6 +1569,10 @@ int main(void)
   BoardLed_Init();
   MotorSupervisor_Init(&supervisor);
   Odometry_Init(&odometry);
+#ifdef ACAR_AUTONOMY
+  ACarFusedNavigationConfig fused_config=ACarFusedNavigation_DefaultConfig();
+  if(!ACarFusedNavigation_Init(&fused,&fused_config))Error_Handler();
+#endif
 #ifdef ACAR_MANUAL_DRIVE
   ManualDrive_Init(&manual);
   manual_configuration.ramp_rpm_per_second = MANUAL_RAMP_RPM_PER_SECOND;
@@ -1405,6 +1640,16 @@ int main(void)
 #endif
 #ifdef ACAR_BMI088
     ImuStm32_Process();
+#ifdef ACAR_AUTONOMY
+    Bmi088Sample current_imu=ImuStm32_Sample();
+    float clockwise=(current_imu.gyro_dps[IMU_STM32_YAW_AXIS]-current_imu.bias_dps[IMU_STM32_YAW_AXIS])*(float)IMU_STM32_YAW_SIGN;
+    uint32_t imu_lock=Lock();
+    gyro_ccw_rad_s=ACarFusedNavigation_GyroCwDpsToCcwRadS(clockwise);
+    gyro_sample_ms=current_imu.timestamp_ms;
+    gyro_ready=current_imu.present&&current_imu.configured&&current_imu.sample_valid&&
+      current_imu.bias_valid&&current_imu.calibration==BMI088_CALIBRATED&&current_imu.fault==BMI088_FAULT_NONE;
+    Unlock(imu_lock);
+#endif
 #endif
     Report();
 #ifdef ACAR_LIDAR_C1

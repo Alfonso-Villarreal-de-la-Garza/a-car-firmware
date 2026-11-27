@@ -1,0 +1,622 @@
+{
+  "status": "passed",
+  "hardware_access": false,
+  "checks_passed": true,
+  "tests": [
+    {
+      "name": "manual-uart-producer-budget-guards",
+      "passed": true,
+      "returncode": null
+    },
+    {
+      "name": "encoder-math-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "encoder-math",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "encoder-health-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "encoder-health",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "speed-controller-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "speed-controller",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "motor-supervisor-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "motor-supervisor",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "fused-navigation-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "fused-navigation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "remote-control-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "remote-control",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "control-protocol-c-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "control-protocol-c",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-uart-autonomy-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-uart-autonomy",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "remote-autonomy-gate-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "remote-autonomy-gate",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "pcb-diagnostic-guard-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "pcb-diagnostic-guard",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-pcb-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-pcb",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-single-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-single",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-three-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-three",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-rear-pair-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "profile-rear-pair",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "rear-pair-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "rear-pair",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "output-three-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "output-three",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "output-single-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "output-single",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "output-pcb-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "output-pcb",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-drive-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-drive",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-intent-recovery-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-intent-recovery",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "telemetry-protocol-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "telemetry-protocol",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "telemetry-snapshot-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "telemetry-snapshot",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "snapshot-read-clock-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "snapshot-read-clock",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "bmi088-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "bmi088",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "lidar-protocol-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "lidar-protocol",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "lidar-probe-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "lidar-probe",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "lidar-uart-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "lidar-uart",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "control-lock-normal-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "control-lock-normal",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "control-lock-lidar-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "control-lock-lidar",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "imu-protocol-c-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "imu-protocol-c",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "imu-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "imu-protocol-cpp",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "imu-snapshot-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "imu-snapshot",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "motor-diagnostics-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "motor-diagnostics",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "diagnostic-protocol-c-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "diagnostic-protocol-c",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "diagnostic-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "diagnostic-protocol-cpp",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "network-policy-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "network-policy",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "espnow-protocol-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "espnow-protocol",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "odometry-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "odometry",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "navigation-protocol-c-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "navigation-protocol-c",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "navigation-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "navigation-protocol-cpp",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "navigation-capture-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "navigation-capture",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-uart-budget-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "manual-uart-budget",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "bt-allocation-recovery-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "bt-allocation-recovery",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "bt-classic-inquiry-stop-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "bt-classic-inquiry-stop",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "telemetry-lines-json-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "telemetry-lines-json",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "firmware-preflight-tests",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "recorded-response-replay",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-navigation-fixture",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-navigation-fixture-match",
+      "passed": true,
+      "returncode": null
+    },
+    {
+      "name": "gui-diagnostic-fixture-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-diagnostic-fixture",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-diagnostic-fixture-match",
+      "passed": true,
+      "returncode": null
+    },
+    {
+      "name": "gui-imu-fixture-present",
+      "passed": true,
+      "returncode": null
+    },
+    {
+      "name": "gui-imu-fixture-compile",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-imu-fixture",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-imu-fixture-match",
+      "passed": true,
+      "returncode": null
+    },
+    {
+      "name": "gui-syntax-app",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-autonomy-ui",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-diagnostics",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-espnow",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-imu",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization-client",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization-worker",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-lidar-map",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-lidar-odometry",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-lidar",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-map-viewport",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-mapping-ui",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-navigation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-pid",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-remote-control",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-routes",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-telemetry",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-waypoints",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-syntax-wireless",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "gui-node-tests",
+      "passed": true,
+      "returncode": 0
+    }
+  ]
+}
