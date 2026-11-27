@@ -48,6 +48,8 @@ TESTS = [
     ("lidar-protocol", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_protocol_test.c"], []),
     ("lidar-probe", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
     ("lidar-uart", "c", ["acar_control/tests/lidar_uart_test.c"], ["-Iacar_control/tests/fake_lidar_hal"]),
+    ("control-lock-normal", "c", ["acar_control/tests/control_lock_test.c"], ["-Iacar_control/tests/fake_cmsis"]),
+    ("control-lock-lidar", "c", ["acar_control/tests/control_lock_test.c"], ["-DACAR_LIDAR_C1", "-Iacar_control/tests/fake_cmsis"]),
     ("imu-protocol-c", "c", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], []),
     ("imu-protocol-cpp", "cpp", ["shared/AcImuProtocol/tests/imu_protocol_test.c"], ["-x", "c++"]),
     ("imu-snapshot", "cpp", ["esp32/manual_drive/tests/imu_snapshot_test.cpp"], ["-Ishared/AcImuProtocol/src"]),
@@ -133,7 +135,7 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "acar_control/tests/fake_cmsis", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.

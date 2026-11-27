@@ -1,4 +1,5 @@
 #include "main.h"
+#include "control_lock.h"
 #include "encoder_format.h"
 #include "encoders_stm32.h"
 #include "motor_output_stm32.h"
@@ -136,14 +137,12 @@ static void BoardLed_Init(void)
 
 static uint32_t Lock(void)
 {
-  uint32_t previous = __get_PRIMASK();
-  __disable_irq();
-  return previous;
+  return ControlLock_Enter();
 }
 
 static void Unlock(uint32_t previous)
 {
-  __set_PRIMASK(previous);
+  ControlLock_Exit(previous);
 }
 
 static long RpmMilli(float rpm);

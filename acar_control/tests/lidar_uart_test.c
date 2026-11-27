@@ -73,7 +73,8 @@ static void Reset(void)
   head = tail = rx_bytes = overruns = error_count = hal_error_bits = rearm_failures = 0U;
   irq_count = irq_max_bytes = 0U; restart = initialized = false; lidar_uart.ErrorCode = HAL_UART_ERROR_NONE;
   assert(LidarUart_Init());
-  assert(irq_enabled && irq_priority == 8U);
+  assert(irq_enabled && irq_priority == ACAR_LIDAR_UART_IRQ_PRIORITY);
+  assert(irq_priority < ACAR_CONTROL_IRQ_CEILING);
   assert(interrupts == ((1U << UART_IT_RXFNE) | (1U << UART_IT_PE) | (1U << UART_IT_ERR)));
 }
 

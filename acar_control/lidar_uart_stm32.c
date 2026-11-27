@@ -1,6 +1,7 @@
 #ifdef ACAR_LIDAR_C1
 
 #include "lidar_uart_stm32.h"
+#include "interrupt_policy.h"
 
 #define LIDAR_UART_RX_MASK (LIDAR_UART_RX_CAPACITY - 1U)
 #define LIDAR_UART_TX_TIMEOUT_MS 5U
@@ -106,8 +107,11 @@ bool LidarUart_Init(void)
   tail = head;
   __HAL_UART_CLEAR_FLAG(&lidar_uart, UART_CLEAR_PEF | UART_CLEAR_FEF | UART_CLEAR_NEF | UART_CLEAR_OREF);
   __HAL_UART_SEND_REQ(&lidar_uart, UART_RXDATA_FLUSH_REQUEST);
-  /* Main's control SysTick is priority 7; manual/USB serial IRQs are 6. */
-  HAL_NVIC_SetPriority(UART4_IRQn, 8U, 0U);
+  /* At 460800 baud the 16-byte FIFO fills in 347 us. The measured control
+   * tick can exceed that interval: receive must preempt SysTick (7) and the
+   * manual/USB UARTs (6), including their shared-state critical sections.
+   * This bounded ISR owns only the receive ring and its error counters. */
+  HAL_NVIC_SetPriority(UART4_IRQn, ACAR_LIDAR_UART_IRQ_PRIORITY, 0U);
   restart = false;
   initialized = true;
   EnableReceiveInterrupts();

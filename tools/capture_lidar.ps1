@@ -1,6 +1,6 @@
 param(
   [ValidatePattern('^COM[1-9][0-9]*$')][string]$Port='COM8',
-  [ValidateRange(1,45)][int]$Seconds=15,
+  [ValidateRange(1,90)][int]$Seconds=15,
   [ValidateSet('Status','Check','Test','Live','Stop','Dump')][string]$Command='Status',
   [Parameter(Mandatory=$true)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$ExpectedSource,
   [string]$OutputDirectory='captures/lidar_20261125'
@@ -43,7 +43,24 @@ try {
   $commandOffset=[int]$bytes.Length; $mayStop=$Command -in @('Test','Live','Check')
   $serial.Write($mapping[$Command]+"`n"); $commandsSent+=($mapping[$Command])
   $timer.Restart()
-  while($timer.Elapsed.TotalSeconds -lt $Seconds){Read-Available;Start-Sleep -Milliseconds 5}
+  $scanAccepted=$Command -notin @('Test','Live')
+  while($timer.Elapsed.TotalSeconds -lt $Seconds){
+    Read-Available
+    if(!$scanAccepted -and $timer.ElapsedMilliseconds -ge 250){
+      $all=$bytes.ToArray();$after=[Text.Encoding]::ASCII.GetString($all,$commandOffset,$all.Length-$commandOffset)
+      $replyLines=@(Complete-Lines $after)
+      if($replyLines | Where-Object {$_ -match '^lidar event=test_begin\b'}){
+        $scanAccepted=$true
+        Write-Host 'LiDAR scan accepted; capturing until the requested duration.'
+      } elseif($replyLines -contains 'ack ERROR'){
+        throw 'Scan rejected by firmware (rest guard or busy); no scan accepted.'
+      } elseif($timer.ElapsedMilliseconds -ge 3000){
+        throw 'No scan acceptance received within three seconds.'
+      }
+    }
+    Start-Sleep -Milliseconds 5
+  }
+  if(!$scanAccepted){throw 'Capture ended without confirmed scan acceptance.'}
 } catch {$failure=$_.Exception.Message}
 finally {
   if($mayStop -and $serial.IsOpen){

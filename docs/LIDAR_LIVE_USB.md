@@ -150,8 +150,9 @@ cero desbordamientos del anillo y 29 nubes preparadas. La FIFO ya estaba
 habilitada; `HAL_UART_Receive_IT` de un byte seleccionaba la ruta individual
 y rearmaba la recepción tras cada byte.
 
-La revisión usa recepción RXFNE continua y drena como máximo 32 bytes por
-IRQ. Conserva UART4 en prioridad 8, SysTick en 7 y USB/manual en 6.
+Esa primera revisión usó recepción RXFNE continua y drenaje de como máximo
+32 bytes por IRQ. Mantuvo UART4 en prioridad 8, SysTick en 7 y USB/manual
+en 6; esta distribución fue sustituida por la corrección siguiente.
 Cualquier PE/FE/NE/ORE mantiene el contador y detiene la transacción; no se
 acepta una pérdida como un escaneo correcto. La recuperación de foreground
 descarta datos sospechosos y permite enviar STOP. No se añadió DMA.
@@ -166,6 +167,54 @@ anillo. STOP y silencio posterior fueron confirmados. Se observaron lotes
 de hasta 16 bytes por IRQ. Después se completó la prueba Chrome de 60 s
 indicada arriba. Son ventanas de banco; no acreditan operación indefinida
 ni conducción simultánea.
+
+## Corrección de latencia de recepción, 26 de noviembre
+
+Los reintentos posteriores del zoom volvieron a registrar ORE: tres errores
+hardware, `hal_error_bits=8`, cero desbordamientos del anillo y cero fallos
+de rearme. El máximo de SysTick medido fue 27 168 ciclos; a los 64 MHz de
+este perfil son unos 424.5 microsegundos. La FIFO de 16 bytes llena su
+capacidad en unos 347.2 microsegundos a 460800 baudios, 8N1. UART4 de menor
+prioridad podía quedar pendiente durante todo ese intervalo.
+
+UART4 usa ahora prioridad 5 y conserva el límite de 32 bytes por entrada.
+Solo en `lidar-diagnostic`, las secciones críticas del estado compartido
+usan BASEPRI con techo 6: bloquean USB/manual (6) y SysTick (7), dejando
+recibir a UART4, que solo modifica su propio anillo y sus contadores.
+La máscara previa se restaura incluso con anidamiento y se conservan
+máscaras anteriores más estrictas. Los perfiles de conducción mantienen
+su política PRIMASK. No se eliminó la parada por PE/FE/NE/ORE ni se aceptan
+revoluciones dañadas. No se añadió DMA ni se habilitaron motores.
+
+La semántica de BASEPRI y BASEPRI_MAX se documenta en
+[CMSIS Core Register Access](https://arm-software.github.io/CMSIS_6/main/Core/group__Core__Register__gr.html).
+Las dos regresiones nuevas verifican el techo, el anidamiento y la
+restauración de máscaras; también siguen pasando las pruebas de pérdida,
+desbordamiento y parada del receptor. Pasaron las 40 suites portables,
+replay y preflight (83 comprobaciones del runner), y la compilación ARM.
+
+Fuente cargada: `c5cfba14ed2d8452179ebff265d5c226964eeea827a42310729ad0e4a0c62420`.
+HEX: `a651f92b42376ca22b4f52fb35813f585ee237548fe13e7fda26812a87508021`.
+La captura exige ahora confirmación de inicio en tres segundos; un rechazo
+por reposo no se presenta como un ensayo de escaneo completado. Se puede
+registrar hasta 90 s para observar el cierre autónomo del escaneo de 60 s.
+
+La validación física completó dos ventanas de 60 s. La primera recibió
+293 852 nodos y 250 nubes completas (750 fragmentos), sin CRC inválidos,
+partes incompletas, saltos de secuencia, resincronizaciones ni errores UART.
+El resultado confirmó `scan_ok=1`, `reason=scan_complete`, STOP enviado y
+sensor en silencio. La segunda ventana en Chrome/COM8 llegó a la secuencia
+244 y cerró normalmente; acercar, alejar, rueda y arrastre se observaron
+con secuencias nuevas mientras la referencia conservaba 155 nubes y X/Y
+mostraba 0.00 m. STATUS posterior registró 2 938 968 bytes, cero errores,
+cero desbordamientos, cero fallos de rearme y `busy=0`. Son dos ensayos
+acotados; no una certificación de funcionamiento indefinido.
+
+Se observaron pulsos aislados de una cuenta en RF aun con el carrito
+reportado quieto. Algunos intentos de inicio fueron rechazados por la
+comprobación de reposo; no se cuentan como escaneos ni como fallos UART.
+Esa protección se mantuvo. Los registros completos y el mapa permanecen
+locales en `Reports/ZonaPruebas_2026-11-26/uart_fix/`.
 
 ## Regresar al manejo normal
 
