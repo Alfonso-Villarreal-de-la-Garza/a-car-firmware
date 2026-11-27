@@ -47,8 +47,8 @@ const server = http.createServer((request, response) => {
 
 let browser, page;
 async function showWaypoints(current) {
-  await current.locator('#navigation-tab').click();
-  await current.waitForFunction(() => !document.querySelector('#navigation-view').hidden);
+  await current.locator('#lidar-tab').click();
+  await current.waitForFunction(() => !document.querySelector('#lidar-view').hidden);
   await current.locator('#waypoint-view-tab').click();
   await current.locator('#wp-map').waitFor({ state: 'visible' });
 }

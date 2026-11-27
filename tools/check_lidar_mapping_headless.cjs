@@ -120,8 +120,16 @@ async function stopHeartbeat() {
       return new Promise(resolve => { window.__mappingQA.pendingImport = () => resolve(fileText.call(this)); });
     };
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/#navigation`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/#lidar`);
   await page.waitForSelector('#map-canvas', { state: 'attached' });
+  await page.waitForFunction(() => !document.querySelector('#lidar-view').hidden);
+  assert.equal(await page.locator('#navigation-view #lf-rpm').count(), 1);
+  assert.equal(await page.locator('#navigation-view #imu-heading-error').count(), 1);
+  assert.equal(await page.locator('#lidar-view #lf-rpm, #lidar-view #imu-heading-error').count(), 0);
+  assert.equal(await page.locator('#lidar-view #mapping-panel').count(), 1);
+  assert.equal(await page.locator('#lidar-view #lidar-live-view').count(), 1);
+  assert.equal(await page.locator('#navigation-view #mapping-panel').count(), 0);
+  pass('Dedicated LiDAR pane owns map and live scan while encoders and IMU remain in Navigation');
   assert(await page.locator('#map-create').isDisabled());
   assert(await page.locator('#map-compare').isDisabled());
   await page.locator('#connect').click();
@@ -162,7 +170,7 @@ async function stopHeartbeat() {
   assert.equal(await count(), frozenCount);
   assert.notEqual((await page.locator('#map-coverage').textContent()).trim(), '—');
   assert.deepEqual((await downloadMap()).grid, baseline.grid);
-  await page.screenshot({ path: path.join(output, 'navigation-comparing-1440x900.png') });
+  await page.screenshot({ path: path.join(output, 'lidar-comparing-1440x900.png') });
   pass('Load and Compare overlays fresh independent scans while preserving the reference grid');
 
   await page.locator('#map-file').setInputFiles({ name: 'invalid-map.json', mimeType: 'application/json', buffer: Buffer.from('{"schema":"wrong"}') });
@@ -225,11 +233,11 @@ async function stopHeartbeat() {
 
   for (const [width, height] of [[1280, 720], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    for (const tab of ['odometry', 'navigation', 'pid']) {
+    for (const tab of ['odometry', 'navigation', 'lidar', 'pid']) {
       await page.locator(`#${tab}-tab`).click();
       await feed();
       const metrics = await page.evaluate(() => {
-        const main = document.querySelector('[role="tabpanel"]:not([hidden])');
+        const main = document.querySelector('main > [role="tabpanel"]:not([hidden])');
         const bounds = main.getBoundingClientRect();
         const controls = [...main.querySelectorAll('button,select,input,canvas')].filter(element => element.getClientRects().length && !element.closest('dialog:not([open])'));
         return { w: innerWidth, h: innerHeight, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight,
@@ -246,13 +254,19 @@ async function stopHeartbeat() {
       assert.deepEqual(metrics.clipped, []);
       assert.deepEqual(metrics.duplicateIds, []);
       assert.equal(metrics.whiteSurface, 'rgb(255, 255, 255)');
-      if (tab === 'navigation') {
-        assert(metrics.mapSize.width >= 200 && metrics.mapSize.height >= 60, JSON.stringify(metrics));
-        assert(metrics.lidarSize.width >= 200 && metrics.lidarSize.height >= 80, JSON.stringify(metrics));
+      if (tab === 'lidar') {
+        assert(metrics.mapSize.width >= 800 && metrics.mapSize.height >= 380, JSON.stringify(metrics));
+        assert(metrics.lidarSize.width >= 180 && metrics.lidarSize.height >= 180, JSON.stringify(metrics));
+        assert(await page.locator('#navigation-view').isHidden());
+        assert(await page.locator('#lidar-view').isVisible());
+      } else if (tab === 'navigation') {
+        assert(await page.locator('#lf-rpm').isVisible());
+        assert(await page.locator('#imu-heading-error').isVisible());
+        assert(await page.locator('#mapping-panel').isHidden());
       }
       await page.screenshot({ path: path.join(output, `${tab}-${width}x${height}.png`) });
       pass(`White desktop without scrolling or clipped controls: ${tab} ${width}x${height}`, metrics);
-      if (tab === 'navigation') {
+      if (tab === 'lidar') {
         await page.locator('#waypoint-view-tab').click();
         assert(await page.locator('#waypoint-editor').isVisible());
         await page.screenshot({ path: path.join(output, `waypoints-${width}x${height}.png`) });
@@ -261,7 +275,7 @@ async function stopHeartbeat() {
       }
     }
   }
-  await page.locator('#navigation-tab').click();
+  await page.locator('#lidar-tab').click();
   await feed();
   await page.locator('#map-compare').click();
   await feed();

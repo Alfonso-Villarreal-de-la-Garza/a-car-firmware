@@ -1,0 +1,38 @@
+{
+  "date_local": "2026-11-26",
+  "status": "software_verified_dedicated_lidar_workspace",
+  "gui_commit": "a55b610",
+  "gui_branch": "codex/lidar-live-usb",
+  "runtime_url": "http://127.0.0.1:8766/#lidar",
+  "changes": [
+    "Dedicated LiDAR top-level tab",
+    "Map uses approximately 79 percent of width and full available height",
+    "Live LiDAR preview remains visible in a compact side panel",
+    "Encoders, IMU and ultrasonic remain in Navigation",
+    "Single existing map model and waypoint editor retained"
+  ],
+  "tests": {
+    "full_node_tests_passed": 173,
+    "mapping_browser_checks_passed": 21,
+    "waypoint_browser_checks_passed": 33,
+    "javascript_syntax_check": "passed",
+    "map_canvas_1280x720_px": [942.66, 400.98],
+    "map_canvas_1440x900_px": [1069.64, 580.98],
+    "scroll_or_clipped_desktop_controls": false,
+    "browser_fixture_hardware_access": false,
+    "browser_fixture_data": "Synthetic room; screenshots are software verification, not physical scan evidence"
+  },
+  "embedded_assets": { "count": 14, "gzip_total_bytes": 75333, "source_hashes_verified": true },
+  "actual_session": {
+    "first_physical_map_saved_locally": true,
+    "map_name": "Zona_pruebas_LiDAR_provisional_2026-11-26",
+    "accepted_scans": 155,
+    "map_loaded_in_updated_chrome_gui": true,
+    "physical_mount_calibrated": false,
+    "live_lidar_left_stopped": true,
+    "usb_reconnection": "Pending user unlock of Windows and selection of ST-LINK COM8 after GUI reload",
+    "note": "Real exported map and its photograph remain in local Reports/ZonaPruebas_2026-11-26; not included in this software evidence folder"
+  },
+  "firmware_uploaded_for_layout_change": false,
+  "baseline_tag_unchanged": "backup-functional-2026-11-25"
+}

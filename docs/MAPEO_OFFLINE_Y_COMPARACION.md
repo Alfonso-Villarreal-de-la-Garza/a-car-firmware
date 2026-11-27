@@ -104,7 +104,7 @@ No se requiere instalar ROS para ejecutar este ensayo.
 
 ## Flujo integrado en la GUI — 26 de noviembre de 2026
 
-La GUI local ya incorpora **Navegación → Mapa LiDAR**: Crear, Finalizar,
+La GUI local ya incorpora **LiDAR → Mapa LiDAR**: Crear, Finalizar,
 Guardar/Cargar JSON y Comparar con nubes nuevas por USB directo. El editor de
 Waypoints permanece en una pestaña contigua. X/Y muestra la odometría relativa
 a la primera pose válida de la conexión o a Reset X/Y; crear un mapa no altera

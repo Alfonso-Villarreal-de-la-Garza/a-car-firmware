@@ -1,13 +1,13 @@
 {
   "index.html": {
-    "sha256": "5b7a01449e75ba9b8c401732cde99e841bf4a5fcba32d31363a74baeffeb66d1",
-    "bytes": 39457,
-    "gzip_bytes": 8751
+    "sha256": "fe904a26aaaea8ed6459e6fb00eb3f1df528979304033fc51c51190ee50c0ba2",
+    "bytes": 41189,
+    "gzip_bytes": 9006
   },
   "app.js": {
-    "sha256": "c47e7e7f4b3e7b90675d310401eed04c8e487071c0985dac7ba18ce07dedf1ac",
-    "bytes": 49075,
-    "gzip_bytes": 13432
+    "sha256": "c09d0d50ac5d89514c276d1b86990c1fd4a9c9c9bd00b555cd73d49b7b6bfcaf",
+    "bytes": 49223,
+    "gzip_bytes": 13454
   },
   "telemetry.js": {
     "sha256": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",

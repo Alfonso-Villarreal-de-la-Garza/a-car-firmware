@@ -4,5 +4,6 @@ Tests/evidence/lidar_20261126/* -text -whitespace
 Tests/evidence/lidar_scan_20261126/* -text -whitespace
 Tests/evidence/lidar_gui_20261126/* -text -whitespace
 Tests/evidence/lidar_mapping_gui_20261126/* -text -whitespace
+Tests/evidence/lidar_dedicated_gui_20261126/* -text -whitespace
 # P5 rasters may contain no NUL in Git's initial probe; never normalize headers.
 Reports/LidarMapTest/*.pgm -text -diff

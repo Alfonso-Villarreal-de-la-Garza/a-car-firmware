@@ -1,0 +1,560 @@
+{
+  "passed": true,
+  "status": "passed",
+  "hardware_access": false,
+  "data_source": "Isolated local browser and route files; no serial, radio association or actuator commands.",
+  "checks": [
+    {
+      "name": "empty-route-cannot-be-saved-as-an-executable-path",
+      "passed": true
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry",
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry",
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "scrollHeight": 1080
+    },
+    {
+      "name": "click-adds-numbered-metric-waypoints",
+      "passed": true
+    },
+    {
+      "name": "drag-moves-only-selected-point",
+      "passed": true
+    },
+    {
+      "name": "numeric-edit-and-explicit-point-order",
+      "passed": true
+    },
+    {
+      "name": "delete-mode-remove-button-and-undo",
+      "passed": true
+    },
+    {
+      "name": "zoom-fit-and-center-preserve-route-coordinates",
+      "passed": true
+    },
+    {
+      "name": "named-route-save-and-load-restores-ordered-path",
+      "passed": true
+    },
+    {
+      "name": "browser-reload-retains-draft-and-saved-library",
+      "passed": true
+    },
+    {
+      "name": "valid-import-and-invalid-oversized-import-are-atomic",
+      "passed": true
+    },
+    {
+      "name": "delayed-import-cannot-replace-an-active-point-drag",
+      "passed": true
+    },
+    {
+      "name": "route-names-render-as-text",
+      "passed": true
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry-with-route",
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry-with-route",
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry-with-route",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "telemetry-with-route",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "scrollHeight": 1080
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "pid",
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "pid",
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "pid",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900
+    },
+    {
+      "name": "storage-failure-keeps-editor-and-file-export-usable",
+      "passed": true,
+      "failure": "quota"
+    },
+    {
+      "name": "storage-failure-keeps-editor-and-file-export-usable",
+      "passed": true,
+      "failure": "blocked-access"
+    },
+    {
+      "name": "x-capture-uses-frozen-car-position-with-cross-transport-deduplication",
+      "passed": true
+    },
+    {
+      "name": "stale-pose-pauses-x-recording-and-old-retained-events-are-not-backfilled",
+      "passed": true
+    },
+    {
+      "name": "origin-reset-pauses-capture-and-requires-explicit-route-alignment",
+      "passed": true
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "x-capture-controls",
+      "width": 1366,
+      "height": 768,
+      "scrollWidth": 1366,
+      "scrollHeight": 768
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "x-capture-controls",
+      "width": 1280,
+      "height": 720,
+      "scrollWidth": 1280,
+      "scrollHeight": 720
+    },
+    {
+      "name": "desktop-no-scroll",
+      "view": "x-capture-controls",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900
+    },
+    {
+      "name": "live-pose-only-updates-car-marker-and-stale-ticks-preserve-static-svg-nodes",
+      "passed": true
+    },
+    {
+      "name": "source-loss-rejected-capture-drop-counter-export-and-reload-keep-safe-recording-state",
+      "passed": true
+    },
+    {
+      "name": "no-page-errors-no-actuator-or-network-commands",
+      "passed": true
+    }
+  ],
+  "page_errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico"
+    },
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    },
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    },
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    },
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    }
+  ],
+  "script_sha256": "52aa54ffd9eeb28c6320e76298f480eb31e80d4c944fe708cde5a9e9fde299a8",
+  "source_files_sha256": {
+    "app.js": "c09d0d50ac5d89514c276d1b86990c1fd4a9c9c9bd00b555cd73d49b7b6bfcaf",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "espnow.js": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "imu.js": "5e63f58c7967db1fcbfc9f302ebb74a20422de330e45e66a030ce7ccddf9c4ca",
+    "index.html": "fe904a26aaaea8ed6459e6fb00eb3f1df528979304033fc51c51190ee50c0ba2",
+    "lidar-map.js": "657d163d104293544801c8cabde1bbd806ffc282696ada1f61162835ab9044e5",
+    "lidar.js": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
+    "mapping-ui.js": "8f2d4e6da7b00814fc3cb7f885361c921b239643d003ba68174e9e9bf0774e62",
+    "navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "waypoints.js": "d9d3a55d010e0d7c81d4031915e00cf35813b5d6b320ab3b894eef8705c6b337",
+    "wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0"
+  },
+  "browser": "158.0.8127.37",
+  "source_pre_post_verified": true
+}
