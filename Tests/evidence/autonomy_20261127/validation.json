@@ -4,10 +4,10 @@
   "physical_test_performed": false,
   "firmware_uploaded": false,
   "lidar_used_for_navigation": false,
-  "gui_commit": "b676a0f7e7051dd4211a9a947cfd9702b558abc1",
+  "gui_commit": "0ec6d7424fb8d679726feaefbd501a203284d38b",
   "checks": {
     "portable_suites": 45,
-    "gui_node_tests": 236,
+    "gui_node_tests": 237,
     "gui_browser_checks": 8,
     "arm_profiles": [
       "autonomous-imu",

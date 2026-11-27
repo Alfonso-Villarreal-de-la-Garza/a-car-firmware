@@ -5,9 +5,9 @@
     "gzip_bytes": 9327
   },
   "app.js": {
-    "sha256": "78b506c7ecde875a605ea5933be2ddc3db01aafafd15e603d4a6b435fc7ee93a",
-    "bytes": 53421,
-    "gzip_bytes": 14636
+    "sha256": "a464a34b8156585dc10aa21b9be4d49815fdd05f1d990d0696e603b222f70c8a",
+    "bytes": 55283,
+    "gzip_bytes": 15153
   },
   "telemetry.js": {
     "sha256": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
