@@ -1,8 +1,8 @@
 {
   "index.html": {
-    "sha256": "fe904a26aaaea8ed6459e6fb00eb3f1df528979304033fc51c51190ee50c0ba2",
-    "bytes": 41189,
-    "gzip_bytes": 9006
+    "sha256": "92e037522e34e903d1b22072397d98108719e2b32d7419be22eaf0b2ebb03bba",
+    "bytes": 42028,
+    "gzip_bytes": 9168
   },
   "app.js": {
     "sha256": "c09d0d50ac5d89514c276d1b86990c1fd4a9c9c9bd00b555cd73d49b7b6bfcaf",
@@ -65,8 +65,13 @@
     "gzip_bytes": 7112
   },
   "mapping-ui.js": {
-    "sha256": "8f2d4e6da7b00814fc3cb7f885361c921b239643d003ba68174e9e9bf0774e62",
-    "bytes": 25415,
-    "gzip_bytes": 8109
+    "sha256": "789cdd79f43c349b036c8883a659245406672c99932844fdf3151afb7fcab271",
+    "bytes": 31519,
+    "gzip_bytes": 9757
+  },
+  "map-viewport.js": {
+    "sha256": "bd359e20e3a372a88be5016b44eacc5a61e12330907b57187eb3f1c9ed9716c1",
+    "bytes": 4240,
+    "gzip_bytes": 1313
   }
 }

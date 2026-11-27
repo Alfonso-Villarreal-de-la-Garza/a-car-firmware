@@ -69,6 +69,18 @@ const downloadMap = async () => {
 };
 const count = () => page.locator('#map-canvas').getAttribute('data-scan-count').then(Number);
 const liveCount = () => page.locator('#map-canvas').getAttribute('data-live-point-count').then(Number);
+const viewport = () => page.locator('#map-canvas').evaluate(canvas => {
+  const bounds = canvas.getBoundingClientRect();
+  return { x: Number(canvas.dataset.viewX), y: Number(canvas.dataset.viewY), radius: Number(canvas.dataset.radius),
+    bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
+    scrollX, scrollY, browserScale: visualViewport?.scale || 1 };
+});
+const worldAtPixel = (camera, point) => {
+  const side = Math.min(Math.max(60, camera.bounds.width - 62), Math.max(45, camera.bounds.height - 45));
+  const scale = side / (2 * camera.radius);
+  return { x: camera.x + (point.x - camera.bounds.width / 2) / scale,
+    y: camera.y - (point.y - camera.bounds.height / 2) / scale };
+};
 const writes = () => page.evaluate(() => window.__mappingQA.writes);
 function startHeartbeat() {
   if (heartbeat) return;
@@ -157,6 +169,78 @@ async function stopHeartbeat() {
   assert.deepEqual(await writes(), []);
   pass('Create builds three-state occupancy; Finalize freezes; Save exports actual map without serial writes', { integrated_scans: frozenCount });
 
+  const positionBeforeZoom = { x: await page.locator('#map-x').textContent(), y: await page.locator('#map-y').textContent() };
+  const originalViewport = await viewport();
+  assert(Number.isFinite(originalViewport.radius) && originalViewport.radius > 0);
+  await page.locator('#map-zoom-in').click();
+  await page.waitForFunction(radius => Number(document.querySelector('#map-canvas').dataset.radius) < radius, originalViewport.radius);
+  const zoomedIn = await viewport();
+  await page.locator('#map-zoom-out').click();
+  await page.waitForFunction(radius => Number(document.querySelector('#map-canvas').dataset.radius) > radius, zoomedIn.radius);
+  pass('Map plus/minus controls change only viewport magnification');
+
+  const beforeWheel = await viewport();
+  const anchor = { x: beforeWheel.bounds.width * .62, y: beforeWheel.bounds.height * .42 };
+  const worldBeforeWheel = worldAtPixel(beforeWheel, anchor);
+  await page.mouse.move(beforeWheel.bounds.x + anchor.x, beforeWheel.bounds.y + anchor.y);
+  await page.mouse.wheel(0, -200);
+  await page.waitForFunction(radius => Number(document.querySelector('#map-canvas').dataset.radius) < radius, beforeWheel.radius);
+  const afterWheel = await viewport(), worldAfterWheel = worldAtPixel(afterWheel, anchor);
+  assert(Math.hypot(worldBeforeWheel.x - worldAfterWheel.x, worldBeforeWheel.y - worldAfterWheel.y) < .01,
+    `Zoom must keep pointer's metric anchor: ${JSON.stringify({ worldBeforeWheel, worldAfterWheel })}`);
+  assert.equal(afterWheel.scrollX, beforeWheel.scrollX); assert.equal(afterWheel.scrollY, beforeWheel.scrollY);
+  assert.equal(afterWheel.browserScale, beforeWheel.browserScale);
+  pass('Mouse wheel zoom anchors to the map cursor without scrolling or zooming the page', { worldBeforeWheel, worldAfterWheel });
+
+  const beforeDrag = await viewport();
+  const dragStart = { x: beforeDrag.bounds.x + beforeDrag.bounds.width * .44, y: beforeDrag.bounds.y + beforeDrag.bounds.height * .55 };
+  await page.mouse.move(dragStart.x, dragStart.y); await page.mouse.down();
+  await page.mouse.move(dragStart.x + 100, dragStart.y + 45, { steps: 8 }); await page.mouse.up();
+  const afterDrag = await viewport();
+  assert(afterDrag.x < beforeDrag.x && afterDrag.y > beforeDrag.y, JSON.stringify({ beforeDrag, afterDrag }));
+  assert.equal(afterDrag.radius, beforeDrag.radius);
+  pass('Pointer drag pans the map in the image direction without changing scale');
+
+  await page.locator('#map-fit').click();
+  const fittedViewport = await viewport();
+  const occupiedPoints = baseline.grid.data.flatMap((value, index) => value === 100 ? [{
+    x: baseline.grid.origin_m[0] + ((index % baseline.grid.width) + .5) * baseline.grid.resolution_m,
+    y: baseline.grid.origin_m[1] + (Math.floor(index / baseline.grid.width) + .5) * baseline.grid.resolution_m,
+  }] : []);
+  assert(occupiedPoints.length > 0);
+  assert(occupiedPoints.every(point => Math.abs(point.x - fittedViewport.x) <= fittedViewport.radius &&
+    Math.abs(point.y - fittedViewport.y) <= fittedViewport.radius), 'Fit must include all occupied reference cells');
+  await page.locator('#map-center').click();
+  const centeredViewport = await viewport();
+  assert.equal(centeredViewport.x, 0); assert.equal(centeredViewport.y, 0);
+  assert.equal(centeredViewport.radius, fittedViewport.radius);
+  pass('Fit frames observed reference and Origin recenters without changing zoom or odometry');
+
+  const limitBounds = centeredViewport.bounds;
+  await page.mouse.move(limitBounds.x + limitBounds.width / 2, limitBounds.y + limitBounds.height / 2);
+  for (let index = 0; index < 30; index++) await page.mouse.wheel(0, -10000);
+  await page.waitForFunction(() => Number(document.querySelector('#map-canvas').dataset.radius) <= .250001);
+  const minimumViewport = await viewport();
+  await page.mouse.wheel(0, -10000); await page.waitForTimeout(40);
+  const minimumAgain = await viewport();
+  assert(Math.abs(minimumAgain.radius - .25) < 1e-6);
+  assert(Math.hypot(minimumAgain.x - minimumViewport.x, minimumAgain.y - minimumViewport.y) < 1e-8);
+  for (let index = 0; index < 30; index++) await page.mouse.wheel(0, 10000);
+  await page.waitForFunction(() => Number(document.querySelector('#map-canvas').dataset.radius) >= 24.99999);
+  const maximumViewport = await viewport();
+  assert(Math.abs(maximumViewport.radius - 25) < 1e-6);
+  assert([maximumViewport.x, maximumViewport.y, maximumViewport.radius].every(Number.isFinite));
+  pass('Repeated wheel zoom respects 0.25–25 m bounds without drifting or producing invalid coordinates');
+
+  await page.locator('#map-fit').click();
+  const afterViewportChanges = await downloadMap();
+  assert.deepEqual(afterViewportChanges, baseline);
+  assert.equal(await count(), frozenCount);
+  assert.deepEqual({ x: await page.locator('#map-x').textContent(), y: await page.locator('#map-y').textContent() }, positionBeforeZoom);
+  assert.deepEqual(await writes(), []);
+  pass('Zoom, pan, fit and recenter preserve saved map, origin, mounting, X/Y, scan count and serial output');
+  await page.screenshot({ path: path.join(output, 'lidar-zoom-controls-1440x900.png') });
+
   await page.locator('#map-load').click();
   assert(await page.locator('#map-load-dialog').isVisible());
   await page.locator('#map-file').setInputFiles({ name: 'qa-map.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(baseline)) });
@@ -205,6 +289,14 @@ async function stopHeartbeat() {
   assert.deepEqual(await writes(), []);
   pass('Reset X/Y works without IMU and changes view only, retaining canonical grid and saved origin');
 
+  await page.locator('#map-fit').click();
+  const fittedAfterReset = await viewport();
+  assert(occupiedPoints.every(point => Math.abs(point.x - 1.5 - fittedAfterReset.x) <= fittedAfterReset.radius &&
+    Math.abs(point.y - 1.0 - fittedAfterReset.y) <= fittedAfterReset.radius), 'Fit must use displayed coordinates after X/Y reset');
+  assert.equal(await page.locator('#map-x').textContent(), '0.00 m');
+  assert.equal(await page.locator('#map-y').textContent(), '0.00 m');
+  pass('Fit respects the shifted display frame after X/Y reset while position remains zero');
+
   await stopHeartbeat();
   pose = { x: 3000, y: -1000, heading: 0 };
   await feed({ diagnostic: false, withScan: false });
@@ -229,6 +321,7 @@ async function stopHeartbeat() {
   await page.locator('#map-align-confirm').click();
   await feed();
   await page.waitForFunction(() => !document.querySelector('#map-compare').disabled);
+  await page.locator('#map-fit').click();
   pass('New MCU boot invalidates map alignment until explicit physical-start re-anchoring');
 
   for (const [width, height] of [[1280, 720], [1440, 900]]) {

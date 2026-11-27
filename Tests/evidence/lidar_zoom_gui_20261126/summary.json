@@ -1,0 +1,32 @@
+{
+  "date_local": "2026-11-26",
+  "status": "software_verified_lidar_map_zoom",
+  "gui_commit": "202ae91",
+  "gui_branch": "codex/lidar-live-usb",
+  "runtime_url": "http://127.0.0.1:8766/#lidar",
+  "features": [
+    "Mouse-wheel zoom anchored at cursor inside the plot",
+    "Plus/minus buttons zoom about view center",
+    "Pointer drag pans with the same metre scale on both axes",
+    "Fit frames observed map cells in the current display reference",
+    "Origin centers the camera without changing pose or zoom scale",
+    "Keyboard zoom, arrow pan and Home fit",
+    "Radius clamped to 0.25..25 metres; outside-map area remains unknown"
+  ],
+  "tests": {
+    "node_tests_passed": 180,
+    "viewport_math_tests_included": 7,
+    "browser_checks_passed": 28,
+    "esp32_preflight_unit_tests_passed": 17,
+    "javascript_syntax_check": "passed",
+    "hardware_access": false,
+    "user_browser_or_desktop_access": false,
+    "data_immutability": "Canonical JSON, origin, mounting, X/Y, scan count and serial output remain unchanged by camera gestures",
+    "checks_include": ["cursor anchor", "pan direction", "Fit after X/Y reset", "limits without drift", "desktop no-scroll"]
+  },
+  "embedded_assets": { "count": 15, "gzip_total_bytes": 78456, "hashes_match_sources": true },
+  "actual_saved_map_preview": "Local Reports/ZonaPruebas_2026-11-26/mapa_con_zoom.png uses the real saved 155-scan map in an isolated offline renderer, without fake pose or live hardware",
+  "physical_map_files_published": false,
+  "firmware_uploaded": false,
+  "baseline_tag_unchanged": "backup-functional-2026-11-25"
+}
