@@ -101,6 +101,20 @@ pero no elimina por sí sola los errores de distancia ni la deriva.
 
 ## Estado de validación
 
+El 27 de noviembre de 2026 se cargaron y verificaron el perfil STM32
+`autonomous-imu`, el ESP32 del carrito v24 y el receptor USB v3. La NVS del
+carrito fue idéntica antes y después de programar. El arranque de v24 mostró
+20 segundos desarmado, 187 registros de estado, cuatro encoders válidos,
+cero errores de recepción UART y cero fallos reportados.
+
+Tras devolver el extra a receptor independiente, se recibieron 33 mensajes
+en diez segundos. Una única orden C1 STOP recibió A1 con estado 0 desde el
+STM32; se observaron 57 mensajes en doce segundos sin salidas de motor ni
+fallos. Esto verifica el enlace bidireccional completo. La calibración IMU,
+la aplicación y lectura de ganancias desde la GUI y la prueba física de un
+metro siguen pendientes. Evidencia resumida:
+`Tests/evidence/autonomy_upload_20261127/validation.json`.
+
 Los módulos y protocolos tienen pruebas de software y una simulación de
 avance con planta asimétrica. Ese resultado no es un ensayo del vehículo.
 Las versiones compiladas, cargas y pruebas físicas se registran por separado;

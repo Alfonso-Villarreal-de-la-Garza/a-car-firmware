@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-27",
+  "scope": "Physical firmware upload, stationary boot and one STOP roundtrip; no motor actuation, PID tuning or one-meter accuracy trial",
+  "stm32": {
+    "target": "autonomous-imu",
+    "source_sha256": "6705f9dd0d558e0c77e5d0623f5c55f5dfe94108ecec2d0638856bbf7d0c4a39",
+    "hex_sha256": "4d0cab1ed04fb1171061aa3b5f8f5d6d016b7ad5ed233a6d47f0e6ab10ebbff0",
+    "flash_verified": true,
+    "identity_verified": true,
+    "output_enabled": 0,
+    "encoder_valid_mask": 15,
+    "driver_fault_mask": 0,
+    "imu_detected": true,
+    "imu_calibrated": false,
+    "uart_error_counter_prior_capture": 1,
+    "uart_error_counter_stable_prior_capture": true
+  },
+  "receiver": {
+    "version": 3,
+    "flash_verified": true,
+    "restored_to_independent_usb_receiver": true,
+    "last_usb_port": "COM9",
+    "post_car_v24_capture_frames": 33,
+    "invalid_complete_json_lines": 0
+  },
+  "car_esp32": {
+    "version": 24,
+    "app_sha256": "03dbfeb6b2a66870277e44bdb03fa8f350846acbabf1a1909d053ee11dbeb004",
+    "flash_verified": true,
+    "nvs_identical_before_after": true,
+    "private_nvs_backup_not_published": true,
+    "boot_identity_verified": true,
+    "stationary_observation_seconds": 20,
+    "manual_frames": 187,
+    "runtime_errors": 0,
+    "uart_rx_bad": 0,
+    "tx_failed": 0,
+    "motor_state": 0
+  },
+  "remote_stop": {
+    "success": true,
+    "commands_sent": 1,
+    "operation": "STOP",
+    "frames": 57,
+    "ack_status": 0,
+    "stm_boot_id": 784961194,
+    "nonzero_motor_output_or_fault_frames": 0,
+    "capture": "captures\\autonomy_upload_20261127\\remote_stop_20261127_172717_669.json"
+  },
+  "physical_distance_accuracy_verified": false,
+  "pid_gains_tuned": false,
+  "backup_tag_unchanged": "backup-functional-2026-11-25",
+  "pending": [
+    "Rigidly fix IMU and calibrate while stationary",
+    "Verify gyro and encoder directions plus Xbox stop behavior",
+    "GUI PID acknowledgement/readback test while disarmed",
+    "Externally measured one-meter trial"
+  ]
+}
