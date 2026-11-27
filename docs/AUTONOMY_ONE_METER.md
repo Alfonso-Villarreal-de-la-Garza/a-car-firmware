@@ -32,6 +32,12 @@ reinicia el estado acumulado de esa rueda y confirma la solicitud. La
 tabla sigue mostrando la telemetría real: un envío no se presenta como
 ganancia aplicada sin confirmación y lectura de vuelta.
 
+El rango 0–10 está visible junto a los campos. Un campo vacío, no numérico,
+negativo o mayor de 10 marca el error y deshabilita Aplicar antes del envío.
+La GUI no recorta valores en silencio; admite ambos extremos y ganancias
+decimales pequeñas representables por el STM32. Este rango es el límite del
+firmware, no una recomendación de sintonía.
+
 Las ganancias viven en RAM hasta reiniciar el STM32. La GUI no las vuelve
 a aplicar automáticamente al recargar o reconectar. Sus unidades corresponden
 a salida duty de 0 a 1: Kp duty/RPM, Ki duty/(RPM·s), Kd duty·s/RPM.

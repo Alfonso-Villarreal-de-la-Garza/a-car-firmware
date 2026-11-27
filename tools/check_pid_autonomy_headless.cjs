@@ -13,6 +13,8 @@ const output = process.env.ACAR_PID_QA_OUTPUT
 fs.mkdirSync(output, { recursive: true });
 const receipt = { passed:false, hardware_access:false, external_network:false, fixture:'Synthetic ESP-NOW telemetry and USB writable mock, real app/modules/UI; no MCU or physical serial port.',checks:[],errors:[] };
 const hashes=()=>Object.fromEntries(fs.readdirSync(publicRoot).filter(name=>/\.(js|html)$/.test(name)).sort().map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(publicRoot,name))).digest('hex')]));
+const gainBits=wire=>wire.slice(1,wire.indexOf('*')).split(',').slice(8).map(Number);
+const floatBits=value=>{const data=new DataView(new ArrayBuffer(4));data.setFloat32(0,value,true);return data.getUint32(0,true)};
 receipt.source_hashes=hashes();
 const fixture = `
 globalThis.__pidQa={writes:[],sequence:0,gains:[981668463,0,0],state:0,progress:0,ack:null,run:autonomyRun,
@@ -58,11 +60,42 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>!document.querySelector('[data-auto-start]').disabled);layout=await dims();assert.ok(layout.body&&layout.panel&&layout.bottom<=height+1,JSON.stringify(layout));
   receipt.checks.push({name:'autonomy-no-scroll-'+width+'x'+height,...layout});await page.screenshot({path:path.join(output,'autonomy-'+width+'x'+height+'.png')});
  }
+ await page.setViewportSize({width:1280,height:720});
  await page.getByRole('button',{name:'Ganancias y RPM',exact:true}).click();
+ const gainInput=key=>page.getByRole('spinbutton',{name:'Ganancia '+key+' provisional',exact:true});
+ const applyGains=page.getByRole('button',{name:'Aplicar ganancias',exact:true});
+ const invalidCases=[];
+ for(const key of ['KP','KI','KD']){
+  const constraints=await gainInput(key).evaluate(input=>({min:input.min,max:input.max}));assert.deepEqual(constraints,{min:'0',max:'10'});
+  for(const value of ['', '-0.001', '10.00001', '1e309']){
+   for(const field of ['KP','KI','KD'])await gainInput(field).fill('0.001');
+   const before=await page.evaluate(()=>__pidQa.writes.length);
+   await gainInput(key).fill(value);assert.equal(await applyGains.isDisabled(),true,`${key}=${value} must disable Apply immediately`);
+   assert.equal(await gainInput(key).getAttribute('aria-invalid'),'true',`${key}=${value} must identify the invalid field`);
+   await applyGains.evaluate(button=>button.click());
+   const observed=await page.evaluate(key=>{const input=document.querySelector('[data-pid-gain="'+key.toLowerCase()+'"]'),panel=document.getElementById('pid-view');return{value:input.value,badInput:input.validity.badInput,writes:__pidQa.writes.length,bodyNoScroll:document.documentElement.scrollHeight<=innerHeight+1,panelNoScroll:panel.scrollHeight<=panel.clientHeight+1}},key);
+   assert.equal(observed.writes,before,'Invalid form must never emit C1');assert.ok(observed.bodyNoScroll&&observed.panelNoScroll,'Validation feedback must fit the white 1280×720 panel');
+   invalidCases.push({field:key,input:value,...observed});
+  }
+ }
+ receipt.checks.push({name:'gain-limits-invalid-form-never-emits-C1',cases:invalidCases});
+ await page.screenshot({path:path.join(output,'gain-invalid-1280x720.png')});
+ for(const limit of ['0','10']){
+  for(const key of ['KP','KI','KD'])await gainInput(key).fill(limit);
+  assert.equal(await applyGains.isDisabled(),false,`Inclusive bound ${limit} must be accepted`);
+  const before=await page.evaluate(()=>__pidQa.writes.length);await applyGains.click();
+  await page.waitForFunction(()=>document.querySelector('[data-pid-gain-status]').textContent.includes('confirmadas por el carrito'));
+  const result=await page.evaluate(()=>({writes:__pidQa.writes.length,wire:__pidQa.writes.at(-1),values:['kp','ki','kd'].map(key=>document.querySelector('[data-pid-wheel="lf"] [data-pid-field="'+key+'"]').textContent)}));
+  assert.equal(result.writes,before+1);assert.deepEqual(result.values,[limit,limit,limit]);assert.deepEqual(gainBits(result.wire),Array(3).fill(floatBits(Number(limit))));receipt.checks.push({name:'gain-limits-inclusive-'+limit+'-ACK-readback',...result});
+ }
  for(const [key,value]of[['KP','0.004'],['KI','0.03'],['KD','0.0002']])await page.getByRole('spinbutton',{name:'Ganancia '+key+' provisional',exact:true}).fill(value);
  await page.getByRole('button',{name:'Aplicar ganancias',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('[data-pid-gain-status]').textContent.includes('confirmadas por el carrito'));
- const gain=await page.evaluate(()=>({notice:document.querySelector('[data-pid-gain-status]').textContent,wire:__pidQa.writes.find(w=>w.split(',')[6]==='1'),ki:document.querySelector('[data-pid-wheel="lf"] [data-pid-field="ki"]').textContent}));assert.match(gain.ki,/0.03/);receipt.checks.push({name:'gain-ui-confirmed-only-after-ACK-and-readback',...gain});
+ const gain=await page.evaluate(()=>({notice:document.querySelector('[data-pid-gain-status]').textContent,wire:__pidQa.writes.filter(w=>w.split(',')[6]==='1').at(-1),ki:document.querySelector('[data-pid-wheel="lf"] [data-pid-field="ki"]').textContent}));assert.match(gain.ki,/0.03/);receipt.checks.push({name:'gain-ui-confirmed-only-after-ACK-and-readback',...gain});
+ await gainInput('KP').fill('0.001');await applyGains.click();
+ await page.waitForFunction(()=>document.querySelector('[data-pid-gain-status]').textContent.includes('confirmadas por el carrito'));
+ const preserved=await page.evaluate(()=>({wire:__pidQa.writes.at(-1),ki:document.querySelector('[data-pid-wheel="lf"] [data-pid-field="ki"]').textContent,kd:document.querySelector('[data-pid-wheel="lf"] [data-pid-field="kd"]').textContent}));
+ assert.equal(preserved.ki,'0.03');assert.equal(preserved.kd,'0.0002');assert.deepEqual(gainBits(preserved.wire),[.001,.03,.0002].map(floatBits));receipt.checks.push({name:'kp-point001-keeps-user-integral-and-derivative',...preserved});
  await page.getByRole('button',{name:'Prueba autónoma 1 m',exact:true}).click();await page.getByRole('button',{name:'Recorrer 1 m',exact:true}).click();
  await page.waitForFunction(()=>__pidQa.writes.filter(w=>w.split(',')[6]==='4').length>=3);
  assert.equal(await page.evaluate(()=>__pidQa.run.active),true);

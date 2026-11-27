@@ -15,9 +15,9 @@
     "gzip_bytes": 2102
   },
   "pid.js": {
-    "sha256": "5e8ae7a9863f08484173618f0a54eedc24d8ede75cada18821526e7aeafffdac",
-    "bytes": 20454,
-    "gzip_bytes": 6083
+    "sha256": "56624fc8d33ec819ea5c2940899ba924db48e0f66990e995f8da45b35f541569",
+    "bytes": 21254,
+    "gzip_bytes": 6296
   },
   "wireless.js": {
     "sha256": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0",
@@ -95,9 +95,9 @@
     "gzip_bytes": 1363
   },
   "remote-control.js": {
-    "sha256": "72b939f202b64b816cbec51df6c07aca1de80de9197c9acf47b9e369f1a0dd4f",
-    "bytes": 10699,
-    "gzip_bytes": 3835
+    "sha256": "a82f2d44b0253bf0b58a1fd6641b2c989e0ea040a0dbdd0bbfc4d9e598cca99e",
+    "bytes": 11944,
+    "gzip_bytes": 4155
   },
   "autonomy-ui.js": {
     "sha256": "439971f70d7c7747b67c46965438021c9fb120e79a8b4b948d0b3f73a1aa99bb",

@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-27",
+  "gain_min": 0,
+  "gain_max": 10,
+  "fields": [
+    "kp",
+    "ki",
+    "kd"
+  ],
+  "invalid": "Empty, nonnumeric, nonfinite, negative, above10 or positivefloat32underflow",
+  "behavior": "Visible range and inline error; Apply disabled before transport; no silent clipping",
+  "node_tests": 240,
+  "browser_checks": 12,
+  "hardware_access": false,
+  "firmware_changed": false,
+  "scope": "GUI validation with synthetic USB/ESP-NOW fixtures; no motor or electrical-current validation"
+}
