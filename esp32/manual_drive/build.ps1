@@ -25,7 +25,7 @@ $espNowProperties = Join-Path $sharedLibraries 'AcEspNowProtocol\library.propert
 $credentials = Join-Path $PSScriptRoot 'NetworkCredentials.h'
 $guiManifest = Join-Path $PSScriptRoot 'gui_assets.json'
 $guiPublic = Join-Path $root 'telemetry_hub\public'
-$guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js', 'imu.js', 'espnow.js', 'lidar.js')
+$guiAssetNames = @('index.html', 'app.js', 'telemetry.js', 'pid.js', 'wireless.js', 'diagnostics.js', 'routes.js', 'navigation.js', 'waypoints.js', 'imu.js', 'espnow.js', 'lidar.js', 'lidar-map.js', 'mapping-ui.js')
 $coreVersion = '4.1.0'
 $fqbn = "esp32-bluepad32:esp32:esp32:FlashSize=$FlashSize,PartitionScheme=huge_app"
 $bootstrapLinkerFlags = '-Wl,--wrap=app_main,--wrap=initArduino,--wrap=gap_connect'

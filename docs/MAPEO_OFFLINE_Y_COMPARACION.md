@@ -101,3 +101,18 @@ lo desconocido, como el esquema
 El guardado/cargado de mapas como referencia separada sigue el enfoque de
 [Map Server de Nav2](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/map_server/configuring_map_server/).
 No se requiere instalar ROS para ejecutar este ensayo.
+
+## Flujo integrado en la GUI — 26 de noviembre de 2026
+
+La GUI local ya incorpora **Navegación → Mapa LiDAR**: Crear, Finalizar,
+Guardar/Cargar JSON y Comparar con nubes nuevas por USB directo. El editor de
+Waypoints permanece en una pestaña contigua. X/Y muestra la odometría relativa
+a la primera pose válida de la conexión o a Reset X/Y; crear un mapa no altera
+ese cero de vista. Reiniciar una tarjeta o cambiar de marco requiere volver a
+confirmar físicamente el inicio antes de comparar.
+
+La guía operativa está en `telemetry_hub/docs/MAPAS_LIDAR.md`. Este flujo usa el
+formato de vehículo `acar.lidar-map/v1`; el ejemplo grabado anterior conserva su
+formato y marco del sensor. Las pruebas de la integración usan escenas simuladas
+y un puerto Web Serial simulado: no sustituyen la validación física en la zona
+de pruebas. La evidencia está en `Tests/evidence/lidar_mapping_gui_20261126/`.

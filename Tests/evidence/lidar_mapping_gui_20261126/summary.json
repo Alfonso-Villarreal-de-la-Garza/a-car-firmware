@@ -1,0 +1,47 @@
+{
+  "date_local": "2026-11-26",
+  "status": "software_verified_pending_physical_zone_test",
+  "gui_repository": "https://github.com/Alfonso-Villarreal-de-la-Garza/a-car-telemetry-hub",
+  "gui_branch": "codex/lidar-live-usb",
+  "gui_commit": "ed101921035c3d6740861fff2fe72f84e502256f",
+  "runtime_url": "http://127.0.0.1:8766/#navigation",
+  "runtime_requires_internet": false,
+  "hardware_access_during_this_change": false,
+  "firmware_uploaded": false,
+  "vehicle_motion_requested": false,
+  "physical_lidar_scan_requested": false,
+  "features": [
+    "Create and freeze occupancy map from fresh complete L1 scans with coherent P1 pose",
+    "Save JSON plus browser-local backup and load validated maps",
+    "Compare new scans against immutable reference with coverage and total supported-point fraction",
+    "X/Y relative to first fresh P1 pose or local display reset, independent of IMU availability",
+    "View reset preserves canonical map and route coordinates",
+    "Explicit physical start registration after MCU/reference changes",
+    "Existing waypoint editor retained in adjacent tab",
+    "White desktop layout without scrolling or clipped controls"
+  ],
+  "tests": {
+    "node_suites": { "passed": 173, "failed": 0, "includes_mapping_engine_tests": 17 },
+    "mapping_browser_checks": { "passed": 18, "failed": 0, "data": "Synthetic room and fake WebSerial only" },
+    "waypoint_browser_checks": { "passed": 33, "failed": 0, "data": "Isolated route-editor fixtures only" },
+    "esp32_preflight_unit_tests": { "passed": 17, "failed": 0 },
+    "javascript_syntax_check": "passed",
+    "checked_desktop_viewports": [[1280, 720], [1440, 900]],
+    "local_server_page_and_new_module_http_status": 200
+  },
+  "packaging": {
+    "embedded_gui_assets": 14,
+    "gzip_bytes_total": 75056,
+    "embedded_assets_hashes_match_current_sources": true,
+    "note": "Prepared GUI source assets for a future firmware build; currently flashed images and public domain were not replaced"
+  },
+  "limitations": [
+    "Wheel odometry, not absolute localization; wheel spin or slip can change estimated X/Y without corresponding body motion",
+    "No SLAM, scan matching, or IMU fusion",
+    "L1 has 180 nearest-return sectors of 2 degrees; grid resolution is not physical accuracy",
+    "Requires confirmed sensor mounting and a marked physical start for repeat sessions",
+    "Actual prepared-zone acquisition and obstacle-change comparison remain pending",
+    "Current vehicle firmware remains the motor-locked LiDAR USB diagnostic"
+  ],
+  "frozen_baseline_tag_unchanged": "backup-functional-2026-11-25"
+}

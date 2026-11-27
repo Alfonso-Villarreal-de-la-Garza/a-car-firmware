@@ -1,13 +1,13 @@
 {
   "index.html": {
-    "sha256": "2403244b745786dc35d3610523482316c5eff375b547f75ad7a483610b4dd2c0",
-    "bytes": 35074,
-    "gzip_bytes": 8145
+    "sha256": "5b7a01449e75ba9b8c401732cde99e841bf4a5fcba32d31363a74baeffeb66d1",
+    "bytes": 39457,
+    "gzip_bytes": 8751
   },
   "app.js": {
-    "sha256": "c9a7c5d87e2fb4ada6d886fc298426c883021764a8394069a95d109fb62d2d44",
-    "bytes": 48121,
-    "gzip_bytes": 13152
+    "sha256": "c47e7e7f4b3e7b90675d310401eed04c8e487071c0985dac7ba18ce07dedf1ac",
+    "bytes": 49075,
+    "gzip_bytes": 13432
   },
   "telemetry.js": {
     "sha256": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
@@ -58,5 +58,15 @@
     "sha256": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
     "bytes": 10139,
     "gzip_bytes": 3364
+  },
+  "lidar-map.js": {
+    "sha256": "657d163d104293544801c8cabde1bbd806ffc282696ada1f61162835ab9044e5",
+    "bytes": 25206,
+    "gzip_bytes": 7112
+  },
+  "mapping-ui.js": {
+    "sha256": "8f2d4e6da7b00814fc3cb7f885361c921b239643d003ba68174e9e9bf0774e62",
+    "bytes": 25415,
+    "gzip_bytes": 8109
   }
 }

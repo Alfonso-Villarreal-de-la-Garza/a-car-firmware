@@ -1,0 +1,284 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "external_network": false,
+  "data_source": "Synthetic room, real GUI modules and fake WebSerial byte stream; no physical observation",
+  "checks": [
+    {
+      "name": "Real app accepts only fresh validated pose and complete scan before creating a map",
+      "passed": true
+    },
+    {
+      "name": "Create builds three-state occupancy; Finalize freezes; Save exports actual map without serial writes",
+      "passed": true,
+      "integrated_scans": 8
+    },
+    {
+      "name": "Load and Compare overlays fresh independent scans while preserving the reference grid",
+      "passed": true
+    },
+    {
+      "name": "Invalid imported JSON leaves the valid frozen map intact",
+      "passed": true
+    },
+    {
+      "name": "Reset invalidates an asynchronous older file load so late completion cannot overwrite the current map",
+      "passed": true
+    },
+    {
+      "name": "Corrupted partial scan cannot alter the map or valid comparison overlay",
+      "passed": true
+    },
+    {
+      "name": "Reset X/Y works without IMU and changes view only, retaining canonical grid and saved origin",
+      "passed": true
+    },
+    {
+      "name": "Recurring normal-firmware identities pause LiDAR only and preserve X/Y reset origin across later P1 positions",
+      "passed": true
+    },
+    {
+      "name": "New MCU boot invalidates map alignment until explicit physical-start re-anchoring",
+      "passed": true
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: odometry 1280x720",
+      "passed": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: navigation 1280x720",
+      "passed": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1264,
+        "bottom": 681.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 613.359375,
+        "height": 171.96875
+      },
+      "lidarSize": {
+        "width": 625.359375,
+        "height": 111.078125
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: pid 1280x720",
+      "passed": true,
+      "w": 1280,
+      "h": 720,
+      "sw": 1280,
+      "sh": 720,
+      "panel": {
+        "x": 0,
+        "y": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: odometry 1440x900",
+      "passed": true,
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1424,
+        "bottom": 861.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: navigation 1440x900",
+      "passed": true,
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900,
+      "panel": {
+        "x": 16,
+        "y": 128.96875,
+        "right": 1424,
+        "bottom": 861.703125
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 694.171875,
+        "height": 264.15625
+      },
+      "lidarSize": {
+        "width": 709.359375,
+        "height": 181.6875
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "White desktop without scrolling or clipped controls: pid 1440x900",
+      "passed": true,
+      "w": 1440,
+      "h": 900,
+      "sw": 1440,
+      "sh": 900,
+      "panel": {
+        "x": 0,
+        "y": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "clipped": [],
+      "whiteSurface": "rgb(255, 255, 255)",
+      "mapSize": {
+        "width": 0,
+        "height": 0
+      },
+      "lidarSize": {
+        "width": 0,
+        "height": 0
+      },
+      "duplicateIds": []
+    },
+    {
+      "name": "A stale pose blocks new comparison and five-second display expires without fake refresh",
+      "passed": true
+    },
+    {
+      "name": "Disconnect clears live data and permission but retains the frozen map for export",
+      "passed": true
+    },
+    {
+      "name": "Existing scan controls still serialize only exact LIDAR LIVE/STOP commands, never ARM or SET",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.37",
+  "source_files_sha256": {
+    "app.js": "c47e7e7f4b3e7b90675d310401eed04c8e487071c0985dac7ba18ce07dedf1ac",
+    "diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "espnow.js": "348c9fa5529ae7eccbe6dc3fee14ea3a51f21b9fd495a3ea6c7b01fbb9f3f632",
+    "imu.js": "5e63f58c7967db1fcbfc9f302ebb74a20422de330e45e66a030ce7ccddf9c4ca",
+    "index.html": "5b7a01449e75ba9b8c401732cde99e841bf4a5fcba32d31363a74baeffeb66d1",
+    "lidar-map.js": "657d163d104293544801c8cabde1bbd806ffc282696ada1f61162835ab9044e5",
+    "lidar.js": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
+    "mapping-ui.js": "8f2d4e6da7b00814fc3cb7f885361c921b239643d003ba68174e9e9bf0774e62",
+    "navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "pid.js": "e8314ce8a1d9468514d6e6a6873649826d9d3e85de9c542b0dfae65c4eade691",
+    "routes.js": "058e317db56a5d8a2798979cff802a42c1845f914abdafbf6dac93d72dbed197",
+    "telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "waypoints.js": "d9d3a55d010e0d7c81d4031915e00cf35813b5d6b320ab3b894eef8705c6b337",
+    "wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0"
+  },
+  "script_sha256": "f777f0f57b94266c6a5ff38ee55e3b03d1a7630d3c689bf338d9bd0ff06e5769",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/app.js"
+    },
+    {
+      "method": "GET",
+      "path": "/telemetry.js"
+    },
+    {
+      "method": "GET",
+      "path": "/pid.js"
+    },
+    {
+      "method": "GET",
+      "path": "/wireless.js"
+    },
+    {
+      "method": "GET",
+      "path": "/diagnostics.js"
+    },
+    {
+      "method": "GET",
+      "path": "/waypoints.js"
+    },
+    {
+      "method": "GET",
+      "path": "/imu.js"
+    },
+    {
+      "method": "GET",
+      "path": "/espnow.js"
+    },
+    {
+      "method": "GET",
+      "path": "/mapping-ui.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar.js"
+    },
+    {
+      "method": "GET",
+      "path": "/routes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/navigation.js"
+    },
+    {
+      "method": "GET",
+      "path": "/lidar-map.js"
+    }
+  ]
+}

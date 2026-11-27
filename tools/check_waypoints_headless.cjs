@@ -46,6 +46,12 @@ const server = http.createServer((request, response) => {
 });
 
 let browser, page;
+async function showWaypoints(current) {
+  await current.locator('#navigation-tab').click();
+  await current.waitForFunction(() => !document.querySelector('#navigation-view').hidden);
+  await current.locator('#waypoint-view-tab').click();
+  await current.locator('#wp-map').waitFor({ state: 'visible' });
+}
 async function expectPointCount(current, expected) {
   await current.waitForFunction(count => document.querySelectorAll('#wp-map [data-index]').length === count, expected);
 }
@@ -107,7 +113,7 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   page = await context.newPage(); watchErrors(page, 'normal');
   await page.goto(base);
-  await page.locator('#wp-map').waitFor({ state: 'visible' });
+  await showWaypoints(page);
   assert.deepEqual(pageErrors, []);
   await page.locator('#wp-save').click();
   await page.waitForFunction(() => document.querySelector('#wp-status').dataset.state === 'error');
@@ -187,7 +193,7 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   await page.locator('#wp-y').fill('3.25');
   await page.locator('#wp-apply').click();
   const draft = await exportRoute(page, 'draft-before-reload');
-  await page.reload(); await page.locator('#wp-map').waitFor({ state: 'visible' });
+  await page.reload(); await showWaypoints(page);
   assert.deepEqual(await exportRoute(page, 'draft-after-reload'), draft);
   assert((await page.locator('#wp-routes').textContent()).includes('Ruta QA'));
   check('browser-reload-retains-draft-and-saved-library');
@@ -254,8 +260,7 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   await page.locator('#pid-tab').click();
   await page.waitForFunction(() => !document.querySelector('#pid-view').hidden);
   for (const [width, height] of [[1366, 768], [1280, 720], [1440, 900]]) await assertNoScroll(page, width, height, 'pid');
-  await page.locator('#telemetry-tab').click();
-  await page.waitForFunction(() => !document.querySelector('#telemetry-view').hidden);
+  await showWaypoints(page);
 
   for (const failure of ['quota', 'blocked-access']) {
     const storageContext = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
@@ -264,7 +269,7 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
       else Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Storage denied', 'SecurityError'); } });
     }, failure);
     const storagePage = await storageContext.newPage(); watchErrors(storagePage, failure);
-    await storagePage.goto(base); await storagePage.locator('#wp-map').waitFor({ state: 'visible' });
+    await storagePage.goto(base); await showWaypoints(storagePage);
     await addAt(storagePage, [[0.3, 0.6], [0.7, 0.4]]); await expectPointCount(storagePage, 2);
     await storagePage.locator('#wp-name').fill('Sin almacenamiento'); await storagePage.locator('#wp-save').click();
     assert.equal((await exportRoute(storagePage, 'fallback-' + failure)).points.length, 2);
@@ -274,7 +279,7 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
 
   const navigationContext = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
   const navigationPage = await navigationContext.newPage(); watchErrors(navigationPage, 'navigation');
-  await navigationPage.goto(base); await navigationPage.locator('#wp-map').waitFor({ state: 'visible' });
+  await navigationPage.goto(base); await showWaypoints(navigationPage);
   const injectPose = async (wire, source = 'usb') => navigationPage.evaluate(({ wire, source }) =>
     globalThis.__waypointEditorQA.acceptPose(wire, 0, { source }), { wire, source });
   const injectCapture = async wire => navigationPage.evaluate(wire => globalThis.__waypointEditorQA.acceptCapture(wire), wire);
@@ -308,6 +313,15 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   check('x-capture-uses-frozen-car-position-with-cross-transport-deduplication');
 
   await navigationPage.waitForFunction(() => document.querySelector('#wp-record').getAttribute('aria-pressed') === 'false');
+  // Capturing pauses at 500 ms, while the last displayed position remains for
+  // five seconds. A repeated P1 must not revive capture or extend that display.
+  assert.equal(await navigationPage.locator('#wp-car').count(), 1);
+  assert.equal(await navigationPage.locator('#wp-pose').getAttribute('data-state'), 'stale');
+  await injectPose(poseWire({ seq: 13, time: 1030, x: 2500, y: 500 }));
+  assert.equal(await navigationPage.locator('#wp-record').getAttribute('aria-pressed'), 'false');
+  await navigationPage.waitForFunction(() => !document.querySelector('#wp-car'));
+  await injectPose(poseWire({ seq: 13, time: 1030, x: 2500, y: 500 }));
+  await navigationPage.waitForTimeout(150);
   assert.equal(await navigationPage.locator('#wp-car').count(), 0);
   await injectCapture(captureWire({ seq: 6, poseSeq: 13, poseTime: 1030, x: 3500 }));
   await expectPointCount(navigationPage, 2);
@@ -383,7 +397,7 @@ function captureWire({ frame = 1, seq = 1, poseSeq = 10, poseTime = 1000, x = 15
   assert.equal(await navigationPage.locator('#wp-record').isDisabled(), true);
   assert.equal(await navigationPage.locator('#wp-car').count(), 0);
   assert.deepEqual((await currentRoute()).points, capturedExport.points);
-  await navigationPage.reload(); await navigationPage.locator('#wp-map').waitFor({ state: 'visible' });
+  await navigationPage.reload(); await showWaypoints(navigationPage);
   assert.equal(await navigationPage.locator('#wp-record').getAttribute('aria-pressed'), 'false');
   assert.equal(await navigationPage.locator('#wp-record').isDisabled(), true);
   assert.deepEqual((await currentRoute()).points, capturedExport.points);
