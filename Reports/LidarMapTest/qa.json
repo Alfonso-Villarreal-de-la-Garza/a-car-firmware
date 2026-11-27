@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "internet_required": false,
+  "checks": [
+    {
+      "name": "Real embedded capture renders without network or hardware",
+      "passed": true
+    },
+    {
+      "name": "Desktop has no scrolling or hidden controls",
+      "passed": true,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "name": "Desktop has no scrolling or hidden controls",
+      "passed": true,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "Recorded playback advances and pauses",
+      "passed": true
+    },
+    {
+      "name": "Simulated 0.5m misalignment warns on insufficient overlap",
+      "passed": true,
+      "originalKnown": "100%",
+      "shiftedKnown": "9%",
+      "originalSupport": "100%",
+      "shiftedSupport": "9%"
+    },
+    {
+      "name": "Simulation reset restores original comparison without mutating map",
+      "passed": true
+    },
+    {
+      "name": "All five view ranges render",
+      "passed": true
+    },
+    {
+      "name": "Downloaded JSON equals original payload after transforms and reset",
+      "passed": true
+    },
+    {
+      "name": "No external requests and no JavaScript errors",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

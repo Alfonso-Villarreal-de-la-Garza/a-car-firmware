@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>A-CAR · Mapa de prueba offline</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #203744; background: #f2f5f7; font-synthesis: none; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; }
+    button, select, input { font: inherit; }
+    button, select { border: 1px solid #cbd7df; background: #fff; color: #203744; border-radius: 7px; padding: 7px 10px; }
+    button { cursor: pointer; }
+    button:hover { background: #edf7f5; border-color: #148675; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #90cfc4; outline-offset: 2px; }
+    button:disabled { opacity: .5; cursor: default; }
+    .page { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 14px; }
+    .topbar { display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 48px; }
+    h1 { margin: 0 0 3px; font-size: 21px; line-height: 1.2; letter-spacing: -.025em; }
+    .sub { margin: 0; font-size: 12px; color: #647986; }
+    .badge { flex-shrink: 0; padding: 8px 11px; color: #825812; background: #fff4d7; border: 1px solid #efd893; border-radius: 7px; font-size: 11px; font-weight: 750; letter-spacing: .045em; }
+    .workspace { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 12px; }
+    .map-card, .sidebar { min-height: 0; border: 1px solid #d5e0e6; border-radius: 11px; background: #fff; }
+    .map-card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .map-header { padding: 12px 15px 9px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid #edf1f4; }
+    h2 { font-size: 14px; margin: 0; }
+    .frame { font-size: 11px; color: #607783; }
+    .stage { position: relative; min-height: 0; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .legend { min-height: 39px; display: flex; justify-content: center; flex-wrap: wrap; align-content: center; gap: 8px 16px; padding: 9px 10px; border-top: 1px solid #edf1f4; font-size: 11px; color: #5b717d; }
+    .legend span { white-space: nowrap; }
+    i { width: 9px; height: 9px; display: inline-block; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
+    .occupied { background: #263d4a; }
+    .free { background: #fff; border: 1px solid #c4d1da; }
+    .unknown { background: #e8edf1; }
+    .match { background: #078573; border-radius: 50%; }
+    .difference { background: #d67927; border-radius: 50%; }
+    .unscored { background: #98a6b0; border-radius: 50%; }
+    .sidebar { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .intro p { margin: 5px 0 0; font-size: 12px; line-height: 1.4; color: #5a727f; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; background: #f3f8f7; border: 1px solid #dcece8; border-radius: 8px; padding: 8px 5px; }
+    .stat { text-align: center; }
+    .stat strong { display: block; font-size: 18px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat small { display: block; margin-top: 3px; font-size: 9px; color: #58727b; }
+    .status { grid-column: 1 / -1; font-size: 10px; text-align: center; margin: 3px 0 0; color: #47656b; }
+    .status.warning { color: #966017; }
+    .section { border-top: 1px solid #e7edf1; padding-top: 9px; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 650; }
+    .muted { color: #647b87; font-size: 11px; font-weight: 400; }
+    .playback-row { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+    #play { width: 90px; font-size: 12px; padding: 6px 8px; }
+    #frame { flex: 1; min-width: 0; }
+    input[type="range"] { accent-color: #078573; width: 100%; margin: 0; cursor: pointer; }
+    .frame-note { display: flex; justify-content: space-between; font-size: 10px; color: #6a808c; margin-top: 5px; font-variant-numeric: tabular-nums; }
+    .range-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    #range { width: 90px; font-size: 12px; padding: 5px 8px; }
+    .simulation { background: #fbf9f4; border: 1px solid #eee4d2; border-radius: 8px; padding: 9px; }
+    .simulation h3 { font-size: 12px; margin: 0 0 3px; }
+    .simulation p { font-size: 10px; color: #7d6b4d; margin: 0 0 8px; line-height: 1.35; }
+    .slider-row { display: grid; grid-template-columns: 35px minmax(0, 1fr) 54px; gap: 7px; align-items: center; margin-top: 9px; font-size: 11px; }
+    .slider-row output { text-align: right; font-variant-numeric: tabular-nums; }
+    #reset { display: block; width: 100%; margin-top: 10px; padding: 5px 8px; font-size: 11px; background: #fff; }
+    .download { width: 100%; background: #087b6c; border-color: #087b6c; color: #fff; padding: 8px 10px; font-size: 12px; font-weight: 650; }
+    .download:hover { background: #096c60; color: #fff; }
+    .notes { margin-top: auto; font-size: 10px; color: #637985; line-height: 1.4; }
+    .notes p { margin: 0 0 5px; }
+    .source { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .error { position: fixed; inset: 0; background: #fff; color: #943c26; padding: 30px; z-index: 10; }
+    [hidden] { display: none !important; }
+    @media (max-height: 740px) { .sidebar { gap: 8px; } .section { padding-top: 7px; } .simulation { padding: 8px; } .slider-row { margin-top: 7px; } .intro p { font-size: 11px; } .notes { font-size: 9.5px; } }
+    @media (max-width: 1000px) { .page { padding: 9px; gap: 9px; } .workspace { grid-template-columns: minmax(0, 1fr) 285px; gap: 9px; } .badge { font-size: 9px; } .frame { display: none; } .legend { gap: 5px 10px; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div><h1>A-CAR · Mapa de prueba offline</h1><p class="sub">Referencia de ocupación y comparación de escaneos reservados</p></div>
+      <span class="badge">DATOS GRABADOS · SIN HARDWARE</span>
+    </header>
+    <main class="workspace">
+      <section class="map-card" aria-labelledby="map-title">
+        <div class="map-header"><h2 id="map-title">Mapa fijo + medición grabada</h2><span class="frame">Marco local del LiDAR · metros</span></div>
+        <div class="stage"><canvas id="map" role="img" aria-label="Mapa de ocupación y escaneo grabado, sin conexión al carrito"></canvas></div>
+        <div class="legend" aria-label="Leyenda">
+          <span><i class="occupied"></i>Ocupado</span><span><i class="free"></i>Libre observado</span><span><i class="unknown"></i>Desconocido</span>
+          <span><i class="match"></i>Coincide</span><span><i class="difference"></i>Difiere</span><span><i class="unscored"></i>Sin evaluar</span>
+        </div>
+      </section>
+      <aside class="sidebar" aria-label="Controles de la prueba">
+        <div class="intro"><h2>Referencia congelada</h2><p id="split-note"></p></div>
+        <div class="stats" aria-label="Resultados del escaneo mostrado">
+          <div class="stat"><strong id="known">—</strong><small>En mapa conocido</small></div>
+          <div class="stat"><strong id="matches">—</strong><small>Coincidencia*</small></div>
+          <div class="stat"><strong id="support">—</strong><small>Apoyo total*</small></div>
+          <div class="stat"><strong id="median">—</strong><small>Distancia mediana</small></div>
+          <p id="overlap-status" class="status"></p>
+        </div>
+        <section class="section">
+          <div class="section-title"><span>Escaneo reservado</span><span id="frame-number" class="muted"></span></div>
+          <div class="playback-row"><button id="play" type="button" aria-pressed="false">Reproducir</button><input id="frame" type="range" min="0" max="0" value="0" step="1" aria-label="Escaneo grabado"></div>
+          <div class="frame-note"><span id="sequence"></span><span id="timestamp"></span></div>
+        </section>
+        <section class="section range-row"><label for="range">Radio de la vista</label><select id="range"><option value="1" selected>1 m</option><option value="2">2 m</option><option value="4">4 m</option><option value="8">8 m</option><option value="12">12 m</option></select></section>
+        <section class="simulation" aria-labelledby="simulation-title">
+          <h3 id="simulation-title">Desalineación simulada</h3>
+          <p>Mueve solo los puntos; giro positivo antihorario. No modifica el mapa ni controla el carrito.</p>
+          <label class="slider-row" for="dx"><span>ΔX</span><input id="dx" type="range" min="-1" max="1" step="0.01" value="0"><output id="dx-value" for="dx">0.00 m</output></label>
+          <label class="slider-row" for="dy"><span>ΔY</span><input id="dy" type="range" min="-1" max="1" step="0.01" value="0"><output id="dy-value" for="dy">0.00 m</output></label>
+          <label class="slider-row" for="yaw"><span>Giro</span><input id="yaw" type="range" min="-45" max="45" step="1" value="0"><output id="yaw-value" for="yaw">0°</output></label>
+          <button id="reset" type="button">Restablecer simulación a cero</button>
+        </section>
+        <button class="download" id="download" type="button">Descargar mapa y datos JSON</button>
+        <div class="notes">
+          <p id="threshold-note"></p>
+          <p>Misma sesión y sensor inmóvil: prueba de repetibilidad, no de precisión absoluta ni de localización. Los ceros del sensor permanecen desconocidos.</p>
+          <span class="source" id="source"></span>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <div class="error" id="error" hidden></div>
+  <script id="map-data" type="application/json">__MAP_PAYLOAD__</script>
+  <script>
+    "use strict";
+    (() => {
+      const $ = id => document.getElementById(id);
+      let payload;
+      try {
+        payload = JSON.parse($("map-data").textContent);
+        const g = payload.grid;
+        if (payload.schema !== "acar.offline-lidar-test/v1" || !g || !Number.isInteger(g.width) || !Number.isInteger(g.height) ||
+            g.width < 1 || g.height < 1 || g.width > 2000 || g.height > 2000 || !Number.isFinite(g.resolution_m) || g.resolution_m <= 0 ||
+            !Array.isArray(g.origin_m) || g.origin_m.length !== 2 || !g.origin_m.every(Number.isFinite) ||
+            !Array.isArray(g.data) || g.data.length !== g.width * g.height || !g.data.every(value => [-1, 0, 100].includes(value)) ||
+            !Array.isArray(payload.comparison?.scans) || !payload.comparison.scans.length ||
+            !payload.comparison.scans.every(scan => Array.isArray(scan.points) && scan.points.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))) ||
+            !Number.isFinite(payload.comparison.tolerance_m) || payload.comparison.tolerance_m <= 0) throw new Error("Formato de mapa no válido");
+      } catch (error) {
+        $("error").hidden = false;
+        $("error").textContent = `No fue posible cargar el mapa de prueba: ${error.message}. Genera el visor con el script de construcción.`;
+        return;
+      }
+
+      const grid = payload.grid, scans = payload.comparison.scans, tolerance = payload.comparison.tolerance_m;
+      const canvas = $("map"), ctx = canvas.getContext("2d"), stage = canvas.parentElement;
+      const raster = document.createElement("canvas"); raster.width = grid.width; raster.height = grid.height;
+      const rasterCtx = raster.getContext("2d"), pixels = rasterCtx.createImageData(grid.width, grid.height), occupied = [];
+      for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) {
+        const value = grid.data[y * grid.width + x], offset = ((grid.height - 1 - y) * grid.width + x) * 4;
+        const color = value === 100 ? [38, 61, 74] : value === 0 ? [255, 255, 255] : [232, 237, 241];
+        pixels.data.set([...color, 255], offset);
+        if (value === 100) occupied.push([grid.origin_m[0] + (x + .5) * grid.resolution_m, grid.origin_m[1] + (y + .5) * grid.resolution_m]);
+      }
+      rasterCtx.putImageData(pixels, 0, 0);
+      $("split-note").textContent = `${payload.split.reference_clouds} nubes para construir el mapa; las ${payload.split.comparison_clouds} siguientes se reservaron para comparación.`;
+      $("threshold-note").textContent = `* Coincidencia: solo puntos conocidos a ≤ ${(tolerance * 100).toFixed(0)} cm de celdas ocupadas. Apoyo total: coincidencias / todos los puntos. Desconocidos: sin evaluar. Celdas de ${(grid.resolution_m * 100).toFixed(0)} cm; límites provisionales.`;
+      $("source").textContent = `Fuente: ${payload.source.relative_path}`;
+      $("source").title = `${payload.source.relative_path}\nSHA-256: ${payload.source.sha256}`;
+      $("frame").max = String(scans.length - 1);
+
+      let timer = null, cssWidth = 1, cssHeight = 1;
+      const format = (value, digits = 0) => value.toLocaleString("es-MX", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      function score(points) {
+        const dx = Number($("dx").value), dy = Number($("dy").value), yaw = Number($("yaw").value) * Math.PI / 180;
+        const cosine = Math.cos(yaw), sine = Math.sin(yaw), distances = [];
+        let known = 0, matches = 0;
+        const marked = points.map(([rawX, rawY]) => {
+          const x = rawX * cosine - rawY * sine + dx, y = rawX * sine + rawY * cosine + dy;
+          const cellX = Math.floor((x - grid.origin_m[0]) / grid.resolution_m), cellY = Math.floor((y - grid.origin_m[1]) / grid.resolution_m);
+          const visible = cellX >= 0 && cellY >= 0 && cellX < grid.width && cellY < grid.height && grid.data[cellY * grid.width + cellX] !== -1;
+          if (!visible) return { x, y, color: "#98a6b0" };
+          known++;
+          if (!occupied.length) return { x, y, color: "#98a6b0" };
+          let squared = Infinity;
+          for (const [ox, oy] of occupied) squared = Math.min(squared, (x - ox) ** 2 + (y - oy) ** 2);
+          const distance = Math.sqrt(squared), match = distance <= tolerance;
+          distances.push(distance); if (match) matches++;
+          return { x, y, color: match ? "#078573" : "#d67927" };
+        });
+        distances.sort((a, b) => a - b);
+        const middle = Math.floor(distances.length / 2), median = !distances.length ? null : distances.length % 2 ? distances[middle] : (distances[middle - 1] + distances[middle]) / 2;
+        $("known").textContent = points.length ? `${format(known / points.length * 100)}%` : "—";
+        $("matches").textContent = known ? `${format(matches / known * 100)}%` : "—";
+        $("support").textContent = points.length ? `${format(matches / points.length * 100)}%` : "—";
+        $("median").textContent = median === null ? "—" : `${format(median * 100, 1)}`;
+        $("median").parentElement.querySelector("small").textContent = "Distancia mediana · cm";
+        $("known").title = `${known} de ${points.length} puntos dentro del mapa conocido`;
+        $("matches").title = `${matches} de ${known} puntos evaluables a ≤ ${tolerance} m`;
+        $("support").title = `${matches} coincidencias entre ${points.length} puntos totales; desconocidos sin clasificar como error`;
+        $("median").title = "Distancia al centro de la celda ocupada más cercana, solo para puntos evaluables";
+        const lowOverlap = !points.length || known / points.length < .5;
+        $("overlap-status").textContent = lowOverlap ? "Solapamiento insuficiente (< 50 % conocido)" : "Solapamiento suficiente (criterio provisional: 50 %)";
+        $("overlap-status").classList.toggle("warning", lowOverlap);
+        return marked;
+      }
+      function render() {
+        const index = Number($("frame").value), scan = scans[index], range = Number($("range").value);
+        const marked = score(scan.points), scale = Math.min(cssWidth - 76, cssHeight - 58) / (2 * range);
+        const centerX = cssWidth / 2, centerY = cssHeight / 2;
+        const screenX = x => centerX + x * scale, screenY = y => centerY - y * scale;
+        ctx.clearRect(0, 0, cssWidth, cssHeight); ctx.fillStyle = "#e8edf1"; ctx.fillRect(0, 0, cssWidth, cssHeight);
+        ctx.save(); ctx.beginPath(); ctx.rect(screenX(-range), screenY(range), 2 * range * scale, 2 * range * scale); ctx.clip();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(raster, screenX(grid.origin_m[0]), screenY(grid.origin_m[1] + grid.height * grid.resolution_m), grid.width * grid.resolution_m * scale, grid.height * grid.resolution_m * scale);
+        const step = range <= 1 ? .2 : range <= 2 ? .5 : range <= 4 ? 1 : 2;
+        ctx.lineWidth = 1; ctx.strokeStyle = "rgba(125,149,161,.24)";
+        for (let tick = Math.ceil(-range / step) * step; tick <= range + .00001; tick += step) {
+          ctx.beginPath(); ctx.moveTo(screenX(tick), screenY(range)); ctx.lineTo(screenX(tick), screenY(-range)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(screenX(-range), screenY(tick)); ctx.lineTo(screenX(range), screenY(tick)); ctx.stroke();
+        }
+        ctx.strokeStyle = "#9ab0bb"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(screenX(-range), centerY); ctx.lineTo(screenX(range), centerY); ctx.moveTo(centerX, screenY(-range)); ctx.lineTo(centerX, screenY(range)); ctx.stroke();
+        for (const point of marked) {
+          if (Math.abs(point.x) > range || Math.abs(point.y) > range) continue;
+          ctx.fillStyle = point.color; ctx.beginPath(); ctx.arc(screenX(point.x), screenY(point.y), 2.6, 0, 2 * Math.PI); ctx.fill();
+        }
+        ctx.strokeStyle = "#25627b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(centerX, centerY + 7); ctx.lineTo(centerX, centerY - 22); ctx.stroke();
+        ctx.fillStyle = "#25627b"; ctx.beginPath(); ctx.moveTo(centerX, centerY - 27); ctx.lineTo(centerX - 5, centerY - 18); ctx.lineTo(centerX + 5, centerY - 18); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI); ctx.fill();
+        ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.fillText("0° sensor", centerX + 8, centerY - 16);
+        ctx.restore();
+        ctx.strokeStyle = "#becdd5"; ctx.lineWidth = 1; ctx.strokeRect(screenX(-range), screenY(range), 2 * range * scale, 2 * range * scale);
+        ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#607783"; ctx.textAlign = "center";
+        for (let tick = Math.ceil(-range / step) * step; tick <= range + .00001; tick += step) {
+          const text = format(Math.abs(tick) < .00001 ? 0 : tick, step < 1 ? 1 : 0);
+          ctx.fillText(text, screenX(tick), screenY(-range) + 18);
+          ctx.textAlign = "right"; ctx.fillText(text, screenX(-range) - 9, screenY(tick) + 4); ctx.textAlign = "center";
+        }
+        ctx.textAlign = "left"; ctx.fillText("Y · 0° del sensor ↑", 13, 21);
+        ctx.textAlign = "right"; ctx.fillText("X · derecha del sensor →", cssWidth - 13, cssHeight - 8);
+        $("frame-number").textContent = `${index + 1} / ${scans.length}`;
+        $("sequence").textContent = `Secuencia ${scan.seq}`;
+        $("timestamp").textContent = `t = ${format(scan.time_ms / 1000, 2)} s · grabado`;
+        canvas.dataset.frameIndex = String(index); canvas.dataset.pointCount = String(marked.length);
+      }
+      function resize() {
+        const bounds = stage.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+        cssWidth = Math.max(bounds.width, 100); cssHeight = Math.max(bounds.height, 100);
+        canvas.width = Math.round(cssWidth * ratio); canvas.height = Math.round(cssHeight * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0); render();
+      }
+      function stopPlayback() { if (timer !== null) clearInterval(timer); timer = null; $("play").textContent = "Reproducir"; $("play").setAttribute("aria-pressed", "false"); }
+      $("play").addEventListener("click", () => {
+        if (timer !== null) return stopPlayback();
+        $("play").textContent = "Pausar"; $("play").setAttribute("aria-pressed", "true");
+        timer = setInterval(() => { $("frame").value = String((Number($("frame").value) + 1) % scans.length); render(); }, 220);
+      });
+      $("frame").addEventListener("input", () => { stopPlayback(); render(); });
+      $("range").addEventListener("change", render);
+      for (const id of ["dx", "dy", "yaw"]) $(id).addEventListener("input", () => {
+        $(`${id}-value`).value = id === "yaw" ? `${$(id).value}°` : `${Number($(id).value).toFixed(2)} m`; render();
+      });
+      $("reset").addEventListener("click", () => {
+        for (const id of ["dx", "dy", "yaw"]) { $(id).value = "0"; $(`${id}-value`).value = id === "yaw" ? "0°" : "0.00 m"; }
+        render();
+      });
+      $("download").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), url = URL.createObjectURL(blob), link = document.createElement("a");
+        link.href = url; link.download = "acar-mapa-prueba-offline.json"; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlayback(); });
+      new ResizeObserver(resize).observe(stage); resize();
+    })();
+  </script>
+</body>
+</html>

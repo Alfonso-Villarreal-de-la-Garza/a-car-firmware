@@ -1,0 +1,84 @@
+{
+  "source": {
+    "relative_path": "Tests/evidence/lidar_gui_20261126/rx_drain_30s.log",
+    "sha256": "ecf61e55fa8279d384ed8d3e00885b80110d57ffbdbb8508ff4b0806b78826f6",
+    "boot_id": 3014072990,
+    "probe": 1,
+    "input_checks": {
+      "lidar_lines": 384,
+      "bad_lines": 0,
+      "abandoned_clouds": 0,
+      "complete_clouds": 128,
+      "duplicate_clouds": 0
+    },
+    "arrival_deadline_check": "not possible in untimestamped text replay",
+    "angle_model": "180 nearest-return sectors, 2 deg wide, rendered at 2*i+1 deg clockwise from sensor zero",
+    "distance_conversion": "metres = q2 / 4000",
+    "max_accepted_range_m": 12.0
+  },
+  "split": {
+    "reference_clouds": 64,
+    "comparison_clouds": 64,
+    "reference_seq": [
+      1,
+      64
+    ],
+    "comparison_seq": [
+      65,
+      128
+    ],
+    "reference_time_ms": [
+      9147,
+      23439
+    ],
+    "comparison_time_ms": [
+      23640,
+      36884
+    ],
+    "independent_physical_session": false
+  },
+  "summary": {
+    "grid_counts": {
+      "-1": 62165,
+      "0": 291,
+      "100": 44
+    },
+    "holdout": {
+      "points": 10335,
+      "known_points": 10300,
+      "unknown_points": 35,
+      "matched_known_points": 10272,
+      "known_coverage_percent": 99.66,
+      "within_tolerance_percent_of_known": 99.73,
+      "map_support_percent_of_all": 99.39,
+      "overlap_status": "sufficient_for_prototype_comparison",
+      "minimum_overlap_percent_provisional": 50,
+      "median_distance_m": 0.0432,
+      "tolerance_m": 0.2,
+      "synthetic_transform": {
+        "dx_m": 0.0,
+        "dy_m": 0.0,
+        "yaw_deg_ccw": 0.0
+      }
+    },
+    "synthetic_shift_0_5_m": {
+      "points": 10335,
+      "known_points": 849,
+      "unknown_points": 9486,
+      "matched_known_points": 848,
+      "known_coverage_percent": 8.21,
+      "within_tolerance_percent_of_known": 99.88,
+      "map_support_percent_of_all": 8.21,
+      "overlap_status": "insufficient_overlap",
+      "minimum_overlap_percent_provisional": 50,
+      "median_distance_m": 0.0453,
+      "tolerance_m": 0.2,
+      "synthetic_transform": {
+        "dx_m": 0.5,
+        "dy_m": 0.0,
+        "yaw_deg_ccw": 0.0
+      }
+    },
+    "meaning": "Temporal same-session consistency only; no absolute position/range accuracy claim"
+  }
+}
