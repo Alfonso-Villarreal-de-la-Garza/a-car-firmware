@@ -277,12 +277,18 @@ particiones y rangos de borrado; genera un recibo y no accede a hardware.
   80 unidades sobre los ejes de aproximadamente 512 unidades.
 - Con el permiso activo y RB mantenido, cada pulsación de Y alterna entre
   el modo normal (80 revoluciones por minuto y hasta 25 % de PWM) y el modo
-  alto limitado al 80 % (264 revoluciones por minuto y hasta 80 % de PWM). Mantener Y
+  alto al 100 % (330 revoluciones por minuto y hasta 100 % de PWM). Mantener Y
   pulsado no repite el cambio; conectarlo con Y pulsado tampoco lo activa.
 - B, soltar RB, una desconexión o perder la supervisión devuelven el modo
-  normal. Y no arma los motores. El PID y la rampa siguen activos: 80 %
+  normal. Y no arma los motores. El PID y la rampa siguen activos: 100 %
   es el límite permitido, no una orden de PWM fijo.
 - La inversión de sentido y el accionamiento final corresponden al supervisor STM32.
+
+La revisión ESP-NOW v26 y el STM32 actualizado se cargaron y verificaron el
+27 de noviembre de 2026, conservando la memoria Bluetooth. La prueba con las
+ruedas levantadas alcanzó 100 % de salida en los cuatro motores, sin fallos
+registrados, y terminó con referencia y salida en cero. Véanse los
+[resultados y límites de la prueba](../../docs/MANUAL_HIGH_MODE_100.md).
 
 La revisión ESP-NOW v25 se compiló y cargó el 27 de noviembre de 2026,
 con verificación de escritura y NVS idéntica antes/después. Pasaron cuatro

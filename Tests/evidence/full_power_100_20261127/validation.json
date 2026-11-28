@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-27",
+  "status": "loaded_and_bench_trial_passed",
+  "stm32": {
+    "target": "autonomous-imu",
+    "git_revision": "9a2371f3c7c8bacbcafad185044d2c2e5b7c7df1",
+    "git_dirty": true,
+    "source_sha256": "18ac02f7e3ea3a628fcc6f023c1270b50747740542836a2b6a3ac716ff6a0031",
+    "hex_sha256": "a44adfd7820628ddd73673b701eb5ebe407d64ddadb109ebd8837cd94ce25d49"
+  },
+  "esp32_car_version": 26,
+  "esp32_car_source_sha256": "300cee4cfa6b260caa36e1929faad7843c417ae4629c0aa861122a538c3fd839",
+  "esp32_car_app_sha256": "43c22a85b2e32ab020a4e824d8f2e81d241724f3d99ad0eea4d0e1b5aa864389",
+  "receiver_version": 3,
+  "mode": {
+    "normal_rpm": 80,
+    "normal_output_limit": 0.25,
+    "high_rpm": 330,
+    "high_output_limit": 1.0
+  },
+  "software": {
+    "portable_suites": 46,
+    "checks_passed": true,
+    "changed_during_run": [],
+    "output_integration_cases": 9,
+    "recorded_replay_passed": true,
+    "esp32_preflight_passed": true
+  },
+  "hardware": {
+    "stm32_flash_verified": true,
+    "esp32_flash_verified": true,
+    "physical_test": "passed_short_raised_wheel_manual_trial",
+    "nvs_preserved_byte_identical": true,
+    "car_boot_version_verified": 26,
+    "boot_high_reference_rpm": 330,
+    "boot_high_limit_percent": 100,
+    "boot_outputs_zero_faults_zero": true
+  },
+  "rollback_manifest": "build/backups/working_80pct_pair_20261127.json",
+  "scope": "Short raised-wheel bench validation, including additional manual maneuvers. Not steady-state, sustained/load, current, temperature, one-meter accuracy or full fault-cause validation.",
+  "physical_trial": {
+    "user_confirmed_all_four_rotated_and_stopped_on_rb_release": true,
+    "wheels_raised": true,
+    "transport": "ESP-NOW to USB receiver; direct STM32 USB unavailable during motion",
+    "capture_duration_ms": 90220,
+    "coherent_distinct_reports": 382,
+    "all_supervisor_faults_zero": true,
+    "all_driver_masks_zero": true,
+    "encoder_valid_mask": 15,
+    "maximum_duty_fraction_per_wheel": {
+      "LF": 1.0,
+      "RF": 1.0,
+      "LB": 1.0,
+      "RB": 1.0
+    },
+    "maximum_observed_rpm_per_wheel": {
+      "LF": 312.714,
+      "RF": 323.974,
+      "LB": 318.663,
+      "RB": 323.301
+    },
+    "all_wheels_330_reference_reports": 32,
+    "all_wheels_ramp_reached_330_reports": 9,
+    "observed_nonzero_duty_intervals": [
+      {
+        "first_t_ms": 282856,
+        "first_line": 376,
+        "reports": 11,
+        "last_t_ms": 285526,
+        "last_line": 406,
+        "first_zero_after_ms": 285736
+      },
+      {
+        "first_t_ms": 287746,
+        "first_line": 436,
+        "reports": 14,
+        "last_t_ms": 290686,
+        "last_line": 475,
+        "first_zero_after_ms": 290936
+      },
+      {
+        "first_t_ms": 305556,
+        "first_line": 664,
+        "reports": 29,
+        "last_t_ms": 311946,
+        "last_line": 748,
+        "first_zero_after_ms": 312146
+      },
+      {
+        "first_t_ms": 313296,
+        "first_line": 766,
+        "reports": 13,
+        "last_t_ms": 315996,
+        "last_line": 802,
+        "first_zero_after_ms": 316196
+      },
+      {
+        "first_t_ms": 317566,
+        "first_line": 823,
+        "reports": 10,
+        "last_t_ms": 319566,
+        "last_line": 850,
+        "first_zero_after_ms": 319766
+      },
+      {
+        "first_t_ms": 321126,
+        "first_line": 868,
+        "reports": 6,
+        "last_t_ms": 322226,
+        "last_line": 883,
+        "first_zero_after_ms": 322476
+      },
+      {
+        "first_t_ms": 323586,
+        "first_line": 901,
+        "reports": 6,
+        "last_t_ms": 324696,
+        "last_line": 916,
+        "first_zero_after_ms": 324946
+      },
+      {
+        "first_t_ms": 325816,
+        "first_line": 931,
+        "reports": 29,
+        "last_t_ms": 332586,
+        "last_line": 1015,
+        "first_zero_after_ms": 333036
+      },
+      {
+        "first_t_ms": 333486,
+        "first_line": 1021,
+        "reports": 2,
+        "last_t_ms": 333686,
+        "last_line": 1024,
+        "first_zero_after_ms": 333886
+      }
+    ],
+    "final_reference_ramp_output_zero": true,
+    "final_measured_rpm_zero": true,
+    "stable_boot_identities": [
+      {
+        "esp_session": 1336014320,
+        "esp_reset_reason": 1,
+        "stm_boot_id": 1877769750
+      }
+    ],
+    "stable_transport_sessions": {
+      "receiver_session": [
+        "2408016245"
+      ],
+      "car_snapshot_session": [
+        "1336014320"
+      ]
+    },
+    "uart_counter_comparison": "unavailable from wireless snapshot",
+    "notes": "The requested first movement was three seconds. The full capture contains additional manual movement intervals, which are not individually attributed to a named maneuver."
+  },
+  "raw_captures_sha256": {
+    "captures/full_power_100_20261127/receiver_20261127_183751_050.log": "f32921a7bc03feb61cf4272b078e2c21afce8fbc8541f842ffa00a5fe04c663b",
+    "captures/full_power_100_20261127/full_power_v26_boot_20261127_183504_885_esp.log": "41eb158a2b86dd75327e5dc311cef3d0ec2d0ebc03807dca35f46312f6cf0f4d"
+  }
+}

@@ -254,6 +254,18 @@ static void TestInvalidDutySleeps(void)
   AssertSleeping();
 }
 
+static void TestFullDutyBoundary(void)
+{
+  WakeReady();
+  for (unsigned wheel = 0; wheel < 4U; ++wheel) {
+    assert(MotorOutput_SetDuty(wheel, 1.0f));
+  }
+  assert(fake_tim1.CCR1 == 3200U && fake_tim1.CCR2 == 3200U);
+  assert(fake_tim1.CCR3 == 3200U && fake_tim1.CCR4 == 3200U);
+  assert(!MotorOutput_SetDuty(0, nextafterf(1.0f, INFINITY)));
+  AssertSleeping();
+}
+
 int main(void)
 {
   memset(&fake_gpio_e, 0xff, sizeof(fake_gpio_e));
@@ -275,6 +287,7 @@ int main(void)
   TestStartupFaultWindow();
   TestIndependentDutyAndDirection();
   TestInvalidDutySleeps();
+  TestFullDutyBoundary();
   puts("Four-driver DRV8874 PCB output tests passed");
   return 0;
 }

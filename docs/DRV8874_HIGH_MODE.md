@@ -2,7 +2,9 @@
 
 ## Evidencia del 27 de noviembre de 2026
 
-El modo alto solicita hasta 264 RPM y permite hasta 80 % de duty. El PID
+En la prueba anterior, el modo alto solicitaba hasta 264 RPM y permitia
+hasta 80 % de duty. La revision siguiente se describe en
+[Modo manual al 100 %](MANUAL_HIGH_MODE_100.md). El PID
 mantiene la rampa de referencia; el porcentaje es un limite, no PWM fijo.
 Las capturas anteriores registraron MOTOR_FAULT_DRIVER (4), con mascara
 de driver 3 (LF/RF). El fallo se conservaba aunque desapareciera el nivel

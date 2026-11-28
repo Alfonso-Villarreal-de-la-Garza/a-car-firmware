@@ -158,7 +158,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 25 } else { 19 }
+    firmware_version = if ($espNowProfile) { 26 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine
@@ -186,9 +186,9 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     uart2_rx_gpio = 16
     uart2_tx_gpio = 17
     normal_reference_rpm = 80
-    maximum_reference_rpm = 264
-    high_mode_percent = 80
-    high_mode_output_limit = 0.8
+    maximum_reference_rpm = 330
+    high_mode_percent = 100
+    high_mode_output_limit = 1.0
     full_power_button = 'Y'
     full_power_protocol_flag = 8
     waypoint_capture_button = 'X'

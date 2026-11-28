@@ -162,8 +162,8 @@ static void ResetCase(void)
   supervisor.armed_ms = 0U;
   for (unsigned wheel = 0; wheel < 4U; ++wheel) {
     supervisor.phase[wheel] = true;
-    supervisor.targets[wheel] = 264.0f;
-    supervisor.duty[wheel] = 0.8f;
+    supervisor.targets[wheel] = MOTOR_MAX_TARGET_RPM;
+    supervisor.duty[wheel] = 1.0f;
   }
   spy_enabled = true;
   AssertSleeping();
@@ -200,7 +200,7 @@ static void TransientWakePulse(void)
   fake_tick = 102U;
   ApplyOutputs();
   assert(wake_calls == 1U && nonzero_writes == 4U);
-  assert(fake_tim1.CCR1 == 2560U && fake_tim1.CCR4 == 2560U);
+  assert(fake_tim1.CCR1 == 3200U && fake_tim1.CCR4 == 3200U);
   assert(supervisor.faults == 0U && output_errors == 0U);
   puts("PASS transient-wake-pulse-and-fixed-deadline");
 }

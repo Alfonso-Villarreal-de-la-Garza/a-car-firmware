@@ -66,8 +66,8 @@ PD5/TX (CN9-6) llega a GPIO16/RX del ESP32 y GPIO17/TX llega a PD6/RX
 El firmware del mando y las instrucciones están en
 [esp32/manual_drive](../esp32/manual_drive/README.md).
 
-La palanca izquierda mezcla avance y giro. Con la palanca centrada, mantener
-RB y pulsar A autoriza la marcha; soltar RB o pulsar B la cancela. La pérdida
+La palanca izquierda mezcla avance y giro. Mantener RB y pulsar A autoriza
+la marcha, incluso con la palanca inclinada; soltar RB o pulsar B la cancela. La pérdida
 del mando o del enlace no conserva el permiso. Para invertir se detienen
 las salidas y se esperan 500 ms de realimentación en reposo antes del rearme.
 STOP por USB prevalece sobre el mando.
@@ -75,11 +75,13 @@ STOP por USB prevalece sobre el mando.
 La configuración provisional está en `manual_config.h`: Kp 0.001, Ki y Kd
 cero, feedforward 0.003, salida normal máxima 0.25 y referencias de hasta
 ±80 RPM. Con el mando autorizado y RB mantenido, Y alterna entre ese modo
-y referencias de hasta ±264 RPM con salida máxima 0.8 (80 %). El PID, la rampa,
+y referencias de hasta ±330 RPM con salida máxima 1.0 (100 %). El PID, la rampa,
 la supervisión y las paradas siguen activos. Cada pulsación cambia una vez;
 B, soltar RB o perder la comunicación restablecen el modo normal. Actualizar
-ambos procesadores para aplicar el límite nuevo de Y. La prueba física del
-modo limitado al 80 % sigue pendiente; no confirma la causa del paro al 100 %.
+ambos procesadores para aplicar el límite nuevo de Y. El modo anterior del
+80 % pasó dos avances con parada al soltar RB tras corregir el arranque del
+driver. La revisión al 100 % pasó la prueba de banco con las cuatro ruedas
+levantadas, sin fallos registrados; [resultados y alcance](../docs/MANUAL_HIGH_MODE_100.md).
 Se confirmó físicamente la máscara de dirección `0x05`: LF y LB usan
 PH=1 y signo de encoder -1 para avanzar; RF y RB usan PH=0 y signo +1.
 Las 1132.1 cuentas/vuelta se conservan como calibración de banco heredada.

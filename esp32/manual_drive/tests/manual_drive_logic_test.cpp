@@ -4,7 +4,9 @@
 #include <assert.h>
 #include <stdio.h>
 
-static_assert(AC_MANUAL_FULL_MAX_RPM == 264, "Y high mode must use the 80 percent reference ceiling");
+static_assert(AC_MANUAL_NORMAL_MAX_RPM == 80, "Normal mode keeps its 80 RPM reference ceiling");
+static_assert(AC_MANUAL_FULL_MAX_RPM == 330, "Y high mode must use the 100 percent reference ceiling");
+static_assert(AC_MANUAL_HIGH_OUTPUT_LIMIT == 1.0f, "Y high mode permits a 100 percent PWM ceiling");
 
 static ManualDriveInput Input(int x, int y, bool a = false, bool b = false,
                               bool rb = true, bool y_button = false) {
@@ -118,6 +120,33 @@ static void TestIntent() {
   assert(!intent.HasPermission() && intent.TakeStopRequest());
   intent.NewInput(Input(0, 0, true, true), true);
   assert(!intent.TakeArmRequest());  // B wins even when A rises.
+}
+
+static void TestFullPowerStopSequencing() {
+  const bool stop_with_b[] = {false, true};
+  for (bool b : stop_with_b) {
+    ManualDriveIntent intent;
+    intent.NewInput(Input(0, -512), true);
+    intent.NewInput(Input(0, -512, true), true);
+    assert(intent.TakeArmRequest());
+    intent.MarkArmSent();
+    intent.ConfirmArm();
+    intent.NewInput(Input(0, -512, false, false, true, true), false);
+    assert(intent.FullPower() && intent.Targets().left == 330 && intent.Targets().right == 330);
+    intent.NewInput(Input(0, -512, true, false, true, true), false);
+    intent.NewInput(Input(0, -512, true, b, b, true), false);
+    assert(!intent.HasPermission() && !intent.FullPower());
+    assert(intent.Targets().left == 0 && intent.Targets().right == 0);
+    assert(intent.TakeStopRequest());
+    intent.NewInput(Input(0, -512, true, false, true, true), true);
+    assert(!intent.TakeArmRequest() && !intent.HasPermission());  // Held A cannot rearm.
+    intent.NewInput(Input(0, -512), true);
+    intent.NewInput(Input(0, -512, true), true);
+    assert(intent.TakeArmRequest());
+    intent.MarkArmSent();
+    intent.ConfirmArm();
+    assert(!intent.FullPower() && intent.Targets().left == 80 && intent.Targets().right == 80);
+  }
 }
 
 static void TestArmWithDeflectedStick() {
@@ -339,6 +368,7 @@ static void TestRecoveryAcknowledgement() {
 int main() {
   TestMix();
   TestIntent();
+  TestFullPowerStopSequencing();
   TestArmWithDeflectedStick();
   TestCancellation();
   TestPowerToggle();
