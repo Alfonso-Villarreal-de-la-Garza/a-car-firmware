@@ -97,10 +97,14 @@ El tramo se aproxima con tolerancia de 1.5 cm para dejar margen al giro final. C
 
 ## Límites y supervisión
 
-| Parámetro | Valor actual |
+La ampliación de alcance descrita en esta tabla corresponde al **candidato de software para rutas largas**; no acredita precisión física a esas distancias ni sustituye el respaldo ya ensayado. Conserva el recorrido automático directo del último punto a casa. Las pruebas antiguas C1 y los bancos USB mantienen por defecto sus límites de coordenadas ±3 m, ruta de 5 m y duración de 180 s.
+
+| Parámetro | Valor del candidato de alcance largo |
 | --- | --- |
 | Muestreo/control | 10 ms; rechaza ejecución inválida o huecos superiores a 30 ms. |
-| Ruta enseñada | Hasta 32 puntos; coordenadas entre −3 y +3 m; separación mínima de 1 mm entre consecutivos; longitud enseñada máxima de 5 m. |
+| Ruta enseñada | Hasta 32 puntos; coordenadas entre −100 y +100 m por eje; separación mínima de 1 mm entre consecutivos; longitud enseñada máxima de 200 m. |
+| Cierre directo | Distancia máxima de 100 m del último punto a casa; no equivale a volver por toda la polilínea enseñada. |
+| Pose durante la misión | Cada coordenada debe permanecer dentro de ±100.5 m del origen de la sesión. |
 | Velocidad autónoma | 0.08 m/s de crucero. |
 | Anticipación | 0.20 m. |
 | Referencia de cada rueda | Magnitud máxima de 45 revoluciones por minuto. |
@@ -116,7 +120,9 @@ El tramo se aproxima con tolerancia de 1.5 cm para dejar margen al giro final. C
 | Heartbeat del STM32 | Vencimiento de 300 ms; no puede renovarse con una trama tardía después de detenerse. |
 | Falta de avance | 4 s sin al menos 3 mm de progreso. |
 | Giro detenido | Máximo 20 s por fase y vigilancia de mejora angular de 0.5° en 4 s. |
-| Cierre completo | Máximo 180 s; admite solo `distancia_directa / crucero + 20 s ≤ 180 s`. |
+| Cierre completo | Presupuesto `max(180 s, 1.25 × distancia_directa / crucero + 40 s)`, redondeado hacia arriba al milisegundo; se rechaza antes de arrancar si supera 1800 s. |
+
+Por ejemplo, un cierre de 50 m a 0.08 m/s recibe aproximadamente 821.251 s, y uno de 100 m recibe 1602.501 s. El presupuesto adicional no relaja las paradas por falta de avance de cuatro segundos, respuesta de motor de un segundo ni pérdida del enlace. X distingue ahora entre una coordenada fuera de rango (motivo 8) y exceso de longitud enseñada (motivo 9); el rechazo no cambia los puntos guardados ni la orientación de casa.
 
 P solicita el inicio desde LB y G mantiene exclusivamente esta misión Xbox. En P/G, el campo `input` transporta el tiempo de la última ejecución de la tarea Bluetooth, actualizado por esa tarea independiente; A/D y los comandos de botones conservan el contador real de reportes HID. La edad del último evento HID es diagnóstica para los gestos y el automático: una entrada estable no equivale a pérdida del enlace. Se exige haber recibido datos reales de la conexión actual y se mantienen los botones y la palanca supervisados.
 
@@ -151,6 +157,8 @@ La GUI corrigió la etiqueta del motivo 6 de N1 a «Supervisión de motores»; e
 Las pruebas nativas verifican geometría y límites, memoria de ruta, referencias, captura fresca, contador de entrada congelado, secuencias y reloj desbordado, fases de misión, parada por fallos y comandos en cero después de completar. Las fuentes principales son [xbox_route_test.c](../acar_control/tests/xbox_route_test.c), [path_mission_test.c](../acar_control/tests/path_mission_test.c) y [fused_path_test.c](../acar_control/tests/fused_path_test.c).
 
 La simulación del cierre directo desde el último punto hasta casa, con respuesta de motor de 120 ms y un lado 5 % más débil, terminó en **27.77 s**, con **0.014 m de error estimado de posición y 0.416° de error angular**. Se ejecutó sin hardware: verifica la implementación y no demuestra la precisión del vehículo sobre el piso.
+
+El candidato largo pasó además las pruebas nativas de captura a 10, 50 y 100 m, rechazo de coordenadas de 100.001 m, límite enseñado de 200 m, conservación de las protecciones y cálculo del presupuesto. El ensayo integrado sintético de **retorno directo de 50 m** completó en **653.46 s**, con **0.014 m y 0.416°** de error del modelo, dentro de su presupuesto de 821.251 s. La intersección de anticipación se calcula con precisión doble para evitar cancelación numérica en segmentos largos. Estas cifras son resultados de software; la deriva de encoders y giroscopio, el deslizamiento y la precisión física a larga distancia siguen pendientes.
 
 Para aceptar esta versión físicamente: enseñar dos o tres puntos en un área pequeña, dejar libre el cierre recto, pulsar LB desde el último punto y medir externamente la posición y orientación finales. Repetir al menos tres veces y conservar datos, revisión de ruta y video de la misma ejecución. Probar también B, segunda LB, movimiento de palanca, pérdida del mando, reconexión del visor y rechazo de LB estando lejos del último punto. El montaje rígido, la calibración final, el deslizamiento, la batería y la carga todavía requieren evaluación.
 

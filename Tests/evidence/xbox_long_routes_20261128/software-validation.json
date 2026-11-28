@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "status": "candidate31_software_validated_NOT_LOADED",
+  "date": "2026-11-28",
+  "scope": "Documentation of completed offline validation. No MCU ports, radio, physical device, user browser, flash or actuator commands were used for these checks.",
+  "candidate_contract": {
+    "max_points": 32,
+    "coordinate_limit_m_per_axis": 100,
+    "taught_polyline_limit_m": 200,
+    "direct_return_limit_m": 100,
+    "cruise_mps": 0.08,
+    "static_feedforward_duty": 0.14,
+    "static_feedforward_scope": "Xbox closing mission only, before PID/output saturation; not a mandatory minimum duty",
+    "manual_static_feedforward": 0,
+    "autonomous_duty_cap_percent": 25,
+    "runtime_budget": {
+      "formula": "ceil((direct_distance_m / cruise_mps *1.25 +40)*1000) ms, with minimum180000ms; reject above1800000ms",
+      "minimum_seconds": 180,
+      "minimum_minutes": 3,
+      "maximum_seconds": 1800,
+      "maximum_minutes": 30
+    },
+    "safeguards_unchanged": [
+      "Xbox disconnect/input/lease supervision",
+      "motor response supervision1s",
+      "path no-progress supervision4s",
+      "IMU/encoder validity and freshness",
+      "stop on B, secondLB or stick motion",
+      "no automatic arm or resume"
+    ]
+  },
+  "legacy_contract": {
+    "coordinate_limit_m": 3,
+    "taught_length_limit_m": 5,
+    "runtime_seconds": 180,
+    "scope": "Legacy C1/PATH bench and default HomeReturn; not silently widened by the Xbox route extension.",
+    "review": "default 3m/5m HomeReturn retains fixed 180s budget and original admission check"
+  },
+  "stm32_build": {
+    "source": {
+      "path": "build/xbox-route/long-routes-final-verification/verification_results.json",
+      "sha256": "29a796c4fa11ba799701f5027d793acc58619ace525add40b4194c25d39a6422"
+    },
+    "profiles": {
+      "autonomous-imu": {
+        "build_pass": true,
+        "warnings": 0,
+        "loaded": false,
+        "source_sha256": "e7fd42b77fe2c31d77801aabc1713e0bf2624f97ba7fd88c20a2b6f0a380a71f",
+        "hex_sha256": "18af47e35c8be4c1f51f93d125bd8f6af64633cbdb563da2fad8c5b9ef5f294c",
+        "hex_bytes": 291270
+      },
+      "heading-bench": {
+        "build_pass": true,
+        "warnings": 0,
+        "loaded": false,
+        "source_sha256": "95b15fab39a3fdcbf80579c6cc6de73e84636ab0516559866d73045ea45b2400",
+        "hex_sha256": "299d3adb154f7944d52056214cc61c8859ebaa2ad0ad7cdfd16e2a2a44db6a91",
+        "hex_bytes": 251797
+      },
+      "pure-pursuit-bench": {
+        "build_pass": true,
+        "warnings": 0,
+        "loaded": false,
+        "source_sha256": "f3b49ebec4c938f01c34e0787214d8bf340ccff6fb3621e7fa0f742b5a1a0878",
+        "hex_sha256": "9082868735e53c101bf767a8837f5488458d30ea1b08993998b2e7ca356dc193",
+        "hex_bytes": 264323
+      },
+      "manual-imu": {
+        "build_pass": true,
+        "warnings": 0,
+        "loaded": false,
+        "source_sha256": "97cd239492f41e6567122ee31dbab12997f4dd48d4030dfeb42ba0f161704999",
+        "hex_sha256": "2e888a835534cd9b71ee2fc9b212cb74f520135c723415c4ab441d861866f9f1",
+        "hex_bytes": 199637
+      }
+    },
+    "source_pre_post_check": "passed by build_firmware.py for all four profiles, independently rechecked after all four builds",
+    "autonomous_hex": {
+      "path": "build/xbox-route/long-routes-final-verification/autonomous-imu/autonomous-imu.hex",
+      "sha256": "18af47e35c8be4c1f51f93d125bd8f6af64633cbdb563da2fad8c5b9ef5f294c"
+    }
+  },
+  "esp32_build": {
+    "build_info": {
+      "path": "build/esp32-manual-drive-espnow/build_info.json",
+      "sha256": "c7d065422ffba3e552d098b61e05c6be9bd041ae5ab821999844209f591a08c1"
+    },
+    "version": 31,
+    "source_sha256": "93a68a11fb12f6bb04f9f4af8f659b86d526ff539565469a58737aecad343c8f",
+    "source_bundle_sha256": "43baa8db580bba26d273ec5d47bd1c2ae2819ce94d939f0434e6948156230be9",
+    "source_pre_post_verified": true,
+    "source_file_count": 43,
+    "app_sha256": "e3cd6e97a3e7d73a897cf7a7475a98799cf9d57784fb6b94d1e7e705afc77d9c",
+    "app_bytes": 1163168,
+    "snapshot_bound_bytes": 4070,
+    "receiver_compatible_version": 4,
+    "loaded": false
+  },
+  "esp_preflight": {
+    "source": {
+      "path": "build/xbox-route/long-routes-final-verification/esp-preflight.json",
+      "sha256": "7216478daa4f10acee51120f6c5ffde1d446c7ba92174eab2069197689ba0cbc"
+    },
+    "verified": true,
+    "hardware_access": false,
+    "ports_opened": false,
+    "upload_attempted": false,
+    "planned_write_preserves_nvs_range": true,
+    "nvs_range": {
+      "start": "0x9000",
+      "end_exclusive": "0xe000"
+    },
+    "actual_device_nvs_contents_verified": false,
+    "scope": "Local manifest, SHA-256, image headers and layout only; device identity, power, flash encryption and post-write verification are not checked."
+  },
+  "host_validation": {
+    "source": {
+      "path": "build/xbox-route/long-routes-final-verification/host-tests/results.json",
+      "sha256": "b33332c06cae7cdac97e25fa0b7abd8e21a451c7d7f2b60ff96586fa5adf108a"
+    },
+    "passed": true,
+    "native_suites": 59,
+    "node_gui_tests": 310,
+    "node_gui_pass": 310,
+    "node_gui_fail": 0,
+    "node_gui_log": {
+      "path": "build/xbox-route/long-routes-final-verification/host-tests/gui-node-tests.log",
+      "sha256": "c9a4fba20629d3a807fcfc4992d4bdb8ecad7e4d4e77150c6166f1ef2455bbde"
+    },
+    "unchanged_source_fingerprints": {
+      "firmware_and_shared": 145,
+      "gui": 51,
+      "total": 196,
+      "changed_during_run": []
+    },
+    "hardware_access": false
+  },
+  "browser_validation": {
+    "source": {
+      "path": "build/xbox-route/long-routes-final-verification/gui-browser/results.json",
+      "sha256": "4de2261be100adf9f199482dc56f7436dc1de869507b57a0c521e4dcf2682812"
+    },
+    "script": {
+      "path": "telemetry_hub/tools/check-route-viewer-browser.cjs",
+      "sha256": "705da268c8d331ad257123552bff39fa7b883f01ac3b563c97692640be26cec5"
+    },
+    "passed": true,
+    "checks": 11,
+    "browser_version": "158.0.8127.37",
+    "hardware_access": false,
+    "public_source_unchanged": true,
+    "aggregate_public_source_sha256": "9c1ee1e00926b8552d766d57e9906e51095333bc2d5d6432cf2b7589184362ac",
+    "page_errors": [],
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 900,
+        "document": {
+          "width": 1440,
+          "height": 900
+        },
+        "panels": [
+          {
+            "selector": "#waypoint-editor",
+            "clientWidth": 1083,
+            "clientHeight": 706,
+            "scrollWidth": 1083,
+            "scrollHeight": 706,
+            "x": 29.1875,
+            "y": 171.609375,
+            "width": 1082.828125,
+            "height": 705.59375,
+            "overflowX": "visible",
+            "overflowY": "visible"
+          },
+          {
+            "selector": "#route-map",
+            "clientWidth": 1068,
+            "clientHeight": 582,
+            "scrollWidth": 1068,
+            "scrollHeight": 582,
+            "x": 35.578125,
+            "y": 208.390625,
+            "width": 1070.046875,
+            "height": 584.234375,
+            "overflowX": "hidden",
+            "overflowY": "hidden"
+          },
+          {
+            "selector": "#waypoint-editor .route-viewer-footer",
+            "clientWidth": 1070,
+            "clientHeight": 73,
+            "scrollWidth": 1070,
+            "scrollHeight": 73,
+            "x": 35.578125,
+            "y": 797.421875,
+            "width": 1070.046875,
+            "height": 73.390625,
+            "overflowX": "visible",
+            "overflowY": "visible"
+          }
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "document": {
+          "width": 1280,
+          "height": 720
+        },
+        "panels": [
+          {
+            "selector": "#waypoint-editor",
+            "clientWidth": 956,
+            "clientHeight": 526,
+            "scrollWidth": 956,
+            "scrollHeight": 526,
+            "x": 29.1875,
+            "y": 171.609375,
+            "width": 955.84375,
+            "height": 525.59375,
+            "overflowX": "visible",
+            "overflowY": "visible"
+          },
+          {
+            "selector": "#route-map",
+            "clientWidth": 941,
+            "clientHeight": 402,
+            "scrollWidth": 941,
+            "scrollHeight": 402,
+            "x": 35.578125,
+            "y": 208.390625,
+            "width": 943.0625,
+            "height": 404.234375,
+            "overflowX": "hidden",
+            "overflowY": "hidden"
+          },
+          {
+            "selector": "#waypoint-editor .route-viewer-footer",
+            "clientWidth": 943,
+            "clientHeight": 73,
+            "scrollWidth": 943,
+            "scrollHeight": 73,
+            "x": 35.578125,
+            "y": 617.421875,
+            "width": 943.0625,
+            "height": 73.390625,
+            "overflowX": "visible",
+            "overflowY": "visible"
+          }
+        ]
+      }
+    ],
+    "screenshots": [
+      {
+        "path": "build/xbox-route/long-routes-final-verification/gui-browser/route-viewer-1440x900.png",
+        "sha256": "dd24529d587505a247350b41de628bac31965d06d80c2b5f290696cbbf1bd7a0",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "path": "build/xbox-route/long-routes-final-verification/gui-browser/route-viewer-1280x720.png",
+        "sha256": "04a52bb2649ea46f5a31452d3eb2d3d9def25679b17d2cff932a872512d5963d",
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "known_visual_note": "At1280x720 the lower map legend slightly touches the start marker. No page/panel overflow or hidden control was found."
+  },
+  "simulation": {
+    "source": {
+      "path": "build/xbox-route/long-routes-final-verification/host-tests/fused-path.log",
+      "sha256": "cfb2dda07656ef6e41eb1b87d6bed29339109fcfa5b4b4e82972ee34abcb56dd"
+    },
+    "scenario": "Synthetic50m Xbox direct return",
+    "elapsed_seconds": 653.46,
+    "estimated_final_position_error_m": 0.014,
+    "estimated_final_heading_error_deg": 0.416,
+    "physical_test": false
+  },
+  "gui_behavior": {
+    "read_only": true,
+    "buttons": [
+      "Ajustar vista",
+      "+",
+      "−"
+    ],
+    "map_waypoint_radius_max_m": 200,
+    "map_center_limit_m": 250,
+    "lidar_default_radius_max_m": 25,
+    "count": "N/32 from authoritative complete route only",
+    "capture_rejections": {
+      "8": "outside±100m per axis",
+      "9": "taught polyline exceeds200m"
+    },
+    "last_LB_diagnostics": "manual.pad results16..29, observational only",
+    "retained_observation_seconds": 5,
+    "old_firmware_notice": "boot.esp_version absent or<31 shows firmware update pending; it does not grant movement"
+  },
+  "last_physically_validated_configuration": {
+    "car_esp32_version": 30,
+    "stm32_source_sha256": "e47654bf89daadab738c0cd2aa12b5019d08f76194389ccc41f79401f1cbaf27",
+    "receiver_version": 4,
+    "physical_completed_trials": 1,
+    "successful_trial_evidence": "Tests/evidence/xbox_route_v30_20261128/friction-first-return.json",
+    "git_revision_preserved": "47a4affa2472fb69d5ce61e547d181a1c5c07599",
+    "backup_manifest": {
+      "path": "build/backups/xbox-first-return-candidate-20261128_100126Z/manifest.json",
+      "sha256": "4f65e1e0deaa35bdd1f8e524c7f3dc30a3d99965c6637142f8835a371a960055"
+    },
+    "baseline_unchanged": "backup-functional-2026-11-25"
+  },
+  "gain_state": {
+    "persistent_default": {
+      "kp": 0.002,
+      "ki": 0.003,
+      "kd": 0
+    },
+    "previous_physical_trial_ram": {
+      "kp": 0.002,
+      "ki": 0.006,
+      "kd": 0
+    },
+    "ram_gains_and_route_lost_on_mcu_reset": true
+  },
+  "physical_acceptance": {
+    "candidate31_loaded": false,
+    "longer_than50m_test": "pending",
+    "position_heading_accuracy_external_measurement": "pending",
+    "repeat_series": "pending",
+    "post_fault_R_navigation_recovery": "not physically tested"
+  },
+  "limits": [
+    "No candidate31 image was flashed during this validation. The loaded/tested car configuration remains the preceding ESP30/STM source e476 combination until a separate verified deployment.",
+    "Synthetic50m motion is a software simulation, not a real vehicle distance or precision result.",
+    "The first physically completed short closure remains a separate single-trial result; it is not evidence of physical50m operation.",
+    "NVS preflight checks a proposed address plan and file hashes. It does not inspect actual device NVS, encryption or power and is not post-flash verification.",
+    "No public JS/CSS or firmware code changed in this documentation step."
+  ]
+}

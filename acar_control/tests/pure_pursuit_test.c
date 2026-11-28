@@ -151,9 +151,30 @@ static void Synthetic(const PurePursuitPoint *points,unsigned count,const char *
   assert(error<=p.config.goal_tolerance_m+.000001f);
   printf("pure pursuit synthetic %s: final(%.3f,%.3f)m error%.3fm time%.2fs; not physical validation\n",label,x,y,error,steps*.01);
 }
+static void LongSegmentPrecisionAndBounds(void)
+{
+  PurePursuit p;PurePursuitConfig c=PurePursuitConfig_Default();
+  const PurePursuitPoint points[]={{0,0},{100,0}};
+  assert(!PurePursuit_Load(&p,&c,points,2)); /* Legacy geometry remains bounded. */
+  c.coordinate_limit_m=100;c.path_length_limit_m=100;
+  assert(PurePursuit_Load(&p,&c,points,2)&&PurePursuit_Start(&p,0,0,0));
+  for(unsigned i=0;i<1000;i++){
+    const float x=i*.1f;
+    assert(PurePursuit_Step(&p,x,.1f,0,.01f));Limits(&p);
+    if(x<99.8f)assert(fabsf(hypotf(p.target_x_m-x,p.target_y_m-.1f)-.2f)<.00002f);
+    assert(p.command_turn_rad_s<=0&&p.progress_m>=x-.00001f);
+  }
+  PurePursuitPoint boundary[]={{100,0},{99,0}};
+  assert(PurePursuit_Load(&p,&c,boundary,2)&&PurePursuit_Start(&p,100,0,pi));
+  assert(!PurePursuit_Step(&p,100.501f,0,pi,.01f)&&p.reason==PURE_PURSUIT_REASON_POSE);Zero(&p);
+  boundary[0].x_m=100.001f;assert(!PurePursuit_Load(&p,&c,boundary,2));
+  c.coordinate_limit_m=100.001f;assert(!PurePursuitConfig_Valid(&c));
+  c.coordinate_limit_m=100;c.path_length_limit_m=200.001f;assert(!PurePursuitConfig_Valid(&c));
+  c.path_length_limit_m=NAN;assert(!PurePursuitConfig_Valid(&c));
+}
 int main(void)
 {
-  ConfigAndPathValidation();StartStopAndInvalidInput();GeometrySignAndAcceleration();FinishAndPathOrder();
+  ConfigAndPathValidation();StartStopAndInvalidInput();GeometrySignAndAcceleration();FinishAndPathOrder();LongSegmentPrecisionAndBounds();
   Synthetic(line,2,"straight");
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){float a=i*pi/16;arc[i]=(PurePursuitPoint){.6f*sinf(a),.6f*(1-cosf(a))};}
   Synthetic(arc,9,"quarter circle");

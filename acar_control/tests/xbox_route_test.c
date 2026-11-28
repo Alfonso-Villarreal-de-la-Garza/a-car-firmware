@@ -22,7 +22,7 @@ static void CaptureAndNoMutationOnReject(void)
   assert(memcmp(&route,&saved,sizeof(route))==0);
   pose.valid=false;assert(XboxRoute_Capture(&route,&pose,100,false)==XBOX_ROUTE_NO_POSE);pose.valid=true;
   pose.frame_seq=3;assert(XboxRoute_Capture(&route,&pose,100,false)==XBOX_ROUTE_FRAME);pose.frame_seq=2;
-  pose.x_mm=3001;assert(XboxRoute_Capture(&route,&pose,100,false)==XBOX_ROUTE_INVALID);pose.x_mm=200;
+  pose.x_mm=100001;assert(XboxRoute_Capture(&route,&pose,100,false)==XBOX_ROUTE_COORD_RANGE);pose.x_mm=200;
   assert(memcmp(&route,&saved,sizeof(route))==0);
   assert(XboxRoute_Capture(&route,&pose,130,false)==XBOX_ROUTE_OK);
   assert(route.count==2&&route.revision==2&&route.home_heading_mdeg==12345);
@@ -49,13 +49,38 @@ static void BoundsAndClockWrap(void)
   assert(memcmp(&route,&saved,sizeof(route))==0);
   route.revision=UINT32_MAX;XboxRoute_Clear(&route,8,3);
   assert(route.revision==1&&XboxRoute_Current(&route,8,3)&&!XboxRoute_Current(&route,7,2));
-  pose=Pose(300,-3000,-3000);assert(XboxRoute_Capture(&route,&pose,300,false)==XBOX_ROUTE_OK);
-  pose=Pose(301,3000,3000);saved=route;
-  assert(XboxRoute_Capture(&route,&pose,301,false)==XBOX_ROUTE_INVALID);
+  pose=Pose(300,-100000,-100000);assert(XboxRoute_Capture(&route,&pose,300,false)==XBOX_ROUTE_OK);
+  pose=Pose(301,100000,100000);saved=route;
+  assert(XboxRoute_Capture(&route,&pose,301,false)==XBOX_ROUTE_LENGTH_LIMIT);
   assert(memcmp(&route,&saved,sizeof(route))==0);
   assert(XboxRoute_Capture(NULL,&pose,301,false)==XBOX_ROUTE_NO_POSE);
   assert(XboxRoute_Capture(&route,NULL,301,false)==XBOX_ROUTE_NO_POSE);
   XboxRoute_Clear(NULL,1,1);
+}
+static void LongTeachingLimits(void)
+{
+  XboxRoute route={0};
+  const int32_t x_mm[]={0,10000,50000,100000};
+  for(unsigned i=0;i<4;i++){
+    XboxRoutePose pose=Pose(100+i,x_mm[i],0);
+    assert(XboxRoute_Capture(&route,&pose,100+i,false)==XBOX_ROUTE_OK);
+  }
+  assert(route.count==4&&fabsf(route.length_m-100)<.00001f&&route.home_heading_mdeg==12345);
+  XboxRoute saved=route;XboxRoutePose pose=Pose(110,100001,0);
+  assert(XboxRoute_Capture(&route,&pose,110,false)==XBOX_ROUTE_COORD_RANGE);
+  assert(memcmp(&route,&saved,sizeof(route))==0);
+  pose=Pose(111,0,-100001);
+  assert(XboxRoute_Capture(&route,&pose,111,false)==XBOX_ROUTE_COORD_RANGE);
+  assert(memcmp(&route,&saved,sizeof(route))==0);
+  XboxRoute_Clear(&route,7,2);
+  for(unsigned i=0;i<3;i++){
+    pose=Pose(120+i,-100000+(int32_t)i*100000,0);
+    assert(XboxRoute_Capture(&route,&pose,120+i,false)==XBOX_ROUTE_OK);
+  }
+  assert(route.length_m==200&&route.count==3);
+  saved=route;pose=Pose(123,99999,0);
+  assert(XboxRoute_Capture(&route,&pose,123,false)==XBOX_ROUTE_LENGTH_LIMIT);
+  assert(memcmp(&route,&saved,sizeof(route))==0);
 }
 static void AutonomousInputGuard(void)
 {
@@ -77,6 +102,6 @@ static void AutonomousInputGuard(void)
 }
 int main(void)
 {
-  CaptureAndNoMutationOnReject();BoundsAndClockWrap();AutonomousInputGuard();
+  CaptureAndNoMutationOnReject();BoundsAndClockWrap();LongTeachingLimits();AutonomousInputGuard();
   puts("Xbox authoritative route capture: fresh pose, immutable home, bounds, clear and frame tests passed");return 0;
 }

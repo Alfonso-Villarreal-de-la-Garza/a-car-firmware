@@ -20,19 +20,21 @@ XboxRouteResult XboxRoute_Capture(XboxRoute *route,const XboxRoutePose *pose,
   if(!route||!pose||!pose->valid||!pose->boot_id||!pose->frame_seq)return XBOX_ROUTE_NO_POSE;
   if(mission_running)return XBOX_ROUTE_BUSY;
   if(now_ms-pose->time_ms>XBOX_ROUTE_POSE_MAX_AGE_MS)return XBOX_ROUTE_STALE;
-  if(pose->x_mm < -3000||pose->x_mm > 3000||pose->y_mm < -3000||pose->y_mm > 3000||
-      pose->heading_mdeg < -180000||pose->heading_mdeg > 180000)return XBOX_ROUTE_INVALID;
+  if(pose->x_mm < -AC_ROUTE_MAX_COORD_MM||pose->x_mm > AC_ROUTE_MAX_COORD_MM||
+      pose->y_mm < -AC_ROUTE_MAX_COORD_MM||pose->y_mm > AC_ROUTE_MAX_COORD_MM)
+    return XBOX_ROUTE_COORD_RANGE;
+  if(pose->heading_mdeg < -180000||pose->heading_mdeg > 180000)return XBOX_ROUTE_INVALID;
   if(route->count>XBOX_ROUTE_MAX_POINTS)return XBOX_ROUTE_INVALID;
   if(route->count && !XboxRoute_Current(route,pose->boot_id,pose->frame_seq))return XBOX_ROUTE_FRAME;
   if(route->count==XBOX_ROUTE_MAX_POINTS)return XBOX_ROUTE_FULL;
-  const PurePursuitPoint point={pose->x_mm*.001f,pose->y_mm*.001f};
+  const PurePursuitPoint point={pose->x_mm/1000.0f,pose->y_mm/1000.0f};
   float length=route->length_m;
   if(route->count){
     const PurePursuitPoint previous=route->points[route->count-1];
     const float segment=hypotf(point.x_m-previous.x_m,point.y_m-previous.y_m);
     if(segment<.000999f)return XBOX_ROUTE_DUPLICATE;
     length+=segment;
-    if(!isfinite(length)||length>5)return XBOX_ROUTE_INVALID;
+    if(!isfinite(length)||length>AC_ROUTE_MAX_TAUGHT_LENGTH_MM/1000.0f)return XBOX_ROUTE_LENGTH_LIMIT;
   }
   if(!route->count){
     route->boot_id=pose->boot_id;route->frame_seq=pose->frame_seq;

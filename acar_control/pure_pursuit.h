@@ -1,8 +1,9 @@
 #ifndef ACAR_PURE_PURSUIT_H
 #define ACAR_PURE_PURSUIT_H
 #include <stdbool.h>
+#include "../shared/AcRouteProtocol/src/AcRouteLimits.h"
 
-#define PURE_PURSUIT_MAX_POINTS 32U
+#define PURE_PURSUIT_MAX_POINTS AC_ROUTE_MAX_POINTS
 /* Fixed session frame: +X initial forward, +Y initial left, yaw CCW. */
 typedef struct { float x_m, y_m; } PurePursuitPoint;
 typedef struct {
@@ -11,6 +12,7 @@ typedef struct {
   float linear_accel_mps2, angular_accel_rad_s2;
   float goal_tolerance_m, max_cross_track_m, start_tolerance_m;
   float max_start_heading_rad;
+  float coordinate_limit_m,path_length_limit_m; /* Legacy defaults: 3m/5m. */
 } PurePursuitConfig;
 typedef enum {
   PURE_PURSUIT_EMPTY=0, PURE_PURSUIT_READY, PURE_PURSUIT_RUNNING,

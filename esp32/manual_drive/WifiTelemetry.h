@@ -8,12 +8,15 @@
 #include "ImuSnapshot.h"
 #include "RouteSnapshot.h"
 #include "ControllerGestureDiagnostics.h"
+#include "FirmwareInfo.h"
 
 #ifndef ACAR_ESPNOW_TELEMETRY
 #define ACAR_ESPNOW_TELEMETRY 0
 #endif
 
 namespace WifiTelemetry {
+constexpr unsigned FirmwareVersion(){return ACAR_ESPNOW_TELEMETRY?
+    AcarFirmware::kEspNowVersion:AcarFirmware::kWifiVersion;}
 struct ManualState {
   bool connected, ble_guard;
   uint8_t permission;

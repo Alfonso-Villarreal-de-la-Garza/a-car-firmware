@@ -185,12 +185,17 @@ static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,dou
   ACarFusedNavigation n=Ready(100);assert(ACarFusedNavigation_ResetPose(&n,points[0].x_m,points[0].y_m,heading));
   ACarFusedNavigationInput in=Input(110);assert(ACarFusedNavigation_Step(&n,&in));
   const double final_heading=direct?.25:heading;
-  if(direct){PurePursuitConfig c=PurePursuitConfig_Default();assert(ACarFusedNavigation_LoadHomeReturn(&n,&c,points[0],points[1],(float)final_heading));}
+  if(direct){
+    PurePursuitConfig c=PurePursuitConfig_Default();
+    c.coordinate_limit_m=100;c.path_length_limit_m=100;
+    assert(ACarFusedNavigation_LoadHomeReturn(&n,&c,points[0],points[1],(float)final_heading));
+  }
   else Load(&n,points,count,(float)heading);
   assert(ACarFusedNavigation_StartPath(&n,110));
   double rpm[4]={0},residual[4]={0},true_x=n.x_m,true_y=n.y_m,true_yaw=heading;
   bool phases[8]={0};unsigned step;
-  for(step=1;step<18000;step++){
+  const unsigned max_steps=direct?n.mission.run_limit_ms/10:18000;
+  for(step=1;step<max_steps;step++){
     uint32_t now=110+10*step;
     if(step%10==0)assert(ACarFusedNavigation_Heartbeat(&n,now));
     in=Input(now);double wheel[4];
@@ -208,6 +213,8 @@ static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,dou
     true_x+=ds*cos(true_yaw+turn*.5);true_y+=ds*sin(true_yaw+turn*.5);true_yaw=remainder(true_yaw+turn,2*pi);
     in.gyro_ccw_rad_s=(float)(turn/.01);assert(ACarFusedNavigation_Step(&n,&in));
     phases[n.mission.phase]=true;
+    if(direct&&n.mission.total_length_m>=50&&step==18000)
+      assert(n.state==ACAR_FUSED_RUNNING&&n.mission.run_limit_ms>180000&&n.progress_m>10);
     if(n.state==ACAR_FUSED_COMPLETE||n.state==ACAR_FUSED_FAULT)break;
   }
   if(n.state!=ACAR_FUSED_COMPLETE)printf("fused path failed state%d reason%d mission%d/%d at%.3f %.3f %.2fdeg step%u\n",n.state,n.reason,n.mission.phase,n.mission.reason,n.x_m,n.y_m,n.yaw_rad*180/pi,step);
@@ -237,5 +244,7 @@ int main(void)
   SyntheticRoundTrip(closed,25,0,"closed route, one traversal",false);
   const PurePursuitPoint direct[]={{.6f,.2f},{0,0}};
   SyntheticRoundTrip(direct,2,.6,"Xbox direct last-to-first closure",true);
+  const PurePursuitPoint long_return[]={{50,0},{0,0}};
+  SyntheticRoundTrip(long_return,2,pi,"50m Xbox direct return",true);
   puts("fused path guards, fresh pose, lease, fault latch, runtime and full mission tests passed");return 0;
 }

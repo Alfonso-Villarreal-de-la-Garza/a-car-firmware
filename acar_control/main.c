@@ -436,6 +436,8 @@ static bool StartControllerHome(uint32_t now)
   if(fused.state==ACAR_FUSED_FAULT&&!ACarFusedNavigation_RecoverLease(&fused,now))return false;
   PurePursuitConfig config=PurePursuitConfig_Default();
   config.track_m=fused.config.track_mm*.001f;config.wheel_diameter_m=fused.config.wheel_diameter_mm*.001f;
+  config.coordinate_limit_m=AC_ROUTE_MAX_COORD_MM/1000.0f;
+  config.path_length_limit_m=AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f;
   config.max_wheel_rpm=fused.config.max_target_rpm;config.max_turn_rad_s=fused.config.max_turn_rad_s;
   if(!ACarFusedNavigation_LoadHomeReturn(&fused,&config,taught_route.points[taught_route.count-1],
       taught_route.points[0],taught_route.home_heading_mdeg*3.14159265358979323846f/180000)||
@@ -540,7 +542,7 @@ static void AutonomyTick(uint32_t now, float elapsed)
 #ifdef ACAR_HEADING_BENCH
   /* Standalone USB bench has its own 300-ms host lease and a hard deadline.
      No Xbox state or ESP32 packet can grant or renew permission. */
-  uint32_t deadline=fused.mode==ACAR_FUSED_PATH?ACAR_PATH_MAX_RUN_MS:ANGLE_BENCH_MAX_RUN_MS;
+  uint32_t deadline=fused.mode==ACAR_FUSED_PATH?fused.mission.run_limit_ms:ANGLE_BENCH_MAX_RUN_MS;
   if(was_running && now-fused.started_ms>=deadline)
     AutonomyHalt(ACAR_FUSED_REASON_TIMEOUT);
 #else

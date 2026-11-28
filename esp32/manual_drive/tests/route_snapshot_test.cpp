@@ -1,6 +1,7 @@
 #include "../RouteSnapshot.h"
 #include "../ControllerHoldRequest.h"
 #include "../ControllerGestureDiagnostics.h"
+#include "../FirmwareInfo.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -10,14 +11,14 @@ static AcRouteMeta Meta(uint32_t count=32){
   AcRouteMeta m={UINT32_MAX,UINT32_MAX,3,4,10,20,count,-180000,count?1U:0U,0};
   if(!count)m.home_heading_mdeg=0;
   uint32_t hash=AcRoute_ChecksumBegin(&m);
-  for(unsigned i=0;i<count;i++)hash=AcRoute_ChecksumPoint(hash,-3000,-3000);
+  for(unsigned i=0;i<count;i++)hash=AcRoute_ChecksumPoint(hash,-AC_ROUTE_MAX_COORD_MM,-AC_ROUTE_MAX_COORD_MM);
   m.checksum32=hash;return m;
 }
 static AcRouteChunk Chunk(const AcRouteMeta &m,unsigned part){
   AcRouteChunk c={};c.boot_id=m.boot_id;c.frame_seq=m.frame_seq;c.car_session=m.car_session;c.revision=m.revision;
   c.part_index=part;c.part_count=(m.count+7)/8;c.point_offset=part*8;c.point_count=m.count-c.point_offset;
   if(c.point_count>8)c.point_count=8;
-  for(unsigned i=0;i<c.point_count;i++)c.x_mm[i]=c.y_mm[i]=-3000;return c;
+  for(unsigned i=0;i<c.point_count;i++)c.x_mm[i]=c.y_mm[i]=-AC_ROUTE_MAX_COORD_MM;return c;
 }
 int main(){
   RouteSnapshot route;route.SetSession(3);auto m=Meta();assert(route.Observe(m,100));assert(!route.Have());
@@ -27,12 +28,12 @@ int main(){
   assert(route.Accept(Chunk(m,3),106));assert(route.Have());
   char json[1024]={};size_t used=0;
   assert(RouteSnapshot_AppendJson(json,sizeof(json),used,route,UINT32_MAX));
-  assert(used<=ACAR_ROUTE_JSON_BOUND);printf("32-point route JSON: %zu bytes (bound %zu); total snapshot with pad bound4038<4096\n",used,ACAR_ROUTE_JSON_BOUND);
-  assert(strstr(json,"\"count\":32")&&strstr(json,"\"points_mm\":[[-3000,-3000]"));
+  assert(used<=ACAR_ROUTE_JSON_BOUND);printf("32-point route JSON: %zu bytes (bound %zu); total snapshot with pad/version bound4070<4096\n",used,ACAR_ROUTE_JSON_BOUND);
+  assert(strstr(json,"\"count\":32")&&strstr(json,"\"points_mm\":[[-100000,-100000]"));
   RouteSnapshot maximum;maximum.SetSession(UINT32_MAX);
   AcRouteMeta maxmeta={UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,32,-180000,1,0};
   maxmeta.checksum32=AcRoute_ChecksumBegin(&maxmeta);
-  for(unsigned i=0;i<32;i++)maxmeta.checksum32=AcRoute_ChecksumPoint(maxmeta.checksum32,-3000,-3000);
+  for(unsigned i=0;i<32;i++)maxmeta.checksum32=AcRoute_ChecksumPoint(maxmeta.checksum32,-AC_ROUTE_MAX_COORD_MM,-AC_ROUTE_MAX_COORD_MM);
   assert(maximum.Observe(maxmeta,0));
   for(unsigned i=0;i<4;i++)assert(maximum.Accept(Chunk(maxmeta,i),i));
   used=0;assert(RouteSnapshot_AppendJson(json,sizeof(json),used,maximum,UINT32_MAX));
@@ -58,11 +59,16 @@ int main(){
   printf("Controller diagnostic worst JSON: %zu bytes (bound80)\n",pad_used);
   size_t tiny_used=0;char tiny[8];assert(!ControllerGesture_AppendJson(tiny,sizeof(tiny),tiny_used,maximum_pad));
   assert(tiny_used==0);
-  static_assert(1919U+375U+192U+368U+208U+896U+ACAR_CONTROLLER_DIAG_JSON_BOUND==4038U,"full producer budget");
+  char version_json[40];int version_bytes=snprintf(version_json,sizeof(version_json),",\"esp_version\":%u",UINT32_MAX);
+  assert(version_bytes>0&&(size_t)version_bytes<=AcarFirmware::kBootVersionJsonBound);
+  static_assert(1919U+375U+192U+368U+208U+896U+ACAR_CONTROLLER_DIAG_JSON_BOUND+AcarFirmware::kBootVersionJsonBound==4070U,"full producer budget");
   char snapshot[4096];size_t snapshot_used=(size_t)snprintf(snapshot,sizeof(snapshot),"{\"schema\":1,\"session\":3,\"sequence\":1,\"age_ms\":0,\"manual\":{\"connected\":1");
   assert(ControllerGesture_AppendJson(snapshot,sizeof(snapshot),snapshot_used,maximum_pad));
   snapshot[snapshot_used++]='}';snapshot[snapshot_used]=0;
   assert(RouteSnapshot_AppendJson(snapshot,sizeof(snapshot),snapshot_used,maximum,UINT32_MAX));
+  int boot_bytes=snprintf(snapshot+snapshot_used,sizeof(snapshot)-snapshot_used,
+      ",\"boot\":{\"esp_session\":3,\"esp_version\":%u,\"esp_reset_reason\":1,\"stm_boot_id\":4294967295}",AcarFirmware::kEspNowVersion);
+  assert(boot_bytes>0&&(size_t)boot_bytes<sizeof(snapshot)-snapshot_used);snapshot_used+=(size_t)boot_bytes;
   const char suffix[] = ",\"legacy_budget_padding\":\"";
   memcpy(snapshot+snapshot_used,suffix,sizeof(suffix)-1U);snapshot_used+=sizeof(suffix)-1U;
   while(snapshot_used<4093U)snapshot[snapshot_used++]='a';

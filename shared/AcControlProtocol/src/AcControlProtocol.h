@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <inttypes.h>
 #include <string.h>
+#include "../../AcRouteProtocol/src/AcRouteLimits.h"
 
 #define AC_CONTROL_FRAME_BYTES 192U
 #define AC_CONTROL_NAVIGATION_BYTES 256U
@@ -219,7 +220,10 @@ static inline bool AcControl_ValidNavigation(const AcControlNavigation *v) {
   return v && v->boot_id && v->frame_seq && v->state <= AC_CONTROL_NAV_FAULT &&
       v->reason <= 10U && v->flags <= 63U && v->x_mm >= -1000000000 && v->x_mm <= 1000000000 &&
       v->y_mm >= -1000000000 && v->y_mm <= 1000000000 &&
-      v->heading_mdeg >= -180000 && v->heading_mdeg <= 180000 && v->goal_mm <= 10000U &&
+      v->heading_mdeg >= -180000 && v->heading_mdeg <= 180000 && v->goal_mm <= AC_ROUTE_TELEMETRY_DISTANCE_MM &&
+      v->progress_mm >= -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM && v->progress_mm <= (int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM &&
+      v->lateral_mm >= -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM && v->lateral_mm <= (int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM &&
+      v->remaining_mm >= -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM && v->remaining_mm <= (int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM &&
       v->heading_error_mdeg >= -180000 && v->heading_error_mdeg <= 180000 &&
       v->left_rpm_milli >= -45000 && v->left_rpm_milli <= 45000 &&
       v->right_rpm_milli >= -45000 && v->right_rpm_milli <= 45000;
@@ -269,10 +273,11 @@ static inline size_t AcControl_FormatNavigation(char *out, size_t capacity, cons
 
 static inline bool AcControl_ValidPath(const AcControlPath *v) {
   return v && v->boot_id && v->frame_seq && v->mode <= 2U && v->count <= 32U &&
-      v->segment < 32U && v->target_x_mm >= -3000 && v->target_x_mm <= 3000 &&
-      v->target_y_mm >= -3000 && v->target_y_mm <= 3000 &&
+      v->segment < AC_ROUTE_MAX_POINTS && v->target_x_mm >= -AC_ROUTE_MAX_COORD_MM && v->target_x_mm <= AC_ROUTE_MAX_COORD_MM &&
+      v->target_y_mm >= -AC_ROUTE_MAX_COORD_MM && v->target_y_mm <= AC_ROUTE_MAX_COORD_MM &&
       v->curvature_milli >= -1000000 && v->curvature_milli <= 1000000 &&
-      v->progress_mm <= 10000U && v->remaining_mm <= 10000U && v->goal_distance_mm <= 10000U &&
+      v->progress_mm <= AC_ROUTE_TELEMETRY_DISTANCE_MM && v->remaining_mm <= AC_ROUTE_TELEMETRY_DISTANCE_MM &&
+      v->goal_distance_mm <= AC_ROUTE_TELEMETRY_DISTANCE_MM &&
       v->owner <= 2U && v->phase <= 7U && v->home_heading_mdeg >= -180000 &&
       v->home_heading_mdeg <= 180000 &&
       (!v->owner || (v->mode == 2U && v->route_token && v->count >= 2U));

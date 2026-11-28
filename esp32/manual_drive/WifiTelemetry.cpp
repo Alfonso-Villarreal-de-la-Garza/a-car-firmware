@@ -126,7 +126,7 @@ static constexpr size_t kNavigationJsonBound =
 static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
 // Codec tests prove A1<=80, N1<=160 and Q1<=144 bytes, including LF.
 static constexpr size_t kControlJsonBound = 80U + 160U + 128U;
-static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound + ACAR_PATH_JSON_BOUND + ACAR_ROUTE_JSON_BOUND + ACAR_CONTROLLER_DIAG_JSON_BOUND < 4096U,
+static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound + ACAR_PATH_JSON_BOUND + ACAR_ROUTE_JSON_BOUND + ACAR_CONTROLLER_DIAG_JSON_BOUND + AcarFirmware::kBootVersionJsonBound < 4096U,
               "navigation, IMU and remote-control JSON must fit fixed server buffer");
 char json_buffer[4096];
 #if !ACAR_ESPNOW_TELEMETRY
@@ -353,7 +353,7 @@ bool FormatPayload(size_t &used, bool &ready) {
   const unsigned http_stack_hwm = (unsigned)uxTaskGetStackHighWaterMark(nullptr);
 #endif
   return Append(json_buffer, sizeof(json_buffer), used,
-      ",\"network\":{\"mode\":\"%s\",\"connected\":%u,\"ip\":\"%u.%u.%u.%u\",\"stations\":%u,\"event\":%lu,\"event_ms\":%lu,\"disconnect_reason\":%lu,\"heap\":%u,\"min_heap\":%u,\"max_block\":%u,\"http_stack_hwm_bytes\":%u,\"publisher_stack_hwm_bytes\":%lu,\"sdk_version\":\"%u.%u.%u\",\"software_coexistence\":%u,\"reset_reason\":%u,\"ws_clients\":%u,\"tx_timeouts\":%lu,\"rx_timeouts\":%lu,\"tx_errors\":%lu},\"boot\":{\"esp_session\":%lu,\"esp_reset_reason\":%u,\"stm_boot_id\":%lu}}",
+      ",\"network\":{\"mode\":\"%s\",\"connected\":%u,\"ip\":\"%u.%u.%u.%u\",\"stations\":%u,\"event\":%lu,\"event_ms\":%lu,\"disconnect_reason\":%lu,\"heap\":%u,\"min_heap\":%u,\"max_block\":%u,\"http_stack_hwm_bytes\":%u,\"publisher_stack_hwm_bytes\":%lu,\"sdk_version\":\"%u.%u.%u\",\"software_coexistence\":%u,\"reset_reason\":%u,\"ws_clients\":%u,\"tx_timeouts\":%lu,\"rx_timeouts\":%lu,\"tx_errors\":%lu},\"boot\":{\"esp_session\":%lu,\"esp_version\":%u,\"esp_reset_reason\":%u,\"stm_boot_id\":%lu}}",
       mode, connected, ip[0], ip[1], ip[2], ip[3], stations,
       (unsigned long)__atomic_load_n(&last_wifi_event, __ATOMIC_RELAXED),
       (unsigned long)__atomic_load_n(&wifi_event_ms, __ATOMIC_RELAXED),
@@ -365,7 +365,7 @@ bool FormatPayload(size_t &used, bool &ready) {
       (unsigned)ESP_IDF_VERSION_PATCH, kSoftwareCoexistence,
       (unsigned)esp_reset_reason(),
       websocket_count, (unsigned long)tx_timeouts, (unsigned long)rx_timeouts, (unsigned long)tx_errors,
-      (unsigned long)snapshot.session, (unsigned)esp_reset_reason(),
+      (unsigned long)snapshot.session, FirmwareVersion(), (unsigned)esp_reset_reason(),
       (unsigned long)(snapshot.have_diagnostic ? snapshot.diagnostic.boot_id : 0));
 }
 #if !ACAR_ESPNOW_TELEMETRY

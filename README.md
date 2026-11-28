@@ -16,6 +16,23 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- Candidata 31 de rutas largas, 28 de noviembre: **validada en software y
+  todavía NO cargada al carrito**. Admite 32 puntos, coordenadas de ±100 m
+  por eje, 200 m enseñados y cierre directo de hasta 100 m. El presupuesto
+  es distancia/velocidad × 1.25 + 40 s, con base de **180 s (3 min)** y
+  techo de **1800 s (30 min)**; conserva 0.08 m/s, kS 0.14 solo en cierre
+  Xbox, salida máxima del 25 % y las guardas existentes. Compilaron cuatro
+  perfiles ARM sin advertencias; pasaron 59 suites nativas, 310 pruebas Node
+  de la GUI y 11 comprobaciones visuales sin hardware. La simulación de
+  50 m terminó en 653.46 s: es software, no un recorrido físico. El último
+  conjunto probado sigue siendo ESP32 30 + STM32 fuente `e47654bf…`, con
+  un cierre corto completado; el receptor 4 es compatible. La revisión
+  `47a4affa…` y el respaldo del primer cierre se conservan, junto con la
+  línea funcional del 25 de noviembre. Ki 0.006 fue temporal en RAM;
+  el valor inicial persistente sigue en 0.003. C1/PATH de banco mantienen
+  3 m/5 m/180 s. La carga de la candidata y la prueba física de más de
+  50 m están pendientes. [Validación y límites](Tests/evidence/xbox_long_routes_20261128/README.md).
+
 - Pure Pursuit, 28 de noviembre: operación desde Xbox implementada. X guarda
   hasta 32 checkpoints en el STM32; LB desde el último punto ejecuta el
   cierre directo hasta el primero y recupera su orientación, sin mantener RB.

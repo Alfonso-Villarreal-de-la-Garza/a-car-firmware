@@ -69,6 +69,7 @@ bool haveRemoteNavigation = false;
 RemoteAutonomyGate remoteGate;
 PathSnapshot remotePath;
 PathStartRequest pathButton;
+PathStartFeedback pathStartFeedback;
 PathStartRequest captureButton;
 ControllerHoldRequest clearButton,calibrateButton;
 RouteSnapshot taughtRoute;
@@ -122,6 +123,7 @@ ControllerGestureRecord GestureRecord(uint32_t now,const BtLinkGuard::State &gua
 
 void RevokeRemoteMotion() {
   if (remoteGate.State() != RemoteAutonomyGate::IDLE) remoteStopPending = true;
+  pathStartFeedback.Cancel();
   remoteGate.Revoke();
 }
 
@@ -225,7 +227,12 @@ void OnPath(const char *line,size_t length,uint32_t now) {
   if (!AcControl_ParsePath(line,length,&value)) { ++rxBadFrames; return; }
   if (!remotePath.Accept(value,now)) return;
   WifiTelemetry::UpdatePath(line,length,now);
-  if (remoteGate.ObservePath(value,now)) { remoteStopPending=true; RevokeRemoteMotion(); }
+  if (remoteGate.ObservePath(value,now)) { remoteStopPending=true; RevokeRemoteMotion(); return; }
+  if(haveRemoteNavigation&&pathStartFeedback.Confirm(session,remoteNavigation,value)){
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::START_CONFIRMED,
+        pathStartFeedback.Request());
+    if(IsConnected())gamepad->playDualRumble(0,120U,96U,0U);
+  }
 }
 
 void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
@@ -296,35 +303,57 @@ void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
   }
 }
 
+void RejectPathStart(uint8_t result) {
+  pathStartFeedback.Cancel();
+  gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',result,0);
+  if(IsConnected())gamepad->playDualRumble(0,180U,0U,128U);
+  Serial.printf("event=path_start_rejected source=xbox result=%u\n",(unsigned)result);
+}
+
 void ProcessPathButton(bool edge,uint32_t now,const BtLinkGuard::State &guard) {
   if (!edge) return;
   if (remoteGate.State()!=RemoteAutonomyGate::IDLE) {
     gestureDiagnostics.Note(ControllerGestureDiagnostics::STOP,'S',ControllerGestureDiagnostics::BEGAN,0);
     RevokeRemoteMotion(); intent.StopMotion(); return;
   }
-  if(!LocalAutoGuard(now,guard)||!haveRemoteNavigation||now-remoteNavigationMs>=500U||
-      (remoteNavigation.flags&7U)!=7U||
-      !PathStartRequest::LocalStartStateAllowed(remoteNavigation.state,remoteNavigation.reason)||
-      !taughtRoute.Have()||now-taughtRoute.ReceivedMs()>=500U||taughtRoute.Meta().count<2U||
-      taughtRoute.Meta().boot_id!=remoteNavigation.boot_id||
-      taughtRoute.Meta().frame_seq!=remoteNavigation.frame_seq) {
-    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::REJECTED,0);
-    Serial.println("event=path_start_rejected source=xbox reason=guard_or_route"); return;
+  if(!IsConnected()||!guard.safe||!BtLinkGuard::LoopFresh(now,guard.bt_loop_ms)){
+    RejectPathStart(ControllerGestureDiagnostics::REJECT_START_LINK);return;
+  }
+  if(!AckHealthy(now)){RejectPathStart(ControllerGestureDiagnostics::REJECT_START_ACK);return;}
+  if(!LocalAutoGuard(now,guard)){
+    uint8_t result=stmStatus.session!=session||stmStatus.faults||stmStatus.valid!=15U?
+        ControllerGestureDiagnostics::REJECT_START_NAV_INVALID:ControllerGestureDiagnostics::REJECT_START_CONTROLS;
+    RejectPathStart(result);return;
+  }
+  if(!haveRemoteNavigation||now-remoteNavigationMs>=500U){
+    RejectPathStart(ControllerGestureDiagnostics::REJECT_START_NAV_STALE);return;
+  }
+  if((remoteNavigation.flags&7U)!=7U){RejectPathStart(ControllerGestureDiagnostics::REJECT_START_NAV_INVALID);return;}
+  if(!PathStartRequest::LocalStartStateAllowed(remoteNavigation.state,remoteNavigation.reason)){
+    RejectPathStart(ControllerGestureDiagnostics::REJECT_START_NAV_STATE);return;
+  }
+  if(!taughtRoute.Have()){RejectPathStart(ControllerGestureDiagnostics::REJECT_START_ROUTE_MISSING);return;}
+  if(now-taughtRoute.ReceivedMs()>=500U){RejectPathStart(ControllerGestureDiagnostics::REJECT_START_ROUTE_STALE);return;}
+  if(taughtRoute.Meta().count<2U){RejectPathStart(ControllerGestureDiagnostics::REJECT_START_ROUTE_COUNT);return;}
+  if(taughtRoute.Meta().boot_id!=remoteNavigation.boot_id||taughtRoute.Meta().frame_seq!=remoteNavigation.frame_seq){
+    RejectPathStart(ControllerGestureDiagnostics::REJECT_START_FRAME);return;
   }
   const unsigned last=taughtRoute.Meta().count-1U;
-  const int64_t dx=(int64_t)taughtRoute.X(last)-remoteNavigation.x_mm;
-  const int64_t dy=(int64_t)taughtRoute.Y(last)-remoteNavigation.y_mm;
-  if(dx*dx+dy*dy>INT64_C(22500)){
-    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::REJECTED,0);
-    Serial.println("event=path_start_rejected reason=return_to_last_point");return;
+  if(!PathStartRequest::NearLastPoint(remoteNavigation.x_mm,remoteNavigation.y_mm,taughtRoute.X(last),taughtRoute.Y(last))){
+    RejectPathStart(ControllerGestureDiagnostics::REJECT_START_LAST_POINT);return;
+  }
+  if(!PathStartRequest::DirectReturnAllowed(taughtRoute.X(last),taughtRoute.Y(last),taughtRoute.X(0),taughtRoute.Y(0))){
+    RejectPathStart(ControllerGestureDiagnostics::REJECT_START_CLOSURE_DISTANCE);return;
   }
   intent.StopMotion();
   (void)intent.TakeStopRequest();
   if (!Send('P',0,0,guard,nullptr)) {
-    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::TX_FAILED,0);
+    RejectPathStart(ControllerGestureDiagnostics::TX_FAILED);
     remoteStopPending=true; return;
   }
   gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::SENT,commandSequence);
+  pathStartFeedback.Begin(session,remoteNavigation.boot_id,remoteNavigation.frame_seq,taughtRoute.Meta().revision,
+      taughtRoute.Meta().count,commandSequence,remoteNavigation.seq,remoteNavigation.time_ms,now);
   remoteGate.BeginController(session,remoteNavigation.boot_id,remoteNavigation.frame_seq,
       taughtRoute.Meta().revision,now);
   lastDriveMs=now;
@@ -620,11 +649,11 @@ void setup() {
   navigation.SetSession(session);
   taughtRoute.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 30;
+  constexpr unsigned firmwareVersion = AcarFirmware::kEspNowVersion;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else
-  constexpr unsigned firmwareVersion = 19;
+  constexpr unsigned firmwareVersion = AcarFirmware::kWifiVersion;
   const char *transportName = "wifi";
   const char *transportFailure = "event=wifi_task_failed";
 #endif
@@ -688,6 +717,12 @@ void loop() {
     Serial.println("event=manual_recovery_timeout accepted=0");
   }
   intent.TickRecovery(now, MayRequestRecovery(now, guard));
+
+  if(pathStartFeedback.TimedOut(now)){
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::START_TIMED_OUT,
+        pathStartFeedback.Request());
+    if(IsConnected())gamepad->playDualRumble(0,180U,0U,128U);
+  }
 
   const bool localAutoSafe=LocalAutoGuard(now,guard);
   if (remoteGate.MustStop(now,remoteGate.Owner()==2U?localAutoSafe:RemoteGuard(now,guard),haveRemoteNavigation,remoteNavigationMs)) {

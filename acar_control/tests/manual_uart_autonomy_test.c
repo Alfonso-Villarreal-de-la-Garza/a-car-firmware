@@ -68,11 +68,13 @@ static void WorstValidFrames(void)
   ack = (AcControlAck){UINT32_MAX,UINT32_MAX,AC_CONTROL_NAV_START,255,UINT32_MAX,UINT32_MAX};
   navigation = (AcControlNavigation){.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.seq=UINT32_MAX,.time_ms=UINT32_MAX,
     .state=AC_CONTROL_NAV_FAULT,.reason=10,.flags=63,.x_mm=-1000000000,.y_mm=-1000000000,.heading_mdeg=-180000,
-    .goal_mm=1000,.progress_mm=INT32_MIN,.lateral_mm=INT32_MIN,.heading_error_mdeg=-180000,
-    .left_rpm_milli=-45000,.right_rpm_milli=-45000,.remaining_mm=INT32_MIN};
+    .goal_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM,.progress_mm=-(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,
+    .lateral_mm=-(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,.heading_error_mdeg=-180000,
+    .left_rpm_milli=-45000,.right_rpm_milli=-45000,.remaining_mm=-(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM};
   path = (AcControlPath){.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.seq=UINT32_MAX,.time_ms=UINT32_MAX,
-    .mode=2,.route_token=UINT32_MAX,.count=32,.segment=30,.target_x_mm=-3000,.target_y_mm=-3000,
-    .curvature_milli=-1000000,.progress_mm=10000,.remaining_mm=10000,.goal_distance_mm=10000,
+    .mode=2,.route_token=UINT32_MAX,.count=32,.segment=30,.target_x_mm=-AC_ROUTE_MAX_COORD_MM,.target_y_mm=-AC_ROUTE_MAX_COORD_MM,
+    .curvature_milli=-1000000,.progress_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM,
+    .remaining_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM,.goal_distance_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM,
     .checksum32=UINT32_MAX,.owner=2,.phase=4,.home_heading_mdeg=-180000};
 }
 static unsigned Count(char kind)
@@ -262,10 +264,10 @@ static void OnboardRouteBudgetAndFailure(void)
     UINT32_MAX,32,-180000,AC_ROUTE_HOME_VALID,UINT32_MAX};
   AcRouteChunk chunk={.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.car_session=UINT32_MAX,
     .revision=UINT32_MAX,.part_index=3,.part_count=4,.point_offset=24,.point_count=8};
-  for(unsigned i=0;i<8;i++){chunk.x_mm[i]=-3000;chunk.y_mm[i]=3000;}
+  for(unsigned i=0;i<8;i++){chunk.x_mm[i]=-AC_ROUTE_MAX_COORD_MM;chunk.y_mm[i]=-AC_ROUTE_MAX_COORD_MM;}
   const AcNavigationCapture capture={.session=UINT32_MAX,.seq=UINT32_MAX,.pressed_ms=UINT32_MAX,
     .accepted=1,.reason=0,.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.pose_seq=UINT32_MAX,
-    .pose_ms=UINT32_MAX,.x_mm=-3000,.y_mm=-3000,.heading_mdeg=-180000,.pose_age_ms=30};
+    .pose_ms=UINT32_MAX,.x_mm=-AC_ROUTE_MAX_COORD_MM,.y_mm=-AC_ROUTE_MAX_COORD_MM,.heading_mdeg=-180000,.pose_age_ms=30};
   char wire[576];
   const size_t sizes[]={AcRoute_FormatMeta(wire,sizeof(wire),&meta),
     AcRoute_FormatChunk(wire,sizeof(wire),&chunk),AcNavigation_FormatCapture(wire,sizeof(wire),&capture)};

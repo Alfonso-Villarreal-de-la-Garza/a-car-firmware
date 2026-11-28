@@ -20,14 +20,18 @@ static bool Fail(PurePursuit *p,PurePursuitReason reason)
   if(p){Zero(p);p->state=PURE_PURSUIT_FAULT;p->reason=reason;}
   return false;
 }
-static bool Pose(float x,float y,float yaw)
-{ return Range(x,-3.5f,3.5f)&&Range(y,-3.5f,3.5f)&&Range(yaw,-pi,pi); }
+static bool Pose(const PurePursuitConfig *c,float x,float y,float yaw)
+{
+  const float limit=c->coordinate_limit_m+.5f;
+  return Range(x,-limit,limit)&&Range(y,-limit,limit)&&Range(yaw,-pi,pi);
+}
 PurePursuitConfig PurePursuitConfig_Default(void)
 {
   return (PurePursuitConfig){.cruise_speed_mps=.08f,.lookahead_m=.20f,
     .track_m=.20f,.wheel_diameter_m=.068f,.max_wheel_rpm=45,.max_turn_rad_s=.6f,
     .linear_accel_mps2=.25f,.angular_accel_rad_s2=1.2f,.goal_tolerance_m=.03f,
-    .max_cross_track_m=.15f,.start_tolerance_m=.15f,.max_start_heading_rad=pi/3};
+    .max_cross_track_m=.15f,.start_tolerance_m=.15f,.max_start_heading_rad=pi/3,
+    .coordinate_limit_m=3,.path_length_limit_m=5};
 }
 bool PurePursuitConfig_Valid(const PurePursuitConfig *c)
 {
@@ -36,7 +40,9 @@ bool PurePursuitConfig_Valid(const PurePursuitConfig *c)
     Range(c->max_wheel_rpm,1,45)&&Range(c->max_turn_rad_s,.05f,.6f)&&
     Range(c->linear_accel_mps2,.02f,.5f)&&Range(c->angular_accel_rad_s2,.1f,2)&&
     Range(c->goal_tolerance_m,.005f,.05f)&&Range(c->max_cross_track_m,.03f,.3f)&&
-    Range(c->start_tolerance_m,.01f,.15f)&&Range(c->max_start_heading_rad,.1f,pi/3);
+    Range(c->start_tolerance_m,.01f,.15f)&&Range(c->max_start_heading_rad,.1f,pi/3)&&
+    Range(c->coordinate_limit_m,3,AC_ROUTE_MAX_COORD_MM/1000.0f)&&
+    Range(c->path_length_limit_m,5,AC_ROUTE_MAX_TAUGHT_LENGTH_MM/1000.0f);
 }
 bool PurePursuit_Load(PurePursuit *p,const PurePursuitConfig *config,
     const PurePursuitPoint *points,unsigned count)
@@ -48,7 +54,8 @@ bool PurePursuit_Load(PurePursuit *p,const PurePursuitConfig *config,
   if(!points||count<2||count>PURE_PURSUIT_MAX_POINTS)return Fail(p,PURE_PURSUIT_REASON_PATH);
   candidate.count=count;
   for(unsigned i=0;i<count;i++){
-    if(!Range(points[i].x_m,-3,3)||!Range(points[i].y_m,-3,3))return Fail(p,PURE_PURSUIT_REASON_PATH);
+    const float limit=candidate.config.coordinate_limit_m;
+    if(!Range(points[i].x_m,-limit,limit)||!Range(points[i].y_m,-limit,limit))return Fail(p,PURE_PURSUIT_REASON_PATH);
     candidate.points[i]=points[i];
     if(i){
       const float length=hypotf(points[i].x_m-points[i-1].x_m,points[i].y_m-points[i-1].y_m);
@@ -59,7 +66,8 @@ bool PurePursuit_Load(PurePursuit *p,const PurePursuitConfig *config,
   }
   candidate.total_length_m=candidate.cumulative_m[count-1];
   /* A whole route must not fit inside its finish tolerance at the start. */
-  if(candidate.total_length_m<2*candidate.config.goal_tolerance_m||candidate.total_length_m>5)
+  if(candidate.total_length_m<2*candidate.config.goal_tolerance_m||
+      candidate.total_length_m>candidate.config.path_length_limit_m)
     return Fail(p,PURE_PURSUIT_REASON_PATH);
   candidate.remaining_m=candidate.total_length_m;
   candidate.state=PURE_PURSUIT_READY;
@@ -70,7 +78,7 @@ bool PurePursuit_Start(PurePursuit *p,float x,float y,float yaw)
   if(!p||p->count<2||p->count>PURE_PURSUIT_MAX_POINTS||
       (p->state!=PURE_PURSUIT_READY&&p->state!=PURE_PURSUIT_STOPPED&&p->state!=PURE_PURSUIT_COMPLETE))return false;
   Zero(p);
-  if(!Pose(x,y,yaw)){p->reason=PURE_PURSUIT_REASON_POSE;return false;}
+  if(!Pose(&p->config,x,y,yaw)){p->reason=PURE_PURSUIT_REASON_POSE;return false;}
   if(hypotf(x-p->points[0].x_m,y-p->points[0].y_m)>p->config.start_tolerance_m){
     p->reason=PURE_PURSUIT_REASON_ALIGNMENT;return false;
   }
@@ -107,20 +115,23 @@ static PurePursuitPoint PointAt(const PurePursuit *p,float distance)
 }
 static PurePursuitPoint Lookahead(const PurePursuit *p,float x,float y)
 {
-  const float radius2=p->config.lookahead_m*p->config.lookahead_m;
+  const double radius2=(double)p->config.lookahead_m*p->config.lookahead_m;
   for(unsigned segment=p->segment;segment+1<p->count;segment++){
     const PurePursuitPoint a=p->points[segment],b=p->points[segment+1];
-    const float dx=b.x_m-a.x_m,dy=b.y_m-a.y_m,rx=a.x_m-x,ry=a.y_m-y;
-    const float aa=dx*dx+dy*dy,bb=2*(rx*dx+ry*dy),cc=rx*rx+ry*ry-radius2;
-    const float discriminant=bb*bb-4*aa*cc;
+    /* Preserve the small lookahead circle when a segment spans 100m: float
+     * cancellation in bb*bb-4*aa*cc otherwise distorts its intersections. */
+    const double dx=(double)b.x_m-a.x_m,dy=(double)b.y_m-a.y_m;
+    const double rx=(double)a.x_m-x,ry=(double)a.y_m-y;
+    const double aa=dx*dx+dy*dy,bb=2*(rx*dx+ry*dy),cc=rx*rx+ry*ry-radius2;
+    const double discriminant=bb*bb-4*aa*cc;
     if(discriminant<0)continue;
-    const float root=sqrtf(fmaxf(0,discriminant));
-    const float candidates[2]={(-bb-root)/(2*aa),(-bb+root)/(2*aa)};
+    const double root=sqrt(fmax(0,discriminant));
+    const double candidates[2]={(-bb-root)/(2*aa),(-bb+root)/(2*aa)};
     for(unsigned i=0;i<2;i++){
-      const float fraction=candidates[i];
+      const double fraction=candidates[i];
       if(fraction>=0&&fraction<=1 && p->cumulative_m[segment]+
           fraction*(p->cumulative_m[segment+1]-p->cumulative_m[segment])>p->progress_m+.000001f)
-        return (PurePursuitPoint){a.x_m+fraction*dx,a.y_m+fraction*dy};
+        return (PurePursuitPoint){(float)(a.x_m+fraction*dx),(float)(a.y_m+fraction*dy)};
     }
   }
   /* Near the end there is no circle exit: chase the endpoint. If a tiny
@@ -133,7 +144,7 @@ bool PurePursuit_Step(PurePursuit *p,float x,float y,float yaw,float dt)
   if(p->state!=PURE_PURSUIT_RUNNING){Zero(p);return false;}
   if(!PurePursuitConfig_Valid(&p->config))return Fail(p,PURE_PURSUIT_REASON_CONFIG);
   if(!Range(dt,.001f,.03f))return Fail(p,PURE_PURSUIT_REASON_TIMING);
-  if(!Pose(x,y,yaw))return Fail(p,PURE_PURSUIT_REASON_POSE);
+  if(!Pose(&p->config,x,y,yaw))return Fail(p,PURE_PURSUIT_REASON_POSE);
   if(p->count<2||p->count>PURE_PURSUIT_MAX_POINTS||p->segment+1>=p->count)
     return Fail(p,PURE_PURSUIT_REASON_PATH);
   float fraction=Projection(p,p->segment,x,y);

@@ -5,7 +5,7 @@
 #include "pure_pursuit.h"
 #include "heading_controller.h"
 
-#define PATH_MISSION_MAX_RUN_MS 180000U
+#define PATH_MISSION_MAX_RUN_MS AC_ROUTE_LEGACY_RUNTIME_MS
 #define PATH_MISSION_TURN_TIMEOUT_MS 20000U
 #define PATH_MISSION_STALL_MS 4000U
 typedef enum {
@@ -41,6 +41,7 @@ typedef struct {
   float command_speed_mps, command_turn_rad_s, target_rpm[4];
   uint32_t started_ms, last_update_ms, phase_started_ms, checkpoint_ms;
   uint32_t stationary_since_ms;
+  uint32_t run_limit_ms;
   float checkpoint_progress_m, checkpoint_angle_abs_rad;
   bool configured, input_seen, turn_permitted, tracking_stationary, return_required,direct_return;
 } PathMission;
@@ -54,6 +55,9 @@ bool PathMission_Start(PathMission *mission, const PathMissionInput *input);
 bool PathMission_LoadHomeReturn(PathMission *mission,const PurePursuitConfig *pursuit_config,
     const HeadingControllerConfig *heading_config,PurePursuitPoint last,
     PurePursuitPoint home,float home_heading_rad);
+/* Zero means infeasible. The accepted Xbox closure budget retains at least
+ * 180s and never exceeds the shared 1800s ceiling. */
+uint32_t PathMission_HomeReturnBudgetMs(float distance_m,float cruise_speed_mps);
 /* START is accepted only after an explicit Load, not after STOP/COMPLETE/FAULT. */
 bool PathMission_Step(PathMission *mission, const PathMissionInput *input);
 void PathMission_Stop(PathMission *mission);

@@ -213,9 +213,64 @@ static void DirectHomeReturn(void)
   for(unsigned i=0;i<120&&m.phase!=PATH_MISSION_COMPLETE;i++)Tick(&m,&in);
   assert(m.phase==PATH_MISSION_COMPLETE);Zero(&m);
 }
+static void LongReturnBudgetsAndAdmission(void)
+{
+  assert(PathMission_HomeReturnBudgetMs(0,.08f)==180000);
+  assert(PathMission_HomeReturnBudgetMs(5,.08f)==180000);
+  const uint32_t budget10=PathMission_HomeReturnBudgetMs(10,.08f);
+  const uint32_t budget50=PathMission_HomeReturnBudgetMs(50,.08f);
+  const uint32_t budget100=PathMission_HomeReturnBudgetMs(100,.08f);
+  assert(budget10>=196250&&budget10<=196251);
+  assert(budget50>=821250&&budget50<=821251);
+  assert(budget100>=1602500&&budget100<=1602501);
+  assert(PathMission_HomeReturnBudgetMs(100.001f,.08f)==0);
+  assert(PathMission_HomeReturnBudgetMs(100,.02f)==0); /* Infeasible under 30min. */
+  assert(PathMission_HomeReturnBudgetMs(NAN,.08f)==0);
+  assert(PathMission_HomeReturnBudgetMs(50,INFINITY)==0);
+  assert(PathMission_HomeReturnBudgetMs(50,0)==0);
+  PathMission m;PurePursuitConfig c=PurePursuitConfig_Default();HeadingControllerConfig h=Heading();
+  const PurePursuitPoint last={50,0},home={0,0};
+  assert(!PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));Zero(&m);
+  c.coordinate_limit_m=100;c.path_length_limit_m=100;
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0)&&m.run_limit_ms==budget50);
+  PathMissionInput in=Input(100);in.x_m=50;in.yaw_rad=pi;
+  assert(PathMission_Start(&m,&in));
+  in=Input(110);in.x_m=100.501f;
+  assert(!PathMission_Step(&m,&in)&&m.reason==PATH_MISSION_REASON_POSE);Zero(&m);
+  assert(!PathMission_LoadHomeReturn(&m,&c,&h,(PurePursuitPoint){-60,0},(PurePursuitPoint){60,0},0));Zero(&m);
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,(PurePursuitPoint){100,0},home,0));
+  c.cruise_speed_mps=.02f;
+  assert(!PathMission_LoadHomeReturn(&m,&c,&h,(PurePursuitPoint){100,0},home,0));Zero(&m);
+  c.cruise_speed_mps=.08f;
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));
+  in=Input(100);in.x_m=50;in.yaw_rad=pi;assert(PathMission_Start(&m,&in));
+  m.run_limit_ms=AC_ROUTE_MAX_RUNTIME_MS+1;
+  in.now_ms=110;assert(!PathMission_Step(&m,&in)&&m.reason==PATH_MISSION_REASON_CONFIG);Zero(&m);
+  /* Increasing the route timeout does not relax the 4s no-motion monitor. */
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));
+  in=Input(100);in.x_m=50;in.yaw_rad=0;assert(PathMission_Start(&m,&in));
+  for(unsigned i=0;i<500&&m.phase!=PATH_MISSION_FAULT;i++){in.now_ms+=10;(void)PathMission_Step(&m,&in);}
+  assert(m.phase==PATH_MISSION_FAULT&&m.reason==PATH_MISSION_REASON_STALLED);Zero(&m);
+}
+static void DefaultHomeReturnBudgetCompatibility(void)
+{
+  PathMission m;PurePursuitConfig c=PurePursuitConfig_Default();HeadingControllerConfig h=Heading();
+  c.cruise_speed_mps=.02f;
+  const PurePursuitPoint last={2.5f,0},home={0,0},far_home={-2.5f,0};
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));
+  assert(m.run_limit_ms==180000&&m.total_length_m==2.5f);Zero(&m);
+  assert(!PathMission_LoadHomeReturn(&m,&c,&h,last,far_home,0));
+  assert(m.phase==PATH_MISSION_FAULT&&m.reason==PATH_MISSION_REASON_CONFIG);Zero(&m);
+  /* A deliberately expanded domain opts into the larger time budget. */
+  c.coordinate_limit_m=100;c.path_length_limit_m=100;
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));
+  assert(m.run_limit_ms>=196250&&m.run_limit_ms<=196251);Zero(&m);
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,far_home,0));
+  assert(m.run_limit_ms>=352500&&m.run_limit_ms<=352501);Zero(&m);
+}
 int main(void)
 {
-  LoadStartAndStop();InvalidInputAndFaultLatch();FullPhaseBoundaries(false);FullPhaseBoundaries(true);StallsTimeoutAndClockWrap();DirectHomeReturn();
+  LoadStartAndStop();InvalidInputAndFaultLatch();FullPhaseBoundaries(false);FullPhaseBoundaries(true);StallsTimeoutAndClockWrap();DirectHomeReturn();LongReturnBudgetsAndAdmission();DefaultHomeReturnBudgetCompatibility();
   Synthetic(line,2,0,"straight out/back");
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){float a=i*pi/16;arc[i]=(PurePursuitPoint){.6f*sinf(a),.6f*(1-cosf(a))};}
   Synthetic(arc,9,0,"curve out/back");

@@ -256,7 +256,10 @@ static void Control(ACarFusedNavigation *nav, float dt, uint32_t now, bool actua
   if (!nav->supervisor_ok) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_SUPERVISOR); return; }
   if (now - nav->heartbeat_ms >= c->lease_ms) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_LEASE); return; }
   if(nav->mode==ACAR_FUSED_PATH){
-    if(now-nav->started_ms>=ACAR_PATH_MAX_RUN_MS){ACarFusedNavigation_Stop(nav,ACAR_FUSED_REASON_TIMEOUT);return;}
+    if(nav->mission.run_limit_ms<AC_ROUTE_LEGACY_RUNTIME_MS||nav->mission.run_limit_ms>AC_ROUTE_MAX_RUNTIME_MS){
+      ACarFusedNavigation_Stop(nav,ACAR_FUSED_REASON_CONFIG);return;
+    }
+    if(now-nav->started_ms>=nav->mission.run_limit_ms){ACarFusedNavigation_Stop(nav,ACAR_FUSED_REASON_TIMEOUT);return;}
     PathMissionInput input={.now_ms=now,.dt_s=dt,.x_m=(float)nav->x_m,.y_m=(float)nav->y_m,
       .yaw_rad=(float)nav->yaw_rad,.gyro_ccw_rad_s=nav->gyro_ccw_rad_s,
       .measured_max_wheel_mps=nav->measured_max_wheel_mps,.actuator_ready=actuator_ready};

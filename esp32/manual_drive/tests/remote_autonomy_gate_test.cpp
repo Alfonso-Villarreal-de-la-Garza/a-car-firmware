@@ -38,7 +38,8 @@ static void TestPathSnapshot() {
   size_t small=0;char tiny[8];assert(!PathSnapshot_AppendJson(tiny,sizeof(tiny),small,&path,0));
   assert(small==0);
   path={UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,2,UINT32_MAX,32,31,
-      -3000,-3000,-1000000,10000,10000,10000,UINT32_MAX,2,7,-180000};
+      -AC_ROUTE_MAX_COORD_MM,-AC_ROUTE_MAX_COORD_MM,-1000000,
+      AC_ROUTE_TELEMETRY_DISTANCE_MM,AC_ROUTE_TELEMETRY_DISTANCE_MM,AC_ROUTE_TELEMETRY_DISTANCE_MM,UINT32_MAX,2,7,-180000};
   used=0;assert(PathSnapshot_AppendJson(json,sizeof(json),used,&path,UINT32_MAX));
   assert(used<=ACAR_PATH_JSON_BOUND);
   printf("Q1 JSON worst valid field: %zu bytes (bound %zu)\n",used,ACAR_PATH_JSON_BOUND);
@@ -89,8 +90,52 @@ static void TestPathOwnership() {
   gate.Revoke();assert(gate.Owner()==0 && !gate.PathActive());
 }
 
+static void TestAuthoritativeStartFeedback() {
+  PathStartFeedback feedback;auto nav=Nav(11,1050);auto path=Path(11,1050);
+  nav.state=AC_CONTROL_NAV_RUNNING;path.owner=2;
+  feedback.Begin(8,9,2,99,2,77,10,1000,100);
+  assert(feedback.Pending()&&feedback.Request()==77);
+  assert(!feedback.Confirm(7,nav,path)); // another ESP session
+  auto wrong=path;wrong.owner=1;assert(!feedback.Confirm(8,nav,wrong));
+  wrong=path;wrong.route_token++;assert(!feedback.Confirm(8,nav,wrong));
+  wrong=path;wrong.count++;assert(!feedback.Confirm(8,nav,wrong));
+  wrong=path;wrong.frame_seq++;assert(!feedback.Confirm(8,nav,wrong));
+  wrong=path;wrong.boot_id++;assert(!feedback.Confirm(8,nav,wrong));
+  wrong=path;wrong.seq++;assert(!feedback.Confirm(8,nav,wrong));
+  wrong=path;wrong.time_ms++;assert(!feedback.Confirm(8,nav,wrong));
+  auto stopped=nav;stopped.state=AC_CONTROL_NAV_STOPPED;assert(!feedback.Confirm(8,stopped,path));
+  auto prior=Nav(10,1000);prior.state=AC_CONTROL_NAV_RUNNING;
+  auto prior_path=Path(10,1000);prior_path.owner=2;
+  assert(!feedback.Confirm(8,prior,prior_path)); // queued previous running publication
+  assert(feedback.Confirm(8,nav,path));
+  assert(!feedback.Pending()&&!feedback.Confirm(8,nav,path)); // rumble once
+  feedback.Begin(8,9,2,99,2,78,10,1000,100);
+  assert(!feedback.TimedOut(3099)&&feedback.TimedOut(3100));
+  assert(!feedback.TimedOut(3101)&&!feedback.Confirm(8,nav,path));
+  feedback.Begin(8,9,2,99,2,79,10,1000,100);feedback.Cancel();
+  assert(!feedback.Confirm(8,nav,path)); // B/link stop cannot later confirm an old request
+  feedback.Begin(8,9,2,99,2,80,UINT32_MAX,UINT32_MAX,UINT32_MAX-99U);
+  nav.seq=nav.time_ms=path.seq=path.time_ms=1;
+  assert(feedback.Confirm(8,nav,path));
+}
+
+static void TestLongRouteDistances() {
+  assert(PathStartRequest::NearLastPoint(100000,100000,99900,99900));
+  assert(PathStartRequest::NearLastPoint(100150,100000,100000,100000));
+  assert(!PathStartRequest::NearLastPoint(100151,100000,100000,100000));
+  assert(!PathStartRequest::NearLastPoint(100000,0,-100000,0));
+  assert(!PathStartRequest::NearLastPoint(INT32_MIN,INT32_MIN,INT32_MAX,INT32_MAX));
+  assert(PathStartRequest::DirectReturnAllowed(100000,0,0,0));
+  assert(PathStartRequest::DirectReturnAllowed(-100000,0,0,0));
+  assert(PathStartRequest::DirectReturnAllowed(-50000,-50000,10000,30000)); // 60/80/100m triangle
+  assert(!PathStartRequest::DirectReturnAllowed(100000,0,-100000,0)); // 4e10 squared
+  assert(!PathStartRequest::DirectReturnAllowed(100000,100000,0,0));
+  assert(!PathStartRequest::DirectReturnAllowed(INT32_MIN,0,0,0));
+  assert(!PathStartRequest::DirectReturnAllowed(INT32_MAX,0,0,0));
+}
+
 int main() {
-  TestPathSnapshot();TestPathRequest();TestPathOwnership();
+  TestPathSnapshot();TestPathRequest();TestPathOwnership();TestAuthoritativeStartFeedback();TestLongRouteDistances();
   RemoteAutonomyGate gate;
   AcControlCommand start = {7,20,8,9,5,AC_CONTROL_NAV_START,0,1000,100,0};
   AcControlCommand beat = start; beat.request = 21; beat.op = AC_CONTROL_HEARTBEAT;

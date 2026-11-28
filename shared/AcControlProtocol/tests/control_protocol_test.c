@@ -32,7 +32,8 @@ static void TestPathWire(void) {
   assert(AcControl_PathChecksumBegin(1,99,2,80,200,-180000)!=
       AcControl_PathChecksumBegin(1,99,2,80,200,0));
   AcControlPath q={UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,2,UINT32_MAX,32,31,
-      -3000,-3000,-1000000,10000,10000,10000,UINT32_MAX,2,7,-180000}, got;
+      -AC_ROUTE_MAX_COORD_MM,-AC_ROUTE_MAX_COORD_MM,-1000000,
+      AC_ROUTE_TELEMETRY_DISTANCE_MM,AC_ROUTE_TELEMETRY_DISTANCE_MM,AC_ROUTE_TELEMETRY_DISTANCE_MM,UINT32_MAX,2,7,-180000}, got;
   size_t n=AcControl_FormatPath(line,sizeof(line),&q);
   assert(n && n<=AC_CONTROL_PATH_WIRE_BOUND && AcControl_ParsePath(line,n,&got));
   assert(memcmp(&q,&got,sizeof(q))==0);
@@ -44,7 +45,9 @@ static void TestPathWire(void) {
   q.phase=8;assert(!AcControl_ValidPath(&q));q.phase=7;
   q.owner=3;assert(!AcControl_ValidPath(&q));q.owner=1;
   q.mode=1;assert(!AcControl_ValidPath(&q));q.owner=0;assert(AcControl_ValidPath(&q));
-  q.progress_mm=10001;assert(!AcControl_ValidPath(&q));q.progress_mm=10000;
+  q.progress_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM+1U;assert(!AcControl_ValidPath(&q));q.progress_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM;
+  q.target_x_mm=AC_ROUTE_MAX_COORD_MM+1;assert(!AcControl_ValidPath(&q));q.target_x_mm=-AC_ROUTE_MAX_COORD_MM;
+  q.target_y_mm=-AC_ROUTE_MAX_COORD_MM-1;assert(!AcControl_ValidPath(&q));q.target_y_mm=AC_ROUTE_MAX_COORD_MM;
   q.curvature_milli=1000001;assert(!AcControl_ValidPath(&q));
 }
 
@@ -82,13 +85,18 @@ int main(void) {
   assert(!AcControl_ParseCommand(line, n, &parsed));
   assert(!AcControl_ParseAck("@A1,1,2,3,0,4,0*0000\n", 24U, &got));
   AcControlNavigation nav = {UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,
-      AC_CONTROL_NAV_RUNNING,10,63,-1000000000,1000000000,-180000,10000,
-      INT32_MIN,INT32_MAX,180000,-45000,45000,INT32_MIN}, nav_got;
+      AC_CONTROL_NAV_RUNNING,10,63,-1000000000,1000000000,-180000,AC_ROUTE_TELEMETRY_DISTANCE_MM,
+      -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,180000,-45000,45000,
+      -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM}, nav_got;
   char navigation[AC_CONTROL_NAVIGATION_BYTES];
   n = AcControl_FormatNavigation(navigation,sizeof(navigation),&nav);
   assert(n && AcControl_ParseNavigation(navigation,n,&nav_got));
   assert(n<=160U);printf("N1 worst valid frame: %zu bytes (bound 160)\n",n);
   assert(memcmp(&nav,&nav_got,sizeof(nav)) == 0);
+  nav.goal_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM+1U;assert(!AcControl_ValidNavigation(&nav));nav.goal_mm=AC_ROUTE_TELEMETRY_DISTANCE_MM;
+  nav.progress_mm=-(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM-1;assert(!AcControl_ValidNavigation(&nav));nav.progress_mm=0;
+  nav.remaining_mm=(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM+1;assert(!AcControl_ValidNavigation(&nav));nav.remaining_mm=0;
+  nav.lateral_mm=-(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM-1;assert(!AcControl_ValidNavigation(&nav));nav.lateral_mm=0;
   navigation[8] ^= 1;
   assert(!AcControl_ParseNavigation(navigation,n,&nav_got));
   nav.flags = 64; assert(!AcControl_ValidNavigation(&nav)); nav.flags = 63;

@@ -161,7 +161,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 30 } else { 19 }
+    firmware_version = if ($espNowProfile) { 31 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine
@@ -205,7 +205,14 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     runtime_periodic_serial_logging = !$espNowProfile
     xbox_stable_input_liveness = 'Validated BLE owner/generation, supervision <=500 ms and independent BT loop <=200 ms; P/G token is BT loop timestamp; HID sequence stays observational for held/automatic input'
     xbox_pad_diagnostics_bound_bytes = 80
-    espnow_snapshot_bound_bytes = if ($espNowProfile) { 4038 } else { $null }
+    waypoint_coordinate_limit_mm = 100000
+    waypoint_taught_length_limit_mm = 200000
+    autonomous_direct_return_limit_mm = 100000
+    autonomous_runtime_limit_ms = 1800000
+    legacy_path_runtime_limit_ms = 180000
+    route_chunk_wire_bound_bytes = 192
+    espnow_snapshot_bound_bytes = if ($espNowProfile) { 4070 } else { $null }
+    boot_version_json_bound_bytes = 32
     source_sha256 = $sourcesBefore.hashes['esp32/manual_drive/manual_drive.ino']
     source_bundle_sha256 = $sourcesBefore.bundle_hash
     source_files_sha256 = $sourcesBefore.hashes

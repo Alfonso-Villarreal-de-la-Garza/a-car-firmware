@@ -19,10 +19,11 @@ static bool Fail(PathMission *m,PathMissionReason reason)
     m->phase=PATH_MISSION_FAULT;m->reason=reason;m->tracking_stationary=false;}
   return false;
 }
-static bool ValidInput(const PathMissionInput *in)
+static bool ValidInput(const PathMission *m,const PathMissionInput *in)
 {
-  return in&&Range(in->dt_s,.001f,.03f)&&Range(in->x_m,-3.5f,3.5f)&&
-    Range(in->y_m,-3.5f,3.5f)&&Range(in->yaw_rad,-pi,pi)&&
+  const float limit=m->pursuit_config.coordinate_limit_m+.5f;
+  return in&&Range(in->dt_s,.001f,.03f)&&Range(in->x_m,-limit,limit)&&
+    Range(in->y_m,-limit,limit)&&Range(in->yaw_rad,-pi,pi)&&
     Range(in->gyro_ccw_rad_s,-8.727f,8.727f)&&Range(in->measured_max_wheel_mps,0,5);
 }
 static bool LoadFail(PathMission *m,PathMissionReason reason)
@@ -63,7 +64,15 @@ bool PathMission_Load(PathMission *m,const PurePursuitConfig *config,
   for(unsigned i=0;i<count;i++)next.originalpoints[i]=points[i];
   next.home_x_m=points[0].x_m;next.home_y_m=points[0].y_m;
   next.remaining_m=next.total_length_m;next.configured=true;next.phase=PATH_MISSION_IDLE;
+  next.run_limit_ms=PATH_MISSION_MAX_RUN_MS;
   *m=next;return true;
+}
+uint32_t PathMission_HomeReturnBudgetMs(float distance,float speed)
+{
+  if(!Range(distance,0,AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f)||!Range(speed,.02f,.12f))return 0;
+  const double estimate=ceil(((double)distance/(double)speed*1.25+40.0)*1000.0);
+  if(!isfinite(estimate)||estimate>AC_ROUTE_MAX_RUNTIME_MS)return 0;
+  return estimate<AC_ROUTE_LEGACY_RUNTIME_MS?AC_ROUTE_LEGACY_RUNTIME_MS:(uint32_t)estimate;
 }
 bool PathMission_LoadHomeReturn(PathMission *m,const PurePursuitConfig *config,
     const HeadingControllerConfig *heading,PurePursuitPoint last,PurePursuitPoint home,float home_heading)
@@ -73,13 +82,21 @@ bool PathMission_LoadHomeReturn(PathMission *m,const PurePursuitConfig *config,
       config->start_tolerance_m<config->goal_tolerance_m||heading->tolerance_rad>.008726657f||
       heading->release_tolerance_rad>.017453303f||!Range(home_heading,-pi,pi))
     return LoadFail(m,PATH_MISSION_REASON_CONFIG);
-  if(!Range(last.x_m,-3,3)||!Range(last.y_m,-3,3)||!Range(home.x_m,-3,3)||!Range(home.y_m,-3,3))
+  const float limit=config->coordinate_limit_m;
+  if(!Range(last.x_m,-limit,limit)||!Range(last.y_m,-limit,limit)||
+      !Range(home.x_m,-limit,limit)||!Range(home.y_m,-limit,limit))
     return LoadFail(m,PATH_MISSION_REASON_PATH);
   PathMission next={0};next.pursuit_config=*config;next.heading_config=*heading;
   next.home_heading_rad=home_heading;next.home_x_m=home.x_m;next.home_y_m=home.y_m;
   next.originalpoints[0]=last;next.originalpoints[1]=home;next.count=2;next.direct_return=true;
   next.leg_length_m=next.total_length_m=hypotf(last.x_m-home.x_m,last.y_m-home.y_m);
-  if(next.total_length_m>5||next.total_length_m/config->cruise_speed_mps+20>(float)PATH_MISSION_MAX_RUN_MS*.001f)
+  if(config->coordinate_limit_m==3&&config->path_length_limit_m==5){
+    /* Default/bank callers retain their original 180s admission contract. */
+    if(next.total_length_m/config->cruise_speed_mps+20>(float)PATH_MISSION_MAX_RUN_MS*.001f)
+      return LoadFail(m,PATH_MISSION_REASON_CONFIG);
+    next.run_limit_ms=PATH_MISSION_MAX_RUN_MS;
+  }else next.run_limit_ms=PathMission_HomeReturnBudgetMs(next.total_length_m,config->cruise_speed_mps);
+  if(next.total_length_m>config->path_length_limit_m||!next.run_limit_ms)
     return LoadFail(m,PATH_MISSION_REASON_CONFIG);
   if(next.total_length_m>config->goal_tolerance_m){
     PurePursuitConfig approach=*config;approach.goal_tolerance_m=fmaxf(.005f,config->goal_tolerance_m*.5f);
@@ -91,10 +108,11 @@ bool PathMission_LoadHomeReturn(PathMission *m,const PurePursuitConfig *config,
 }
 bool PathMission_Start(PathMission *m,const PathMissionInput *in)
 {
-  if(!m||!m->configured||m->phase!=PATH_MISSION_IDLE)return false;
+  if(!m||!m->configured||m->phase!=PATH_MISSION_IDLE||
+      m->run_limit_ms<AC_ROUTE_LEGACY_RUNTIME_MS||m->run_limit_ms>AC_ROUTE_MAX_RUNTIME_MS)return false;
   Zero(m);
   if(!in||!Range(in->dt_s,.001f,.03f)){m->reason=PATH_MISSION_REASON_TIMING;return false;}
-  if(!ValidInput(in)){m->reason=PATH_MISSION_REASON_POSE;return false;}
+  if(!ValidInput(m,in)){m->reason=PATH_MISSION_REASON_POSE;return false;}
   if(!Stationary(in)){m->reason=PATH_MISSION_REASON_ALIGNMENT;return false;}
   if(!m->direct_return&&!PurePursuit_Start(&m->follower,in->x_m,in->y_m,in->yaw_rad)){
     m->reason=PATH_MISSION_REASON_ALIGNMENT;return false;
@@ -236,15 +254,16 @@ bool PathMission_Step(PathMission *m,const PathMissionInput *in)
 {
   if(!m)return false;
   if(!Active(m->phase)){Zero(m);return false;}
-  if(!m->configured||!PurePursuitConfig_Valid(&m->pursuit_config)||!HeadingController_ConfigValid(&m->heading_config))
+  if(!m->configured||!PurePursuitConfig_Valid(&m->pursuit_config)||!HeadingController_ConfigValid(&m->heading_config)||
+      m->run_limit_ms<AC_ROUTE_LEGACY_RUNTIME_MS||m->run_limit_ms>AC_ROUTE_MAX_RUNTIME_MS)
     return Fail(m,PATH_MISSION_REASON_CONFIG);
   if(!in||!Range(in->dt_s,.001f,.03f))return Fail(m,PATH_MISSION_REASON_TIMING);
-  if(!ValidInput(in))return Fail(m,PATH_MISSION_REASON_POSE);
+  if(!ValidInput(m,in))return Fail(m,PATH_MISSION_REASON_POSE);
   const uint32_t gap=in->now_ms-m->last_update_ms;
   if(m->input_seen&&(gap==0||gap>30U||fabsf(gap*.001f-in->dt_s)>.003f))
     return Fail(m,PATH_MISSION_REASON_TIMING);
   m->last_update_ms=in->now_ms;m->input_seen=true;
-  if(in->now_ms-m->started_ms>=PATH_MISSION_MAX_RUN_MS)
+  if(in->now_ms-m->started_ms>=m->run_limit_ms)
     return Fail(m,PATH_MISSION_REASON_TIMEOUT);
   if(m->phase==PATH_MISSION_OUTBOUND||m->phase==PATH_MISSION_RETURN)return Follow(m,in);
   return Turn(m,in);

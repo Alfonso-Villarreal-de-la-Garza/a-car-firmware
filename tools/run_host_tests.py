@@ -165,7 +165,7 @@ def main():
         "ImuSnapshot.h",
         "PathSnapshot.h", "PathStartRequest.h", "RouteSnapshot.h", "ControllerHoldRequest.h",
         "ControllerGestureDiagnostics.h",
-        "ControllerGuardPolicy.h",
+        "ControllerGuardPolicy.h", "FirmwareInfo.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",

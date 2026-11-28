@@ -6,12 +6,12 @@
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
+#include "AcRouteLimits.h"
 
-#define AC_ROUTE_MAX_POINTS 32U
 #define AC_ROUTE_CHUNK_POINTS 8U
 #define AC_ROUTE_FRAME_BYTES 192U
 #define AC_ROUTE_META_WIRE_BOUND 128U
-#define AC_ROUTE_CHUNK_WIRE_BOUND 176U
+#define AC_ROUTE_CHUNK_WIRE_BOUND 192U
 #define AC_ROUTE_HOME_VALID 1U
 
 typedef struct {
@@ -51,8 +51,8 @@ static inline bool AcRoute_ValidChunk(const AcRouteChunk *p) {
      p->part_count>4U||p->part_index>=p->part_count||p->point_offset!=p->part_index*8U||
      !p->point_count||p->point_count>8U||p->point_offset+p->point_count>32U||
      (p->part_index+1U<p->part_count&&p->point_count!=8U))return false;
-  for(unsigned i=0;i<p->point_count;i++)if(p->x_mm[i]<-3000||p->x_mm[i]>3000||
-     p->y_mm[i]<-3000||p->y_mm[i]>3000)return false;
+  for(unsigned i=0;i<p->point_count;i++)if(p->x_mm[i]<-AC_ROUTE_MAX_COORD_MM||p->x_mm[i]>AC_ROUTE_MAX_COORD_MM||
+     p->y_mm[i]<-AC_ROUTE_MAX_COORD_MM||p->y_mm[i]>AC_ROUTE_MAX_COORD_MM)return false;
   return true;
 }
 static inline uint16_t AcRoute_Crc16(const char *data,size_t length) {
