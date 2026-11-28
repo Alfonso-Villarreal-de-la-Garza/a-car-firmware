@@ -1,0 +1,92 @@
+{
+  "stage": "offline_speed120_build_verification",
+  "deployment_state": "not_loaded",
+  "hardware_accessed": false,
+  "esp_build_performed": false,
+  "previous_candidates_preserved": true,
+  "source_fingerprint_pre_post_check": "passed by build_firmware.py for both profiles, independently rechecked after both builds",
+  "configuration_scope": "Xbox direct-home cruise 0.12m/s; generic PurePursuit default remains 0.08m/s; no odometry changes",
+  "source_files": {
+    "acar_control/main.c": {
+      "sha256": "ad690d1fb4319dbef909fb52504c41209baf18c56881f17fbd8e1ec71171f054"
+    },
+    "acar_control/xbox_home_config.h": {
+      "sha256": "af5389166e7bb54fea1df67521faf78927310ae58afea2b112d6a7ee53c563d8"
+    },
+    "acar_control/tests/fused_path_test.c": {
+      "sha256": "546a2fba7a87d5f2cdaf0da06028e7b275186a5103d93d5c0d5ed3758573cb93"
+    },
+    "acar_control/pure_pursuit.c": {
+      "sha256": "930cba4142086bd06ff0e18f41a9850ac503a16b8b1109109dd26ec390666acf"
+    },
+    "acar_control/pure_pursuit.h": {
+      "sha256": "f259e834d7f056f056e7df6946e39881368c6540089fb42891391916e841ed84"
+    },
+    "acar_control/path_mission.c": {
+      "sha256": "a5864d97cdcf725273aa5d8347305117798b7088aedc13cec16d67afb479f397"
+    },
+    "acar_control/path_mission.h": {
+      "sha256": "00d5a01d94d97564090b46f7c7d1810818e863cb4772995afc700f158aa41354"
+    },
+    "acar_control/vehicle_geometry.h": {
+      "sha256": "19734dd073b260961b2bf27856a90d210d5aef459bc68d653b31e2f23f1fe577"
+    },
+    "acar_control/fused_navigation.c": {
+      "sha256": "2ce45b095f1c42ad6d2386cd2e6a437898dd25d5f06c26bde2a234c16175080e"
+    },
+    "acar_control/speed_controller.c": {
+      "sha256": "a7638e29ee7629fd61aeb80206f7adf366260b20e9918db648bd04af7620f367"
+    },
+    "acar_control/motor_supervisor.c": {
+      "sha256": "eabdbe3c4d2ecd7731c72e4c8568dfe099a7fa706ae04827510c535878d8bd9d"
+    },
+    "shared/AcRouteProtocol/src/AcRouteLimits.h": {
+      "sha256": "57565eec7051daa00f1e1623e027096a7d114cbb0b9fe11016b392d7c8b46230"
+    },
+    "tools/build_firmware.py": {
+      "sha256": "9d2f25787d9c91aac55e86273980083146f152884787b19566bd0d52d90c71f8"
+    }
+  },
+  "profiles": {
+    "autonomous-imu": {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "autonomous-imu",
+      "git_revision": "4be9a14daa08b0db1f67bc09c7da499c3949a7ba",
+      "git_dirty": true,
+      "source_sha256": "098a9ff12a464dbb39061495cc483f267af9de89eaaf392c2cb86a4b937391f6",
+      "hex_sha256": "454501abd00ab54f36b94ce1ba5722b38d5a30ea32419b75e6518f48bb420bce",
+      "elf_sha256": "0bb2aece08242ae185dbad3f97bac15297ca025ab4af6553d51085a1b571a71b",
+      "hex_bytes": 291405,
+      "elf_bytes": 2763732,
+      "memory_bytes": {
+        "text": 102524,
+        "data": 1044,
+        "bss": 15000
+      },
+      "log": "build/xbox-route/speed120-verification/autonomous-imu-compile.log",
+      "log_sha256": "1c6aa1613d258b1defaf5fe04e2b4bf80cac72bd69de14cc7a76324c8e31fd8a"
+    },
+    "manual-imu": {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "manual-imu",
+      "git_revision": "4be9a14daa08b0db1f67bc09c7da499c3949a7ba",
+      "git_dirty": true,
+      "source_sha256": "ad6f56295b187486ae58348087507b6e2506e966eb09769708319dca67efada3",
+      "hex_sha256": "2c8b0a16e617bd114bb9a52cddef8d8f7116fe1e049994bc15f3c03fd47ae627",
+      "elf_sha256": "7bcaaf8972884102d63cb2beb839f1066fc518420c13318c11628f136828e922",
+      "hex_bytes": 199637,
+      "elf_bytes": 2573080,
+      "memory_bytes": {
+        "text": 69908,
+        "data": 1036,
+        "bss": 12712
+      },
+      "log": "build/xbox-route/speed120-verification/manual-imu-compile.log",
+      "log_sha256": "902c5ac08bf1cd7ba477afdcbcd5a035a81242ff902e1fcb9939707301bb04c3"
+    }
+  }
+}

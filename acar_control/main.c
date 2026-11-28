@@ -11,6 +11,7 @@
 #include "remote_control.h"
 #include "route_store.h"
 #include "xbox_route.h"
+#include "xbox_home_config.h"
 #include "../shared/AcRouteProtocol/src/AcRouteProtocol.h"
 #include "autonomy_motor.h"
 #endif
@@ -434,17 +435,16 @@ static bool StartControllerHome(uint32_t now)
       !XboxRoute_Current(&taught_route,diagnostics.record.boot_id,fused_frame)||taught_route.count<2)
     return false;
   if(fused.state==ACAR_FUSED_FAULT&&!ACarFusedNavigation_RecoverLease(&fused,now))return false;
-  PurePursuitConfig config=PurePursuitConfig_Default();
+  PurePursuitConfig config=ACarXboxHomeConfig();
   config.track_m=fused.config.track_mm*.001f;config.wheel_diameter_m=fused.config.wheel_diameter_mm*.001f;
-  config.coordinate_limit_m=AC_ROUTE_MAX_COORD_MM/1000.0f;
-  config.path_length_limit_m=AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f;
   config.max_wheel_rpm=fused.config.max_target_rpm;config.max_turn_rad_s=fused.config.max_turn_rad_s;
   if(!ACarFusedNavigation_LoadHomeReturn(&fused,&config,taught_route.points[taught_route.count-1],
       taught_route.points[0],taught_route.home_heading_mdeg*3.14159265358979323846f/180000)||
       !ACarFusedNavigation_StartPath(&fused,now))return false;
   RouteStore_Reset(&route);route.boot_id=diagnostics.record.boot_id;route.frame_seq=fused_frame;
   route.car_session=manual.session;route.token=taught_route.revision;
-  route.count=route.expected_count=taught_route.count;route.speed_mm_s=80;route.lookahead_mm=200;
+  route.count=route.expected_count=taught_route.count;
+  route.speed_mm_s=(uint32_t)lroundf(config.cruise_speed_mps*1000);route.lookahead_mm=200;
   route.home_heading_mdeg=taught_route.home_heading_mdeg;
   route.config_set=route.home_set=route.committed=true;
   memcpy(route.points,taught_route.points,taught_route.count*sizeof(taught_route.points[0]));

@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "test": "Physical Xbox direct closure, approximately 9.71 m estimated route",
+  "status": "FUNCTIONAL_COMPLETION_PHYSICAL_POSITION_ERROR_REPORTED",
+  "outcome": "GUI mission completed; user reports original heading matched and approximately 0.50 m longitudinal |X| displacement with Y approximately 0",
+  "scope": "GUI observations and user reports relayed by the coordinating agent. No independent wire capture, hardware action or GUI operation was performed while preparing this evidence.",
+  "planned_distance_m": 10,
+  "externally_measured_distance_m": null,
+  "connection_observation": {
+    "source": "Live GUI observation relayed by coordinating agent",
+    "receiver_port": "COM10",
+    "esp_firmware_version": 31,
+    "xbox_connected": true,
+    "exact_stm_boot_id": null,
+    "exact_navigation_frame_after_menu": null
+  },
+  "preparation": {
+    "gains": {
+      "kp": 0.002,
+      "ki": 0.006,
+      "kd": 0,
+      "wheels": [
+        "LF",
+        "RF",
+        "LB",
+        "RB"
+      ],
+      "accepted_ack_and_readback_confirmed_each_wheel": true,
+      "storage": "temporary RAM",
+      "confirmation_source": "GUI observation; original ACK wires not captured in this evidence"
+    },
+    "stationary_outputs": {
+      "source": "GUI before teaching",
+      "reference_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "measured_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "duty_percent": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "menu": {
+      "user_reported_holds_seconds_approx": [
+        3,
+        3
+      ],
+      "user_reported_stationary": true,
+      "following_gui_imu_valid": true,
+      "following_gui_angle_deg_approx": -0.1,
+      "following_gui_position_m": [
+        0,
+        0
+      ],
+      "calibration_quality_externally_verified": false,
+      "exact_origin_and_frame_transition_observed": false
+    }
+  },
+  "first_checkpoint": {
+    "status": "accepted as shown in GUI",
+    "confirmed_point_count": 1,
+    "capacity": 32,
+    "point_m": [
+      0,
+      0
+    ],
+    "home_heading_deg_approx": 0.3,
+    "displayed_robot_angle_deg_approx": 0.4,
+    "source": "Live authoritative route display observed by coordinating agent",
+    "independent_W1_or_R1_wire_capture": false
+  },
+  "teaching": {
+    "status": "Two accepted points observed in the GUI",
+    "confirmed_point_count": 2,
+    "capacity": 32,
+    "second_checkpoint": "accepted as shown in GUI",
+    "second_checkpoint_position_m": [
+      9.712,
+      -0.118
+    ],
+    "confirmed_second_X": true,
+    "estimated_polyline_m_rounded": 9.71,
+    "home_heading_deg_approx": 0.3,
+    "robot_pose_at_second_point_m": [
+      9.712,
+      -0.118
+    ],
+    "robot_heading_deg_approx": 1.0,
+    "source": "Live GUI observation relayed by coordinating agent; no independent W1/R1 wire capture"
+  },
+  "autonomous_return": {
+    "LB_start": "confirmed by car as shown in GUI; exact start timestamp not supplied",
+    "LB_gui_observation": "start confirmed; earlier sin bloqueos visibles was only advisory",
+    "mission_phases": [
+      {
+        "utc": null,
+        "phase": "Alineando hacia el inicio",
+        "pose_m": [
+          9.712,
+          -0.118
+        ],
+        "heading_deg": 10.7
+      },
+      {
+        "utc": null,
+        "phase": "Cerrando al inicio",
+        "pose_m": [
+          9.711,
+          -0.119
+        ],
+        "heading_deg": 178.8
+      },
+      {
+        "utc": "2026-11-28T10:55:06.719Z",
+        "phase": "Cerrando al inicio",
+        "progress_m": 5.45,
+        "pose_m": [
+          4.258,
+          -0.055
+        ],
+        "heading_deg": 176.0
+      },
+      {
+        "utc": "2026-11-28T10:55:32.144Z",
+        "phase": "Cerrando al inicio",
+        "progress_m": 7.51,
+        "pose_m": [
+          2.212,
+          -0.014
+        ],
+        "heading_deg": -178.3
+      },
+      {
+        "utc": "2026-11-28T10:55:55.209Z",
+        "phase": "Cerrando al inicio",
+        "progress_m": 9.35,
+        "pose_m": [
+          0.371,
+          -0.016
+        ],
+        "heading_deg": -177.5
+      },
+      {
+        "utc": "2026-11-28T10:56:03.255Z",
+        "phase": "Recuperando ángulo inicial",
+        "progress_m": 9.71,
+        "pose_m": [
+          0.014,
+          -0.005
+        ],
+        "heading_deg": 165.1
+      },
+      {
+        "utc": "2026-11-28T10:56:17.801Z",
+        "phase": "Circuito completado",
+        "header": "Desarmado",
+        "pose_m": [
+          0.016,
+          -0.007
+        ],
+        "heading_deg": 0.9
+      }
+    ],
+    "completion": true,
+    "completion_source": "GUI observed by coordinating agent; not independent raw-wire or user physical confirmation",
+    "final_gui_pose_m": [
+      0.016,
+      -0.007
+    ],
+    "final_gui_heading_deg": 0.9,
+    "saved_home_heading_deg_rounded": 0.3,
+    "estimated_terminal_error_m": 0.01746424919657298,
+    "estimated_terminal_error_cm_approx": 1.75,
+    "estimated_heading_error_deg_approx": 0.6,
+    "estimated_error_basis": "Rounded GUI pose and heading at the first Circuito completado observation; not ruler/metrology measurements",
+    "externally_measured_terminal_error_m": null,
+    "externally_measured_heading_error_deg": null,
+    "user_physical_confirmation": {
+      "mission_outcome_report_received": true,
+      "orientation_qualitative": "matches original heading, per user",
+      "position_at_origin": false,
+      "position_error_m_approx": 0.5,
+      "position_error_direction": "longitudinal X; sign unconfirmed",
+      "measurement_method": "not specified by user",
+      "heading_error_instrumentally_measured_deg": null,
+      "absolute_longitudinal_x_error_m_approx": 0.5,
+      "signed_longitudinal_x_error_m": null,
+      "lateral_y_error_m_approx": 0
+    },
+    "user_physical_observation": "Quedo digamos desplzado en x 50 cm pero en Y 0 y el angulo quedo igual que originalmente",
+    "physical_comparison_status": "received: approximately 0.50 m longitudinal |X| displacement, Y approximately 0, original heading matched qualitatively; X sign and measurement method unknown",
+    "exact_duration_seconds": null,
+    "duration_scope": "Exact start time and raw trace are unavailable; do not infer mission duration from partial milestones.",
+    "final_stop_observation": {
+      "utc": "2026-11-28T10:56:28.215Z",
+      "source": "GUI PID table and header",
+      "header": "Desarmado",
+      "all_four_valid": true,
+      "kp": 0.002,
+      "ki": 0.006,
+      "kd": 0,
+      "reference_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ramped_reference_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "measured_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "error_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "duty_percent": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "later_post_completion_reading": {
+      "utc": null,
+      "pose_m": [
+        0.016,
+        -0.007
+      ],
+      "heading_deg": 1.0,
+      "used_for_terminal_error": false,
+      "scope": "Later display reading; terminal estimate above uses the first completion reading."
+    },
+    "user_reported_physical_position_error_m_approx": 0.5,
+    "estimated_error_interpretation": "The approximately 1.75 cm GUI estimate must not be presented as physical position accuracy; the user reports approximately 50 cm from the actual origin."
+  },
+  "raw_capture": {
+    "port": "COM8",
+    "attempt_status": "failed: port absent, reported by coordinating agent",
+    "valid_capture_available": false,
+    "CRC_independently_verified": false,
+    "cause_of_port_absence": "not established"
+  },
+  "evidence_plan": [
+    "GUI second checkpoint, confirmed LB start, mission phases and final stopped PID state are recorded.",
+    "User physical result received: correct orientation qualitatively, approximately 50 cm residual position error.",
+    "Longitudinal direction is known; await X sign and measurement method if supplied. Do not infer undershoot or overshoot.",
+    "Preserve the distinction between GUI estimates and user physical observation; no raw trace or exact duration is available."
+  ],
+  "preserved_backup": "build/backups/xbox-long-routes-candidate-20261128_104415_315206Z",
+  "limits": [
+    "The original 10 m target was not externally measured. This is an approximately 9.71 m estimated closure, not a measured 10 m or >50m trial.",
+    "GUI functional completion does not imply accurate physical return. The user reports approximately 0.50 m physical position error despite the GUI approximately 0.0175 m estimate.",
+    "The angle was described as perfect by the user; no instrumentally measured angular accuracy is established.",
+    "The user identifies longitudinal |X| approximately 0.50 m and Y approximately 0. The sign of X and the measurement method remain unknown; undershoot versus overshoot is not established.",
+    "No COM8/raw-wire capture, independent CRC verification, exact duration or repeatability result is available.",
+    "The GUI intermittently displayed sin estado autónomo reciente while active; no flawless telemetry or complete fault-free trace is claimed.",
+    "The loaded autonomous cruise remains 0.08 m/s. A requested speed increase is not an applied or validated change in this evidence."
+  ],
+  "trial_label": "Approximately 9.71 m estimated closure; no external distance measurement",
+  "estimated_taught_polyline_m_rounded": 9.71,
+  "reference_user_statement": "Utilice una referencia random y ya pulse x",
+  "external_reference_status": "Random reference selected by user; not a measured 10 m distance",
+  "telemetry_quality_observations": {
+    "source": "GUI observed by coordinating agent",
+    "intermittent_message_while_active": "sin estado autónomo reciente",
+    "complete_raw_trace_available": false,
+    "fault_free_trace_claimed": false,
+    "scope": "Functional phase progression and terminal stop were observed, but uninterrupted/flawless telemetry is not established."
+  },
+  "physical_result": {
+    "source": "User report relayed by coordinating agent",
+    "quote": "Quedo digamos desplzado en x 50 cm pero en Y 0 y el angulo quedo igual que originalmente",
+    "functional_mission_completed_in_gui": true,
+    "orientation_user_satisfied": true,
+    "orientation_error_measured_deg": null,
+    "position_error_m_reported_approx": 0.5,
+    "position_error_direction": "longitudinal X; sign unconfirmed",
+    "distance_measurement_method_known": false,
+    "physical_position_accuracy_accepted": false,
+    "outbound_distance_externally_measured_m": null,
+    "earlier_quote": "El angulo quedo perfecto, el unico detalle es que quedo a 50 cm del origen",
+    "absolute_longitudinal_x_error_m_approx": 0.5,
+    "signed_longitudinal_x_error_m": null,
+    "lateral_y_error_m_approx": 0,
+    "original_heading_matched_qualitatively": true
+  },
+  "loaded_settings": {
+    "autonomous_cruise_mps": 0.08,
+    "speed_increase_requested_by_user": true,
+    "speed_change_applied_in_this_evidence": false,
+    "kp": 0.002,
+    "ki_ram": 0.006,
+    "kd": 0
+  }
+}

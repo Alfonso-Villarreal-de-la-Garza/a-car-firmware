@@ -16,6 +16,18 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- Ensayo de unos **9.71 m estimados**, 28 de noviembre: la GUI confirmó cierre
+  completado, Desarmado y salidas cero. El usuario indicó que **el ángulo quedó
+  como al inicio**, pero el carrito terminó con **unos 50 cm de desplazamiento
+  longitudinal |X| y aproximadamente cero en Y**. Es una confirmación
+  cualitativa de orientación y un desvío físico reportado; no una validación
+  de posición precisa. El signo de X y el método de medición siguen sin
+  confirmar; no se concluye si faltó recorrido o se pasó. La distancia de
+  ida no se midió externamente.
+  Los aproximadamente 1.75 cm de la GUI son una estimación y no sustituyen
+  el reporte físico. La velocidad cargada sigue en **0.08 m/s**.
+  [Observaciones, secuencia y límites](Tests/evidence/xbox_10m_trial_20261128/README.md).
+
 - Candidata 31 de rutas largas, 28 de noviembre: **cargada, verificada y
   con arranque confirmado; prueba física larga pendiente**. Admite 32 puntos, coordenadas de ±100 m
   por eje, 200 m enseñados y cierre directo de hasta 100 m. El presupuesto
