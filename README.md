@@ -4,6 +4,12 @@ Firmware de la NUCLEO-H753ZI para cuatro motores GM25-370 con drivers
 DRV8874. El objetivo inmediato es regular la velocidad de cada rueda y
 conservar una adquisición reproducible por USB.
 
+## Documentación completa de programación
+
+[Arquitectura, conexiones, lógica y diagramas de flujo — 28 de noviembre de 2026](docs/ACAR_PROGRAMACION_COMPLETA_2026-11-28.md).
+Incluye control manual, PID, IMU, navegación, comunicación ESP-NOW, GUI,
+LiDAR, versiones, evidencia y pendientes del conjunto actual.
+
 ## Respaldo funcional de referencia
 
 El equipo eligió la versión del **25 de noviembre de 2026** como respaldo
