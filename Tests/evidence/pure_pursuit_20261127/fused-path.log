@@ -1,0 +1,4 @@
+fused path synthetic straight: home0.014m, heading0.413deg, 47.38s; not physical validation
+fused path synthetic curve: home0.014m, heading0.413deg, 45.93s; not physical validation
+fused path synthetic closed route, one traversal: home0.012m, heading0.413deg, 37.42s; not physical validation
+fused path guards, fresh pose, lease, fault latch, runtime and full mission tests passed

@@ -1,0 +1,18 @@
+{
+  "verified": true,
+  "hardware_access": false,
+  "upload_attempted": false,
+  "profile": "espnow-usb-receiver",
+  "firmware_version": 4,
+  "flash_size_bytes": 4194304,
+  "source_sha256_verified": true,
+  "binaries_sha256": {
+    "espnow_receiver.ino.bin": "0c430fbbbfb8695282d57b08b3833ea070cbc8a4be405b62c30fa54ad2f5392b",
+    "espnow_receiver.ino.bootloader.bin": "1191eb3d913873c709c2fa100f829f4b824971000c0b8831b33f05f98be3282a",
+    "espnow_receiver.ino.merged.bin": "e6661086274c8f936700989686bc0fc23d1540171fa583c4bdbee0ccbcd72700",
+    "espnow_receiver.ino.partitions.bin": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+  },
+  "app_offset": "0x10000",
+  "nvs_excluded": true,
+  "scope": "Local source, image headers, hashes, 4MB partition bounds and app size; no hardware validation."
+}

@@ -10,12 +10,18 @@
 
 #define AC_CONTROL_FRAME_BYTES 192U
 #define AC_CONTROL_NAVIGATION_BYTES 256U
+#define AC_CONTROL_PATH_BYTES 160U
+#define AC_CONTROL_PATH_WIRE_BOUND 144U
 #define AC_CONTROL_ECHO_MAX_AGE_MS 600U
 #define AC_CONTROL_LEASE_MS 300U
 
 typedef enum {
   AC_CONTROL_PID = 1, AC_CONTROL_NAV_START = 2, AC_CONTROL_STOP = 3,
-  AC_CONTROL_HEARTBEAT = 4, AC_CONTROL_IMU_CAL = 5, AC_CONTROL_NAV_ZERO = 6
+  AC_CONTROL_HEARTBEAT = 4, AC_CONTROL_IMU_CAL = 5, AC_CONTROL_NAV_ZERO = 6,
+  AC_CONTROL_PATH_BEGIN = 7, AC_CONTROL_PATH_POINT = 8,
+  AC_CONTROL_PATH_CONFIG = 9, AC_CONTROL_PATH_COMMIT = 10,
+  AC_CONTROL_PATH_START = 11, AC_CONTROL_PATH_HOME = 12,
+  AC_CONTROL_PATH_INVALIDATE = 13
 } AcControlOperation;
 typedef enum {
   AC_CONTROL_OK = 0, AC_CONTROL_FORMAT = 1, AC_CONTROL_IDENTITY = 2,
@@ -45,6 +51,37 @@ typedef struct {
   int32_t progress_mm, lateral_mm, heading_error_mdeg;
   int32_t left_rpm_milli, right_rpm_milli, remaining_mm;
 } AcControlNavigation;
+
+/* Q1 complements N1; the two publications share boot/frame/seq/time. */
+typedef struct {
+  uint32_t boot_id, frame_seq, seq, time_ms, mode, route_token, count, segment;
+  int32_t target_x_mm, target_y_mm, curvature_milli;
+  uint32_t progress_mm, remaining_mm, goal_distance_mm, checksum32, owner, phase;
+  int32_t home_heading_mdeg;
+} AcControlPath;
+
+/* Non-security FNV-1a checksum over canonical little-endian uint32 words:
+ * frame, token, count, speed_mm_s, lookahead_mm, signed home_heading_mdeg,
+ * then signed x/y point words.
+ * Parent staging owns validation, completeness and same-client binding. */
+static inline uint32_t AcControl_PathChecksumWord(uint32_t hash, uint32_t value) {
+  for (unsigned byte = 0; byte < 4U; ++byte) {
+    hash ^= (value >> (byte * 8U)) & 255U;
+    hash *= UINT32_C(16777619);
+  }
+  return hash;
+}
+static inline uint32_t AcControl_PathChecksumBegin(uint32_t frame, uint32_t token,
+    uint32_t count, uint32_t speed_mm_s, uint32_t lookahead_mm, int32_t home_heading_mdeg) {
+  const uint32_t words[] = {frame, token, count, speed_mm_s, lookahead_mm, (uint32_t)home_heading_mdeg};
+  uint32_t hash = UINT32_C(2166136261);
+  for (unsigned index = 0; index < 6U; ++index)
+    hash = AcControl_PathChecksumWord(hash, words[index]);
+  return hash;
+}
+static inline uint32_t AcControl_PathChecksumPoint(uint32_t hash, int32_t x_mm, int32_t y_mm) {
+  return AcControl_PathChecksumWord(AcControl_PathChecksumWord(hash, (uint32_t)x_mm), (uint32_t)y_mm);
+}
 
 static inline uint16_t AcControl_Crc16(const char *data, size_t length) {
   uint16_t crc = 0xffffU;
@@ -119,9 +156,24 @@ static inline bool AcControl_Signed(const char *text, size_t length, int32_t *ou
   return true;
 }
 static inline bool AcControl_ValidCommand(const AcControlCommand *v) {
-  return v && v->client_session != 0U && v->request != 0U && v->car_session != 0U &&
-      v->boot_id != 0U && v->op >= AC_CONTROL_PID && v->op <= AC_CONTROL_NAV_ZERO &&
-      (v->op == AC_CONTROL_PID ? v->wheel < 4U : v->wheel == 0U);
+  if (!v || !v->client_session || !v->request || !v->car_session || !v->boot_id ||
+      v->op < AC_CONTROL_PID || v->op > AC_CONTROL_PATH_INVALIDATE ||
+      (v->op == AC_CONTROL_PID ? v->wheel >= 4U : v->wheel != 0U)) return false;
+  if (v->op == AC_CONTROL_PATH_BEGIN)
+    return v->a >= 2U && v->a <= 32U && v->b != 0U && v->c != 0U;
+  if (v->op == AC_CONTROL_PATH_POINT)
+    return v->a <= 6000U && v->b <= 6000U && v->c < 32U;
+  if (v->op == AC_CONTROL_PATH_CONFIG)
+    return v->a >= 20U && v->a <= 120U && v->b >= 100U && v->b <= 500U && v->c != 0U;
+  if (v->op == AC_CONTROL_PATH_COMMIT)
+    return v->a != 0U && v->b >= 2U && v->b <= 32U;
+  if (v->op == AC_CONTROL_PATH_START)
+    return v->a != 0U && v->b != 0U && v->c == 0U;
+  if (v->op == AC_CONTROL_PATH_HOME)
+    return v->a <= 360000U && v->b != 0U && v->c == 0U;
+  if (v->op == AC_CONTROL_PATH_INVALIDATE)
+    return v->a == 0U && v->b == 0U && v->c == 0U;
+  return true;
 }
 static inline bool AcControl_ParseCommand(const char *line, size_t length, AcControlCommand *out) {
   uint32_t n[10];
@@ -133,7 +185,7 @@ static inline bool AcControl_ParseCommand(const char *line, size_t length, AcCon
 static inline bool AcControl_ParseAck(const char *line, size_t length, AcControlAck *out) {
   uint32_t n[6];
   if (!out || !AcControl_ReadFields(line, length, 'A', n, 6U) || n[0] == 0U || n[1] == 0U ||
-      n[2] < AC_CONTROL_PID || n[2] > AC_CONTROL_NAV_ZERO || n[3] > 255U) return false;
+      n[2] < AC_CONTROL_PID || n[2] > AC_CONTROL_PATH_INVALIDATE || n[3] > 255U) return false;
   AcControlAck value = {n[0], n[1], n[2], n[3], n[4], n[5]};
   *out = value; return true;
 }
@@ -157,7 +209,7 @@ static inline size_t AcControl_FormatCommand(char *out, size_t capacity, const A
 }
 static inline size_t AcControl_FormatAck(char *out, size_t capacity, const AcControlAck *v) {
   if (!out || !v || !v->client_session || !v->request || v->op < AC_CONTROL_PID ||
-      v->op > AC_CONTROL_NAV_ZERO || v->status > 255U) return 0U;
+      v->op > AC_CONTROL_PATH_INVALIDATE || v->status > 255U) return 0U;
   int length = snprintf(out, capacity,
       "@A1,%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32,
       v->client_session,v->request,v->op,v->status,v->boot_id,v->detail);
@@ -167,7 +219,7 @@ static inline bool AcControl_ValidNavigation(const AcControlNavigation *v) {
   return v && v->boot_id && v->frame_seq && v->state <= AC_CONTROL_NAV_FAULT &&
       v->reason <= 10U && v->flags <= 63U && v->x_mm >= -1000000000 && v->x_mm <= 1000000000 &&
       v->y_mm >= -1000000000 && v->y_mm <= 1000000000 &&
-      v->heading_mdeg >= -180000 && v->heading_mdeg <= 180000 && v->goal_mm <= 1000U &&
+      v->heading_mdeg >= -180000 && v->heading_mdeg <= 180000 && v->goal_mm <= 10000U &&
       v->heading_error_mdeg >= -180000 && v->heading_error_mdeg <= 180000 &&
       v->left_rpm_milli >= -45000 && v->left_rpm_milli <= 45000 &&
       v->right_rpm_milli >= -45000 && v->right_rpm_milli <= 45000;
@@ -213,6 +265,62 @@ static inline size_t AcControl_FormatNavigation(char *out, size_t capacity, cons
       v->x_mm,v->y_mm,v->heading_mdeg,v->goal_mm,v->progress_mm,v->lateral_mm,
       v->heading_error_mdeg,v->left_rpm_milli,v->right_rpm_milli,v->remaining_mm);
   return AcControl_Finish(out, capacity, length);
+}
+
+static inline bool AcControl_ValidPath(const AcControlPath *v) {
+  return v && v->boot_id && v->frame_seq && v->mode <= 2U && v->count <= 32U &&
+      v->segment < 32U && v->target_x_mm >= -3000 && v->target_x_mm <= 3000 &&
+      v->target_y_mm >= -3000 && v->target_y_mm <= 3000 &&
+      v->curvature_milli >= -1000000 && v->curvature_milli <= 1000000 &&
+      v->progress_mm <= 10000U && v->remaining_mm <= 10000U && v->goal_distance_mm <= 10000U &&
+      v->owner <= 2U && v->phase <= 7U && v->home_heading_mdeg >= -180000 &&
+      v->home_heading_mdeg <= 180000 &&
+      (!v->owner || (v->mode == 2U && v->route_token && v->count >= 2U));
+}
+static inline bool AcControl_ParsePath(const char *line, size_t length, AcControlPath *out) {
+  if (!line || !out || !length || length >= AC_CONTROL_PATH_BYTES) return false;
+  if (line[length - 1U] == '\n') --length;
+  if (length && line[length - 1U] == '\r') --length;
+  if (length < 9U || memcmp(line, "@Q1,", 4) || line[length - 5U] != '*') return false;
+  uint16_t expected = 0;
+  for (size_t index = length - 4U; index < length; ++index) {
+    const char c = line[index]; unsigned digit;
+    if (c >= '0' && c <= '9') digit = (unsigned)(c - '0');
+    else if (c >= 'a' && c <= 'f') digit = (unsigned)(c - 'a' + 10);
+    else if (c >= 'A' && c <= 'F') digit = (unsigned)(c - 'A' + 10);
+    else return false;
+    expected = (uint16_t)((expected << 4) | digit);
+  }
+  const size_t end = length - 5U;
+  if (AcControl_Crc16(line + 1U, end - 1U) != expected) return false;
+  uint32_t u[18] = {0}; int32_t s[18] = {0}; size_t cursor = 4U;
+  for (unsigned field = 0; field < 18U; ++field) {
+    const size_t begin = cursor;
+    while (cursor < end && line[cursor] != ',') ++cursor;
+    const bool signed_field = (field >= 8U && field <= 10U) || field == 17U;
+    if (signed_field ? !AcControl_Signed(line + begin, cursor - begin, &s[field]) :
+        !AcControl_Unsigned(line + begin, cursor - begin, &u[field])) return false;
+    if (field < 17U) { if (cursor == end) return false; ++cursor; }
+    else if (cursor != end) return false;
+  }
+  AcControlPath v = {u[0], u[1], u[2], u[3], u[4], u[5], u[6], u[7],
+    s[8], s[9], s[10], u[11], u[12], u[13], u[14], u[15], u[16], s[17]};
+  if (!AcControl_ValidPath(&v)) return false;
+  *out = v; return true;
+}
+static inline size_t AcControl_FormatPath(char *out, size_t capacity, const AcControlPath *v) {
+  if (!out || !AcControl_ValidPath(v)) return 0U;
+  const int length = snprintf(out, capacity,
+    "@Q1,%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32
+    ",%" PRIu32 ",%" PRIu32 ",%" PRId32 ",%" PRId32 ",%" PRId32 ",%" PRIu32
+    ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRId32,
+    v->boot_id, v->frame_seq, v->seq, v->time_ms, v->mode, v->route_token,
+    v->count, v->segment, v->target_x_mm, v->target_y_mm, v->curvature_milli,
+    v->progress_mm, v->remaining_mm, v->goal_distance_mm, v->checksum32, v->owner,
+    v->phase, v->home_heading_mdeg);
+  const size_t used = AcControl_Finish(out, capacity, length);
+  if (used > AC_CONTROL_PATH_WIRE_BOUND) { if (capacity) out[0] = '\0'; return 0; }
+  return used;
 }
 
 #endif

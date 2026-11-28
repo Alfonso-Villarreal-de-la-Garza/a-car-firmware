@@ -61,6 +61,7 @@ void ACarFusedNavigation_Stop(ACarFusedNavigation *nav, ACarFusedNavigationReaso
   if (nav == NULL) return;
   ZeroCommands(nav);
   HeadingController_Reset(&nav->heading_controller);
+  PathMission_Stop(&nav->mission);
   if (nav->state == ACAR_FUSED_FAULT && (reason == ACAR_FUSED_REASON_REQUESTED || reason == ACAR_FUSED_REASON_NONE)) return;
   nav->reason = reason;
   nav->state = reason == ACAR_FUSED_REASON_NONE || reason == ACAR_FUSED_REASON_REQUESTED ? ACAR_FUSED_STOPPED : ACAR_FUSED_FAULT;
@@ -124,6 +125,40 @@ bool ACarFusedNavigation_Heartbeat(ACarFusedNavigation *nav, uint32_t now)
   nav->heartbeat_ms = now; return true;
 }
 
+bool ACarFusedNavigation_LoadPath(ACarFusedNavigation *nav, const PurePursuitConfig *config,
+    const PurePursuitPoint *points, unsigned count,float home_heading)
+{
+  if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||!config)
+    return false;
+  if(fabsf(config->track_m-nav->config.track_mm*.001f)>.00001f ||
+      fabsf(config->wheel_diameter_m-nav->config.wheel_diameter_mm*.001f)>.00001f ||
+      config->max_wheel_rpm>nav->config.max_target_rpm ||
+      config->max_turn_rad_s>nav->config.max_turn_rad_s)return false;
+  return PathMission_Load(&nav->mission,config,&nav->config.heading_pid,points,count,home_heading);
+}
+bool ACarFusedNavigation_StartPath(ACarFusedNavigation *nav,uint32_t now)
+{
+  if(!nav||!nav->configured||!nav->valid||!nav->input_seen||!nav->supervisor_ok||
+      nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||
+      now-nav->last_update_ms>30U||now-nav->last_gyro_sample_ms>30U||
+      nav->measured_max_wheel_mps>.03f||fabsf(nav->gyro_ccw_rad_s)>.1f)return false;
+  PathMissionInput input={.now_ms=now,.dt_s=.01f,.x_m=(float)nav->x_m,.y_m=(float)nav->y_m,
+    .yaw_rad=(float)nav->yaw_rad,.gyro_ccw_rad_s=nav->gyro_ccw_rad_s,
+    .measured_max_wheel_mps=nav->measured_max_wheel_mps,.actuator_ready=false};
+  if(!PathMission_Start(&nav->mission,&input))return false;
+  nav->mode=ACAR_FUSED_PATH;
+  nav->start_x_m=nav->x_m;nav->start_y_m=nav->y_m;nav->start_yaw_rad=nav->yaw_rad;
+  nav->start_path_m=nav->path_m;
+  nav->goal_distance_m=nav->mission.total_length_m;
+  nav->progress_m=0;nav->remaining_m=nav->mission.total_length_m;
+  nav->lateral_error_m=nav->heading_error_rad=0;
+  nav->started_ms=nav->heartbeat_ms=nav->motion_checkpoint_ms=now;
+  nav->motion_checkpoint_m=0;
+  HeadingController_Reset(&nav->heading_controller);
+  nav->state=ACAR_FUSED_RUNNING;nav->reason=ACAR_FUSED_REASON_NONE;
+  ZeroCommands(nav);return true;
+}
+
 static void UpdateRelativePose(ACarFusedNavigation *nav)
 {
   const double dx = nav->x_m - nav->start_x_m, dy = nav->y_m - nav->start_y_m;
@@ -173,6 +208,30 @@ static void Control(ACarFusedNavigation *nav, float dt, uint32_t now, bool actua
   const ACarFusedNavigationConfig *c = &nav->config;
   if (!nav->supervisor_ok) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_SUPERVISOR); return; }
   if (now - nav->heartbeat_ms >= c->lease_ms) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_LEASE); return; }
+  if(nav->mode==ACAR_FUSED_PATH){
+    if(now-nav->started_ms>=ACAR_PATH_MAX_RUN_MS){ACarFusedNavigation_Stop(nav,ACAR_FUSED_REASON_TIMEOUT);return;}
+    PathMissionInput input={.now_ms=now,.dt_s=dt,.x_m=(float)nav->x_m,.y_m=(float)nav->y_m,
+      .yaw_rad=(float)nav->yaw_rad,.gyro_ccw_rad_s=nav->gyro_ccw_rad_s,
+      .measured_max_wheel_mps=nav->measured_max_wheel_mps,.actuator_ready=actuator_ready};
+    if(!PathMission_Step(&nav->mission,&input)){
+      ACarFusedNavigationReason reason=ACAR_FUSED_REASON_DEVIATION;
+      if(nav->mission.reason==PATH_MISSION_REASON_CONFIG||nav->mission.reason==PATH_MISSION_REASON_PATH)reason=ACAR_FUSED_REASON_CONFIG;
+      if(nav->mission.reason==PATH_MISSION_REASON_TIMING)reason=ACAR_FUSED_REASON_TIMING;
+      if(nav->mission.reason==PATH_MISSION_REASON_STALLED)reason=ACAR_FUSED_REASON_STALLED;
+      if(nav->mission.reason==PATH_MISSION_REASON_TIMEOUT)reason=ACAR_FUSED_REASON_TIMEOUT;
+      ACarFusedNavigation_Stop(nav,reason);return;
+    }
+    nav->progress_m=nav->mission.progress_m;nav->remaining_m=nav->mission.remaining_m;
+    nav->lateral_error_m=nav->mission.follower.cross_track_m;
+    nav->heading_error_rad=nav->mission.heading_error_rad;
+    if(nav->mission.phase==PATH_MISSION_COMPLETE){
+      ZeroCommands(nav);nav->state=ACAR_FUSED_COMPLETE;nav->reason=ACAR_FUSED_REASON_NONE;return;
+    }
+    nav->command_speed_mps=nav->mission.command_speed_mps;
+    nav->command_turn_rad_s=nav->mission.command_turn_rad_s;
+    memcpy(nav->target_rpm,nav->mission.target_rpm,sizeof(nav->target_rpm));
+    return;
+  }
   if (nav->mode == ACAR_FUSED_HEADING) { ControlHeading(nav, dt, now, actuator_ready); return; }
   if (now - nav->started_ms >= c->timeout_ms) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_TIMEOUT); return; }
   if (fabsf(nav->lateral_error_m) > c->max_lateral_error_m || fabsf(nav->heading_error_rad) > c->max_heading_error_rad || nav->progress_m < -.03f) {
@@ -232,7 +291,7 @@ bool ACarFusedNavigation_Step(ACarFusedNavigation *nav, const ACarFusedNavigatio
   nav->last_gyro_sample_ms = in->gyro_sample_ms; nav->gyro_seen = true; nav->gyro_ccw_rad_s = in->gyro_ccw_rad_s; nav->valid = true;
   if (nav->mode == ACAR_FUSED_HEADING)
     nav->heading_error_rad = (float)Wrap(nav->heading_target_rad - nav->yaw_rad);
-  else if (nav->goal_distance_m > 0.0f) UpdateRelativePose(nav);
+  else if (nav->mode==ACAR_FUSED_DISTANCE && nav->goal_distance_m > 0.0f) UpdateRelativePose(nav);
   if (nav->state == ACAR_FUSED_RUNNING) Control(nav, in->dt_s, in->now_ms, in->actuator_ready);
   else { ZeroCommands(nav); if (nav->state != ACAR_FUSED_FAULT) nav->reason = ACAR_FUSED_REASON_NONE; }
   return true;

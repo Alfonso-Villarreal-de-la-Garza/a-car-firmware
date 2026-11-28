@@ -42,6 +42,7 @@ static AcNavigationPose pose;
 static AcImuFrame imu;
 static AcControlAck ack;
 static AcControlNavigation navigation;
+static AcControlPath path;
 
 static void Reset(void)
 {
@@ -68,6 +69,10 @@ static void WorstValidFrames(void)
     .state=AC_CONTROL_NAV_FAULT,.reason=10,.flags=63,.x_mm=-1000000000,.y_mm=-1000000000,.heading_mdeg=-180000,
     .goal_mm=1000,.progress_mm=INT32_MIN,.lateral_mm=INT32_MIN,.heading_error_mdeg=-180000,
     .left_rpm_milli=-45000,.right_rpm_milli=-45000,.remaining_mm=INT32_MIN};
+  path = (AcControlPath){.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.seq=UINT32_MAX,.time_ms=UINT32_MAX,
+    .mode=2,.route_token=UINT32_MAX,.count=32,.segment=30,.target_x_mm=-3000,.target_y_mm=-3000,
+    .curvature_milli=-1000000,.progress_mm=10000,.remaining_mm=10000,.goal_distance_mm=10000,
+    .checksum32=UINT32_MAX,.owner=2,.phase=4,.home_heading_mdeg=-180000};
 }
 static unsigned Count(char kind)
 {
@@ -83,6 +88,7 @@ static unsigned Count(char kind)
       case 'I': { AcImuFrame value; assert(AcImu_Parse(start,length,&value)); break; }
       case 'A': { AcControlAck value; assert(AcControl_ParseAck(start,length,&value)); break; }
       case 'N': { AcControlNavigation value; assert(AcControl_ParseNavigation(start,length,&value)); break; }
+      case 'Q': { AcControlPath value; assert(AcControl_ParsePath(start,length,&value)); break; }
       default: assert(!"Unknown frame in production UART output");
     }
     if (start[1]==kind) count++; start=end+1;
@@ -189,9 +195,67 @@ static void BoundedAckPressureCapacity(void)
   assert(ack_count==20U && nav_count>=6U && max_nav_gap<=300U);
   printf("Bounded ACK pressure capacity: %u ACKs, %u N1 reports, largest N1 gap%ums\n",ack_count,nav_count,max_nav_gap);
 }
+static void PathCoherenceBudgetAndFailure(void)
+{
+  char wire[576];
+  size_t s=AcManual_FormatStatus(wire,sizeof(wire),&status);
+  size_t n=AcControl_FormatNavigation(wire,sizeof(wire),&navigation);
+  size_t q=AcControl_FormatPath(wire,sizeof(wire),&path);
+  assert(s&&n&&q&&s+n+q<=480U);
+  for(unsigned use_diagnostic=0;use_diagnostic<2;use_diagnostic++){
+    Reset(); bool included=true;
+    assert(ManualUart_ReportPath(&status,use_diagnostic?NULL:&telemetry,
+      use_diagnostic?&diagnostic:NULL,&navigation,&path,100,&included));
+    assert(Count('S')==1&&Count('N')==1&&Count('Q')==1&&captured_length<=480U);
+    size_t optional=use_diagnostic?AcDiagnostic_Format(wire,sizeof(wire),&diagnostic):
+      AcTelemetry_FormatWheel(wire,sizeof(wire),&telemetry);
+    assert(included==(s+n+q+optional<=480U));
+    assert(Count(use_diagnostic?'D':'T')==(included?1U:0U));
+  }
+  for(unsigned field=0;field<4;field++){
+    Reset(); AcControlPath bad=path;
+    if(field==0)bad.boot_id--;if(field==1)bad.frame_seq--;
+    if(field==2)bad.seq--;if(field==3)bad.time_ms--;
+    assert(!ManualUart_ReportPath(&status,NULL,NULL,&navigation,&bad,100,NULL));
+    assert(transmit_calls==0&&last_report==0);
+  }
+  Reset(); bool included=true; transmit_result=HAL_ERROR;
+  assert(!ManualUart_ReportPath(&status,NULL,NULL,&navigation,&path,100,&included));
+  assert(!included&&last_report==0&&ManualUart_ReportReady(100));
+  transmit_result=HAL_OK;
+  assert(ManualUart_ReportPath(&status,NULL,NULL,&navigation,&path,100,&included));
+  assert(!included&&last_report==100&&captured_length==s+n+q);
+  printf("Path UART maxima: S+N+Q=%u bytes; optional frames deferred above480\n",(unsigned)(s+n+q));
+}
+static void PathAckPressureCapacity(void)
+{
+  /* Exercise the production50ms rotation with500ms ACK backoff. N1/Q1 must
+   * stay coherent and below the600ms command freshness bound under pressure. */
+  Reset();uint32_t ack_sent=0,last_path=0,max_gap=0;unsigned slot=0,path_count=0;
+  for(uint32_t now=100;now<=2200;now+=50){
+    link.gState=HAL_UART_STATE_READY;bool sent;
+    if(now<=2000U&&now-ack_sent>=500U){
+      sent=ManualUart_ReportExtended(&status,NULL,NULL,NULL,NULL,&ack,NULL,now);
+      if(sent)ack_sent=now;
+    }else{
+      if(slot==2){
+        sent=ManualUart_ReportPath(&status,&telemetry,NULL,&navigation,&path,now,NULL);
+        assert(Count('N')==1&&Count('Q')==1);
+        if(last_path&&now-last_path>max_gap)max_gap=now-last_path;
+        last_path=now;path_count++;
+      }else sent=ManualUart_ReportExtended(&status,NULL,NULL,slot==0?&pose:NULL,
+        slot==1?&imu:NULL,NULL,NULL,now);
+      if(sent)slot=(slot+1U)%3U;
+    }
+    assert(sent&&captured_length<=480U);
+  }
+  assert(path_count>=12U&&max_gap<=200U);
+  printf("Path ACK pressure capacity: %u coherent N1/Q1 pairs, largest gap%ums\n",path_count,max_gap);
+}
 int main(void)
 {
   WorstValidFrames(); WorstFrameBudgetAndBackoff(); InvalidMixesDoNotSpendSlots();
-  BusyFailureSlotAndWrap(); BoundedAckPressureCapacity();
+  BusyFailureSlotAndWrap(); BoundedAckPressureCapacity(); PathCoherenceBudgetAndFailure();
+  PathAckPressureCapacity();
   puts("autonomy UART production-report tests passed"); return 0;
 }

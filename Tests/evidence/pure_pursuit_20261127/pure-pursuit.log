@@ -1,0 +1,4 @@
+pure pursuit synthetic straight: final(0.970,0.002)m error0.030m time14.96s; not physical validation
+pure pursuit synthetic quarter circle: final(0.596,0.570)m error0.030m time14.05s; not physical validation
+pure pursuit synthetic S curve: final(1.171,-0.008)m error0.030m time18.03s; not physical validation
+pure pursuit bounds, sign, ordered progress, arrival and synthetic tests passed

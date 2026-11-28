@@ -26,6 +26,9 @@ bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *tel
 bool ManualUart_ReportExtended(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
     const AcDiagnostic *diagnostic, const AcNavigationPose *pose, const AcImuFrame *imu,
     const AcControlAck *ack, const AcControlNavigation *navigation, uint32_t now);
+bool ManualUart_ReportPath(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const AcControlNavigation *navigation,
+    const AcControlPath *path,uint32_t now,bool *optional_included);
 #endif
 
 #endif

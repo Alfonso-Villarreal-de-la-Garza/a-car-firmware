@@ -1,0 +1,7 @@
+{
+  "schema": "acar-route",
+  "version": 1,
+  "name": "Pure Pursuit bench - straight 1 m",
+  "frame": { "id": "local-map", "units": "m", "origin": "start", "home_heading_deg": 0 },
+  "points": [{ "x": 0, "y": 0 }, { "x": 1, "y": 0 }]
+}

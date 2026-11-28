@@ -1,0 +1,5 @@
+Autonomy UART maxima: S=61 T=176 D=205 N=156 A=59; S+T+N=393 S+D+N=422; limit480
+Bounded ACK pressure capacity: 20 ACKs, 7 N1 reports, largest N1 gap300ms
+Path UART maxima: S+N+Q=351 bytes; optional frames deferred above480
+Path ACK pressure capacity: 13 coherent N1/Q1 pairs, largest gap200ms
+autonomy UART production-report tests passed

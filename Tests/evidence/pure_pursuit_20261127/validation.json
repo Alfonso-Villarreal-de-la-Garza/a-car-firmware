@@ -1,0 +1,786 @@
+{
+  "checks_passed": true,
+  "status": "passed",
+  "hardware_access": false,
+  "portable_suites": 54,
+  "gui_checked": true,
+  "changed_during_run": [],
+  "source_sha256": {
+    "acar_control/autonomy_motor.c": "7e1e0da5e729336d660959a4f8ace61ccb7cba2eb920778c69d4575a2f09c3d1",
+    "acar_control/autonomy_motor.h": "e26efeb46769a5604521694941f8fdd893e759ec6988e18a0614e5f4035f3157",
+    "acar_control/bmi088.c": "4b1f090552d78e84f3026f54f608df3bd14aae7c9d19e1e03a50644ef1c912fe",
+    "acar_control/bmi088.h": "493889f1cbff648674e0919a41b351fd2c7d52738213a64322edd925a241ba30",
+    "acar_control/control_lock.h": "e8155e0fc93e38042b59a6ff5523a3c854ba27cb66ee073a5540a87754e4a219",
+    "acar_control/control_profile.h": "1eb67be730e6a11d9401d576b389769087b6f3677c4f9b2ebdcd960e1b2d72d9",
+    "acar_control/driver_startup_guard.c": "ebed6b37f40b212d7bedb9f81b72bfa3053c0f21cb09d0dc5db26526f6134de1",
+    "acar_control/driver_startup_guard.h": "5cbfa5ed2199d1eb39ed54d7f6e4acfbdee9389b95db4b41dfe97e5e9e5004d2",
+    "acar_control/encoder_peripheral_health.h": "34b0697811c968da3c8079b596f794047c500d5211b8e1c2632d9115ff2ab673",
+    "acar_control/encoders_stm32.h": "e07c5e80da37aae19f0f481923313d807f93cf678654bc8f519fdd1a2a5d3e79",
+    "acar_control/fused_navigation.c": "213532bc2d958a864b75e921dbc12973b91abb958e2aa6312a7f76698018a564",
+    "acar_control/fused_navigation.h": "4d28245f4265d3d167b078111177f5a79f353f589a05b1be5334e2885680b0a1",
+    "acar_control/heading_bench.c": "a7ed3205e74300ad5fb3400b33580f27c22e4aae88a0ed45270d59a22d7d9918",
+    "acar_control/heading_bench.h": "13eff766cfb1df7dc1fde4b6a216f76be223b287154713dec0001b93adebbfb9",
+    "acar_control/heading_controller.c": "4e92b9777b65f9900f42c3afc0deeda7268199befbc00bef35441dea065f4cc6",
+    "acar_control/heading_controller.h": "05daa7f77bf917fd8c1074e83b58345cdcc939ffc88508688bafa622c5cf11ea",
+    "acar_control/imu_stm32.h": "7d53fb52b84bac85ecfff8bf2068ec6f002ab6e5f7d9ae96a67c4ef2b85eeca9",
+    "acar_control/interrupt_policy.h": "78c77f39a96371810d424acf3315d3851b53b9dc569dc4a8b6e8a844dd32b739",
+    "acar_control/lidar_probe.c": "9b96f6c98b21476553d9ad7d856cbc76af7be569cb5f3aff867a4ff17d6dd3bf",
+    "acar_control/lidar_probe.h": "a81dbb9b1512d7241417a572953ec3e160b065e44cf4b2e9fff07b98261a37de",
+    "acar_control/lidar_protocol.c": "98677d315e6fabcf7b17c5dcd629d30aa821aaefa63d09e7890873f16d1a27f5",
+    "acar_control/lidar_protocol.h": "559eddf4c27413ce0647d9b3d9235fed369723c9ad870adf9a7a6de816d69c96",
+    "acar_control/lidar_uart_stm32.c": "d5c26e5ac382d90071ffa7879ca8b0993f0bd2f9b119d02f3b029f284b850fb5",
+    "acar_control/lidar_uart_stm32.h": "b5af2b3aeb33e7f2075bdfb3e3ef6fe61e3db1b6948b4597b11730b56c430e47",
+    "acar_control/main.c": "5804d761efb30b0dbdb06840eb2dc39a62d8d702cd92c6a6b604854d3ba3a0f1",
+    "acar_control/manual_config.h": "6d6a89ba6353efc993075dfd512f78983b911fb9c8243116f04659d961a40a1f",
+    "acar_control/manual_drive.c": "9229bef702045ae424711e64e611a565bfe3dc33d32dc115883af348de0027d8",
+    "acar_control/manual_drive.h": "49142c39e1df068210674856ef00a36875cca3459bdf3581b85b13173c129e50",
+    "acar_control/manual_uart_stm32.c": "5b7bde3ddd99d73ea4a408717d7f2723a430efe738b0ffa89af450199beac074",
+    "acar_control/manual_uart_stm32.h": "fed9878f616ea0087236de5df4dd5962551dfdb1e2a110ae99c5a99dec65b5b6",
+    "acar_control/motor_diagnostics.c": "5f24e94a4a8b052c3447fb42a99400cb2d75905841d0be60d8d2f10fece6077a",
+    "acar_control/motor_diagnostics.h": "b010325efefa1b30417982e15e95428cee82a4cbc1d353219e6a3cf0be88c5c1",
+    "acar_control/motor_output_drv8871.c": "1fe66123db87facaefb391c47285e2dc3d74d58146b312c59c280535945d57f3",
+    "acar_control/motor_output_drv8871_three.c": "a10435dd4480be15d1cb2da66551ecfcfe1ffa0ddb6ffc70af83e61a5e3cb5dc",
+    "acar_control/motor_output_stm32.c": "e9297ff6b5caa7f9616ae51dff8997330af498ebffefde38aadcca3377e79f4a",
+    "acar_control/motor_output_stm32.h": "d56c51048c318f94f80cabae18f7fb4f478b26eb32ebc276c1f1d9324ef5eb88",
+    "acar_control/motor_supervisor.c": "eabdbe3c4d2ecd7731c72e4c8568dfe099a7fa706ae04827510c535878d8bd9d",
+    "acar_control/motor_supervisor.h": "280e2d0391520af25003d3525cba142f6a5c9d9bcb5e93ec96d04b17e44c6054",
+    "acar_control/odometry.c": "ff4c6408b7d8731a2d31d73ca404848f05a42d5e8b621a331d61d09cd8baca5c",
+    "acar_control/odometry.h": "8b8eebd6949c639f8786c1393444e4b5c911695555a21fec23ed82bacb8e1181",
+    "acar_control/path_bench.c": "ce1b68a80c9118bcadd24aa3d4b5a7d0b761d5c1e99f2f6d4f0fd9644edd5f9b",
+    "acar_control/path_bench.h": "40d104b9136d8c295a12a072952da8c1b340b00d8d68e0f91972a6321c10c8a3",
+    "acar_control/path_mission.c": "16c300924ae7333cf48b0e5c7c691aef0f855f5c7417eea8f4025f5a10fb1aed",
+    "acar_control/path_mission.h": "91ce23aec259597851ef8aa79f62a85508ce4f0e6e5dae633acd74acb64110f3",
+    "acar_control/pcb_diagnostic_guard.h": "7cd2c34a4d2a1605e74d22326fcc13086a45b2d5ff1f976cd38cd66d9797ff24",
+    "acar_control/pure_pursuit.c": "8b178c82f4ae0bb5f85faeace840ce2209302d7612250edb239dfd639dad7092",
+    "acar_control/pure_pursuit.h": "efd027c71d1dec5f663c99f4fa7bf5f88dcd0ba237807960315da238ec56ebfd",
+    "acar_control/rear_pair.c": "08518b7f20fe9c0be4ef11c76df379cd56704cec2ec2620c8ab2dc88289726f8",
+    "acar_control/rear_pair.h": "aa7d0d6e5517def6ced057e02ffc03be51456a05d884c99f7c4d6a8364d4b250",
+    "acar_control/remote_control.c": "266eaaa4c481e6f7f65d502750e0eae7e067e5b88f3749b5271fff07ec043477",
+    "acar_control/remote_control.h": "8dc0b24c71fbf99663fce490346bb0452a1d449e91264b22b675cb4718ee9eed",
+    "acar_control/route_store.c": "645bd5a7448fb1a21418f3e1d34da3293ec8af4d8b77cc68aa00dda011740fe9",
+    "acar_control/route_store.h": "3a1a3c0e34d0744bfc61538185cde234b8c135aa3a899e3d12865117e2e4fa77",
+    "acar_control/speed_controller.c": "1546a360c9a3b7f46e5354cfc00701150e7de319bb0e2bf38ef30195736701a5",
+    "acar_control/speed_controller.h": "06c26ee12b7910e88ea385484c9b9e06a1ce6850f6d9fa8bae9b13d489f1304c",
+    "acar_control/tests/autonomy_motor_test.c": "f2d9f8c0060457b51025c5ed3c5925d393b6f5c76fb199282cf4c4b296f82b40",
+    "acar_control/tests/bmi088_test.c": "863317a7bb28f6afe97ed0f0291c8e91c9e1b8f959a3c276d86e6e860354f0d0",
+    "acar_control/tests/control_lock_test.c": "42fcdf965e31b1ab1b96eabc04abe928ec5a70a6b3e6cc1b3f0f1143ebf80210",
+    "acar_control/tests/control_profile_test.c": "6cef5af899b80c56c3faa2faca1b81006681b8d7fe17830ff4bd31ba061bd2c5",
+    "acar_control/tests/driver_startup_guard_test.c": "e2175dbac0e407d336590c7e1d8f3a56f2a98ff013c8e2c35ac90bcbb934609b",
+    "acar_control/tests/encoder_peripheral_health_test.c": "b1c3d82e212148e32ab60973663af53a523e45f78febcdd391fe2270cb4d8526",
+    "acar_control/tests/fake_cmsis/stm32h7xx.h": "d2617c2202e2bf8ffc1fc796ef2d6032021a91a85077c8ab4a828325a174b355",
+    "acar_control/tests/fake_hal/stm32h7xx_hal.h": "78f1ec04dfc53cc27841b4de5e7a385fb552840d71d18fe7678dc569749d239d",
+    "acar_control/tests/fake_lidar_hal/stm32h7xx_hal.h": "0b2f5196ae3e85f88fb41ac013b620727cdb4001743e42f39fc9c447adcff35b",
+    "acar_control/tests/fused_navigation_test.c": "9251a56db85088f37d9ddd936949fc37302d4ade9f90f113033b8263820d7017",
+    "acar_control/tests/fused_path_test.c": "5c4e435bb9e43dc55d2d05e3383f703e56725f7ba0c2043d92a3e51a4afe1df6",
+    "acar_control/tests/heading_bench_test.c": "b01eb39871daab04f34c7d4a8b7ba4c6fe05bae49483631a448cf7d7f00a4c2a",
+    "acar_control/tests/heading_controller_test.c": "860bd4ee2e4d4ec92e8ac9c42f3f52e261ebfc43587d508e23545a668c322c43",
+    "acar_control/tests/lidar_probe_test.c": "5ad0127971cc557910a7d4cae201a9e5c43121317a94df58c1dd365453d71e60",
+    "acar_control/tests/lidar_protocol_test.c": "9bba844083b9364dbe738627b27ec688416799163635feec1d3f185fb67a685a",
+    "acar_control/tests/lidar_uart_test.c": "bed1c2e5180ee9197ff61bf1474eeca2de5ac5badee14ced131bc36d011c7a6b",
+    "acar_control/tests/manual_drive_test.c": "badf4c95594b7196ed57a6c3ac68bc12acd654e1f23fa6e99dfea12a71100517",
+    "acar_control/tests/manual_uart_autonomy_test.c": "16045585356fcf708849fd0197f0d6f85036c33bba8e910d86e6c3019580c8f8",
+    "acar_control/tests/manual_uart_budget_test.c": "7a76541845549311d8c449a990d4cd7ddcde1d6fed50e951e3b3263ba7d7d26e",
+    "acar_control/tests/motor_diagnostics_test.c": "7e23977d9ee06f88e52069ad00bfe767cf781637d6ce4063c13aa0e675b1882a",
+    "acar_control/tests/motor_output_drv8871_three_test.c": "acfbe57e611087785ba0ebcc4aa15c48df8de4b3281fe228b691a15db551ba4e",
+    "acar_control/tests/motor_output_pcb_test.c": "abb45a32eebcae12b86ae044bad3d517a16fba1f2d9c08c73dfa404cc3573366",
+    "acar_control/tests/motor_response_replay.c": "bae28b5ec19652c2f5c6a94f9e3432291542c9ac986a669a1af5241efba83696",
+    "acar_control/tests/motor_supervisor_test.c": "8934aefafa4165ff0587563f5b32667fb04ebe8cc3759bd520d4b2552f0b0363",
+    "acar_control/tests/odometry_test.c": "643264e69e14702db40c4fa0e8994502738cac5498d48dc7503f8d4777ddfd76",
+    "acar_control/tests/path_bench_test.c": "175cdecae5fc6e1ddc2b3f34ae037385500f22d85c4ee67e4912f1882bd40383",
+    "acar_control/tests/path_mission_test.c": "ef003784f86693db0d7ead66e9168ddcdf0a10004b113223c135adb3a26a2dcc",
+    "acar_control/tests/pcb_diagnostic_guard_test.c": "978d191e6c62f2f039d21f8ebc7f1cef3163fbe565a5898481d50c4949ba3526",
+    "acar_control/tests/pure_pursuit_test.c": "5581108859340f605431e031f686ef8853f20ce633133e906d0e8ff553238e5a",
+    "acar_control/tests/rear_pair_test.c": "50c8b06d641b10388bdd0015af00581f3dab7f838d2f75cefb9d3485a1c143fb",
+    "acar_control/tests/remote_control_test.c": "e981783b885e1d30ed416c75bd1d573366389b6577fe48ecad18b956d6afb8fc",
+    "acar_control/tests/route_store_test.c": "ec5b14fd1106857bb49a575b90c8e2cdbe975ee416fa180ef9474ff993e49990",
+    "acar_control/tests/speed_controller_test.c": "08391766ce0e115d568d29e2d2179d552af7cf7215f00b3021beaf631607837d",
+    "acar_control/tests/telemetry_protocol_test.c": "997c4be0e552f6cc6085e066ffd192823071dce673fd2dfc732fb7dcd4f9e7b8",
+    "acar_control/vehicle_geometry.h": "19734dd073b260961b2bf27856a90d210d5aef459bc68d653b31e2f23f1fe577",
+    "esp32/manual_drive/BtAllocationRecovery.h": "c97d1f7a998515c49522c20829ebe2b1be822befd8a833ec5dfe8e0be739727d",
+    "esp32/manual_drive/BtLinkGuard.h": "a8afbf86ebff0f89f4085579ba08e4de1ca8a487d4cb7b72c7f00291dfb2a3cd",
+    "esp32/manual_drive/ImuSnapshot.h": "5c08eaf1bf6ee554a3e81bfcda7b7f904fb7d522358a6915897d7f012e1b1c5d",
+    "esp32/manual_drive/ManualDriveLogic.h": "32e3329af7896303f82b51e47aad579790cf477f1fbbf3609af2973b092c9a22",
+    "esp32/manual_drive/NavigationCapture.h": "46f77ce7d8b86020e7c54b385e5187370ce28d5de1727ba9fa8044e914d29753",
+    "esp32/manual_drive/NetworkPolicy.h": "fa7e60269634e69400c6f79f3cbb0be6225057efd3e6a8f4337be2e877ec9a83",
+    "esp32/manual_drive/PathSnapshot.h": "b06698a067b7278afa0470a2c11652bea682c7ccbee46d1baee9d0345100fab1",
+    "esp32/manual_drive/PathStartRequest.h": "48a152d23ae15ba5317431a74fea371efa327309d470b9d52f02d28f4de09080",
+    "esp32/manual_drive/RecoveryRequest.h": "04af386c2c1685fc212d46204ef604e084cbe34211148dae1b75ff23ecd5315a",
+    "esp32/manual_drive/SnapshotReadClock.h": "dfa20216dee25f838dd1f3a223b028a9e719aab99d328fc7d5c48c90bc5f4664",
+    "esp32/manual_drive/TelemetryLinesJson.h": "bf2bfd6d3ba617b5271d0e41f4537bb3a306fc294d86d2a710f49491730d9ef3",
+    "esp32/manual_drive/TelemetrySnapshot.h": "705e84164da4ba0b48721fc10655b620eeb9ae5ab07d6791f57dd76ff1187359",
+    "esp32/manual_drive/tests/bt_allocation_recovery_test.cpp": "e85fdf93ed13e53e33cb8b3fe43d8dcbab7aa373292b1079f472d67f7fb31e5f",
+    "esp32/manual_drive/tests/bt_classic_inquiry_stop_test.cpp": "1e83fba168b02290794eb28af8293ecbbbbb62b880bbf50025cc5f972afe5c4c",
+    "esp32/manual_drive/tests/imu_snapshot_test.cpp": "bba4463c324fad787b46b3ccf54df4617e4531d3208313e899aed7becd25f703",
+    "esp32/manual_drive/tests/manual_drive_logic_test.cpp": "5ea907ac0d342b2b675bad326f9e45a7cc4d632ab60b6577154316f85f7f1a93",
+    "esp32/manual_drive/tests/navigation_capture_test.cpp": "c830afb7e9b2540b874906760675c20941e137d82e611827be14d6e1cefb2700",
+    "esp32/manual_drive/tests/network_policy_test.cpp": "c1ca43234134481b685dd026feff866e8c15b2fb1def67027ceb6358bf332f82",
+    "esp32/manual_drive/tests/remote_autonomy_gate_test.cpp": "12f14511a77a42ba42fcd6b58dc8a5f97bfc91060cfb3b19668fb93bd46a0589",
+    "esp32/manual_drive/tests/snapshot_read_clock_test.cpp": "ffa1eebed83bfa2cbc24d3a80febbf1b583c89cf820d6afb261a0cae4df82f62",
+    "esp32/manual_drive/tests/telemetry_lines_json_test.cpp": "7f0d8d42199abf6a0538a9fe89fa21e78a03df93d8541708efcbaa2ab3eebbaf",
+    "esp32/manual_drive/tests/telemetry_snapshot_test.cpp": "de2fc4477fd34f20656eba95154c17317a0926f50d8889453a02f8c4d105bd86",
+    "shared/AcControlProtocol/src/AcControlProtocol.h": "6ff1d2b1c8cf835ae036a7870df9be4041827f25bf30efe35d6b7cd1fe578bba",
+    "shared/AcControlProtocol/tests/control_protocol_test.c": "670feee12a72042237fa0c1d3cce4c65ea031a890615f71985adc3311035d88b",
+    "shared/AcDiagnosticProtocol/src/AcDiagnosticProtocol.h": "6720857d941a3c5151dd7122551cdb5f2b2366a5e457af3ee0e803f68ad682fe",
+    "shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c": "7b8e751dfc5e273b7576b4bd4153ec406f884791ffcddee2be992b98be3f32ad",
+    "shared/AcEspNowProtocol/src/AcEspNowProtocol.h": "360c05b2ed4b341d3524732b72e75ff8fccdea99fbe097d034c8f07391d920fe",
+    "shared/AcEspNowProtocol/tests/esp_now_protocol_test.cpp": "0d0893b3caa4b10fce1d94c3df9c63da197b34f45f08f2308834dfa03b583ed1",
+    "shared/AcImuProtocol/src/AcImuProtocol.h": "6ecbaa354b2fa2564b695661c665add03a59af1369521c19bc5f5ebead7bdf53",
+    "shared/AcImuProtocol/tests/imu_protocol_test.c": "124c23c8ad936d8f6d5b5562e89b26c34632fd4c7fc538aa562f2a6bfa0f0f19",
+    "shared/AcManualProtocol/src/AcManualProtocol.h": "7ad81aa40359fdf7e303d52688280f6e72a6894afe8ebd3ceaeb7e59ed247079",
+    "shared/AcNavigationProtocol/src/AcNavigationProtocol.h": "abb15ad2eba52b1352ee4c22ecd3cf2f5b61764a162c33b4da8cea0ecd368015",
+    "shared/AcNavigationProtocol/tests/navigation_protocol_test.c": "453c8a8033905f5c42612eb4b6a54b3edf0d09d5a85403cebc3abd064fc7ed83",
+    "shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h": "d8f46a9bc9c4df76b5abca90deb2b422bdd03d3444d8f75ca2dbf8a1c484d4eb",
+    "Tests/encoder_math_test.c": "5e0b5b569609cbd0a968d6b1f7b644b7013a36c003716f469bede1f7e0104c7f",
+    "Tests/test_pure_pursuit_bench.py": "77da3d30f3b24c949fa1825ba8022c4a8838cf738a6fb447539d644c0bc7ca57",
+    "Tests/test_verify_esp32_build.py": "71c7c5b2fc7c134fa0a8b0fe8983804f11c69829d4a775d2210e2187b561cf9f",
+    "tools/check_output_startup_integration.py": "2fb843e703384cacc3271aa81a022d90baa9e6adc859f0242535637918ae7666",
+    "tools/pure_pursuit_bench.py": "9834a01961ea4a170d759c196f72fd81180725aa9da33863498f473ba29b3a5f",
+    "tools/replay_motor_response.py": "ba1910dbcfdd1502723b2c312dfaf7938ee0584e87084e0b34016ffbe8ed212a",
+    "tools/run_host_tests.py": "dc98fed0352e3e2d6ee1a72c44e9b732192d1a1b27fab5a080bc11d10009282d",
+    "tools/verify_esp32_build.py": "bb00bcedbd7c2c9a0c4c29b8f8771518073da0e9edd6fb8e3538d55ed46c5a78"
+  },
+  "gui_source_sha256": {
+    "package.json": "4d4cd8ca75276bb3974d5568c438a51cb1b293a6e5194f095dfd63e2a0e702ca",
+    "public/app.js": "ae87db39db6d965f8f8edc6ba02cc93978d904ed4ded6704bb7b58b9f4f2ae97",
+    "public/autonomy-ui.js": "5f9f470522d0c27ecb0661e317a05eebf6dd74470277184fc167130d0a6381f2",
+    "public/diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "public/espnow.js": "ef8563ed859bc9a00bba0da3b51254f97bd4ecbfb99c9f68f4076cd34226b483",
+    "public/imu.js": "5e63f58c7967db1fcbfc9f302ebb74a20422de330e45e66a030ce7ccddf9c4ca",
+    "public/lidar-map-localization-client.js": "821a5284d53ea9040c9133643713b97886009f5d1e889b08c0af159beaeec41a",
+    "public/lidar-map-localization-worker.js": "2515481bcd2215faa3456ace4e72f9a87c594cfd743b8221e7f9567d6033f7f6",
+    "public/lidar-map-localization.js": "3df5a812ca365e6caa51d3e90b37a7bd821fd54959e43154db6c7f47057a349a",
+    "public/lidar-map.js": "657d163d104293544801c8cabde1bbd806ffc282696ada1f61162835ab9044e5",
+    "public/lidar-odometry.js": "cca09e80549f25b23df083656379a7fa87dbb153ccd7a6a7d2df590ea58d5e85",
+    "public/lidar.js": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
+    "public/map-viewport.js": "1d4edc85ea0022fe44ebaf3e593134d2a04e02fe53ff1e46e152720a7a58fddb",
+    "public/mapping-ui.js": "b8d8d7c55ec3aed69fb0eeb8d8ee74445de767ba089bc67441d2bd56a0d47f66",
+    "public/navigation.js": "797db191d41adf5c17828601f443d1fa1e308e9a249b60ecb611d014ebf38d9f",
+    "public/pid.js": "98331c2e7c144c5e232238c3bcd74af22011ecff0c12077b012f7cfb9262d3b5",
+    "public/pursuit-ui.js": "bbbc6fce26ebfd6d329c79713c56d6bf9eeeffb1ad1a239eecfec3047dfc6933",
+    "public/remote-control.js": "aa4083cd3936d7684c6ce6452c2e5fbdee2948b3601efee575a1d3740ae49a00",
+    "public/routes.js": "dccf463c68de4b4376883fdd143cb8e1b0d567c2fd3838c3202f3762ec247d5b",
+    "public/telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "public/waypoints.js": "40e67993b9c0da7e0912310944432e6c1b228be194a0718d2cb4ca683cc5e4d7",
+    "public/wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0",
+    "tests/app-diagnostics.test.js": "c5143f2e0cc021427688e5533aa27143002ed63c6c51516595a131546955c6cd",
+    "tests/diagnostics.test.js": "795bea7cebef6dcc0bec6163e41541081de438589d453d88114731c91ebf7a03",
+    "tests/espnow.test.js": "4bc00290e12ebc70f26a66db9d1dd7db2a3a82767124272cb41636bdeb3f0f12",
+    "tests/fixtures/diagnostic_wire.c": "9e75fa0ac6d28115760c314aa100275a2985eeae2761873c8cb001f629d7ec81",
+    "tests/fixtures/diagnostic_wire.txt": "1981bba0a2120910cce084c29a379b3b0b2c8e484d9e978d934b1e64070cce83",
+    "tests/fixtures/imu_wire.c": "02d2571986b3b6c33721c5e6378a10d938ea9335163e75c45ef4fdc6fc78f30a",
+    "tests/fixtures/imu_wire.txt": "2678db74f6a030e1f441aaabe4308a6351ae78e8ad01ce82a90e1983efc5ba7e",
+    "tests/fixtures/navigation_wire.txt": "a6cb8b3f39baa4aa9df4e17074af93848bea567924e8a9e436086a3e45f46ed3",
+    "tests/imu.test.js": "75788f7271a93af284eda238a3a5a0ad582eda443fdf3568afbfab4d02ad60a2",
+    "tests/lidar-localization-ui.test.js": "a23e16de425387447c294c3124b626eb6850893bd449da78f29779ff683880aa",
+    "tests/lidar-map-localization-client.test.js": "5b0f354269cf17632b9e9b34f324ebdde81ba3878cd5e48af93694e7d6fd8b26",
+    "tests/lidar-map-localization.test.js": "396b19136da4f31e35a07674bd2082a00a67fd23ef3a72a851d000c542cdd43b",
+    "tests/lidar-map.test.js": "db97b0f5980a84b0107982d09b63b29cedcf6540d46260f051c41aed229ff49b",
+    "tests/lidar-odometry.test.js": "c0b098747cac7d023527e5c57c64760ceb4a59d4fd5ce92c1efce75a52b8d0a1",
+    "tests/lidar.test.js": "98dfdc56fcf2ad871e7c0b57fa0fab570c6ad9ba432e5fd5fa1bd0cde2b74fc1",
+    "tests/map-viewport.test.js": "974c25b9b77e82f29c9849d7918fde1e2a01be286074bd5042490e86aa68e5fb",
+    "tests/navigation.test.js": "664539f1b1c51bb6b2d845eb9959584db88d7a26bbf582eab7c011feb8d59ee1",
+    "tests/offline-server.test.js": "7e4e01aecbc9cd2a8786a788856770f2fe8329721ac9a1a0ec651a8b252ae25e",
+    "tests/pid-canvas.test.js": "694ce2fd25bef20310498bd945f460f8cd65644b4bc4d98ddec7d5e52b795c2f",
+    "tests/pid-view.test.js": "442e6e444a8323b08f36a3c9fcfe5f55d7eab59e81e71c6742943f8a4c03b3f5",
+    "tests/pursuit-ui.test.js": "cbb139074fa44ef0ffeff99fe270f1529173ceb97e27fa745c7596fd840cee8a",
+    "tests/remote-control.test.js": "0ce8a945160141edaff84569507e2154d1e5301b6ee5fdaa5929178af8d901ab",
+    "tests/routes.test.js": "de5a5eb2c335907f710fe5ecb1107ad57b808282201ae464c20b75afe1a2d727",
+    "tests/telemetry.test.js": "74ba7899ebe37ca22e462f5a75da76db1d62932d676a39d1e6c81edc6710290e",
+    "tests/waypoints.test.js": "1771da9ed1570803c775d7e479e0bd3a861c9fca478d48fb28c441322173200f",
+    "tests/wireless.test.js": "7b315adef9f8e48ea4d6d1df1f6caeee658e797535bf7faf6a22db8941477222"
+  },
+  "checks": [
+    {
+      "name": "manual-uart-producer-budget-guards",
+      "passed": true
+    },
+    {
+      "name": "encoder-math-compile",
+      "passed": true
+    },
+    {
+      "name": "encoder-math",
+      "passed": true
+    },
+    {
+      "name": "encoder-health-compile",
+      "passed": true
+    },
+    {
+      "name": "encoder-health",
+      "passed": true
+    },
+    {
+      "name": "speed-controller-compile",
+      "passed": true
+    },
+    {
+      "name": "speed-controller",
+      "passed": true
+    },
+    {
+      "name": "motor-supervisor-compile",
+      "passed": true
+    },
+    {
+      "name": "motor-supervisor",
+      "passed": true
+    },
+    {
+      "name": "driver-startup-guard-compile",
+      "passed": true
+    },
+    {
+      "name": "driver-startup-guard",
+      "passed": true
+    },
+    {
+      "name": "heading-controller-compile",
+      "passed": true
+    },
+    {
+      "name": "heading-controller",
+      "passed": true
+    },
+    {
+      "name": "heading-bench-compile",
+      "passed": true
+    },
+    {
+      "name": "heading-bench",
+      "passed": true
+    },
+    {
+      "name": "pure-pursuit-compile",
+      "passed": true
+    },
+    {
+      "name": "pure-pursuit",
+      "passed": true
+    },
+    {
+      "name": "path-mission-compile",
+      "passed": true
+    },
+    {
+      "name": "path-mission",
+      "passed": true
+    },
+    {
+      "name": "path-bench-compile",
+      "passed": true
+    },
+    {
+      "name": "path-bench",
+      "passed": true
+    },
+    {
+      "name": "route-store-compile",
+      "passed": true
+    },
+    {
+      "name": "route-store",
+      "passed": true
+    },
+    {
+      "name": "fused-navigation-compile",
+      "passed": true
+    },
+    {
+      "name": "fused-navigation",
+      "passed": true
+    },
+    {
+      "name": "fused-path-compile",
+      "passed": true
+    },
+    {
+      "name": "fused-path",
+      "passed": true
+    },
+    {
+      "name": "autonomy-motor-compile",
+      "passed": true
+    },
+    {
+      "name": "autonomy-motor",
+      "passed": true
+    },
+    {
+      "name": "remote-control-compile",
+      "passed": true
+    },
+    {
+      "name": "remote-control",
+      "passed": true
+    },
+    {
+      "name": "control-protocol-c-compile",
+      "passed": true
+    },
+    {
+      "name": "control-protocol-c",
+      "passed": true
+    },
+    {
+      "name": "manual-uart-autonomy-compile",
+      "passed": true
+    },
+    {
+      "name": "manual-uart-autonomy",
+      "passed": true
+    },
+    {
+      "name": "remote-autonomy-gate-compile",
+      "passed": true
+    },
+    {
+      "name": "remote-autonomy-gate",
+      "passed": true
+    },
+    {
+      "name": "pcb-diagnostic-guard-compile",
+      "passed": true
+    },
+    {
+      "name": "pcb-diagnostic-guard",
+      "passed": true
+    },
+    {
+      "name": "profile-pcb-compile",
+      "passed": true
+    },
+    {
+      "name": "profile-pcb",
+      "passed": true
+    },
+    {
+      "name": "profile-single-compile",
+      "passed": true
+    },
+    {
+      "name": "profile-single",
+      "passed": true
+    },
+    {
+      "name": "profile-three-compile",
+      "passed": true
+    },
+    {
+      "name": "profile-three",
+      "passed": true
+    },
+    {
+      "name": "profile-rear-pair-compile",
+      "passed": true
+    },
+    {
+      "name": "profile-rear-pair",
+      "passed": true
+    },
+    {
+      "name": "rear-pair-compile",
+      "passed": true
+    },
+    {
+      "name": "rear-pair",
+      "passed": true
+    },
+    {
+      "name": "output-three-compile",
+      "passed": true
+    },
+    {
+      "name": "output-three",
+      "passed": true
+    },
+    {
+      "name": "output-single-compile",
+      "passed": true
+    },
+    {
+      "name": "output-single",
+      "passed": true
+    },
+    {
+      "name": "output-pcb-compile",
+      "passed": true
+    },
+    {
+      "name": "output-pcb",
+      "passed": true
+    },
+    {
+      "name": "manual-drive-compile",
+      "passed": true
+    },
+    {
+      "name": "manual-drive",
+      "passed": true
+    },
+    {
+      "name": "manual-intent-recovery-compile",
+      "passed": true
+    },
+    {
+      "name": "manual-intent-recovery",
+      "passed": true
+    },
+    {
+      "name": "telemetry-protocol-compile",
+      "passed": true
+    },
+    {
+      "name": "telemetry-protocol",
+      "passed": true
+    },
+    {
+      "name": "telemetry-snapshot-compile",
+      "passed": true
+    },
+    {
+      "name": "telemetry-snapshot",
+      "passed": true
+    },
+    {
+      "name": "snapshot-read-clock-compile",
+      "passed": true
+    },
+    {
+      "name": "snapshot-read-clock",
+      "passed": true
+    },
+    {
+      "name": "bmi088-compile",
+      "passed": true
+    },
+    {
+      "name": "bmi088",
+      "passed": true
+    },
+    {
+      "name": "lidar-protocol-compile",
+      "passed": true
+    },
+    {
+      "name": "lidar-protocol",
+      "passed": true
+    },
+    {
+      "name": "lidar-probe-compile",
+      "passed": true
+    },
+    {
+      "name": "lidar-probe",
+      "passed": true
+    },
+    {
+      "name": "lidar-uart-compile",
+      "passed": true
+    },
+    {
+      "name": "lidar-uart",
+      "passed": true
+    },
+    {
+      "name": "control-lock-normal-compile",
+      "passed": true
+    },
+    {
+      "name": "control-lock-normal",
+      "passed": true
+    },
+    {
+      "name": "control-lock-lidar-compile",
+      "passed": true
+    },
+    {
+      "name": "control-lock-lidar",
+      "passed": true
+    },
+    {
+      "name": "imu-protocol-c-compile",
+      "passed": true
+    },
+    {
+      "name": "imu-protocol-c",
+      "passed": true
+    },
+    {
+      "name": "imu-protocol-cpp-compile",
+      "passed": true
+    },
+    {
+      "name": "imu-protocol-cpp",
+      "passed": true
+    },
+    {
+      "name": "imu-snapshot-compile",
+      "passed": true
+    },
+    {
+      "name": "imu-snapshot",
+      "passed": true
+    },
+    {
+      "name": "motor-diagnostics-compile",
+      "passed": true
+    },
+    {
+      "name": "motor-diagnostics",
+      "passed": true
+    },
+    {
+      "name": "diagnostic-protocol-c-compile",
+      "passed": true
+    },
+    {
+      "name": "diagnostic-protocol-c",
+      "passed": true
+    },
+    {
+      "name": "diagnostic-protocol-cpp-compile",
+      "passed": true
+    },
+    {
+      "name": "diagnostic-protocol-cpp",
+      "passed": true
+    },
+    {
+      "name": "network-policy-compile",
+      "passed": true
+    },
+    {
+      "name": "network-policy",
+      "passed": true
+    },
+    {
+      "name": "espnow-protocol-compile",
+      "passed": true
+    },
+    {
+      "name": "espnow-protocol",
+      "passed": true
+    },
+    {
+      "name": "odometry-compile",
+      "passed": true
+    },
+    {
+      "name": "odometry",
+      "passed": true
+    },
+    {
+      "name": "navigation-protocol-c-compile",
+      "passed": true
+    },
+    {
+      "name": "navigation-protocol-c",
+      "passed": true
+    },
+    {
+      "name": "navigation-protocol-cpp-compile",
+      "passed": true
+    },
+    {
+      "name": "navigation-protocol-cpp",
+      "passed": true
+    },
+    {
+      "name": "navigation-capture-compile",
+      "passed": true
+    },
+    {
+      "name": "navigation-capture",
+      "passed": true
+    },
+    {
+      "name": "manual-uart-budget-compile",
+      "passed": true
+    },
+    {
+      "name": "manual-uart-budget",
+      "passed": true
+    },
+    {
+      "name": "bt-allocation-recovery-compile",
+      "passed": true
+    },
+    {
+      "name": "bt-allocation-recovery",
+      "passed": true
+    },
+    {
+      "name": "bt-classic-inquiry-stop-compile",
+      "passed": true
+    },
+    {
+      "name": "bt-classic-inquiry-stop",
+      "passed": true
+    },
+    {
+      "name": "telemetry-lines-json-compile",
+      "passed": true
+    },
+    {
+      "name": "telemetry-lines-json",
+      "passed": true
+    },
+    {
+      "name": "output-startup-integration",
+      "passed": true
+    },
+    {
+      "name": "firmware-preflight-tests",
+      "passed": true
+    },
+    {
+      "name": "pure-pursuit-client-tests",
+      "passed": true
+    },
+    {
+      "name": "recorded-response-replay",
+      "passed": true
+    },
+    {
+      "name": "gui-navigation-fixture",
+      "passed": true
+    },
+    {
+      "name": "gui-navigation-fixture-match",
+      "passed": true
+    },
+    {
+      "name": "gui-diagnostic-fixture-compile",
+      "passed": true
+    },
+    {
+      "name": "gui-diagnostic-fixture",
+      "passed": true
+    },
+    {
+      "name": "gui-diagnostic-fixture-match",
+      "passed": true
+    },
+    {
+      "name": "gui-imu-fixture-present",
+      "passed": true
+    },
+    {
+      "name": "gui-imu-fixture-compile",
+      "passed": true
+    },
+    {
+      "name": "gui-imu-fixture",
+      "passed": true
+    },
+    {
+      "name": "gui-imu-fixture-match",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-app",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-autonomy-ui",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-diagnostics",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-espnow",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-imu",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization-client",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization-worker",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-lidar-map",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-lidar-odometry",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-lidar",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-map-viewport",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-mapping-ui",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-navigation",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-pid",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-pursuit-ui",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-remote-control",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-routes",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-telemetry",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-waypoints",
+      "passed": true
+    },
+    {
+      "name": "gui-syntax-wireless",
+      "passed": true
+    },
+    {
+      "name": "gui-node-tests",
+      "passed": true
+    }
+  ],
+  "physical_validation": false,
+  "firmware_upload_performed": false,
+  "gui_visual_check": {
+    "viewport": [
+      1422,
+      791
+    ],
+    "page_size": [
+      1422,
+      791
+    ],
+    "scroll_required": false,
+    "location": "LiDAR / Waypoints",
+    "connection": "disconnected",
+    "live_route_not_tested": true
+  }
+}

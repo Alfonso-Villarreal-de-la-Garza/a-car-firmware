@@ -9,10 +9,15 @@
 #ifdef ACAR_AUTONOMY
 #include "fused_navigation.h"
 #include "remote_control.h"
+#include "route_store.h"
+#include "autonomy_motor.h"
 #endif
 #ifdef ACAR_HEADING_BENCH
 #include "autonomy_motor.h"
 #include "heading_bench.h"
+#endif
+#ifdef ACAR_PATH_BENCH
+#include "path_bench.h"
 #endif
 #include "vehicle_geometry.h"
 #include "control_profile.h"
@@ -39,7 +44,11 @@
 #define COMMAND_BYTES 192U
 #define RX_QUEUE_SIZE 8U
 
-#if defined(ACAR_HEADING_BENCH)
+#if defined(ACAR_PATH_BENCH)
+#define FIRMWARE_PROFILE "4DRV8874_PURE_PURSUIT_BENCH"
+#define FIRMWARE_TARGET "pure-pursuit-bench"
+#define ACAR_PCB4_PROFILE 1
+#elif defined(ACAR_HEADING_BENCH)
 #define FIRMWARE_PROFILE "4DRV8874_HEADING_BENCH"
 #define FIRMWARE_TARGET "heading-bench"
 #define ACAR_PCB4_PROFILE 1
@@ -146,9 +155,15 @@ static uint32_t gyro_sample_ms, remote_ack_ms, remote_ack_sent_ms;
 static uint32_t fused_frame = 1U, fused_sequence;
 static uint32_t xbox_guard_ms, xbox_guard_session;
 static bool xbox_guard_valid;
+static RouteStore route;
+static uint32_t route_local_revision=1U;
+static uint32_t path_owner; /* 0 none, 1 GUI lease, 2 Xbox guarded input. */
+static MotorSupervisorConfig autonomy_configuration;
 #ifdef ACAR_HEADING_BENCH
-static MotorSupervisorConfig heading_bench_configuration;
 static bool heading_status_requested;
+#endif
+#ifdef ACAR_PATH_BENCH
+static bool path_status_requested;
 #endif
 #endif
 
@@ -248,6 +263,7 @@ static void Stop(void)
 #ifdef ACAR_AUTONOMY
   ACarFusedNavigation_Stop(&fused, ACAR_FUSED_REASON_REQUESTED);
   xbox_guard_valid = false;
+  path_owner=0;
 #endif
   RecordDiagnostic(AC_DIAG_SOURCE_NONE);
   MotorOutput_Sleep();
@@ -298,6 +314,7 @@ static bool AutonomyXboxGuard(uint32_t now)
 }
 static void AutonomyHalt(ACarFusedNavigationReason reason)
 {
+  path_owner=0;
   ACarFusedNavigation_Stop(&fused, reason);
   MotorOutput_Sleep(); hardware_awake=false; StopSupervisorPreservingFault();
   manual.authorized=false; manual.full_power=false; manual.have_input=false;
@@ -305,12 +322,61 @@ static void AutonomyHalt(ACarFusedNavigationReason reason)
   manual.state=supervisor.status==MOTOR_FAULT?AC_MANUAL_FAULT:AC_MANUAL_DISARMED;
   manual.reason=supervisor.status==MOTOR_FAULT?AC_MANUAL_REASON_FAULT:AC_MANUAL_REASON_STOPPED;
 }
-#ifdef ACAR_HEADING_BENCH
 static void HeadingBenchSleep(void)
 {
   MotorOutput_Sleep(); hardware_awake=false;
 }
+static uint32_t RouteCarSession(void)
+{
+#ifdef ACAR_PATH_BENCH
+  return 1U; /* Private USB profile; radio UART is never initialized. */
+#else
+  return manual.session;
 #endif
+}
+static bool RouteReady(void)
+{
+  return route.committed&&RouteStore_Current(&route,RouteCarSession(),
+      diagnostics.record.boot_id,fused_frame)&&route.count>=2;
+}
+static void InvalidateRoute(void)
+{
+  RouteStore_Reset(&route);
+  if(++route_local_revision==0)route_local_revision=1;
+}
+static void PrepareAutonomyConfiguration(void)
+{
+  autonomy_configuration=manual_configuration;
+  autonomy_configuration.response=(MotorResponseConfig){.enabled=true,
+    .min_target_rpm=8,.min_ramped_rpm=5,.min_duty=.08f,.min_revolutions=.02f,.window_ms=1000U};
+  for(unsigned w=0;w<4;w++){
+    autonomy_configuration.speed[w].output_limit=fminf(autonomy_configuration.speed[w].output_limit,.25f);
+    counts_per_revolution[w]=odometry_cpr[w];
+    encoder_sign[w]=autonomy_configuration.forward_phase[w]?-1:1;
+  }
+}
+static bool LoadRouteMission(void)
+{
+  if(!RouteReady())return false;
+  PurePursuitConfig config=PurePursuitConfig_Default();
+  config.cruise_speed_mps=(float)route.speed_mm_s*.001f;
+  config.lookahead_m=(float)route.lookahead_mm*.001f;
+  config.track_m=fused.config.track_mm*.001f;
+  config.wheel_diameter_m=fused.config.wheel_diameter_mm*.001f;
+  config.max_wheel_rpm=fused.config.max_target_rpm;
+  config.max_turn_rad_s=fused.config.max_turn_rad_s;
+  return ACarFusedNavigation_LoadPath(&fused,&config,route.points,route.count,
+      (float)route.home_heading_mdeg*3.14159265358979323846f/180000.0f);
+}
+static bool StartRoute(uint32_t now,uint32_t owner)
+{
+  if(!AutonomyQuiet(now)||fused.state==ACAR_FUSED_RUNNING||!RouteReady()||!LoadRouteMission()||
+      !ACarFusedNavigation_StartPath(&fused,now))return false;
+  PrepareAutonomyConfiguration();path_owner=owner;
+  manual.authorized=false;manual.full_power=false;manual.have_input=false;
+  memset(manual.requested,0,sizeof(manual.requested));
+  return true;
+}
 static AcControlNavigation AutonomySnapshot(uint32_t now)
 {
   uint32_t mask=Lock();
@@ -330,13 +396,35 @@ static AcControlNavigation AutonomySnapshot(uint32_t now)
     .remaining_mm=(int32_t)lroundf(fused.remaining_m*1000)};
   Unlock(mask); return n;
 }
+static AcControlPath PathSnapshot(void)
+{
+  uint32_t mask=Lock();bool ready=RouteReady();
+  bool following=fused.mode==ACAR_FUSED_PATH;
+  const PathMission *mission=&fused.mission;
+  AcControlPath p={.boot_id=diagnostics.record.boot_id,.frame_seq=fused_frame,
+    .seq=fused_sequence,.time_ms=fused.last_update_ms,.mode=(uint32_t)fused.mode,
+    .route_token=ready?route.token:0,.count=ready?route.count:0,
+    .segment=following?mission->follower.segment:0,
+    .target_x_mm=following?(int32_t)lroundf(mission->target_x_m*1000):0,
+    .target_y_mm=following?(int32_t)lroundf(mission->target_y_m*1000):0,
+    .curvature_milli=following?(int32_t)lroundf(mission->follower.curvature*1000):0,
+    .progress_mm=following?(uint32_t)lroundf(fmaxf(0,fused.progress_m)*1000):0,
+    .remaining_mm=following?(uint32_t)lroundf(fmaxf(0,fused.remaining_m)*1000):0,
+    .goal_distance_mm=following?(uint32_t)lroundf(fmaxf(0,mission->goal_distance_m)*1000):0,
+    .checksum32=ready?route.checksum:0,
+    .owner=fused.state==ACAR_FUSED_RUNNING?path_owner:0,
+    .phase=following?(uint32_t)mission->phase:0,
+    .home_heading_mdeg=ready?route.home_heading_mdeg:0};
+  Unlock(mask);return p;
+}
 static void AutonomyTick(uint32_t now, float elapsed)
 {
   bool was_running=fused.state==ACAR_FUSED_RUNNING;
 #ifdef ACAR_HEADING_BENCH
   /* Standalone USB bench has its own 300-ms host lease and a hard deadline.
      No Xbox state or ESP32 packet can grant or renew permission. */
-  if(was_running && now-fused.started_ms>=ANGLE_BENCH_MAX_RUN_MS)
+  uint32_t deadline=fused.mode==ACAR_FUSED_PATH?ACAR_PATH_MAX_RUN_MS:ANGLE_BENCH_MAX_RUN_MS;
+  if(was_running && now-fused.started_ms>=deadline)
     AutonomyHalt(ACAR_FUSED_REASON_TIMEOUT);
 #else
   if (was_running && !AutonomyXboxGuard(now)) AutonomyHalt(ACAR_FUSED_REASON_LEASE);
@@ -349,16 +437,19 @@ static void AutonomyTick(uint32_t now, float elapsed)
     in.encoders_valid=in.encoders_valid&&encoder_readings[w].valid;}
   (void)ACarFusedNavigation_Step(&fused,&in); ++fused_sequence;
   if(fused.state==ACAR_FUSED_RUNNING){
+    if(fused.mode==ACAR_FUSED_PATH
 #ifdef ACAR_HEADING_BENCH
-    if(!AutonomyMotor_Apply(&supervisor,&heading_bench_configuration,fused.target_rpm,now,
-        HeadingBenchSleep)) AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
-#else
-    if(!MotorSupervisor_Command(&supervisor,fused.target_rpm,now)) AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
+        ||true
 #endif
+        ){
+      if(!AutonomyMotor_Apply(&supervisor,&autonomy_configuration,fused.target_rpm,now,
+          HeadingBenchSleep))AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
+    }else if(!MotorSupervisor_Command(&supervisor,fused.target_rpm,now))AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
   }else if(was_running){
     /* Preserve COMPLETE/FAULT as the test result while resetting motor PID state. */
     MotorOutput_Sleep();hardware_awake=false;StopSupervisorPreservingFault();
     manual.authorized=false;
+    path_owner=0;
     manual.state=supervisor.status==MOTOR_FAULT?AC_MANUAL_FAULT:AC_MANUAL_DISARMED;
     if(supervisor.status==MOTOR_FAULT)manual.reason=AC_MANUAL_REASON_FAULT;
   }
@@ -824,18 +915,12 @@ static bool HeadingBenchCommand(const AngleBenchCommand *command)
       Unlock(mask);accepted=ImuStm32_Zero();mask=Lock();
       if(accepted)accepted=ACarFusedNavigation_ResetPose(&fused,0,0,0);
       if(accepted){if(++fused_frame==0)fused_frame=1;(void)Odometry_Zero(&odometry,now);}
+      if(accepted)InvalidateRoute();
     }else if(command->op==ANGLE_START){
       float target=command->values[0]*3.14159265358979323846f/180.0f;
       accepted=ACarFusedNavigation_StartHeading(&fused,now,target);
       if(accepted){
-        heading_bench_configuration=manual_configuration;
-        heading_bench_configuration.response=(MotorResponseConfig){.enabled=true,
-          .min_target_rpm=8,.min_ramped_rpm=5,.min_duty=.08f,.min_revolutions=.02f,.window_ms=1000U};
-        for(unsigned w=0;w<4;w++){
-          heading_bench_configuration.speed[w].output_limit=fminf(heading_bench_configuration.speed[w].output_limit,.25f);
-          counts_per_revolution[w]=odometry_cpr[w];
-          encoder_sign[w]=heading_bench_configuration.forward_phase[w]?-1:1;
-        }
+        PrepareAutonomyConfiguration();
         ManualDrive_ClaimUsb(&manual);
       }
     }
@@ -855,6 +940,67 @@ static size_t HeadingBenchReport(char *line,size_t capacity)
     .holding=fused.heading_controller.holding,.valid=fused.valid&&gyro_ready,
     .enabled=supervisor.enabled&&hardware_awake};
   Unlock(mask);return AngleBench_Format(line,capacity,&value);
+}
+#endif
+
+#ifdef ACAR_PATH_BENCH
+static bool PathBenchCommandApply(const PathBenchCommand *command)
+{
+  if(command->op==PATH_BENCH_STATUS){path_status_requested=true;return true;}
+  if(command->op==PATH_BENCH_STOP){
+    uint32_t mask=Lock();AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);Unlock(mask);return true;
+  }
+  if(command->op==PATH_BENCH_ZERO){
+    const AngleBenchCommand zero={.op=ANGLE_ZERO};return HeadingBenchCommand(&zero);
+  }
+  uint32_t now=HAL_GetTick(),mask=Lock();bool accepted=false;
+  if(command->op==PATH_BENCH_HEARTBEAT)accepted=ACarFusedNavigation_Heartbeat(&fused,now);
+  else if(fused.state!=ACAR_FUSED_RUNNING&&AutonomyQuiet(now)&&!rx_fault){
+    if(command->op==PATH_BENCH_CLEAR){
+      InvalidateRoute();route.client_session=1;route.car_session=RouteCarSession();
+      route.boot_id=diagnostics.record.boot_id;route.frame_seq=fused_frame;
+      route.token=route_local_revision;accepted=true;
+    }else if(command->op==PATH_BENCH_ADD&&!route.committed&&
+        RouteStore_Current(&route,RouteCarSession(),diagnostics.record.boot_id,fused_frame)&&
+        route.count<PURE_PURSUIT_MAX_POINTS){
+      route.points[route.count++]=(PurePursuitPoint){command->values[0],command->values[1]};
+      route.expected_count=route.count;if(++route_local_revision==0)route_local_revision=1;
+      route.token=route_local_revision;accepted=true;
+    }else if(command->op==PATH_BENCH_CONFIG&&!route.committed&&route.count>=2){
+      route.speed_mm_s=(uint32_t)lroundf(command->values[0]*1000);
+      route.lookahead_mm=(uint32_t)lroundf(command->values[1]*1000);route.config_set=true;
+      if(++route_local_revision==0)route_local_revision=1;
+      route.token=route_local_revision;accepted=true;
+    }else if(command->op==PATH_BENCH_HOME&&!route.committed&&route.count>=2){
+      route.home_heading_mdeg=(int32_t)lroundf(command->values[0]*1000);route.home_set=true;
+      if(++route_local_revision==0)route_local_revision=1;
+      route.token=route_local_revision;accepted=true;
+    }else if(command->op==PATH_BENCH_START&&route.count>=2&&route.config_set&&route.home_set){
+      route.checksum=RouteStore_Checksum(&route);route.committed=true;
+      accepted=StartRoute(now,1U);
+      if(accepted)ManualDrive_ClaimUsb(&manual);else route.committed=false;
+    }
+  }
+  Unlock(mask);return accepted;
+}
+static size_t PathBenchReport(char *line,size_t capacity)
+{
+  uint32_t mask=Lock();bool path=fused.mode==ACAR_FUSED_PATH;
+  const PathMission *mission=&fused.mission;
+  PathBenchTelemetry value={.time_ms=fused.last_update_ms,.sequence=fused_sequence,
+    .boot_id=diagnostics.record.boot_id,.frame_seq=fused_frame,.route_revision=route_local_revision,
+    .state=(uint32_t)fused.state,.reason=(uint32_t)fused.reason,.faults=supervisor.faults,
+    .point_count=route.count,.segment_index=path?mission->follower.segment:0,
+    .valid=fused.valid&&gyro_ready,.enabled=supervisor.enabled&&hardware_awake,
+    .x_m=(float)fused.x_m,.y_m=(float)fused.y_m,.yaw_deg=(float)(fused.yaw_rad*180/3.141592653589793),
+    .speed_mps=fused.command_speed_mps,.turn_rad_s=fused.command_turn_rad_s,
+    .lookahead_x_m=path?mission->target_x_m:0,.lookahead_y_m=path?mission->target_y_m:0,
+    .curvature_inv_m=path?mission->follower.curvature:0,.cross_track_m=fused.lateral_error_m,
+    .progress_m=fused.progress_m,.remaining_m=fused.remaining_m,
+    .goal_distance_m=path?mission->goal_distance_m:0,.left_rpm=fused.target_rpm[0],.right_rpm=fused.target_rpm[1],
+    .speed_set_mps=(float)route.speed_mm_s*.001f,.lookahead_m=(float)route.lookahead_mm*.001f,
+    .phase=path?(uint32_t)mission->phase:0,.home_heading_deg=(float)route.home_heading_mdeg*.001f};
+  Unlock(mask);return PathBench_Format(line,capacity,&value);
 }
 #endif
 
@@ -900,18 +1046,32 @@ static bool ProcessRemoteFrame(const char *line, size_t length)
         }
       }
     } else if (command.op==AC_CONTROL_HEARTBEAT) {
-      if (!ACarFusedNavigation_Heartbeat(&fused,now)) result=AC_CONTROL_STATE;
+      if(path_owner==2U || !ACarFusedNavigation_Heartbeat(&fused,now))result=AC_CONTROL_STATE;
+    } else if(command.op>=AC_CONTROL_PATH_BEGIN && command.op<=AC_CONTROL_PATH_INVALIDATE){
+      if(command.op==AC_CONTROL_PATH_INVALIDATE){
+        if(fused.mode==ACAR_FUSED_PATH&&fused.state==ACAR_FUSED_RUNNING)
+          AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
+        InvalidateRoute();result=AC_CONTROL_OK;
+      }else result=RouteStore_Apply(&route,&command,RouteCarSession(),diagnostics.record.boot_id,fused_frame);
+      if(result==AC_CONTROL_OK&&command.op==AC_CONTROL_PATH_COMMIT){
+        if(!fused.valid||hypot(fused.x_m-route.points[0].x_m,fused.y_m-route.points[0].y_m)>.15||
+            !LoadRouteMission()){
+          InvalidateRoute();result=AC_CONTROL_STATE;
+        }
+      }
+      if(result==AC_CONTROL_OK&&command.op==AC_CONTROL_PATH_START&&!StartRoute(now,1U))result=AC_CONTROL_STATE;
     } else if (command.op==AC_CONTROL_NAV_ZERO) {
       Unlock(mask);bool zeroed=ImuStm32_Zero();mask=Lock();
       if (!zeroed||!ACarFusedNavigation_ResetPose(&fused,0,0,0)) result=AC_CONTROL_STATE;
-      else { if(++fused_frame==0)fused_frame=1; (void)Odometry_Zero(&odometry,now); }
+      else { if(++fused_frame==0)fused_frame=1; (void)Odometry_Zero(&odometry,now);InvalidateRoute(); }
     } else if (command.op==AC_CONTROL_IMU_CAL) {
       /* Bus access remains in the foreground with IRQs enabled. No competing
          command can arm in this foreground interval; readiness was checked. */
       Unlock(mask); bool accepted=ImuStm32_Calibrate(); mask=Lock();
       if(!accepted)result=AC_CONTROL_STATE;
       else { gyro_ready=false;(void)ACarFusedNavigation_ResetPose(&fused,0,0,0);
-        if(++fused_frame==0)fused_frame=1; }
+        if(++fused_frame==0)fused_frame=1;
+        InvalidateRoute(); }
     }
     RemoteControl_Reply(&remote_control,&command,result,(uint32_t)fused.reason);
   }
@@ -1037,6 +1197,15 @@ static void ProcessCommand(void)
   rx_tail = (rx_tail + 1U) % RX_QUEUE_SIZE;
   /* C1 is accepted only from the supervised ESP32 UART path. Direct USB
      cannot bypass its radio-session and telemetry-echo freshness checks. */
+#ifdef ACAR_PATH_BENCH
+  if(strncmp(line,"PATH",4U)==0){
+    PathBenchCommand command;bool accepted=PathBench_Parse(line,&command)&&PathBenchCommandApply(&command);
+    if(!accepted&&fused.state==ACAR_FUSED_RUNNING){
+      uint32_t mask=Lock();AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);Unlock(mask);
+    }
+    (void)snprintf(reply,sizeof(reply),accepted?"ack OK\r\n":"ack ERROR\r\n");reply_pending=true;return;
+  }
+#endif
 #ifdef ACAR_HEADING_BENCH
   if(strncmp(line,"ANGLE",5U)==0){
     AngleBenchCommand angle;
@@ -1255,6 +1424,10 @@ static uint32_t ManualBootTag(uint32_t session, uint32_t first_sequence)
   return tag == 0U ? 1U : tag;
 }
 
+#ifdef ACAR_HEADING_BENCH
+/* USB bench profiles deliberately leave the manual UART uninitialized. */
+__attribute__((unused))
+#endif
 static void ProcessManual(void)
 {
   uint32_t mask = Lock();
@@ -1307,15 +1480,23 @@ static void ProcessManual(void)
 #ifdef ACAR_AUTONOMY
       bool fresh_manual=command.session==manual.session && command.session!=0U &&
         (!manual.have_sequence||AcManual_SequenceNewer(command.seq,manual.sequence));
-      if(fresh_manual && command.op=='D'){
+      if(fresh_manual && (command.op=='D'||command.op=='P')){
         xbox_guard_valid=(command.flags&AC_MANUAL_REQUIRED_FLAGS)==AC_MANUAL_REQUIRED_FLAGS &&
           command.left==0 && command.right==0;
         xbox_guard_ms=HAL_GetTick();xbox_guard_session=command.session;
       }
       if(command.op=='S')xbox_guard_valid=false;
+      if(fresh_manual&&command.op=='P'){
+        if(fused.state==ACAR_FUSED_RUNNING)AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
+        else if(AutonomyXboxGuard(HAL_GetTick()))(void)StartRoute(HAL_GetTick(),2U);
+        manual.sequence=command.seq;manual.have_sequence=true;
+        ApplyOutputs();Unlock(mask);return;
+      }
       if(fused.state==ACAR_FUSED_RUNNING){
         if(fresh_manual && command.op=='D' && xbox_guard_valid){
           manual.sequence=command.seq;manual.have_sequence=true;
+          if(fused.mode==ACAR_FUSED_PATH&&path_owner==2U)
+            (void)ACarFusedNavigation_Heartbeat(&fused,HAL_GetTick());
         }else if(command.op=='S'||command.op=='H'||command.op=='A'||
                  (fresh_manual&&command.op=='D')){
           AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);xbox_guard_valid=false;
@@ -1323,6 +1504,8 @@ static void ProcessManual(void)
         }
         ApplyOutputs();Unlock(mask);return;
       }
+      if(fresh_manual&&(command.op=='A'||(command.op=='D'&&(command.left!=0||command.right!=0))))
+        InvalidateRoute();
 #endif
       bool allow_manual_arm = DIRECTION_CALIBRATED != 0;
 #ifdef ACAR_LIDAR_C1
@@ -1396,8 +1579,11 @@ static void ProcessManual(void)
       imu_frame = &motion;
     }
 #ifdef ACAR_AUTONOMY
+    uint32_t snapshot_mask=Lock();
     AcControlNavigation autonomy_status=AutonomySnapshot(now);
     const AcControlNavigation *autonomy_frame=auxiliary_slot==2U?&autonomy_status:NULL;
+    AcControlPath path_status=PathSnapshot();
+    Unlock(snapshot_mask);
     pose_due=auxiliary_slot==0U;imu_frame=NULL;
     if(auxiliary_slot==1U){motion=ImuStm32_Frame(diagnostics.record.boot_id,now);imu_frame=&motion;}
 #endif
@@ -1406,9 +1592,14 @@ static void ProcessManual(void)
     const AcImuFrame *imu_frame = NULL;
 #endif
 #ifdef ACAR_AUTONOMY
-    if (ManualUart_ReportExtended(&status,
+    bool optional_included=true;
+    bool sent=autonomy_frame?ManualUart_ReportPath(&status,
         diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
-        diagnostic_due?&diagnostic:NULL,pose_due?&pose:NULL,imu_frame,NULL,autonomy_frame,now)) {
+        diagnostic_due?&diagnostic:NULL,autonomy_frame,&path_status,now,&optional_included):
+        ManualUart_ReportExtended(&status,
+        diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
+        diagnostic_due?&diagnostic:NULL,pose_due?&pose:NULL,imu_frame,NULL,NULL,now);
+    if(sent){
       auxiliary_slot=(auxiliary_slot+1U)%3U;
 #else
     if (ManualUart_Report(&status,
@@ -1422,8 +1613,14 @@ static void ProcessManual(void)
 #else
       if (pose_due) { last_pose_report = now; }
 #endif
-      if (diagnostic_due) { last_diagnostic_report = now; }
-      else { manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U; }
+#ifdef ACAR_AUTONOMY
+      if(optional_included){
+#endif
+        if (diagnostic_due) { last_diagnostic_report = now; }
+        else { manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U; }
+#ifdef ACAR_AUTONOMY
+      }
+#endif
     }
   }
 }
@@ -1497,6 +1694,15 @@ static void Report(void)
     size_t length=HeadingBenchReport(angle_line,sizeof(angle_line));
     if(length&&HAL_UART_Transmit_IT(&uart,(uint8_t*)angle_line,(uint16_t)length)==HAL_OK){
       last_angle_report=now;heading_status_requested=false;return;
+    }
+  }
+#endif
+#ifdef ACAR_PATH_BENCH
+  static char path_line[PATH_BENCH_TELEMETRY_BYTES];static uint32_t last_path_report;
+  if(path_status_requested||now-last_path_report>=100U){
+    size_t length=PathBenchReport(path_line,sizeof(path_line));
+    if(length&&HAL_UART_Transmit_IT(&uart,(uint8_t*)path_line,(uint16_t)length)==HAL_OK){
+      last_path_report=now;path_status_requested=false;return;
     }
   }
 #endif
@@ -1738,8 +1944,9 @@ int main(void)
       .kp = MANUAL_KP, .feedforward_gain = MANUAL_FEEDFORWARD,
       .output_limit = MANUAL_DUTY_LIMIT, .derivative_filter_seconds = 0.03f
     };
-#ifdef ACAR_HEADING_BENCH
-    /* Dedicated bench values; production manual defaults remain unchanged. */
+#ifdef ACAR_AUTONOMY
+    /* Retain the wheel gains verified on the angular bench. GUI updates
+       remain authoritative for both manual driving and route following. */
     manual_configuration.speed[wheel].kp=.002f;
     manual_configuration.speed[wheel].ki=.003f;
 #endif

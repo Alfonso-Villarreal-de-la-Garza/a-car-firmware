@@ -1,0 +1,7 @@
+{
+  "target": "autonomous-imu",
+  "git_revision": "63595882ee77f532ee3e2a7a0191ebe849790469",
+  "git_dirty": true,
+  "source_sha256": "d822cc9bea7496bbc4ece02d0dbcc8063cbc7db6c200483b8552ffd49d6787d9",
+  "hex_sha256": "b39f2cdb7676b714f07b1728f75a1ed3e66216415d6abaf8f02651c97850a29a"
+}

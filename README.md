@@ -16,6 +16,14 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- Pure Pursuit, 27 de noviembre: misión de enseñanza con X, preparación en
+  GUI y ejecución desde GUI o LB del Xbox; recorre los checkpoints, regresa
+  al primero y recupera su orientación inicial. Las rutas cerradas no repiten
+  otra vuelta. Conjunto preparado: `autonomous-imu`, carrito ESP32 v27 y
+  receptor USB v4. Pruebas portables y misiones sintéticas aprobadas;
+  carga y aceptación física del conjunto nuevo pendientes. LiDAR todavía
+  no participa en este control. [Uso, límites y evidencia](docs/PURE_PURSUIT_TEACH_REPEAT.md).
+
 - Control angular, 27 de noviembre: prueba independiente `heading-bench`
   exclusivamente por comandos USB ST-LINK. No está integrado al manejo
   Xbox, al ESP32 ni a la GUI. Incluye PID, anti-windup, heartbeat, duración

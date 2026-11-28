@@ -155,7 +155,7 @@ void setup() {
     started = esp_now_add_peer(&peer) == ESP_OK;
   }
   ready = started;
-  Serial.printf("gateway profile=espnow-usb version=3 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s uart_clock_apb=%u actual_baud=%lu control=C1\n",
+  Serial.printf("gateway profile=espnow-usb version=4 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s uart_clock_apb=%u actual_baud=%lu control=C1\n",
       (unsigned)ready, radioChannel, (unsigned long)serialBaud,
       (unsigned long)receiverSession, WiFi.macAddress().c_str(),
       (unsigned)uartClockSelected, (unsigned long)Serial.baudRate());

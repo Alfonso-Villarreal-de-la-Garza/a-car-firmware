@@ -32,7 +32,12 @@ TESTS = [
     ("driver-startup-guard", "c", ["acar_control/driver_startup_guard.c", "acar_control/tests/driver_startup_guard_test.c"], []),
     ("heading-controller", "c", ["acar_control/heading_controller.c", "acar_control/tests/heading_controller_test.c"], []),
     ("heading-bench", "c", ["acar_control/heading_bench.c", "acar_control/tests/heading_bench_test.c"], []),
-    ("fused-navigation", "c", ["acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
+    ("pure-pursuit", "c", ["acar_control/pure_pursuit.c", "acar_control/tests/pure_pursuit_test.c"], []),
+    ("path-mission", "c", ["acar_control/pure_pursuit.c", "acar_control/heading_controller.c", "acar_control/path_mission.c", "acar_control/tests/path_mission_test.c"], []),
+    ("path-bench", "c", ["acar_control/path_bench.c", "acar_control/tests/path_bench_test.c"], []),
+    ("route-store", "c", ["acar_control/route_store.c", "acar_control/tests/route_store_test.c"], []),
+    ("fused-navigation", "c", ["acar_control/pure_pursuit.c", "acar_control/path_mission.c", "acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
+    ("fused-path", "c", ["acar_control/pure_pursuit.c", "acar_control/path_mission.c", "acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_path_test.c"], []),
     ("autonomy-motor", "c", CORE + ["acar_control/autonomy_motor.c", "acar_control/tests/autonomy_motor_test.c"], []),
     ("remote-control", "c", ["acar_control/remote_control.c", "acar_control/tests/remote_control_test.c"], []),
     ("control-protocol-c", "c", ["shared/AcControlProtocol/tests/control_protocol_test.c"], ["-Ishared/AcControlProtocol/src"]),
@@ -153,6 +158,7 @@ def main():
         "NetworkPolicy.h", "TelemetrySnapshot.h", "NavigationCapture.h",
         "BtAllocationRecovery.h", "TelemetryLinesJson.h", "SnapshotReadClock.h",
         "ImuSnapshot.h",
+        "PathSnapshot.h", "PathStartRequest.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",
@@ -160,6 +166,7 @@ def main():
         "acar_control/lidar_probe.c", "acar_control/lidar_uart_stm32.c",
         "tools/verify_esp32_build.py", "Tests/test_verify_esp32_build.py",
         "tools/check_output_startup_integration.py", "acar_control/main.c",
+        "tools/pure_pursuit_bench.py", "Tests/test_pure_pursuit_bench.py",
     )))
     initial_hashes = {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_paths)}
     receipt["source_sha256"] = initial_hashes
@@ -196,6 +203,8 @@ def main():
         "--compiler", str(cc), "--output-dir", str(output / "output-startup-integration")], environment=environment)
     run("firmware-preflight-tests", [sys.executable, "-m", "unittest", "discover",
         "-s", "Tests", "-p", "test_verify_esp32_build.py", "-v"], environment=environment)
+    run("pure-pursuit-client-tests", [sys.executable, "-m", "unittest", "discover",
+        "-s", "Tests", "-p", "test_pure_pursuit_bench.py", "-v"], environment=environment)
     replay = [sys.executable, str(ROOT / "tools/replay_motor_response.py"), "--compiler", str(cc),
               "--output-dir", str(output / "replay")]
     run("recorded-response-replay", replay, environment=environment)

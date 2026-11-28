@@ -57,6 +57,7 @@ void UpdateImu(const ImuSnapshotRecord &imu);
 bool TakeCommand(AcControlCommand *command, uint32_t *received_ms);
 void UpdateRemoteAck(const AcControlAck &ack, uint32_t now);
 void UpdateAutonomy(const char *wire, size_t length, uint32_t now);
+void UpdatePath(const char *wire, size_t length, uint32_t now);
 }
 
 #endif

@@ -3,6 +3,51 @@
 #include <string.h>
 #include "AcControlProtocol.h"
 
+static void TestPathWire(void) {
+  char line[256]; AcControlCommand parsed;
+  AcControlCommand c={1,2,3,4,5,AC_CONTROL_PATH_BEGIN,0,2,99,1};
+  const uint32_t args[][4]={{7,2,99,1},{8,0,6000,31},{9,120,500,99},
+    {10,99,32,UINT32_MAX},{11,99,1,0},{12,360000,99,0},{13,0,0,0}};
+  for (size_t i=0;i<sizeof(args)/sizeof(args[0]);++i) {
+    c.op=args[i][0];c.a=args[i][1];c.b=args[i][2];c.c=args[i][3];
+    size_t n=AcControl_FormatCommand(line,sizeof(line),&c);
+    assert(n && AcControl_ParseCommand(line,n,&parsed));
+    assert(memcmp(&c,&parsed,sizeof(c))==0);
+    c.wheel=1;assert(!AcControl_ValidCommand(&c));c.wheel=0;
+  }
+  c.op=7;c.a=1;c.b=99;c.c=1;assert(!AcControl_ValidCommand(&c));
+  c.a=33;assert(!AcControl_ValidCommand(&c));c.a=2;c.b=0;assert(!AcControl_ValidCommand(&c));
+  c.b=1;c.c=0;assert(!AcControl_ValidCommand(&c));
+  c.op=8;c.a=6001;c.b=0;c.c=0;assert(!AcControl_ValidCommand(&c));
+  c.a=0;c.c=32;assert(!AcControl_ValidCommand(&c));
+  c.op=9;c.a=19;c.b=100;c.c=1;assert(!AcControl_ValidCommand(&c));
+  c.a=121;assert(!AcControl_ValidCommand(&c));c.a=20;c.b=99;assert(!AcControl_ValidCommand(&c));
+  c.b=501;assert(!AcControl_ValidCommand(&c));c.b=100;c.c=0;assert(!AcControl_ValidCommand(&c));
+  c.op=11;c.a=c.b=1;c.c=1;assert(!AcControl_ValidCommand(&c));
+  c.op=12;c.a=360001;c.b=1;c.c=0;assert(!AcControl_ValidCommand(&c));
+  c.op=13;c.a=1;c.b=c.c=0;assert(!AcControl_ValidCommand(&c));
+  uint32_t hash=AcControl_PathChecksumBegin(1,99,2,80,200,0);
+  hash=AcControl_PathChecksumPoint(hash,0,0);hash=AcControl_PathChecksumPoint(hash,1000,0);
+  assert(hash==UINT32_C(1383491156));
+  assert(AcControl_PathChecksumBegin(1,99,2,80,200,-180000)!=
+      AcControl_PathChecksumBegin(1,99,2,80,200,0));
+  AcControlPath q={UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,2,UINT32_MAX,32,31,
+      -3000,-3000,-1000000,10000,10000,10000,UINT32_MAX,2,7,-180000}, got;
+  size_t n=AcControl_FormatPath(line,sizeof(line),&q);
+  assert(n && n<=AC_CONTROL_PATH_WIRE_BOUND && AcControl_ParsePath(line,n,&got));
+  assert(memcmp(&q,&got,sizeof(q))==0);
+  printf("Q1 worst valid frame: %zu bytes (bound %u)\n",n,AC_CONTROL_PATH_WIRE_BOUND);
+  assert(AcControl_FormatPath(line,12,&q)==0);
+  n=AcControl_FormatPath(line,sizeof(line),&q);line[10]^=1;
+  assert(!AcControl_ParsePath(line,n,&got));
+  q.home_heading_mdeg=-180001;assert(!AcControl_ValidPath(&q));q.home_heading_mdeg=180000;
+  q.phase=8;assert(!AcControl_ValidPath(&q));q.phase=7;
+  q.owner=3;assert(!AcControl_ValidPath(&q));q.owner=1;
+  q.mode=1;assert(!AcControl_ValidPath(&q));q.owner=0;assert(AcControl_ValidPath(&q));
+  q.progress_mm=10001;assert(!AcControl_ValidPath(&q));q.progress_mm=10000;
+  q.curvature_milli=1000001;assert(!AcControl_ValidPath(&q));
+}
+
 int main(void) {
   char line[AC_CONTROL_FRAME_BYTES], changed[AC_CONTROL_FRAME_BYTES];
   AcControlCommand c = {1, 2, 3, 4, UINT32_MAX, AC_CONTROL_PID, 3,
@@ -37,16 +82,21 @@ int main(void) {
   assert(!AcControl_ParseCommand(line, n, &parsed));
   assert(!AcControl_ParseAck("@A1,1,2,3,0,4,0*0000\n", 24U, &got));
   AcControlNavigation nav = {UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,
-      AC_CONTROL_NAV_RUNNING,10,63,-1000000000,1000000000,-180000,1000,
+      AC_CONTROL_NAV_RUNNING,10,63,-1000000000,1000000000,-180000,10000,
       INT32_MIN,INT32_MAX,180000,-45000,45000,INT32_MIN}, nav_got;
   char navigation[AC_CONTROL_NAVIGATION_BYTES];
   n = AcControl_FormatNavigation(navigation,sizeof(navigation),&nav);
   assert(n && AcControl_ParseNavigation(navigation,n,&nav_got));
+  assert(n<=160U);printf("N1 worst valid frame: %zu bytes (bound 160)\n",n);
   assert(memcmp(&nav,&nav_got,sizeof(nav)) == 0);
   navigation[8] ^= 1;
   assert(!AcControl_ParseNavigation(navigation,n,&nav_got));
   nav.flags = 64; assert(!AcControl_ValidNavigation(&nav)); nav.flags = 63;
   nav.left_rpm_milli = 45001; assert(!AcControl_ValidNavigation(&nav));
+  ack=(AcControlAck){UINT32_MAX,UINT32_MAX,13,255,UINT32_MAX,UINT32_MAX};
+  n=AcControl_FormatAck(line,sizeof(line),&ack);assert(n && n<=80U);
+  printf("A1 worst valid frame: %zu bytes (bound 80)\n",n);
+  TestPathWire();
   puts("remote control CRC/fields/range/float-bit/sequence tests passed");
   return 0;
 }

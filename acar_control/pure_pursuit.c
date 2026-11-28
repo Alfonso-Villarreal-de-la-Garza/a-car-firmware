@@ -1,0 +1,182 @@
+#include "pure_pursuit.h"
+#include <math.h>
+#include <stddef.h>
+
+/* Geometry follows Coulter, CMU-RI-TR-92-01 (1992), expressed with +X
+ * forward/+Y left. The first forward circle intersection is selected in path
+ * order; nearest-point searches never jump to another branch of a crossing. */
+static const float pi=3.14159265358979323846f;
+static bool Range(float x,float lower,float upper)
+{ return isfinite(x)&&x>=lower&&x<=upper; }
+static float Clamp(float x,float lower,float upper)
+{ return x<lower?lower:x>upper?upper:x; }
+static void Zero(PurePursuit *p)
+{
+  p->command_speed_mps=p->command_turn_rad_s=0;
+  for(unsigned w=0;w<4;w++)p->target_rpm[w]=0;
+}
+static bool Fail(PurePursuit *p,PurePursuitReason reason)
+{
+  if(p){Zero(p);p->state=PURE_PURSUIT_FAULT;p->reason=reason;}
+  return false;
+}
+static bool Pose(float x,float y,float yaw)
+{ return Range(x,-3.5f,3.5f)&&Range(y,-3.5f,3.5f)&&Range(yaw,-pi,pi); }
+PurePursuitConfig PurePursuitConfig_Default(void)
+{
+  return (PurePursuitConfig){.cruise_speed_mps=.08f,.lookahead_m=.20f,
+    .track_m=.20f,.wheel_diameter_m=.068f,.max_wheel_rpm=45,.max_turn_rad_s=.6f,
+    .linear_accel_mps2=.25f,.angular_accel_rad_s2=1.2f,.goal_tolerance_m=.03f,
+    .max_cross_track_m=.15f,.start_tolerance_m=.15f,.max_start_heading_rad=pi/3};
+}
+bool PurePursuitConfig_Valid(const PurePursuitConfig *c)
+{
+  return c&&Range(c->cruise_speed_mps,.02f,.12f)&&Range(c->lookahead_m,.10f,.50f)&&
+    Range(c->track_m,.05f,.5f)&&Range(c->wheel_diameter_m,.02f,.2f)&&
+    Range(c->max_wheel_rpm,1,45)&&Range(c->max_turn_rad_s,.05f,.6f)&&
+    Range(c->linear_accel_mps2,.02f,.5f)&&Range(c->angular_accel_rad_s2,.1f,2)&&
+    Range(c->goal_tolerance_m,.005f,.05f)&&Range(c->max_cross_track_m,.03f,.3f)&&
+    Range(c->start_tolerance_m,.01f,.15f)&&Range(c->max_start_heading_rad,.1f,pi/3);
+}
+bool PurePursuit_Load(PurePursuit *p,const PurePursuitConfig *config,
+    const PurePursuitPoint *points,unsigned count)
+{
+  if(!p)return false;
+  PurePursuit candidate={0};
+  candidate.config=config?*config:PurePursuitConfig_Default();
+  if(!PurePursuitConfig_Valid(&candidate.config))return Fail(p,PURE_PURSUIT_REASON_CONFIG);
+  if(!points||count<2||count>PURE_PURSUIT_MAX_POINTS)return Fail(p,PURE_PURSUIT_REASON_PATH);
+  candidate.count=count;
+  for(unsigned i=0;i<count;i++){
+    if(!Range(points[i].x_m,-3,3)||!Range(points[i].y_m,-3,3))return Fail(p,PURE_PURSUIT_REASON_PATH);
+    candidate.points[i]=points[i];
+    if(i){
+      const float length=hypotf(points[i].x_m-points[i-1].x_m,points[i].y_m-points[i-1].y_m);
+      /* Commands use integer millimetres; 1um slack absorbs float conversion. */
+      if(!isfinite(length)||length<.000999f)return Fail(p,PURE_PURSUIT_REASON_PATH);
+      candidate.cumulative_m[i]=candidate.cumulative_m[i-1]+length;
+    }
+  }
+  candidate.total_length_m=candidate.cumulative_m[count-1];
+  /* A whole route must not fit inside its finish tolerance at the start. */
+  if(candidate.total_length_m<2*candidate.config.goal_tolerance_m||candidate.total_length_m>5)
+    return Fail(p,PURE_PURSUIT_REASON_PATH);
+  candidate.remaining_m=candidate.total_length_m;
+  candidate.state=PURE_PURSUIT_READY;
+  *p=candidate;return true;
+}
+bool PurePursuit_Start(PurePursuit *p,float x,float y,float yaw)
+{
+  if(!p||p->count<2||p->count>PURE_PURSUIT_MAX_POINTS||
+      (p->state!=PURE_PURSUIT_READY&&p->state!=PURE_PURSUIT_STOPPED&&p->state!=PURE_PURSUIT_COMPLETE))return false;
+  Zero(p);
+  if(!Pose(x,y,yaw)){p->reason=PURE_PURSUIT_REASON_POSE;return false;}
+  if(hypotf(x-p->points[0].x_m,y-p->points[0].y_m)>p->config.start_tolerance_m){
+    p->reason=PURE_PURSUIT_REASON_ALIGNMENT;return false;
+  }
+  const float heading=atan2f(p->points[1].y_m-p->points[0].y_m,p->points[1].x_m-p->points[0].x_m);
+  if(fabsf(remainderf(heading-yaw,2*pi))>p->config.max_start_heading_rad){
+    p->reason=PURE_PURSUIT_REASON_ALIGNMENT;return false;
+  }
+  p->segment=0;p->progress_m=p->cross_track_m=p->curvature=0;
+  p->remaining_m=p->total_length_m;
+  p->goal_distance_m=hypotf(x-p->points[p->count-1].x_m,y-p->points[p->count-1].y_m);
+  p->target_x_m=p->points[0].x_m;p->target_y_m=p->points[0].y_m;
+  p->state=PURE_PURSUIT_RUNNING;p->reason=PURE_PURSUIT_REASON_NONE;return true;
+}
+void PurePursuit_Stop(PurePursuit *p)
+{
+  if(!p)return;
+  Zero(p);
+  if(p->state!=PURE_PURSUIT_FAULT){p->state=PURE_PURSUIT_STOPPED;p->reason=PURE_PURSUIT_REASON_NONE;}
+}
+static float Projection(const PurePursuit *p,unsigned segment,float x,float y)
+{
+  const PurePursuitPoint a=p->points[segment],b=p->points[segment+1];
+  const float dx=b.x_m-a.x_m,dy=b.y_m-a.y_m;
+  return ((x-a.x_m)*dx+(y-a.y_m)*dy)/(dx*dx+dy*dy);
+}
+static PurePursuitPoint PointAt(const PurePursuit *p,float distance)
+{
+  unsigned segment=p->segment;
+  while(segment+2<p->count&&p->cumulative_m[segment+1]<distance)segment++;
+  const float fraction=Clamp((distance-p->cumulative_m[segment])/
+    (p->cumulative_m[segment+1]-p->cumulative_m[segment]),0,1);
+  return (PurePursuitPoint){p->points[segment].x_m+fraction*(p->points[segment+1].x_m-p->points[segment].x_m),
+    p->points[segment].y_m+fraction*(p->points[segment+1].y_m-p->points[segment].y_m)};
+}
+static PurePursuitPoint Lookahead(const PurePursuit *p,float x,float y)
+{
+  const float radius2=p->config.lookahead_m*p->config.lookahead_m;
+  for(unsigned segment=p->segment;segment+1<p->count;segment++){
+    const PurePursuitPoint a=p->points[segment],b=p->points[segment+1];
+    const float dx=b.x_m-a.x_m,dy=b.y_m-a.y_m,rx=a.x_m-x,ry=a.y_m-y;
+    const float aa=dx*dx+dy*dy,bb=2*(rx*dx+ry*dy),cc=rx*rx+ry*ry-radius2;
+    const float discriminant=bb*bb-4*aa*cc;
+    if(discriminant<0)continue;
+    const float root=sqrtf(fmaxf(0,discriminant));
+    const float candidates[2]={(-bb-root)/(2*aa),(-bb+root)/(2*aa)};
+    for(unsigned i=0;i<2;i++){
+      const float fraction=candidates[i];
+      if(fraction>=0&&fraction<=1 && p->cumulative_m[segment]+
+          fraction*(p->cumulative_m[segment+1]-p->cumulative_m[segment])>p->progress_m+.000001f)
+        return (PurePursuitPoint){a.x_m+fraction*dx,a.y_m+fraction*dy};
+    }
+  }
+  /* Near the end there is no circle exit: chase the endpoint. If a tiny
+   * loop stays wholly inside the circle, retain path order via arc distance. */
+  return PointAt(p,fminf(p->total_length_m,p->progress_m+p->config.lookahead_m));
+}
+bool PurePursuit_Step(PurePursuit *p,float x,float y,float yaw,float dt)
+{
+  if(!p)return false;
+  if(p->state!=PURE_PURSUIT_RUNNING){Zero(p);return false;}
+  if(!PurePursuitConfig_Valid(&p->config))return Fail(p,PURE_PURSUIT_REASON_CONFIG);
+  if(!Range(dt,.001f,.03f))return Fail(p,PURE_PURSUIT_REASON_TIMING);
+  if(!Pose(x,y,yaw))return Fail(p,PURE_PURSUIT_REASON_POSE);
+  if(p->count<2||p->count>PURE_PURSUIT_MAX_POINTS||p->segment+1>=p->count)
+    return Fail(p,PURE_PURSUIT_REASON_PATH);
+  float fraction=Projection(p,p->segment,x,y);
+  while(fraction>=1 && p->segment+2<p->count){
+    p->segment++;fraction=Projection(p,p->segment,x,y);
+  }
+  const PurePursuitPoint a=p->points[p->segment],b=p->points[p->segment+1];
+  const float dx=b.x_m-a.x_m,dy=b.y_m-a.y_m,length=p->cumulative_m[p->segment+1]-p->cumulative_m[p->segment];
+  const float u=Clamp(fraction,0,1),nearest_x=a.x_m+u*dx,nearest_y=a.y_m+u*dy;
+  p->cross_track_m=(dx*(y-a.y_m)-dy*(x-a.x_m))/length;
+  if(hypotf(x-nearest_x,y-nearest_y)>p->config.max_cross_track_m)
+    return Fail(p,PURE_PURSUIT_REASON_DEVIATION);
+  p->progress_m=fmaxf(p->progress_m,p->cumulative_m[p->segment]+u*length);
+  p->remaining_m=fmaxf(0,p->total_length_m-p->progress_m);
+  p->goal_distance_m=hypotf(x-p->points[p->count-1].x_m,y-p->points[p->count-1].y_m);
+  if(p->remaining_m<=p->config.goal_tolerance_m && p->goal_distance_m<=p->config.goal_tolerance_m){
+    Zero(p);p->state=PURE_PURSUIT_COMPLETE;p->reason=PURE_PURSUIT_REASON_NONE;return true;
+  }
+  if(p->segment+2==p->count && fraction>=1 && p->goal_distance_m>p->config.goal_tolerance_m)
+    return Fail(p,PURE_PURSUIT_REASON_OVERSHOOT);
+  const PurePursuitPoint target=Lookahead(p,x,y);
+  p->target_x_m=target.x_m;p->target_y_m=target.y_m;
+  const float tx=target.x_m-x,ty=target.y_m-y,cosine=cosf(yaw),sine=sinf(yaw);
+  const float forward=cosine*tx+sine*ty,lateral=-sine*tx+cosine*ty,distance2=tx*tx+ty*ty;
+  if(forward<-.000001f||distance2<.00000001f)return Fail(p,PURE_PURSUIT_REASON_ALIGNMENT);
+  p->curvature=2*lateral/distance2;
+  float speed=p->config.cruise_speed_mps*Clamp(p->remaining_m/p->config.lookahead_m,0,1);
+  speed=fmaxf(fminf(.02f,p->config.cruise_speed_mps),speed);
+  /* First constrain the desired pair to the forward-only feasible region. */
+  float turn=Clamp(speed*p->curvature,-2*speed/p->config.track_m,2*speed/p->config.track_m);
+  const float rpm_per_mps=60/(pi*p->config.wheel_diameter_m),half_track=p->config.track_m*.5f;
+  const float largest_wheel=speed+fabsf(turn)*half_track;
+  float scale=fminf(1,p->config.max_wheel_rpm/(largest_wheel*rpm_per_mps));
+  if(fabsf(turn)>p->config.max_turn_rad_s)scale=fminf(scale,p->config.max_turn_rad_s/fabsf(turn));
+  speed*=scale;turn*=scale;
+  /* A common interpolation factor limits both accelerations. Convexity keeps
+   * every intermediate pair inside all speed, turn and forward-only limits. */
+  const float dv=speed-p->command_speed_mps,dw=turn-p->command_turn_rad_s;
+  float alpha=1;
+  if(fabsf(dv)>0)alpha=fminf(alpha,p->config.linear_accel_mps2*dt/fabsf(dv));
+  if(fabsf(dw)>0)alpha=fminf(alpha,p->config.angular_accel_rad_s2*dt/fabsf(dw));
+  p->command_speed_mps+=alpha*dv;p->command_turn_rad_s+=alpha*dw;
+  p->target_rpm[0]=p->target_rpm[2]=Clamp((p->command_speed_mps-half_track*p->command_turn_rad_s)*rpm_per_mps,0,p->config.max_wheel_rpm);
+  p->target_rpm[1]=p->target_rpm[3]=Clamp((p->command_speed_mps+half_track*p->command_turn_rad_s)*rpm_per_mps,0,p->config.max_wheel_rpm);
+  return true;
+}

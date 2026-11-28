@@ -1,6 +1,7 @@
 #include "WifiTelemetry.h"
 #include "TelemetryLinesJson.h"
 #include "SnapshotReadClock.h"
+#include "PathSnapshot.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_idf_version.h>
@@ -40,6 +41,7 @@ struct Snapshot {
   ImuSnapshotRecord imu;
   AcControlAck remote_ack;
   AcControlNavigation autonomy;
+  PathSnapshot path;
   uint32_t remote_ack_ms, autonomy_ms;
   bool have_remote_ack, have_autonomy;
   uint32_t session, sequence, received_ms, manual_ms, diagnostic_ms;
@@ -120,8 +122,9 @@ bool station_profile = false;
 static constexpr size_t kNavigationJsonBound =
     110U + ACAR_NAV_CAPTURE_HISTORY * (134U + 3U) + 128U;
 static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
-static constexpr size_t kControlJsonBound = AC_CONTROL_FRAME_BYTES + AC_CONTROL_NAVIGATION_BYTES + 128U;
-static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound < 4096U,
+// Codec tests prove A1<=80, N1<=160 and Q1<=144 bytes, including LF.
+static constexpr size_t kControlJsonBound = 80U + 160U + 128U;
+static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound + ACAR_PATH_JSON_BOUND < 4096U,
               "navigation, IMU and remote-control JSON must fit fixed server buffer");
 char json_buffer[4096];
 #if !ACAR_ESPNOW_TELEMETRY
@@ -299,6 +302,9 @@ bool FormatPayload(size_t &used, bool &ready) {
     if (!Append(json_buffer, sizeof(json_buffer), used, "{\"wire\":\"%.*s\",\"age_ms\":%lu}",
         (int)length, wire, (unsigned long)(now - snapshot.remote_ack_ms))) return false;
   } else if (!Append(json_buffer, sizeof(json_buffer), used, "null")) return false;
+  if (!PathSnapshot_AppendJson(json_buffer,sizeof(json_buffer),used,
+      snapshot.path.Have()?&snapshot.path.Value():nullptr,
+      snapshot.path.Have()?now-snapshot.path.ReceivedMs():UINT32_MAX)) return false;
   if (snapshot.have_diagnostic) {
     const AcDiagnostic &d = snapshot.diagnostic;
     if (!Append(json_buffer, sizeof(json_buffer), used,
@@ -819,6 +825,7 @@ void Invalidate() {
   shared.imu.have = false;
   shared.have_autonomy = false;
   shared.have_remote_ack = false;
+  shared.path.Invalidate();
   portEXIT_CRITICAL(&snapshot_mux);
 #if ACAR_ESPNOW_TELEMETRY
   portENTER_CRITICAL(&control_mux);
@@ -902,7 +909,16 @@ void UpdateAutonomy(const char *wire, size_t length, uint32_t now) {
   AcControlNavigation value;
   if (!AcControl_ParseNavigation(wire, length, &value)) return;
   portENTER_CRITICAL(&snapshot_mux);
-  shared.autonomy = value; shared.autonomy_ms = now; shared.have_autonomy = true;
+  if (shared.path.ObserveOrigin(value,now)) {
+    shared.autonomy = value; shared.autonomy_ms = now; shared.have_autonomy = true;
+  }
+  portEXIT_CRITICAL(&snapshot_mux);
+}
+void UpdatePath(const char *wire, size_t length, uint32_t now) {
+  AcControlPath value;
+  if (!AcControl_ParsePath(wire,length,&value)) return;
+  portENTER_CRITICAL(&snapshot_mux);
+  (void)shared.path.Accept(value,now);
   portEXIT_CRITICAL(&snapshot_mux);
 }
 }

@@ -4,7 +4,12 @@ Esta base conecta los cuatro encoders con el regulador y TIM1 en la
 NUCLEO-H753ZI. La telemetría y los comandos usan USART3 PD8/PD9,
 USB ST-LINK a 230400 baudios, 8N1.
 
-El perfil instalado actualmente es `manual-imu`. Sus versiones exactas,
+La misión nueva de **enseñar y repetir con Pure Pursuit** usa
+`autonomous-imu`, ESP32 del carrito v27 y receptor USB v4. Incluye regreso
+al inicio y orientación inicial, con simulaciones aprobadas y aceptación
+física pendiente. [Procedimiento y límites](../docs/PURE_PURSUIT_TEACH_REPEAT.md).
+
+El perfil `manual-imu` corresponde al respaldo funcional. Sus versiones exactas,
 conexiones y recuperación se fijaron en
 [el respaldo funcional del 25 de noviembre](../docs/RESPALDO_FUNCIONAL_2026-11-25.md).
 Los bancos DRV8871 y ensayos de diagnóstico descritos aquí son perfiles

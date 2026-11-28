@@ -4,6 +4,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "heading_controller.h"
+#include "path_mission.h"
+
+#define ACAR_PATH_MAX_RUN_MS PATH_MISSION_MAX_RUN_MS
 
 /* Local session frame: +X initial forward, +Y initial left, yaw CCW radians.
  * No absolute position or magnetic heading is inferred. All gains provisional. */
@@ -13,7 +16,7 @@ typedef enum {
 } ACarFusedNavigationState;
 
 typedef enum {
-  ACAR_FUSED_DISTANCE = 0, ACAR_FUSED_HEADING = 1
+  ACAR_FUSED_DISTANCE = 0, ACAR_FUSED_HEADING = 1, ACAR_FUSED_PATH = 2
 } ACarFusedNavigationMode;
 
 typedef enum {
@@ -64,6 +67,7 @@ typedef struct {
   float motion_checkpoint_m;
   float heading_target_rad, heading_checkpoint_error_rad;
   HeadingControllerState heading_controller;
+  PathMission mission;
 } ACarFusedNavigation;
 
 ACarFusedNavigationConfig ACarFusedNavigation_DefaultConfig(void);
@@ -76,6 +80,11 @@ bool ACarFusedNavigation_StartDistance(ACarFusedNavigation *nav, uint32_t now_ms
 /* Target uses the existing local orientation reference; Start never zeros it.
  * Heading hold stays RUNNING while settled and must retain its heartbeat. */
 bool ACarFusedNavigation_StartHeading(ACarFusedNavigation *nav, uint32_t now_ms, float target_rad);
+/* Path coordinates belong to the existing pose frame. Loading does not arm,
+ * reset the pose or clear a fault; the caller binds route/session ownership. */
+bool ACarFusedNavigation_LoadPath(ACarFusedNavigation *nav, const PurePursuitConfig *config,
+    const PurePursuitPoint *points, unsigned count, float home_heading_rad);
+bool ACarFusedNavigation_StartPath(ACarFusedNavigation *nav, uint32_t now_ms);
 bool ACarFusedNavigation_Heartbeat(ACarFusedNavigation *nav, uint32_t now_ms);
 void ACarFusedNavigation_Stop(ACarFusedNavigation *nav, ACarFusedNavigationReason reason);
 /* BMI088 wire yaw/rate are clockwise-positive in the current board profile. */

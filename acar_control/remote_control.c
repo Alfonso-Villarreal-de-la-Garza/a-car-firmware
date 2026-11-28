@@ -21,7 +21,7 @@ AcControlResult RemoteControl_Check(RemoteControlServer *s,
     return AC_CONTROL_IDENTITY;
   /* STOP may always make the current system safer, including from a prior
      browser client. It never grants ownership or renews a running lease. */
-  if (c->op==AC_CONTROL_STOP) return AC_CONTROL_OK;
+  if (c->op==AC_CONTROL_STOP || c->op==AC_CONTROL_PATH_INVALIDATE) return AC_CONTROL_OK;
   if (s->have_request && s->client_session==c->client_session) {
     if (c->request==s->request) {
       if (!Same(c,&s->last)) return AC_CONTROL_REPLAY;
@@ -38,8 +38,11 @@ AcControlResult RemoteControl_Check(RemoteControlServer *s,
   }
   s->have_request=true; s->request=c->request; s->last=*c;
   AcControlResult result=AC_CONTROL_OK;
-  if (c->op==AC_CONTROL_NAV_START && (!ctx->quiet || !ctx->guard)) result=AC_CONTROL_GUARD;
-  if ((c->op==AC_CONTROL_PID || c->op==AC_CONTROL_IMU_CAL || c->op==AC_CONTROL_NAV_ZERO) &&
+  if ((c->op==AC_CONTROL_NAV_START || c->op==AC_CONTROL_PATH_START) &&
+      (!ctx->quiet || !ctx->guard || ctx->running)) result=AC_CONTROL_GUARD;
+  if ((c->op==AC_CONTROL_PID || c->op==AC_CONTROL_IMU_CAL || c->op==AC_CONTROL_NAV_ZERO ||
+       (c->op>=AC_CONTROL_PATH_BEGIN && c->op<=AC_CONTROL_PATH_COMMIT) ||
+       c->op==AC_CONTROL_PATH_HOME) &&
       (!ctx->quiet || ctx->running)) result=AC_CONTROL_BUSY;
   if (c->op==AC_CONTROL_HEARTBEAT && (!ctx->running || !ctx->guard)) result=AC_CONTROL_STATE;
   if (c->op==AC_CONTROL_PID) {

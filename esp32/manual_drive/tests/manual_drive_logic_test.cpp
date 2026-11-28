@@ -3,6 +3,24 @@
 #include "../RecoveryRequest.h"
 #include <assert.h>
 #include <stdio.h>
+#include <AcManualProtocol.h>
+
+static void TestPathManualCommand() {
+  AcManualCommand command={};command.op='P';command.session=1;command.input=1;
+  command.flags=7;char wire[AC_MANUAL_FRAME_BYTES];AcManualCommand got={};
+  size_t n=AcManual_FormatCommand(wire,sizeof(wire),&command);
+  assert(n && AcManual_ParseCommand(wire,n,&got));
+  assert(got.op=='P' && got.flags==7 && got.left==0 && got.right==0);
+  for (unsigned flags=0;flags<16;++flags) {
+    command.flags=flags;n=AcManual_FormatCommand(wire,sizeof(wire),&command);
+    assert(AcManual_ParseCommand(wire,n,&got)==(flags==7));
+  }
+  command.flags=7;command.left=1;n=AcManual_FormatCommand(wire,sizeof(wire),&command);
+  assert(!AcManual_ParseCommand(wire,n,&got));command.left=0;
+  command.session=0;n=AcManual_FormatCommand(wire,sizeof(wire),&command);
+  assert(!AcManual_ParseCommand(wire,n,&got));command.session=1;command.input=0;
+  n=AcManual_FormatCommand(wire,sizeof(wire),&command);assert(!AcManual_ParseCommand(wire,n,&got));
+}
 
 static_assert(AC_MANUAL_NORMAL_MAX_RPM == 80, "Normal mode keeps its 80 RPM reference ceiling");
 static_assert(AC_MANUAL_FULL_MAX_RPM == 330, "Y high mode must use the 100 percent reference ceiling");
@@ -366,6 +384,7 @@ static void TestRecoveryAcknowledgement() {
 }
 
 int main() {
+  TestPathManualCommand();
   TestMix();
   TestIntent();
   TestFullPowerStopSequencing();

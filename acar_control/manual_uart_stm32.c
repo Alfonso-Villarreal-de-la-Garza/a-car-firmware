@@ -193,4 +193,33 @@ bool ManualUart_ReportExtended(const AcManualStatus *status, const AcTelemetryWh
   }
   return false;
 }
+#ifdef ACAR_AUTONOMY
+bool ManualUart_ReportPath(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const AcControlNavigation *navigation,
+    const AcControlPath *path,uint32_t now,bool *optional_included)
+{
+  if(optional_included)*optional_included=false;
+  if(!ManualUart_ReportReady(now)||!status||!navigation||!path||(telemetry&&diagnostic)||
+      navigation->boot_id!=path->boot_id||navigation->frame_seq!=path->frame_seq||
+      navigation->seq!=path->seq||navigation->time_ms!=path->time_ms)return false;
+  size_t length=AcManual_FormatStatus(transmitting,sizeof(transmitting),status);
+  if(!length)return false;
+  size_t extra=AcControl_FormatNavigation(transmitting+length,sizeof(transmitting)-length,navigation);
+  if(!extra)return false;
+  length+=extra;
+  extra=AcControl_FormatPath(transmitting+length,sizeof(transmitting)-length,path);
+  if(!extra||length+extra>480U)return false;
+  length+=extra;
+  bool included=false;
+  if(telemetry||diagnostic){
+    char optional[AC_TELEMETRY_FRAME_BYTES+AC_DIAGNOSTIC_FRAME_BYTES];
+    extra=diagnostic?AcDiagnostic_Format(optional,sizeof(optional),diagnostic):
+        AcTelemetry_FormatWheel(optional,sizeof(optional),telemetry);
+    if(!extra)return false;
+    if(length+extra<=480U){memcpy(transmitting+length,optional,extra);length+=extra;included=true;}
+  }
+  if(HAL_UART_Transmit_IT(&link,(uint8_t*)transmitting,(uint16_t)length)!=HAL_OK)return false;
+  last_report=now;if(optional_included)*optional_included=included;return true;
+}
+#endif
 #endif

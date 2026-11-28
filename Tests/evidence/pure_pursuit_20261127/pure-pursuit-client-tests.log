@@ -1,0 +1,23 @@
+test_archived_origin_requires_explicit_rebind_before_upload (test_pure_pursuit_bench.PurePursuitTests.test_archived_origin_requires_explicit_rebind_before_upload) ... ok
+test_fault_epoch_revision_and_missing_data_stop_without_restart (test_pure_pursuit_bench.PurePursuitTests.test_fault_epoch_revision_and_missing_data_stop_without_restart) ... ok
+test_interrupt_disconnect_and_journal_failure_attempt_stop (test_pure_pursuit_bench.PurePursuitTests.test_interrupt_disconnect_and_journal_failure_attempt_stop) ... ok
+test_misaligned_start_or_wrong_start_position_never_uploads (test_pure_pursuit_bench.PurePursuitTests.test_misaligned_start_or_wrong_start_position_never_uploads) ... ok
+test_missing_start_ack_cannot_be_replaced_by_heartbeat_success (test_pure_pursuit_bench.PurePursuitTests.test_missing_start_ack_cannot_be_replaced_by_heartbeat_success) ... ok
+test_parser_and_time_wrap_replay_rules (test_pure_pursuit_bench.PurePursuitTests.test_parser_and_time_wrap_replay_rules) ... ok
+test_persistent_fault_or_invalid_pose_does_not_start (test_pure_pursuit_bench.PurePursuitTests.test_persistent_fault_or_invalid_pose_does_not_start) ... ok
+test_return_heading_is_explicit_and_complete_requires_final_alignment (test_pure_pursuit_bench.PurePursuitTests.test_return_heading_is_explicit_and_complete_requires_final_alignment) ... ok
+test_round_trip_runtime_guard_uses_both_legs_and_margin (test_pure_pursuit_bench.PurePursuitTests.test_round_trip_runtime_guard_uses_both_legs_and_margin) ... ok
+test_route_file_rejects_duplicate_fields_and_oversized_json (test_pure_pursuit_bench.PurePursuitTests.test_route_file_rejects_duplicate_fields_and_oversized_json) ... ok
+test_route_geometry_bounds_before_any_port_access (test_pure_pursuit_bench.PurePursuitTests.test_route_geometry_bounds_before_any_port_access) ... ok
+test_run_uploads_then_confirms_goal_and_stops (test_pure_pursuit_bench.PurePursuitTests.test_run_uploads_then_confirms_goal_and_stops) ... ok
+test_status_is_strictly_read_only (test_pure_pursuit_bench.PurePursuitTests.test_status_is_strictly_read_only) ... ok
+test_timeout_is_not_a_completed_route (test_pure_pursuit_bench.PurePursuitTests.test_timeout_is_not_a_completed_route) ... ok
+test_upload_ack_loss_never_starts (test_pure_pursuit_bench.PurePursuitTests.test_upload_ack_loss_never_starts) ... ok
+test_upload_only_never_starts_or_heartbeats (test_pure_pursuit_bench.PurePursuitTests.test_upload_only_never_starts_or_heartbeats) ... ok
+test_wrong_or_missing_identity_never_sends_commands (test_pure_pursuit_bench.PurePursuitTests.test_wrong_or_missing_identity_never_sends_commands) ... ok
+test_zero_only_when_explicit_and_new_epoch_confirmed (test_pure_pursuit_bench.PurePursuitTests.test_zero_only_when_explicit_and_new_epoch_confirmed) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.045s
+
+OK

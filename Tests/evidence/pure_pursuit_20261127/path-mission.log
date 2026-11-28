@@ -1,0 +1,5 @@
+path mission synthetic straight out/back: home error0.014m heading0.414deg time47.36s; not physical validation
+path mission synthetic curve out/back: home error0.014m heading0.413deg time45.92s; not physical validation
+path mission synthetic heading wrap: home error0.014m heading0.418deg time34.54s; not physical validation
+path mission synthetic closed loop without redundant return: home error0.012m heading0.413deg time37.41s; not physical validation
+path mission phase, standstill, reverse-route, final pose, timeout and fault tests passed
