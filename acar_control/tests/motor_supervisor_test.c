@@ -84,6 +84,32 @@ static void StartFourWheelPid(MotorSupervisor *state,
     assert(state->controller[wheel].derivative > 0.0f);
   }
 }
+static void CheckStaticFeedforwardStopAndValidation(void)
+{
+  MotorSupervisor state;MotorSupervisor_Init(&state);MotorSupervisorConfig config=TestConfig();
+  const float targets[4]={-2,2,-2,2},zero[4]={0};
+  for(unsigned w=0;w<4;w++){
+    config.speed[w].ki=.006f;config.speed[w].feedforward_gain=.003f;
+    config.speed[w].output_limit=.25f;config.speed[w].static_feedforward=.14f;
+  }
+  assert(MotorSupervisor_Command(&state,targets,0));Standstill(&state,0);
+  assert(MotorSupervisor_Arm(&state,&config,500));
+  MotorSupervisor_Update(&state,stopped_rpm,valid_feedback,0,510,.01f);
+  for(unsigned w=0;w<4;w++){
+    assert(state.direction[w]==(w%2?1:-1));
+    assert(state.duty[w]>.15f&&state.duty[w]<.151f);
+  }
+  assert(MotorSupervisor_Command(&state,zero,520));
+  MotorSupervisor_Update(&state,stopped_rpm,valid_feedback,0,520,.01f);
+  for(unsigned w=0;w<4;w++)assert(state.duty[w]==0&&!state.controller[w].initialized);
+  MotorSupervisor_Stop(&state);AssertOff(&state);
+  const float bad[]={-.01f,.25001f,NAN,INFINITY};
+  for(unsigned i=0;i<sizeof(bad)/sizeof(bad[0]);i++){
+    MotorSupervisor_Init(&state);assert(MotorSupervisor_Command(&state,targets,0));Standstill(&state,0);
+    config.speed[0].static_feedforward=bad[i];
+    assert(!MotorSupervisor_Arm(&state,&config,500));AssertOff(&state);
+  }
+}
 
 static void CheckTimeoutClearsFourWheelMotion(void)
 {
@@ -380,6 +406,7 @@ static void CheckExplicitRecovery(void)
 
 int main(void)
 {
+  CheckStaticFeedforwardStopAndValidation();
   CheckTimeoutClearsFourWheelMotion();
   CheckFailedCommandClearsFourWheelMotion();
   CheckThreeIndependentPidStates();

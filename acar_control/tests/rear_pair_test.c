@@ -79,6 +79,8 @@ static void CheckGainComparison(void)
   same = first;
   same.derivative_filter_seconds = 0.04f;
   assert(!RearPair_GainsEqual(&first, &same));
+  same=first;same.static_feedforward=.14f;
+  assert(!RearPair_GainsEqual(&first,&same));
 }
 
 static void CheckThreeControllersAndRearFault(void)

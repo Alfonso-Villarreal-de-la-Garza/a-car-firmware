@@ -447,7 +447,12 @@ static bool StartControllerHome(uint32_t now)
   route.config_set=route.home_set=route.committed=true;
   memcpy(route.points,taught_route.points,taught_route.count*sizeof(taught_route.points[0]));
   route.checksum=RouteStore_Checksum(&route);
-  PrepareAutonomyConfiguration();path_owner=2;controller_route_active=true;controller_route_pending=false;
+  PrepareAutonomyConfiguration();
+  /* Provisional Coulomb-friction offset for the Xbox closure only. Keep the
+   * configured P/I/D gains, 25% cap and all response/stall watchdogs. */
+  for(unsigned w=0;w<4;w++)autonomy_configuration.speed[w].static_feedforward=
+    fminf(.14f,autonomy_configuration.speed[w].output_limit);
+  path_owner=2;controller_route_active=true;controller_route_pending=false;
   return true;
 }
 static void ControllerRouteProcess(uint32_t now)
@@ -466,6 +471,7 @@ static void ControllerCalibrationProcess(const Bmi088Sample *sample,uint32_t now
 {
   if(!controller_calibration_pending)return;
   uint32_t mask=Lock();
+  now=HAL_GetTick();
   bool quiet=AutonomyQuiet(now);
   if(!quiet)controller_calibration_apply_zero=false;
   bool failed=now-controller_calibration_ms>10500U||
@@ -479,6 +485,7 @@ static void ControllerCalibrationProcess(const Bmi088Sample *sample,uint32_t now
   Unlock(mask);
   if(!apply_zero)return;
   bool zeroed=ImuStm32_Zero();mask=Lock();
+  now=HAL_GetTick();
   if(controller_calibration_pending&&zeroed&&AutonomyQuiet(now)){
     (void)ACarFusedNavigation_ResetPose(&fused,0,0,0);
     if(++fused_frame==0)fused_frame=1;

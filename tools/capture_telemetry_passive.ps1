@@ -1,6 +1,6 @@
 param(
     [ValidatePattern('^COM[1-9][0-9]*$')][string] $Port = 'COM8',
-    [ValidateRange(1, 30)][int] $Seconds = 5,
+    [ValidateRange(1, 180)][int] $Seconds = 5,
     [switch] $Preview
 )
 

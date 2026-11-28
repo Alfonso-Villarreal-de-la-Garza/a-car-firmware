@@ -28,10 +28,38 @@ static void CheckAllPidTerms(void)
   /* P = 0.032, I = 0.036 and D = -0.010 simultaneously. */
   assert(Near(output, 0.058f));
 }
+static void CheckStaticFeedforward(void)
+{
+  SpeedControllerConfig c={.kp=.002f,.ki=.006f,.feedforward_gain=.003f,
+    .output_limit=.25f,.static_feedforward=.14f};
+  SpeedControllerState state={0};float output=0;
+  assert(SpeedController_Step(&c,&state,2,0,.01f,&output));
+  assert(Near(output,.15012f)); /* kS + kV*r + P*e + I*e*dt. */
+  SpeedController_Reset(&state);
+  assert(SpeedController_Step(&c,&state,0,0,.01f,&output)&&output==0);
+  c.ki=0;
+  assert(SpeedController_Step(&c,&state,2,102,.01f,&output)&&output==0); /* P can cancel kS. */
+  c.kp=0;c.ki=.1f;c.feedforward_gain=0;SpeedController_Reset(&state);
+  for(unsigned i=0;i<1000;i++)assert(SpeedController_Step(&c,&state,2,4,.01f,&output));
+  assert(output<.002f&&state.integral<-.13f); /* I can cancel kS without an output floor. */
+  c.kp=.1f;SpeedController_Reset(&state);
+  assert(SpeedController_Step(&c,&state,100,0,.01f,&output)&&output==.25f&&state.integral==0);
+  SpeedController_Reset(&state);
+  assert(!state.initialized&&state.integral==0&&state.derivative==0);
+  c.kp=.002f;c.ki=0;c.feedforward_gain=.003f;c.static_feedforward=0;
+  assert(SpeedController_Step(&c,&state,2,0,.01f,&output)&&Near(output,.01f)); /* Legacy default. */
+  const float bad[]={-.001f,.25001f,NAN,INFINITY};
+  for(unsigned i=0;i<sizeof(bad)/sizeof(bad[0]);i++){
+    c.static_feedforward=bad[i];state.integral=.1f;state.initialized=true;output=1;
+    assert(!SpeedController_Step(&c,&state,2,0,.01f,&output));
+    assert(output==0&&!state.initialized&&state.integral==0);
+  }
+}
 
 int main(void)
 {
   CheckAllPidTerms();
+  CheckStaticFeedforward();
   SpeedControllerConfig config = {
     .kp = 0.002f, .ki = 0.0f, .kd = 0.0001f,
     .feedforward_gain = 0.0f, .output_limit = 0.6f,

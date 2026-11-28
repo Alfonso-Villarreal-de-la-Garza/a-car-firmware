@@ -50,6 +50,7 @@ int main(void)
   }
 
   SpeedControllerConfig high = {.feedforward_gain = 1.0f, .output_limit = 1.0f};
+  high.static_feedforward=.14f;assert(!PcbDiagnostic_ConfigAllowed(&high));high.static_feedforward=0;
   high.kp = 0.001f;
   assert(!PcbDiagnostic_ConfigAllowed(&high));
   high.kp = 0.0f;

@@ -11,6 +11,7 @@ typedef struct
   float feedforward_gain;
   float output_limit;
   float derivative_filter_seconds;
+  float static_feedforward; /* Duty offset for nonzero target; default zero. */
 } SpeedControllerConfig;
 
 typedef struct
@@ -27,6 +28,8 @@ void SpeedController_Reset(SpeedControllerState *state);
  * commanded direction. Output is a normalized duty in [0, output_limit].
  * The caller owns direction changes, fault shutdown and elapsed-time limits.
  * Gains use duty/RPM, duty/(RPM*s), duty*s/RPM and duty/RPM respectively.
+ * static_feedforward is duty, applied before PID/output saturation only for
+ * a nonzero target. PID may cancel it; it is not a minimum output floor.
  * Invalid input resets state, returns false and writes a zero output. */
 bool SpeedController_Step(const SpeedControllerConfig *config,
                           SpeedControllerState *state,

@@ -18,6 +18,7 @@ static inline bool PcbDiagnostic_ConfigAllowed(const SpeedControllerConfig *conf
          config->output_limit >= 0.0f && config->output_limit <= 1.0f &&
          (config->output_limit <= 0.5f ||
           (config->kp == 0.0f && config->ki == 0.0f && config->kd == 0.0f &&
+           config->static_feedforward == 0.0f &&
            isfinite(config->feedforward_gain) && config->feedforward_gain > 0.0f));
 }
 

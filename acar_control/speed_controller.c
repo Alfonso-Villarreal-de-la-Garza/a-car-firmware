@@ -20,6 +20,8 @@ static bool ConfigIsValid(const SpeedControllerConfig *config)
          isfinite(config->feedforward_gain) && config->feedforward_gain >= 0.0f &&
          isfinite(config->output_limit) &&
          config->output_limit >= 0.0f && config->output_limit <= 1.0f &&
+         isfinite(config->static_feedforward) && config->static_feedforward >= 0.0f &&
+         config->static_feedforward <= config->output_limit &&
          isfinite(config->derivative_filter_seconds) &&
          config->derivative_filter_seconds >= 0.0f &&
          (config->kd == 0.0f || config->derivative_filter_seconds > 0.0f);
@@ -63,7 +65,8 @@ bool SpeedController_Step(const SpeedControllerConfig *config,
   float error = target_rpm - measured_rpm;
   float integral = config->ki > 0.0f ? state->integral : 0.0f;
   float increment = config->ki * error * elapsed_seconds;
-  float base = config->feedforward_gain * target_rpm +
+  float base = (target_rpm > 0.0f ? config->static_feedforward : 0.0f) +
+               config->feedforward_gain * target_rpm +
                config->kp * error - config->kd * derivative;
   float candidate = base + integral + increment;
   if (!isfinite(derivative) || !isfinite(increment) ||

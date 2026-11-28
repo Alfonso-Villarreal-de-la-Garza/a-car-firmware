@@ -66,6 +66,7 @@ bool RearPair_GainsEqual(const SpeedControllerConfig *a,
   return a != NULL && b != NULL &&
          a->kp == b->kp && a->ki == b->ki && a->kd == b->kd &&
          a->feedforward_gain == b->feedforward_gain &&
+         a->static_feedforward == b->static_feedforward &&
          a->output_limit == b->output_limit &&
          a->derivative_filter_seconds == b->derivative_filter_seconds;
 }
