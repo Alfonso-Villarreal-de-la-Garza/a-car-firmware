@@ -1,108 +1,95 @@
-# Control angular PID — 27 de noviembre de 2026
+# Prueba angular independiente por ST-LINK
 
-Estado: implementado y compilado para STM32 y ambos ESP32. La GUI local
-incluye **PID → Control de ángulo**. Falta cargar este conjunto y validarlo
-físicamente; las pruebas matemáticas no demuestran precisión real del carrito.
-El respaldo funcional del 25 de noviembre y el conjunto al 100 % del día 27
-permanecen intactos.
+**Decisión del equipo, 27 de noviembre de 2026:** probar el control angular
+aparte, exclusivamente con comandos USB ST-LINK. No integrarlo todavía al
+mando Xbox, al ESP32 ni a la GUI. El panel y transporte angular añadidos en
+la revisión anterior fueron retirados; el arreglo del parpadeo PID permanece.
+Las imágenes anteriores no se cargaron al carrito.
 
-## Comportamiento
+El perfil de prueba es `heading-bench` (`4DRV8874_HEADING_BENCH`). Mientras
+está cargado, el manejo Xbox queda deshabilitado: no inicializa el UART del
+ESP32 ni procesa sus comandos. Para volver al manejo, cargar el firmware
+anterior. La imagen de respaldo al 100 % permanece en
+`build/backups/working_100pct_pair_20261127.json`.
 
-El objetivo es una orientación de −180° a 180° en el marco local de navegación.
-**Activar con 0° no cambia el cero:** corrige hacia la orientación que quedó
-definida al iniciar o ejecutar **Cero de navegación**. Positivo significa
-antihorario, hacia la izquierda. No es una brújula ni orientación magnética.
+## Comandos
 
-Se usa la orientación fusionada de encoders y giroscopio BMI088. El PID externo
-calcula velocidad angular; los PID de velocidad existentes regulan las cuatro
-ruedas. Para girar sobre su centro se solicitan velocidades opuestas en los
-lados izquierdo y derecho, con velocidad lineal de referencia cero.
+Puerto virtual del USB ST-LINK, 230400 baudios, 8N1. Cada comando termina en
+salto de línea y recibe `ack OK` o `ack ERROR`.
 
-Cada 10 ms:
+| Comando | Efecto |
+| --- | --- |
+| `ANGLE STATUS` | Reporta estado y mediciones; no mueve motores. |
+| `IMU CAL` | Solicita calibración con el conjunto inmóvil y horizontal. |
+| `IMU STATUS` | Permite comprobar calibración y fallos. |
+| `ANGLE ZERO` | Fija explícitamente el origen angular/posición, solo detenido. |
+| `ANGLE PID 1.5 0 0.15` | Ajusta ganancias angulares provisionales, solo detenido. |
+| `ANGLE START 15` | Corrige y mantiene el objetivo de +15° del marco existente. |
+| `ANGLE HB` | Renueva la supervisión USB; enviar cada 100 ms durante la prueba. |
+| `ANGLE STOP` o `STOP` | Detiene y borra el estado acumulado del controlador. |
+
+El objetivo permitido es de −180° a 180°. **Solicitar 0° no pone el ángulo
+actual en cero:** regresa al origen ya fijado. Positivo es antihorario, hacia
+la izquierda. La referencia se calcula con encoders y giroscopio BMI088;
+no es un rumbo magnético. El botón Reset de vista de la GUI no define este
+origen de prueba.
+
+## Herramienta de prueba
+
+`tools/heading_bench.py` comprueba la identidad del firmware antes de habilitar
+movimiento, mantiene el heartbeat y envía STOP al terminar o ante un error.
+Requiere Python y PySerial. Elegir el COM real del ST-LINK; COM8 es un ejemplo.
 
 ```
-error = wrap(objetivo − orientación, −π, +π)
-integral = integral + Ki × error × Ts
-velocidad angular = Kp × error + integral − Kd × velocidad del giroscopio
-velocidad izquierda = −ancho_de_vía × velocidad angular / 2
-velocidad derecha   = +ancho_de_vía × velocidad angular / 2
+python tools/heading_bench.py --port COM8 --status --duration 3
+python tools/heading_bench.py --port COM8 --target 15 --duration 8
+python tools/heading_bench.py --port COM8 --target 0 --duration 8
 ```
 
-Las velocidades lineales se convierten a revoluciones por minuto usando el
-diámetro de llanta de 68 mm. Se conserva la vía de 200 mm y la calibración
-provisional de 1132.1 cuentas por vuelta. La derivada usa la velocidad del
-giroscopio para evitar un impulso al cambiar la referencia.
+Calibrar primero y ejecutar `ANGLE ZERO` en la orientación inicial elegida.
+La herramienta no calibra ni pone en cero automáticamente. La opción
+`--zero` solo se usa cuando se desea fijar explícitamente otro origen.
+`--kp`, `--ki` y `--kd` permiten configurar ganancias antes de iniciar.
+Se guardan registro serial, CSV y resumen en `captures/heading_bench/`.
 
-## Valores iniciales y límites
+Comenzar con un objetivo pequeño y medir el giro con una referencia física
+sobre el piso. Girar solo las ruedas con el chasis levantado sirve para
+comprobar sentidos, pero no valida orientación. El montaje IMU debe ser firme;
+con la placa suelta, la calibración y los resultados siguen siendo provisionales.
 
-| Parámetro | Inicial | Permitido o comportamiento |
-| --- | --- | --- |
-| Kp angular | 1.5 | 0.001–10; entrada en radianes |
-| Ki angular | 0 | 0–3; integral multiplicada por Ts |
-| Kd angular | 0.15 | 0–3; derivada medida con giroscopio |
-| Velocidad angular | — | ±0.6 rad/s, aproximadamente ±34.4°/s |
-| Aceleración angular | — | 1.2 rad/s² |
-| Tolerancia | 2° | Sale de mantenimiento si el error supera 3° |
-| Referencia de rueda | — | Máximo absoluto de 45 revoluciones por minuto |
-| PWM autónomo | — | Tope 35 %; configuración inicial de rueda limita a 25 % |
-| Adquisición | — | 20 s; parada si no hay progreso angular durante 4 s |
+## Control y protecciones
 
-Las ganancias son provisionales. Kp debe ser positivo para que el primer
-comando seleccione el sentido antes de armar. No se permite un controlador
-solo integral o solo derivativo para iniciar esta modalidad.
+El PID angular se ejecuta cada 10 ms. Su error es la diferencia de ángulos
+envuelta a ±π. La integral incluye el periodo de muestreo y la derivada usa la
+velocidad del giroscopio. La salida es velocidad angular; los PID existentes
+de cada rueda reciben referencias opuestas para girar sobre el centro.
 
-La integral angular se limita y no sigue creciendo contra los límites de
-velocidad/aceleración. Se pausa cuando los actuadores no están disponibles;
-se borra al detener, reiniciar o permanecer dentro de la tolerancia. Ki en cero
-también borra su estado. Las ganancias de rueda iniciales del perfil autónomo
-conservan la selección previa del equipo: Kp 0.002, Ki 0.003 y Kd 0.
+Valores iniciales: Kp 1.5, Ki 0, Kd 0.15. Rangos: Kp 0.001–10, Ki/Kd 0–3,
+con radianes y segundos. Se limita el giro a 0.6 rad/s y la aceleración a
+1.2 rad/s². Entra en mantenimiento a 2° y vuelve a corregir al superar 3°.
+La integral tiene anti-windup y se pausa con el actuador deshabilitado.
 
-Dentro de la tolerancia, la salida queda en cero y el modo continúa activo.
-Si se desplaza su orientación, vuelve a corregir. Esto requiere mantener la
-supervisión; no existe reanudación automática después de una parada o falla.
-Un cambio de sentido exige dormir los drivers, observar las cuatro ruedas
-quietas durante 500 ms con lecturas válidas y volver a seleccionar las fases.
-La protección de arranque de los drivers y los fallos latentes se conservan.
+Se conservan geometría de 68 mm de llanta, 200 mm de vía y 1132.1 cuentas por
+vuelta provisionales. Solo este banco comienza los PID de rueda con Kp 0.002,
+Ki 0.003 y Kd 0; los valores del manejo manual no se modifican. PWM máximo de
+prueba: 25 %, referencia máxima: 45 revoluciones por minuto.
 
-## Prueba física pendiente
+Sin heartbeat durante 300 ms, sensores válidos, progreso o alimentación
+correcta de drivers, el movimiento se detiene. Cada ejecución está además
+limitada a 20 s aunque el host siga enviando heartbeat. Una inversión requiere
+salidas apagadas y 500 ms de reposo válido antes de cambiar fases. Los fallos
+latentes del supervisor no se borran por STOP; la recuperación es explícita.
 
-1. Cargar el STM32 `autonomous-imu`, ESP32 del carrito versión 27 y receptor
-   ESP-NOW versión 4. El extra vuelve a quedar solo por USB y con pines libres.
-2. Con montaje de IMU firme, calibrar inmóvil y horizontal. Colocar el carrito
-   en el piso con espacio para girar; no medir orientación moviendo solo las
-   ruedas. Hasta fijar la IMU, la calibración sigue siendo provisional.
-3. Con el carrito en la orientación elegida, ejecutar **Cero de navegación**.
-4. En **PID → Control de ángulo**, probar primero +15° o −15°. Mantener RB,
-   palanca centrada y A/B sueltos; pulsar **Activar control** en la GUI. No
-   habilitar marcha manual con A. Conservar la pestaña visible.
-5. Comprobar el signo del giro y registrar objetivo, orientación, error y
-   velocidad angular. Soltar RB o pulsar **Detener** cancela el control.
-6. Detener, solicitar 0° y comprobar el retorno al cero original con una
-   referencia física. Cuantificar error final, oscilación y tiempo de llegada
-   antes de cambiar ganancias. Para cambiar objetivo o ganancias, detener.
+Se reportan tiempo, objetivo, giro, error, velocidad angular, integral,
+ganancias, estado y fallos mediante líneas `angle ...`. Este perfil es una
+prueba del lazo angular; todavía no ejecuta Pure Pursuit ni usa LiDAR para dirigir.
 
-La prueba requiere telemetría y supervisión recientes; los valores retenidos
-cinco segundos en pantalla no autorizan movimiento. Pérdida de RB, pestaña
-oculta, heartbeat vencido, sensores inválidos o fallos de driver detienen el
-modo. El control manual con Y al 100 % y la prueba de un metro se conservan.
+## Construcción
 
-## Integración y recuperación
+```
+python tools/build_firmware.py --target heading-bench --toolchain-bin RUTA_GNU_ARM --output-dir build/heading-usb/stm32
+```
 
-El control angular usa órdenes C1 7 (activar con referencia) y 8 (ganancias).
-STOP y heartbeat conservan sus operaciones existentes. H1 transmite marco,
-objetivo, error, velocidad angular, integral, ganancias y estado de tolerancia.
-N1 mantiene su formato; N1/H1 se envían juntos con el mismo origen y secuencia.
-El UART conserva 115200 baudios y un máximo de 480 bytes por ranura de 50 ms.
-La GUI verifica ACK y lectura posterior para confirmar las ganancias.
-
-Esta etapa prepara un lazo angular reutilizable por Pure Pursuit. Todavía no
-ejecuta seguimiento de rutas ni usa LiDAR para dirigir.
-
-Artefactos del STM32: `build/heading-control/stm32/`. Carrito y receptor:
-`build/esp32-manual-drive-espnow/` y `build/esp32-espnow-receiver/`.
-Pruebas portables: `build/heading-control/host-tests/`; pruebas GUI:
-`build/heading-control/gui-tests.log`.
-
-Para recuperar la versión física anterior al 100 %, utilizar el conjunto
-pareado de `build/backups/working_100pct_pair_20261127.json`. No mezclar el STM32
-anterior con un ESP32 que anuncie las nuevas capacidades de control angular.
+El código compila y cuenta con pruebas de cálculo, comandos, heartbeat,
+cambio de sentido y herramienta USB simulada. La carga y la validación de
+precisión en el carrito continúan pendientes.

@@ -38,10 +38,8 @@ AcControlResult RemoteControl_Check(RemoteControlServer *s,
   }
   s->have_request=true; s->request=c->request; s->last=*c;
   AcControlResult result=AC_CONTROL_OK;
-  if ((c->op==AC_CONTROL_NAV_START || c->op==AC_CONTROL_HEADING_START) &&
-      (!ctx->quiet || !ctx->guard || ctx->running)) result=AC_CONTROL_GUARD;
-  if ((c->op==AC_CONTROL_PID || c->op==AC_CONTROL_HEADING_PID ||
-       c->op==AC_CONTROL_IMU_CAL || c->op==AC_CONTROL_NAV_ZERO) &&
+  if (c->op==AC_CONTROL_NAV_START && (!ctx->quiet || !ctx->guard)) result=AC_CONTROL_GUARD;
+  if ((c->op==AC_CONTROL_PID || c->op==AC_CONTROL_IMU_CAL || c->op==AC_CONTROL_NAV_ZERO) &&
       (!ctx->quiet || ctx->running)) result=AC_CONTROL_BUSY;
   if (c->op==AC_CONTROL_HEARTBEAT && (!ctx->running || !ctx->guard)) result=AC_CONTROL_STATE;
   if (c->op==AC_CONTROL_PID) {
@@ -50,7 +48,5 @@ AcControlResult RemoteControl_Check(RemoteControlServer *s,
     if((c->a|c->b|c->c)&UINT32_C(0x80000000))result=AC_CONTROL_RANGE;
   }
   if (c->op==AC_CONTROL_NAV_START && (c->a<20 || c->a>1000 || c->b<20 || c->b>100 || c->c!=0)) result=AC_CONTROL_RANGE;
-  if (c->op==AC_CONTROL_HEADING_START && (c->a>360000U || c->b!=0U || c->c!=0U)) result=AC_CONTROL_RANGE;
-  if (c->op==AC_CONTROL_HEADING_PID && !AcControl_HeadingGainsAllowed(c->a,c->b,c->c)) result=AC_CONTROL_RANGE;
   RemoteControl_Reply(s,c,result,0); return result;
 }

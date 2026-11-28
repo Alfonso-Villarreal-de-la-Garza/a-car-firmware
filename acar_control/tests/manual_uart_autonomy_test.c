@@ -42,7 +42,6 @@ static AcNavigationPose pose;
 static AcImuFrame imu;
 static AcControlAck ack;
 static AcControlNavigation navigation;
-static AcControlHeading heading;
 
 static void Reset(void)
 {
@@ -69,11 +68,6 @@ static void WorstValidFrames(void)
     .state=AC_CONTROL_NAV_FAULT,.reason=10,.flags=63,.x_mm=-1000000000,.y_mm=-1000000000,.heading_mdeg=-180000,
     .goal_mm=1000,.progress_mm=INT32_MIN,.lateral_mm=INT32_MIN,.heading_error_mdeg=-180000,
     .left_rpm_milli=-45000,.right_rpm_milli=-45000,.remaining_mm=INT32_MIN};
-  heading = (AcControlHeading){.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.seq=UINT32_MAX,.time_ms=UINT32_MAX,
-    .mode=1,.target_mdeg=-180000,.error_mdeg=-180000,.rate_mdps=-500000,
-    .omega_mrad_s=-1000,.integral_mrad_s=-1000,
-    .kp_bits=AcControl_FloatBits(10),.ki_bits=AcControl_FloatBits(3),
-    .kd_bits=AcControl_FloatBits(3),.settled=1};
 }
 static unsigned Count(char kind)
 {
@@ -89,7 +83,6 @@ static unsigned Count(char kind)
       case 'I': { AcImuFrame value; assert(AcImu_Parse(start,length,&value)); break; }
       case 'A': { AcControlAck value; assert(AcControl_ParseAck(start,length,&value)); break; }
       case 'N': { AcControlNavigation value; assert(AcControl_ParseNavigation(start,length,&value)); break; }
-      case 'H': { AcControlHeading value; assert(AcControl_ParseHeading(start,length,&value)); break; }
       default: assert(!"Unknown frame in production UART output");
     }
     if (start[1]==kind) count++; start=end+1;
@@ -196,62 +189,9 @@ static void BoundedAckPressureCapacity(void)
   assert(ack_count==20U && nav_count>=6U && max_nav_gap<=300U);
   printf("Bounded ACK pressure capacity: %u ACKs, %u N1 reports, largest N1 gap%ums\n",ack_count,nav_count,max_nav_gap);
 }
-static void HeadingBudgetAndCadence(void)
-{
-  Reset(); bool included=true;
-  assert(ManualUart_ReportHeading(&status,&telemetry,NULL,&navigation,&heading,100,&included));
-  assert(!included && Count('S')==1 && Count('N')==1 && Count('H')==1 && Count('T')==0);
-  assert(captured_length<=480 && last_report==100);
-  link.gState=HAL_UART_STATE_READY;
-  assert(ManualUart_ReportHeading(&status,NULL,&diagnostic,&navigation,&heading,150,&included));
-  assert(!included && Count('N')==1 && Count('H')==1 && Count('D')==0);
-  /* Short normal wheel frames fit; no source epoch is split across slots. */
-  AcManualStatus normal_status={1,2,AC_MANUAL_DISARMED,0,0,0,1};
-  AcTelemetryWheel normal=telemetry;
-  normal.seq=1;normal.time=10;normal.counts=0;normal.errors=0;normal.rpm_milli=0;
-  normal.ref_milli=normal.ramp_milli=0;normal.faults=0;
-  normal.kp_bits=AcControl_FloatBits(.002f);normal.ki_bits=AcControl_FloatBits(.003f);
-  normal.kd_bits=0;
-  AcControlNavigation n=navigation;n.boot_id=n.frame_seq=n.seq=n.time_ms=1;
-  n.x_mm=n.y_mm=n.progress_mm=n.lateral_mm=n.heading_error_mdeg=n.remaining_mm=0;
-  AcControlHeading h=heading;h.boot_id=h.frame_seq=h.seq=h.time_ms=1;
-  h.target_mdeg=h.error_mdeg=h.rate_mdps=h.omega_mrad_s=h.integral_mrad_s=0;
-  Reset();
-  assert(ManualUart_ReportHeading(&normal_status,&normal,NULL,&n,&h,100,&included));
-  assert(included && Count('T')==1 && Count('N')==1 && Count('H')==1);
-  Reset();h.seq++;
-  assert(!ManualUart_ReportHeading(&normal_status,NULL,NULL,&n,&h,100,&included));
-  assert(!included && !transmit_calls && last_report==0);h.seq--;
-  assert(!ManualUart_ReportHeading(&normal_status,&normal,&diagnostic,&n,&h,100,&included));
-  assert(!ManualUart_ReportHeading(&normal_status,NULL,NULL,&n,NULL,100,&included));
-  assert(!transmit_calls && last_report==0);
-  transmit_result=HAL_ERROR;
-  assert(!ManualUart_ReportHeading(&normal_status,NULL,NULL,&n,&h,100,&included));
-  assert(!included && last_report==0);transmit_result=HAL_OK;
-  assert(ManualUart_ReportHeading(&normal_status,NULL,NULL,&n,&h,100,&included));
-  assert(!included && Count('N')==1 && Count('H')==1);
-  /* Follow the production rotating auxiliary policy, with retained ACK slots
-     every500ms: H1 must not add a fourth slot or starve fresh N1 context. */
-  Reset();unsigned slot=0,pairs=0;uint32_t last_pair=0,max_gap=0;
-  for(uint32_t now=100;now<=2200;now+=50){
-    link.gState=HAL_UART_STATE_READY;
-    if(now%500U==0)assert(ManualUart_ReportExtended(&status,NULL,NULL,NULL,NULL,&ack,NULL,now));
-    else {
-      bool sent=slot==2 ? ManualUart_ReportHeading(&status,NULL,NULL,&navigation,&heading,now,&included) :
-        ManualUart_ReportExtended(&status,NULL,NULL,slot==0?&pose:NULL,slot==1?&imu:NULL,NULL,NULL,now);
-      assert(sent);
-      if(slot==2){assert(Count('N')==1&&Count('H')==1);pairs++;
-        if(last_pair&&now-last_pair>max_gap)max_gap=now-last_pair;last_pair=now;}
-      slot=(slot+1U)%3U;
-    }
-    assert(captured_length<=480U);
-  }
-  assert(pairs>=12 && max_gap<=200U);
-  printf("Heading UART: %u coherent N1/H1 pairs; maximum gap%ums; 480-byte ceiling retained\n",pairs,max_gap);
-}
 int main(void)
 {
   WorstValidFrames(); WorstFrameBudgetAndBackoff(); InvalidMixesDoNotSpendSlots();
-  BusyFailureSlotAndWrap(); BoundedAckPressureCapacity(); HeadingBudgetAndCadence();
+  BusyFailureSlotAndWrap(); BoundedAckPressureCapacity();
   puts("autonomy UART production-report tests passed"); return 0;
 }

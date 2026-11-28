@@ -40,9 +40,8 @@ struct Snapshot {
   ImuSnapshotRecord imu;
   AcControlAck remote_ack;
   AcControlNavigation autonomy;
-  AcControlHeading heading;
-  uint32_t remote_ack_ms, autonomy_ms, heading_ms;
-  bool have_remote_ack, have_autonomy, have_heading;
+  uint32_t remote_ack_ms, autonomy_ms;
+  bool have_remote_ack, have_autonomy;
   uint32_t session, sequence, received_ms, manual_ms, diagnostic_ms;
   uint32_t navigation_ms;
   bool have_telemetry, have_manual, have_diagnostic;
@@ -121,9 +120,7 @@ bool station_profile = false;
 static constexpr size_t kNavigationJsonBound =
     110U + ACAR_NAV_CAPTURE_HISTORY * (134U + 3U) + 128U;
 static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
-// Valid numeric fields bound A1 to <=80, N1 to <=160 and H1 to <=128 bytes.
-// Three 64-byte JSON envelopes fit without increasing the fixed 4096 buffer.
-static constexpr size_t kControlJsonBound = 80U + 160U + ACAR_HEADING_WIRE_BOUND + 3U * 64U;
+static constexpr size_t kControlJsonBound = AC_CONTROL_FRAME_BYTES + AC_CONTROL_NAVIGATION_BYTES + 128U;
 static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound < 4096U,
               "navigation, IMU and remote-control JSON must fit fixed server buffer");
 char json_buffer[4096];
@@ -302,8 +299,6 @@ bool FormatPayload(size_t &used, bool &ready) {
     if (!Append(json_buffer, sizeof(json_buffer), used, "{\"wire\":\"%.*s\",\"age_ms\":%lu}",
         (int)length, wire, (unsigned long)(now - snapshot.remote_ack_ms))) return false;
   } else if (!Append(json_buffer, sizeof(json_buffer), used, "null")) return false;
-  if (!HeadingSnapshot_AppendJson(json_buffer,sizeof(json_buffer),used,
-      snapshot.have_heading ? &snapshot.heading : nullptr,now-snapshot.heading_ms)) return false;
   if (snapshot.have_diagnostic) {
     const AcDiagnostic &d = snapshot.diagnostic;
     if (!Append(json_buffer, sizeof(json_buffer), used,
@@ -824,7 +819,6 @@ void Invalidate() {
   shared.imu.have = false;
   shared.have_autonomy = false;
   shared.have_remote_ack = false;
-  shared.have_heading = false;
   portEXIT_CRITICAL(&snapshot_mux);
 #if ACAR_ESPNOW_TELEMETRY
   portENTER_CRITICAL(&control_mux);
@@ -908,25 +902,7 @@ void UpdateAutonomy(const char *wire, size_t length, uint32_t now) {
   AcControlNavigation value;
   if (!AcControl_ParseNavigation(wire, length, &value)) return;
   portENTER_CRITICAL(&snapshot_mux);
-  if (!shared.have_autonomy || shared.autonomy.boot_id!=value.boot_id ||
-      shared.autonomy.frame_seq!=value.frame_seq) shared.have_heading=false;
   shared.autonomy = value; shared.autonomy_ms = now; shared.have_autonomy = true;
-  portEXIT_CRITICAL(&snapshot_mux);
-}
-void UpdateHeading(const char *wire,size_t length,uint32_t now) {
-  AcControlHeading value;
-  if (!AcControl_ParseHeading(wire,length,&value)) return;
-  portENTER_CRITICAL(&snapshot_mux);
-  if (shared.have_autonomy && value.boot_id==shared.autonomy.boot_id && value.frame_seq==shared.autonomy.frame_seq &&
-      (!shared.have_heading || (AcControl_SequenceNewer(value.seq,shared.heading.seq) &&
-        AcControl_SequenceNewer(value.time_ms,shared.heading.time_ms)))) {
-    shared.heading=value;shared.heading_ms=now;shared.have_heading=true;
-  }
-  portEXIT_CRITICAL(&snapshot_mux);
-}
-void ClearHeading() {
-  portENTER_CRITICAL(&snapshot_mux);
-  shared.have_heading=false;
   portEXIT_CRITICAL(&snapshot_mux);
 }
 }

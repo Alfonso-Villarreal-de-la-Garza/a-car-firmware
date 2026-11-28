@@ -81,5 +81,7 @@
     "Calibrate with rigid IMU mount",
     "Verify physical turn sign with small target",
     "Measure return to existing zero; tune provisional gains"
-  ]
+  ],
+  "superseded_by": "../heading_bench_usb_20261127/summary.json",
+  "disposition": "Prior GUI/ESP angular candidate was never uploaded; superseded by USB-only bench per team instruction."
 }

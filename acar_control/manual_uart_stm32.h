@@ -26,11 +26,6 @@ bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *tel
 bool ManualUart_ReportExtended(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
     const AcDiagnostic *diagnostic, const AcNavigationPose *pose, const AcImuFrame *imu,
     const AcControlAck *ack, const AcControlNavigation *navigation, uint32_t now);
-/* N1 and H1 share a source epoch and are mandatory. Optional wheel/diagnostic
- * data is omitted if needed to retain the 480-byte / 50-ms transport budget. */
-bool ManualUart_ReportHeading(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
-    const AcDiagnostic *diagnostic, const AcControlNavigation *navigation,
-    const AcControlHeading *heading, uint32_t now, bool *optional_included);
 #endif
 
 #endif

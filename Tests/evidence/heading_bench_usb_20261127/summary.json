@@ -1,0 +1,65 @@
+{
+  "date_local": "2026-11-27",
+  "status": "USB_only_bench_software_verified_not_uploaded",
+  "hardware_access": false,
+  "upload_attempted": false,
+  "physical_test_performed": false,
+  "profile": "4DRV8874_HEADING_BENCH",
+  "target": "heading-bench",
+  "port": "ST-LINK USART3 VCP 230400 8N1",
+  "xbox_control_in_bench": false,
+  "esp32_uart_initialized_in_bench": false,
+  "angular_gui_present": false,
+  "firmware_suites_passed": 49,
+  "python_usb_tool_tests_passed": 11,
+  "restored_gui_tests_passed": 257,
+  "restored_gui_base": "20a65e3",
+  "esp_protocol_restored_base": "2ff79ff",
+  "car_firmware_unchanged_version": 26,
+  "receiver_firmware_unchanged_version": 3,
+  "build": {
+    "target": "heading-bench",
+    "git_revision": "c0f4982ed1d8a78157686b5fe7b1b90efc7c4f59",
+    "git_dirty": true,
+    "source_sha256": "7276174a6c690d662b60382dd980f3486c6f2d73e98100421d5cc48ec230db78",
+    "hex_sha256": "118102ba9d5e6591be675330891ab0b16c29f243ae8b2ffef264c1afdf41e11a"
+  },
+  "linked_binary_isolation": {
+    "verified": true,
+    "method": "linked ELF defined-symbol checks",
+    "hardware_access": false,
+    "bench_present": [
+      "AngleBench_Parse",
+      "AngleBench_Format",
+      "ACarFusedNavigation_StartHeading",
+      "AutonomyMotor_Apply",
+      "USART3_IRQHandler"
+    ],
+    "bench_absent": [
+      "ProcessManual",
+      "ProcessRemoteFrame",
+      "ManualUart_Init",
+      "ManualDrive_Command",
+      "RemoteControl_Check"
+    ],
+    "manual_path_preserved": true,
+    "bench_elf_sha256": "280e50f212c77cd7959d957b0f44156c626ea69c8230958ce22c59adf61d0b92"
+  },
+  "limits": {
+    "heartbeat_timeout_ms": 300,
+    "host_heartbeat_period_ms": 100,
+    "hard_run_deadline_ms": 20000,
+    "duty_fraction": 0.25,
+    "target_degrees": [
+      -180,
+      180
+    ],
+    "zero_on_start": false
+  },
+  "pending": [
+    "Upload heading-bench via ST-LINK",
+    "Calibrate rigidly mounted IMU",
+    "Verify turn direction with small target then return to existing zero",
+    "Restore prior manual image after bench tests"
+  ]
+}

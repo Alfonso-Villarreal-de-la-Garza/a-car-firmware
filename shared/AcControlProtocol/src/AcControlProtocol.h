@@ -10,14 +10,12 @@
 
 #define AC_CONTROL_FRAME_BYTES 192U
 #define AC_CONTROL_NAVIGATION_BYTES 256U
-#define AC_CONTROL_HEADING_BYTES 256U
 #define AC_CONTROL_ECHO_MAX_AGE_MS 600U
 #define AC_CONTROL_LEASE_MS 300U
 
 typedef enum {
   AC_CONTROL_PID = 1, AC_CONTROL_NAV_START = 2, AC_CONTROL_STOP = 3,
-  AC_CONTROL_HEARTBEAT = 4, AC_CONTROL_IMU_CAL = 5, AC_CONTROL_NAV_ZERO = 6,
-  AC_CONTROL_HEADING_START = 7, AC_CONTROL_HEADING_PID = 8
+  AC_CONTROL_HEARTBEAT = 4, AC_CONTROL_IMU_CAL = 5, AC_CONTROL_NAV_ZERO = 6
 } AcControlOperation;
 typedef enum {
   AC_CONTROL_OK = 0, AC_CONTROL_FORMAT = 1, AC_CONTROL_IDENTITY = 2,
@@ -48,12 +46,6 @@ typedef struct {
   int32_t left_rpm_milli, right_rpm_milli, remaining_mm;
 } AcControlNavigation;
 
-typedef struct {
-  uint32_t boot_id, frame_seq, seq, time_ms, mode;
-  int32_t target_mdeg, error_mdeg, rate_mdps, omega_mrad_s, integral_mrad_s;
-  uint32_t kp_bits, ki_bits, kd_bits, settled;
-} AcControlHeading;
-
 static inline uint16_t AcControl_Crc16(const char *data, size_t length) {
   uint16_t crc = 0xffffU;
   for (size_t i = 0; i < length; ++i) {
@@ -77,14 +69,6 @@ static inline float AcControl_BitsFloat(uint32_t bits) {
 }
 static inline bool AcControl_FiniteFloatBits(uint32_t bits) {
   return (bits & UINT32_C(0x7f800000)) != UINT32_C(0x7f800000);
-}
-static inline bool AcControl_HeadingGainAllowed(uint32_t bits, float maximum) {
-  return !(bits & UINT32_C(0x80000000)) && AcControl_FiniteFloatBits(bits) &&
-      AcControl_BitsFloat(bits) <= maximum;
-}
-static inline bool AcControl_HeadingGainsAllowed(uint32_t kp, uint32_t ki, uint32_t kd) {
-  return AcControl_HeadingGainAllowed(kp, 10.0f) && AcControl_BitsFloat(kp) >= 0.001f &&
-      AcControl_HeadingGainAllowed(ki, 3.0f) && AcControl_HeadingGainAllowed(kd, 3.0f);
 }
 static inline bool AcControl_Unsigned(const char *text, size_t length, uint32_t *out) {
   if (!text || !out || !length) return false;
@@ -136,7 +120,7 @@ static inline bool AcControl_Signed(const char *text, size_t length, int32_t *ou
 }
 static inline bool AcControl_ValidCommand(const AcControlCommand *v) {
   return v && v->client_session != 0U && v->request != 0U && v->car_session != 0U &&
-      v->boot_id != 0U && v->op >= AC_CONTROL_PID && v->op <= AC_CONTROL_HEADING_PID &&
+      v->boot_id != 0U && v->op >= AC_CONTROL_PID && v->op <= AC_CONTROL_NAV_ZERO &&
       (v->op == AC_CONTROL_PID ? v->wheel < 4U : v->wheel == 0U);
 }
 static inline bool AcControl_ParseCommand(const char *line, size_t length, AcControlCommand *out) {
@@ -149,7 +133,7 @@ static inline bool AcControl_ParseCommand(const char *line, size_t length, AcCon
 static inline bool AcControl_ParseAck(const char *line, size_t length, AcControlAck *out) {
   uint32_t n[6];
   if (!out || !AcControl_ReadFields(line, length, 'A', n, 6U) || n[0] == 0U || n[1] == 0U ||
-      n[2] < AC_CONTROL_PID || n[2] > AC_CONTROL_HEADING_PID || n[3] > 255U) return false;
+      n[2] < AC_CONTROL_PID || n[2] > AC_CONTROL_NAV_ZERO || n[3] > 255U) return false;
   AcControlAck value = {n[0], n[1], n[2], n[3], n[4], n[5]};
   *out = value; return true;
 }
@@ -173,7 +157,7 @@ static inline size_t AcControl_FormatCommand(char *out, size_t capacity, const A
 }
 static inline size_t AcControl_FormatAck(char *out, size_t capacity, const AcControlAck *v) {
   if (!out || !v || !v->client_session || !v->request || v->op < AC_CONTROL_PID ||
-      v->op > AC_CONTROL_HEADING_PID || v->status > 255U) return 0U;
+      v->op > AC_CONTROL_NAV_ZERO || v->status > 255U) return 0U;
   int length = snprintf(out, capacity,
       "@A1,%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32,
       v->client_session,v->request,v->op,v->status,v->boot_id,v->detail);
@@ -228,57 +212,6 @@ static inline size_t AcControl_FormatNavigation(char *out, size_t capacity, cons
       v->boot_id,v->frame_seq,v->seq,v->time_ms,v->state,v->reason,v->flags,
       v->x_mm,v->y_mm,v->heading_mdeg,v->goal_mm,v->progress_mm,v->lateral_mm,
       v->heading_error_mdeg,v->left_rpm_milli,v->right_rpm_milli,v->remaining_mm);
-  return AcControl_Finish(out, capacity, length);
-}
-
-static inline bool AcControl_ValidHeading(const AcControlHeading *v) {
-  return v && v->boot_id && v->frame_seq && v->mode <= 1U && v->settled <= 1U &&
-      v->target_mdeg >= -180000 && v->target_mdeg <= 180000 &&
-      v->error_mdeg >= -180000 && v->error_mdeg <= 180000 &&
-      v->rate_mdps >= -500000 && v->rate_mdps <= 500000 &&
-      v->omega_mrad_s >= -1000 && v->omega_mrad_s <= 1000 &&
-      v->integral_mrad_s >= -1000 && v->integral_mrad_s <= 1000 &&
-      AcControl_HeadingGainsAllowed(v->kp_bits, v->ki_bits, v->kd_bits);
-}
-static inline bool AcControl_ParseHeading(const char *line, size_t length, AcControlHeading *out) {
-  if (!line || !out || !length || length >= AC_CONTROL_HEADING_BYTES) return false;
-  if (line[length - 1U] == '\n') --length;
-  if (length && line[length - 1U] == '\r') --length;
-  if (length < 9U || memcmp(line, "@H1,", 4) || line[length - 5U] != '*') return false;
-  uint16_t expected = 0;
-  for (size_t i = length - 4U; i < length; ++i) {
-    char c = line[i]; unsigned digit;
-    if (c >= '0' && c <= '9') digit = (unsigned)(c - '0');
-    else if (c >= 'a' && c <= 'f') digit = (unsigned)(c - 'a' + 10);
-    else if (c >= 'A' && c <= 'F') digit = (unsigned)(c - 'A' + 10);
-    else return false;
-    expected = (uint16_t)((expected << 4) | digit);
-  }
-  size_t end = length - 5U, cursor = 4U;
-  if (AcControl_Crc16(line + 1U, end - 1U) != expected) return false;
-  uint32_t u[14] = {0}; int32_t s[14] = {0};
-  for (unsigned field = 0; field < 14U; ++field) {
-    size_t start = cursor;
-    while (cursor < end && line[cursor] != ',') ++cursor;
-    bool unsigned_field = field <= 4U || field >= 10U;
-    if (unsigned_field ? !AcControl_Unsigned(line + start, cursor - start, &u[field]) :
-        !AcControl_Signed(line + start, cursor - start, &s[field])) return false;
-    if (field < 13U) { if (cursor == end) return false; ++cursor; }
-    else if (cursor != end) return false;
-  }
-  AcControlHeading v = {u[0],u[1],u[2],u[3],u[4],s[5],s[6],s[7],s[8],s[9],
-      u[10],u[11],u[12],u[13]};
-  if (!AcControl_ValidHeading(&v)) return false;
-  *out = v; return true;
-}
-static inline size_t AcControl_FormatHeading(char *out, size_t capacity, const AcControlHeading *v) {
-  if (!out || !AcControl_ValidHeading(v)) return 0U;
-  int length = snprintf(out, capacity,
-      "@H1,%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32
-      ",%" PRId32 ",%" PRId32 ",%" PRId32 ",%" PRId32 ",%" PRId32
-      ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32,
-      v->boot_id,v->frame_seq,v->seq,v->time_ms,v->mode,v->target_mdeg,v->error_mdeg,
-      v->rate_mdps,v->omega_mrad_s,v->integral_mrad_s,v->kp_bits,v->ki_bits,v->kd_bits,v->settled);
   return AcControl_Finish(out, capacity, length);
 }
 
