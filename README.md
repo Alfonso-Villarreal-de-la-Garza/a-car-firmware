@@ -19,8 +19,10 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 - Control angular, 27 de noviembre: prueba independiente `heading-bench`
   exclusivamente por comandos USB ST-LINK. No está integrado al manejo
   Xbox, al ESP32 ni a la GUI. Incluye PID, anti-windup, heartbeat, duración
-  acotada y cambio de sentido con reposo previo. La carga y validación física
-  están pendientes. El manejo manual anterior se conserva.
+  acotada y cambio de sentido con reposo previo. Carga verificada y pruebas
+  por ST-LINK de 15°→0°, repetición, 45° y 90° completadas sin fallos. Las
+  lecturas adquirieron la banda de 2°; la precisión angular externa sigue
+  pendiente de medir. El manejo manual anterior se conserva.
   [Comandos y metodología](docs/CONTROL_ANGULAR_PID.md).
 
 - Corrección de latencia UART LiDAR, 26 de noviembre: UART4 ahora puede

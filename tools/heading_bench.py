@@ -24,6 +24,7 @@ PROFILE = "4DRV8874_HEADING_BENCH"
 TARGET = "heading-bench"
 BAUD = 230400
 HEARTBEAT_SECONDS = .1
+PREP_STOP_SECONDS = .65
 FIELDS = ("t", "target_deg", "yaw_deg", "error_deg", "rate_dps", "turn_rad_s",
           "integral_rad_s", "kp", "ki", "kd", "state", "reason", "holding",
           "valid", "enabled", "faults")
@@ -108,6 +109,7 @@ class HeadingBench:
                         "requested_duration_s": options.duration,
                         "zero_requested": options.zero, "gains_requested": options.gains(),
                         "identity_verified": False, "start_attempted": False,
+                        "prep_stop_ack": False, "prep_wait_s": 0.0,
                         "start_acknowledged": False, "stop_sent": False,
                         "heartbeat_count": 0, "telemetry_records": 0, "status": "pending"}
 
@@ -188,6 +190,25 @@ class HeadingBench:
             return
         raise BenchError("No heading-bench identity received within 3 seconds; no motion command was sent.")
 
+    def _prepare_run(self):
+        # The legacy STOP clears a VCP receive-error latch without recovering
+        # a latched motor fault. It also restarts the standstill observation.
+        self._command("STOP")
+        self.summary["prep_stop_ack"] = True
+        began = self.clock()
+        prior_rows = self.summary["telemetry_records"]
+        while self.clock() - began < PREP_STOP_SECONDS:
+            self._read()
+        self.summary["prep_wait_s"] = round(self.clock() - began, 6)
+        if self.summary["telemetry_records"] == prior_rows:
+            raise BenchError("No angular telemetry after preparation STOP; no START was sent.")
+        latest = self.rows[-1]
+        self.summary["prep_last_telemetry"] = latest
+        if latest["faults"] or latest["state"] == 4:
+            raise BenchError("Persistent firmware/motor fault after preparation STOP; no recovery or START was requested.")
+        if latest["enabled"] or latest["state"] == 1:
+            raise BenchError("Actuation did not become inactive after preparation STOP; no START was sent.")
+
     def run(self):
         try:
             self._identity()
@@ -197,6 +218,7 @@ class HeadingBench:
                 while self.clock() < deadline:
                     self._read()
             else:
+                self._prepare_run()
                 gains = self.options.gains()
                 if gains is not None:
                     self._command("ANGLE PID " + " ".join(format(v, ".9g") for v in gains))

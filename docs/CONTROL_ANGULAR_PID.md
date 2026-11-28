@@ -51,6 +51,10 @@ La herramienta no calibra ni pone en cero automáticamente. La opción
 `--zero` solo se usa cuando se desea fijar explícitamente otro origen.
 `--kp`, `--ki` y `--kd` permiten configurar ganancias antes de iniciar.
 Se guardan registro serial, CSV y resumen en `captures/heading_bench/`.
+Antes de cada ejecución con movimiento, la herramienta envía STOP y espera
+al menos 650 ms de reposo con telemetría. Esto limpia un error transitorio del
+puerto virtual sin recuperar fallos latentes de motor ni redefinir el cero.
+El modo `--status` sigue siendo exclusivamente de lectura.
 
 Comenzar con un objetivo pequeño y medir el giro con una referencia física
 sobre el piso. Girar solo las ruedas con el chasis levantado sirve para
@@ -91,5 +95,31 @@ python tools/build_firmware.py --target heading-bench --toolchain-bin RUTA_GNU_A
 ```
 
 El código compila y cuenta con pruebas de cálculo, comandos, heartbeat,
-cambio de sentido y herramienta USB simulada. La carga y la validación de
-precisión en el carrito continúan pendientes.
+cambio de sentido y herramienta USB simulada.
+
+## Prueba real del 27 de noviembre
+
+ST-LINK conectó bajo reset a 1000 kHz, con 3.28 V de target. La carga HEX
+se verificó y la IMU aceptó 200 muestras sin rechazos ni errores. Se fijó
+el cero una vez; las seis ejecuciones siguientes lo conservaron.
+
+| Objetivo | Lectura al finalizar control | Error |
+| --- | --- | --- |
+| +15° (primera prueba) | 13.071° | +1.929° |
+| 0° (primer regreso) | 2.001° | −2.001° |
+| +15° (repetición) | 13.001° | +1.999° |
+| 0° (repetición) | 2.035° | −2.035° |
+| +45° | 42.997° | +2.003° |
+| +90° acumulados | 88.003° | +1.997° |
+
+Las seis pruebas entraron en mantenimiento y terminaron sin fallos; el
+equipo confirmó visualmente el giro y regreso de la repetición. La lectura
+es el ángulo fusionado, sin una medición angular externa independiente.
+El error cercano a 2° corresponde a la banda de parada configurada; una
+vez adquirida, la histéresis permite mantenerse hasta 3°.
+
+STOP y una captura posterior confirmaron las cuatro velocidades y duty en
+cero, con actuadores deshabilitados. Solo se usó ST-LINK. La posible reducción
+de tolerancias a 0.5°/1° se comentó, pero todavía no se aplicó.
+Las 13 pruebas de la herramienta USB pasaron tras añadir la preparación STOP.
+[Resumen y CSV](../Tests/evidence/heading_bench_live_20261127/summary.json).

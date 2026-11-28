@@ -1,0 +1,173 @@
+{
+  "date_local": "2026-11-27",
+  "hardware_access": true,
+  "firmware_uploaded_verified": true,
+  "image": {
+    "target": "heading-bench",
+    "git_revision": "c0f4982ed1d8a78157686b5fe7b1b90efc7c4f59",
+    "git_dirty": true,
+    "source_sha256": "7276174a6c690d662b60382dd980f3486c6f2d73e98100421d5cc48ec230db78",
+    "hex_sha256": "118102ba9d5e6591be675330891ab0b16c29f243ae8b2ffef264c1afdf41e11a"
+  },
+  "connection": {
+    "stlink_target_voltage_V": 3.28,
+    "device_id": "0x450",
+    "core_id": "0x411FC271",
+    "mode": "under hardware reset",
+    "SWD_kHz": 1000
+  },
+  "calibration": {
+    "accepted_samples": 200,
+    "rejected": 0,
+    "imu_errors": 0,
+    "calibrated": true
+  },
+  "initial_zero": {
+    "t": "189335",
+    "target_deg": "0.000",
+    "yaw_deg": "0.039",
+    "error_deg": "-0.039",
+    "rate_dps": "-0.010",
+    "turn_rad_s": "0.0000",
+    "integral_rad_s": "0.0000",
+    "kp": "1.5",
+    "ki": "0",
+    "kd": "0.15",
+    "state": "0",
+    "reason": "0",
+    "holding": "0",
+    "valid": "1",
+    "enabled": "0",
+    "faults": "0"
+  },
+  "uart_preflight": "Historical VCP error prevented ZERO; explicit STOP and 850ms quiet cleared RX latch. Tool now STOPs and waits650ms before motion, without recovering latched motor faults.",
+  "host_unit_tests_passed": 13,
+  "user_observed_rotation_and_return": {
+    "confirmed": true,
+    "applies_to_runs": [
+      3,
+      4
+    ]
+  },
+  "external_angle_measurement_performed": false,
+  "gains": {
+    "kp": 1.5,
+    "ki": 0,
+    "kd": 0.15
+  },
+  "acquire_tolerance_deg": 2,
+  "release_tolerance_deg": 3,
+  "narrower_tolerance": "Discussed 0.5deg/1deg; not applied",
+  "runs": [
+    {
+      "run": 1,
+      "target_deg": 15.0,
+      "duration_s": 8.0,
+      "capture": "captures/heading_bench/20261128_043328_680437Z",
+      "last_control_yaw_deg": "13.071",
+      "last_control_error_deg": "1.929",
+      "entered_hold": true,
+      "start_acknowledged": true,
+      "stop_sent": true,
+      "faults": 0,
+      "serial_sha256": "16a4c7f80c472e97cb2747ec481430c269d9be3eea831e26b16843638d94c0f7"
+    },
+    {
+      "run": 2,
+      "target_deg": 0.0,
+      "duration_s": 8.0,
+      "capture": "captures/heading_bench/20261128_043359_201431Z",
+      "last_control_yaw_deg": "2.001",
+      "last_control_error_deg": "-2.001",
+      "entered_hold": true,
+      "start_acknowledged": true,
+      "stop_sent": true,
+      "faults": 0,
+      "serial_sha256": "7aad9488729d00570c995f8da91a1eb9f02e01f124823b3718651c6a3d2cc999"
+    },
+    {
+      "run": 3,
+      "target_deg": 15.0,
+      "duration_s": 8.0,
+      "capture": "captures/heading_bench/20261128_043607_033050Z",
+      "last_control_yaw_deg": "13.001",
+      "last_control_error_deg": "1.999",
+      "entered_hold": true,
+      "start_acknowledged": true,
+      "stop_sent": true,
+      "faults": 0,
+      "serial_sha256": "9eb0b204021cb86745a8bc88c4ecdc8f6efab7f31174ef2c4bc99fe2bec4f6ee"
+    },
+    {
+      "run": 4,
+      "target_deg": 0.0,
+      "duration_s": 8.0,
+      "capture": "captures/heading_bench/20261128_043628_230141Z",
+      "last_control_yaw_deg": "2.035",
+      "last_control_error_deg": "-2.035",
+      "entered_hold": true,
+      "start_acknowledged": true,
+      "stop_sent": true,
+      "faults": 0,
+      "serial_sha256": "823f691028180eb9bb9e67f455451bd3fa602fbd9496da87577eb05375c3e395"
+    },
+    {
+      "run": 5,
+      "target_deg": 45.0,
+      "duration_s": 10.0,
+      "capture": "captures/heading_bench/20261128_043734_622469Z",
+      "last_control_yaw_deg": "42.997",
+      "last_control_error_deg": "2.003",
+      "entered_hold": true,
+      "start_acknowledged": true,
+      "stop_sent": true,
+      "faults": 0,
+      "serial_sha256": "44158a8ff54310792a0073b4e7ac59aa0ff160015a6bb051c1dfc5868fd7081c"
+    },
+    {
+      "run": 6,
+      "target_deg": 90.0,
+      "duration_s": 10.0,
+      "capture": "captures/heading_bench/20261128_043820_140559Z",
+      "last_control_yaw_deg": "88.003",
+      "last_control_error_deg": "1.997",
+      "entered_hold": true,
+      "start_acknowledged": true,
+      "stop_sent": true,
+      "faults": 0,
+      "serial_sha256": "90e756837e7d709b6cd530234b8df0899fe586336cd128e29e026f4ccb3e72e6"
+    }
+  ],
+  "final_stop": {
+    "t": 571715,
+    "target_deg": 90.0,
+    "yaw_deg": 88.298,
+    "error_deg": 1.702,
+    "rate_dps": 0.127,
+    "turn_rad_s": 0.0,
+    "integral_rad_s": 0.0,
+    "kp": 1.5,
+    "ki": 0.0,
+    "kd": 0.15,
+    "state": 3,
+    "reason": 0,
+    "holding": 0,
+    "valid": 1,
+    "enabled": 0,
+    "faults": 0,
+    "host_elapsed_s": 2.078
+  },
+  "final_motor_rpm": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "final_duty": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "xbox_used": false
+}
