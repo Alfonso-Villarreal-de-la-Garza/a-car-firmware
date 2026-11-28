@@ -3,6 +3,7 @@ param(
   [ValidateRange(1,180)][int]$Seconds=10,
   [string]$StmPort='COM8',
   [string]$EspPort='COM9',
+  [ValidateSet(115200,230400)][int]$EspBaud=115200,
   [string]$StopFile='',
   [string]$OutputDirectory=''
 )
@@ -15,7 +16,7 @@ $null=New-Item -ItemType Directory -Path $folder -Force
 $stem=Join-Path $folder ($Label+'_'+(Get-Date -Format 'yyyyMMdd_HHmmss_fff'))
 $channels=@(
   @{Name='stm';Port=$StmPort;Baud=230400},
-  @{Name='esp';Port=$EspPort;Baud=115200}
+  @{Name='esp';Port=$EspPort;Baud=$EspBaud}
 )
 $started=[DateTime]::UtcNow.ToString('o')
 $timer=[Diagnostics.Stopwatch]::new()

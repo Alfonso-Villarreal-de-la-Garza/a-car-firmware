@@ -224,6 +224,13 @@ static AcDiagnostic DiagnosticSnapshot(uint32_t now)
   return record;
 }
 
+static void StopSupervisorPreservingFault(void)
+{
+  /* STOP removes motion permission, but a latched fault needs the explicit
+   * standstill/driver-clear recovery path before another arm is allowed. */
+  if (supervisor.status != MOTOR_FAULT) { MotorSupervisor_Stop(&supervisor); }
+}
+
 static void Stop(void)
 {
 #ifdef ACAR_AUTONOMY
@@ -233,9 +240,13 @@ static void Stop(void)
   RecordDiagnostic(AC_DIAG_SOURCE_NONE);
   MotorOutput_Sleep();
   hardware_awake = false;
-  MotorSupervisor_Stop(&supervisor);
+  StopSupervisorPreservingFault();
 #ifdef ACAR_MANUAL_DRIVE
   ManualDrive_UsbStop(&manual);
+  if (supervisor.status == MOTOR_FAULT) {
+    manual.state = AC_MANUAL_FAULT;
+    manual.reason = AC_MANUAL_REASON_FAULT;
+  }
   ManualUart_Discard();
   rx_tail = rx_head;
   memcpy(counts_per_revolution, usb_counts_per_revolution, sizeof(counts_per_revolution));
@@ -276,10 +287,11 @@ static bool AutonomyXboxGuard(uint32_t now)
 static void AutonomyHalt(ACarFusedNavigationReason reason)
 {
   ACarFusedNavigation_Stop(&fused, reason);
-  MotorOutput_Sleep(); hardware_awake=false; MotorSupervisor_Stop(&supervisor);
+  MotorOutput_Sleep(); hardware_awake=false; StopSupervisorPreservingFault();
   manual.authorized=false; manual.full_power=false; manual.have_input=false;
   memset(manual.requested,0,sizeof(manual.requested));
-  manual.state=AC_MANUAL_DISARMED; manual.reason=AC_MANUAL_REASON_STOPPED;
+  manual.state=supervisor.status==MOTOR_FAULT?AC_MANUAL_FAULT:AC_MANUAL_DISARMED;
+  manual.reason=supervisor.status==MOTOR_FAULT?AC_MANUAL_REASON_FAULT:AC_MANUAL_REASON_STOPPED;
 }
 static AcControlNavigation AutonomySnapshot(uint32_t now)
 {
@@ -314,11 +326,26 @@ static void AutonomyTick(uint32_t now, float elapsed)
     if(!MotorSupervisor_Command(&supervisor,fused.target_rpm,now)) AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
   }else if(was_running){
     /* Preserve COMPLETE/FAULT as the test result while resetting motor PID state. */
-    MotorOutput_Sleep();hardware_awake=false;MotorSupervisor_Stop(&supervisor);
-    manual.authorized=false;manual.state=AC_MANUAL_DISARMED;
+    MotorOutput_Sleep();hardware_awake=false;StopSupervisorPreservingFault();
+    manual.authorized=false;
+    manual.state=supervisor.status==MOTOR_FAULT?AC_MANUAL_FAULT:AC_MANUAL_DISARMED;
+    if(supervisor.status==MOTOR_FAULT)manual.reason=AC_MANUAL_REASON_FAULT;
   }
 }
 #endif
+
+static bool CheckOutputDriverFaults(void)
+{
+  uint8_t faults = MotorOutput_FaultMask();
+  if (faults == 0U) { return false; }
+  uint32_t now = HAL_GetTick();
+  MotorDiagnosticEvent event = DiagnosticContext(AC_DIAG_SOURCE_NONE, now);
+  MotorSupervisor_Update(&supervisor, NULL, NULL, faults, now, 0.001f);
+  FinishDiagnostic(&event);
+  MotorOutput_Sleep();
+  hardware_awake = false;
+  return true;
+}
 
 static void ApplyOutputs(void)
 {
@@ -348,12 +375,18 @@ static void ApplyOutputs(void)
     }
     if (!MotorOutput_Wake())
     {
-      RecordDiagnostic(AC_DIAG_SOURCE_OUTPUT);
-      Stop();
+      if (!CheckOutputDriverFaults())
+      {
+        RecordDiagnostic(AC_DIAG_SOURCE_OUTPUT);
+        Stop();
+      }
       return;
     }
     hardware_awake = true;
   }
+  /* Foreground calls can precede SysTick at the startup deadline. Check
+   * nFAULT here as well, before the first possible nonzero PWM write. */
+  if (CheckOutputDriverFaults()) { return; }
   for (unsigned wheel = 0; wheel < 4; ++wheel)
   {
     if (!MotorOutput_SetDuty(wheel, supervisor.duty[wheel]))

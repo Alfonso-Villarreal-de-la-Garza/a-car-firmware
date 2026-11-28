@@ -1,0 +1,68 @@
+{
+  "source_bom": {
+    "filename": "BOM_Board1_PCB1_2026-11-11.xlsx",
+    "sha256": "eb84868fcae2a566ad8d7d4b15c9ccef503b56eb496f559c80b5607e99c52b19",
+    "worksheet": "sheet1"
+  },
+  "source_gerber": {
+    "filename": "Gerber_PCB1_2026-11-11.zip",
+    "sha256": "95f874f01245cdeb61fcdc573d82b83aadaf28dad734073487408c84180e37e8"
+  },
+  "declared_components": {
+    "IMODE": {
+      "designators": [
+        "R6",
+        "R8",
+        "R9",
+        "R10"
+      ],
+      "ohms": 0,
+      "bom_cells": [
+        "C28",
+        "E28"
+      ],
+      "connection": "Each driver pin7 toGND",
+      "mode": "Fixedofftime current regulation, automaticretry; normalcurrentchopping is not reported asnFAULT"
+    },
+    "IPROPI": {
+      "designators": [
+        "R1",
+        "R2",
+        "R3",
+        "R7"
+      ],
+      "ohms": 1800,
+      "bom_cells": [
+        "C25",
+        "E25"
+      ]
+    },
+    "VREF_top": {
+      "designator": "R4",
+      "ohms": 16000,
+      "bom_cells": [
+        "C26",
+        "E26"
+      ],
+      "connection": "+3.3V tosharedVREFnet$1N175"
+    },
+    "VREF_bottom": {
+      "designator": "R5",
+      "ohms": 50000,
+      "bom_cells": [
+        "C27",
+        "E27"
+      ],
+      "connection": "sharedVREFnet$1N175 toGND"
+    }
+  },
+  "nominal_calculation": {
+    "supply_v": 3.3,
+    "vref_v": 2.5,
+    "a_ipropi_a_per_a": 0.00045,
+    "regulation_trip_a": 3.08641975308642,
+    "not_ocp_threshold_or_continuous_rating": true
+  },
+  "source_datasheet": "https://www.ti.com/lit/ds/symlink/drv8874.pdf",
+  "scope": "BOM and Gerber declared design only. Actual assembled values, VREF, VM transients and motor current have not been measured."
+}

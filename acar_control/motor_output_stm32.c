@@ -1,4 +1,5 @@
 #include "motor_output_stm32.h"
+#include "driver_startup_guard.h"
 
 #include "stm32h7xx_hal.h"
 #include <math.h>
@@ -25,6 +26,7 @@ static const MotorPins pins[MOTOR_COUNT] = {
 static TIM_HandleTypeDef pwm;
 static bool initialized;
 static bool awake;
+static DriverStartupGuard startup;
 static uint32_t commanded_compare[MOTOR_COUNT];
 
 static void ConfigurePins(GPIO_TypeDef *port, uint16_t mask, uint32_t mode)
@@ -58,6 +60,7 @@ void MotorOutput_Sleep(void)
   {
     commanded_compare[index] = 0;
   }
+  DriverStartupGuard_Init(&startup);
 }
 
 bool MotorOutput_Init(void)
@@ -138,7 +141,7 @@ bool MotorOutput_Init(void)
   return true;
 }
 
-uint8_t MotorOutput_FaultMask(void)
+uint8_t MotorOutput_RawFaultMask(void)
 {
   uint8_t faults = 0;
   for (unsigned index = 0; index < MOTOR_COUNT; ++index)
@@ -152,15 +155,31 @@ uint8_t MotorOutput_FaultMask(void)
   return faults;
 }
 
+uint8_t MotorOutput_FaultMask(void)
+{
+  uint8_t raw = MotorOutput_RawFaultMask();
+  if (!awake) { return raw; }
+  /* Figure 28 of the DRV8874 data sheet shows a wake-up nFAULT pulse.
+   * The only masked interval is bounded and all PWM compares stay zero.
+   * Once ready, even a single sampled active fault remains immediate. */
+  (void)DriverStartupGuard_Sample(&startup, HAL_GetTick(), raw);
+  return DriverStartupGuard_Faults(&startup);
+}
+
 bool MotorOutput_Wake(void)
 {
   MotorOutput_Sleep();
-  if (!initialized || MotorOutput_FaultMask() != 0U)
+  if (!initialized || MotorOutput_RawFaultMask() != 0U)
   {
     return false;
   }
   awake = true;
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_0, GPIO_PIN_SET);
+  if (!DriverStartupGuard_OnWake(&startup, HAL_GetTick()))
+  {
+    MotorOutput_Sleep();
+    return false;
+  }
   return true;
 }
 
@@ -183,6 +202,17 @@ bool MotorOutput_SetDuty(unsigned index, float duty)
   {
     MotorOutput_Sleep();
     return false;
+  }
+  if (awake && !DriverStartupGuard_CanDrive(&startup))
+  {
+    if (startup.phase != DRIVER_STARTUP_SETTLING)
+    {
+      MotorOutput_Sleep();
+      return false;
+    }
+    /* A command cannot complete startup: only a fault sample at/after the
+     * deadline can grant READY. Defer requested duty until that check. */
+    duty = 0.0f;
   }
   uint32_t compare = (uint32_t)(duty * PWM_PERIOD_TICKS + 0.5f);
   commanded_compare[index] = compare;

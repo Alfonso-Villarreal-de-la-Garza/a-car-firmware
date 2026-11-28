@@ -82,6 +82,7 @@ extern TIM_TypeDef fake_tim1;
 #define TIM_EGR_UG 1U
 #define HAL_OK 0U
 #define HAL_ERROR 1U
+uint32_t HAL_GetTick(void);
 
 #define __HAL_RCC_GPIOE_CLK_ENABLE() ((void)0)
 #define __HAL_RCC_GPIOF_CLK_ENABLE() ((void)0)

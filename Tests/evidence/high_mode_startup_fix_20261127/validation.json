@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-27",
+  "status": "loaded_and_bench_trial_passed",
+  "firmware": {
+    "target": "autonomous-imu",
+    "git_revision": "801116be9544aee55408e22e32ba0eb5ed07b13d",
+    "git_dirty": true,
+    "source_sha256": "e24bacfbd3a34251d1b976aadd1cefc7d8deb4376a80517f5a842dc2647649fb",
+    "hex_sha256": "25f4b49c145c262bfa6ef13b9a0e431ef432a9207c1f83b86d0866172ca52325"
+  },
+  "esp32_car_version": 25,
+  "usb_receiver_version": 3,
+  "stm32_flash_verified": true,
+  "software": {
+    "portable_suites": 46,
+    "checks_passed": true,
+    "source_changed_during_tests": false,
+    "output_integration_cases": 9,
+    "startup_guard_groups": 6,
+    "arm_profiles_compiled": [
+      "autonomous-imu",
+      "manual-imu",
+      "lidar-diagnostic"
+    ]
+  },
+  "declared_hardware_values": "hardware/pcb1_2026-11-11/bom_driver_values.json",
+  "correction": {
+    "settle_ms_ticks": 2,
+    "pwm_zero_until_clear_fault_sample": true,
+    "does_not_renew_on_repeated_commands": true,
+    "active_faults_not_debounced": true,
+    "persistent_startup_fault_latched": true,
+    "stop_preserves_supervisor_fault": true
+  },
+  "physical_trial": {
+    "user_confirmed_two_high_mode_advances_and_rb_stop": true,
+    "wheels_raised": true,
+    "live_stm_control_records": 441,
+    "live_start_ms": 66536,
+    "live_end_ms": 156796,
+    "max_gap_ms": 210,
+    "all_faults_zero": true,
+    "all_driver_masks_zero": true,
+    "encoder_valid_mask": 15,
+    "high_reference_rpm": 264,
+    "all_wheels_high_reference_records": 42,
+    "maximum_pwm_percent_per_wheel": [
+      80.0,
+      80.0,
+      80.0,
+      80.0
+    ],
+    "maximum_observed_rpm_per_wheel": [
+      254.967,
+      259.702,
+      254.623,
+      255.363
+    ],
+    "wheel_order": [
+      "LF",
+      "RF",
+      "LB",
+      "RB"
+    ],
+    "high_active_intervals_ms": [
+      [
+        137346,
+        141856
+      ],
+      [
+        145126,
+        149026
+      ]
+    ],
+    "final_ref_ramp_rpm_duty_zero": true,
+    "motion_phase_esp_session_stable": true,
+    "early_esp_session_change_before_motion": true,
+    "uart_counter_existing": 1,
+    "uart_counter_increase": 0,
+    "rearm_failures": 0
+  },
+  "scope": "Two short bench runs after the correction, not sustained/load/current/temperature validation. No physical capture of wake nFAULT pulse; exact cause of every prior fault is not established.",
+  "raw_captures": {
+    "captures\\high_mode_diagnostic_20261127\\high_mode_after_startup_fix_20261127_181316_228_stm.log": "08ebb5b04e1d9b30dfc85bbdc58ad1eec704d0a434503f954c49456d86f54a76",
+    "captures\\high_mode_diagnostic_20261127\\high_mode_after_startup_fix_20261127_181316_228_esp.log": "7c30541494cd609bdf80496b590655dfc4fb4ce5809293a0e8645bef8a99d8dd"
+  },
+  "rollback": "Original deployed STM32 image build/autonomy-release/stm32/autonomous-imu.hex and backup-functional-2026-11-25 remain unchanged"
+}

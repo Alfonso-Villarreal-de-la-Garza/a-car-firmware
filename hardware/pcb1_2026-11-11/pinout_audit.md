@@ -51,6 +51,21 @@ La igualdad de redes confirma la conectividad declarada por el exportador de fab
 
 Los nombres GPIO y perifericos corresponden al mapa de conectores de la NUCLEO MB1364 utilizado en el handoff. No aparecen como nombres GPIO dentro del ZIP.
 
-PMODE de los cuatro drivers esta conectado directamente a GND. IMODE tiene conexiones a GND mediante R6, R8, R9 y R10. El archivo de prueba aporta conexiones y geometria, y los valores de esas resistencias deben verificarse en el esquema, la lista de materiales o la placa. Lo mismo aplica a R4/R5 y RIPROPI. Por ello, el valor de limite de corriente previo sigue pendiente de confirmacion de componentes.
+PMODE de los cuatro drivers esta conectado directamente a GND. La BOM
+`BOM_Board1_PCB1_2026-11-11.xlsx`, recibida el 27 de noviembre, declara
+R6/R8/R9/R10 de 0 ohm entre IMODE y GND. Segun la tabla 6 de TI, esto
+selecciona regulacion de tiempo apagado fijo y reintento automatico. La
+regulacion normal de corriente no se indica por nFAULT en ese modo; las
+protecciones de sobrecorriente, subtension y temperatura siguen aplicando.
+
+La misma BOM declara RIPROPI R1/R2/R3/R7 de 1.8 kohm, R4 superior de
+16 kohm desde +3.3 V a VREF y R5 inferior de 50 kohm desde VREF a GND.
+La conectividad Gerber confirma el divisor y VREF comun a U3/U4/U5/U6.
+Con valores nominales: VREF = 2.5 V e ITRIP = 2.5/(450e-6*1800) =
+3.09 A por driver. Es el umbral de regulacion, no el umbral OCP ni una
+corriente continua garantizada. Los valores realmente montados y sus
+tensiones siguen pendientes de medicion. Celdas, hashes y calculos:
+[bom_driver_values.json](bom_driver_values.json). Fuente de modos y
+ecuacion: [TI DRV8874, tabla 6 y ecuacion 3](https://www.ti.com/lit/ds/symlink/drv8874.pdf).
 
 El directorio CAD local de A-Car contiene modelos mecanicos STEP y SolidWorks. No se encontro alli un esquema electrico nativo o una lista de materiales correspondiente a este exportado.

@@ -9,6 +9,10 @@
 GPIO_TypeDef fake_gpio_d, fake_gpio_e, fake_gpio_f, fake_gpio_g;
 TIM_TypeDef fake_tim1;
 static unsigned configured, started, preloaded;
+static uint32_t fake_tick;
+static uint8_t wake_fault_mask;
+static unsigned wake_calls;
+uint32_t HAL_GetTick(void) { return fake_tick; }
 
 static uint32_t *Compare(TIM_TypeDef *timer, uint32_t channel)
 {
@@ -50,6 +54,11 @@ void HAL_GPIO_WritePin(GPIO_TypeDef *port, uint16_t pins, uint32_t level)
     /* Every wake must discard all stale PWM compares before nSLEEP rises. */
     AssertZeroCompares();
     assert(fake_tim1.EGR == TIM_EGR_UG);
+    ++wake_calls;
+    if (wake_fault_mask & 1U) { fake_gpio_d.input &= (uint16_t)~GPIO_PIN_7; }
+    if (wake_fault_mask & 2U) { fake_gpio_d.input &= (uint16_t)~GPIO_PIN_3; }
+    if (wake_fault_mask & 4U) { fake_gpio_e.input &= (uint16_t)~GPIO_PIN_4; }
+    if (wake_fault_mask & 8U) { fake_gpio_e.input &= (uint16_t)~GPIO_PIN_5; }
   }
   if (level == GPIO_PIN_RESET) { port->output &= (uint16_t)~pins; }
   else { port->output |= pins; }
@@ -108,6 +117,68 @@ void FakeTimSetCompare(TIM_HandleTypeDef *handle, uint32_t channel, uint32_t val
   *Compare(handle->Instance, channel) = value;
 }
 
+static void ClearFaultPins(void)
+{
+  fake_gpio_d.input |= GPIO_PIN_7 | GPIO_PIN_3;
+  fake_gpio_e.input |= GPIO_PIN_4 | GPIO_PIN_5;
+}
+
+static void WakeReady(void)
+{
+  assert(MotorOutput_Wake());
+  AssertZeroCompares();
+  fake_tick += 2U;
+  assert(MotorOutput_FaultMask() == 0U);
+}
+
+static void TestStartupFaultWindow(void)
+{
+  MotorOutput_Sleep();
+  ClearFaultPins();
+  wake_fault_mask = 3;
+  fake_tick = 100;
+  assert(MotorOutput_Wake());
+  assert(MotorOutput_RawFaultMask() == 3U);
+  assert(MotorOutput_FaultMask() == 0U);
+  assert(MotorOutput_SetDuty(0, 0.8f));
+  AssertZeroCompares();
+  fake_tick = 101;
+  for (unsigned repeat = 0; repeat < 20; ++repeat) {
+    assert(MotorOutput_FaultMask() == 0U);
+    assert(MotorOutput_SetDuty(0, 0.8f));
+    AssertZeroCompares();
+  }
+  ClearFaultPins();
+  fake_tick = 102;
+  assert(MotorOutput_SetDuty(0, 0.8f));
+  AssertZeroCompares();  // Elapsed time alone cannot grant output permission.
+  assert(MotorOutput_FaultMask() == 0U);
+  assert(MotorOutput_SetDuty(0, 0.8f));
+  assert(fake_tim1.CCR1 == 2560U);
+  fake_gpio_d.input &= (uint16_t)~GPIO_PIN_7;
+  assert(MotorOutput_FaultMask() == 1U);  // Active fault has no debounce.
+  ClearFaultPins();
+  assert(MotorOutput_FaultMask() == 1U);
+  MotorOutput_Sleep();
+  assert(MotorOutput_FaultMask() == 0U);
+
+  fake_tick = 200;
+  assert(MotorOutput_Wake());
+  fake_tick = 202;
+  assert(MotorOutput_FaultMask() == 3U);  // Persistent wake fault not ignored.
+  assert(!MotorOutput_SetDuty(0, 0.8f));
+  AssertSleeping();
+  ClearFaultPins();
+  wake_fault_mask = 0;
+  fake_tick = UINT32_MAX - 1U;
+  assert(MotorOutput_Wake());
+  fake_tick = 0;
+  assert(MotorOutput_FaultMask() == 0U);
+  assert(MotorOutput_SetDuty(0, 0.25f));
+  assert(fake_tim1.CCR1 == 800U);
+  MotorOutput_Sleep();
+}
+
 static void TestFaultMappingAndWake(void)
 {
   GPIO_TypeDef *ports[] = {GPIOD, GPIOD, GPIOE, GPIOE};
@@ -132,7 +203,7 @@ static void TestIndependentDutyAndDirection(void)
   const uint32_t channels[] = {TIM_CHANNEL_1, TIM_CHANNEL_2, TIM_CHANNEL_3, TIM_CHANNEL_4};
   for (unsigned wheel = 0; wheel < 4U; ++wheel)
   {
-    assert(MotorOutput_Wake());
+    WakeReady();
     assert(MotorOutput_SetDirection(wheel, true));
     assert(ports[wheel]->output & phase_pins[wheel]);
     assert(MotorOutput_SetDuty(wheel, 0.25f));
@@ -146,7 +217,7 @@ static void TestIndependentDutyAndDirection(void)
     assert(MotorOutput_SetDirection(wheel, false));
     assert((ports[wheel]->output & phase_pins[wheel]) == 0U);
   }
-  assert(MotorOutput_Wake());
+  WakeReady();
   for (unsigned wheel = 0; wheel < 4U; ++wheel)
   {
     assert(MotorOutput_SetDuty(wheel, 0.4f));
@@ -159,7 +230,7 @@ static void TestIndependentDutyAndDirection(void)
   fake_tim1.CCR2 = 23U;
   fake_tim1.CCR3 = 29U;
   fake_tim1.CCR4 = 31U;
-  assert(MotorOutput_Wake());
+  WakeReady();
   AssertZeroCompares();
 }
 
@@ -168,7 +239,7 @@ static void TestInvalidDutySleeps(void)
   const float invalid[] = {-0.1f, 1.1f, NAN, INFINITY};
   for (unsigned test = 0; test < sizeof(invalid) / sizeof(invalid[0]); ++test)
   {
-    assert(MotorOutput_Wake());
+    WakeReady();
     for (unsigned wheel = 0; wheel < 4U; ++wheel)
     {
       assert(MotorOutput_SetDuty(wheel, 0.3f));
@@ -178,7 +249,7 @@ static void TestInvalidDutySleeps(void)
   }
   assert(!MotorOutput_SetDuty(0U, 0.1f));
   AssertSleeping();
-  assert(MotorOutput_Wake());
+  WakeReady();
   assert(!MotorOutput_SetDuty(4U, 0.0f));
   AssertSleeping();
 }
@@ -201,6 +272,7 @@ int main(void)
   assert(fake_gpio_e.mode[4] == GPIO_MODE_INPUT);
   assert(fake_gpio_e.mode[5] == GPIO_MODE_INPUT);
   TestFaultMappingAndWake();
+  TestStartupFaultWindow();
   TestIndependentDutyAndDirection();
   TestInvalidDutySleeps();
   puts("Four-driver DRV8874 PCB output tests passed");

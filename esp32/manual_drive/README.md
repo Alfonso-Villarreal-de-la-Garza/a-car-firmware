@@ -301,8 +301,12 @@ la telemetría confirmó permiso y movimiento sin fallos durante la captura.
 Confirmó también parada al soltar RB y las 38 publicaciones posteriores
 mostraron duty cero. Sin embargo, se registró además una alerta de driver
 LF/RF con referencia de 264 RPM, por lo que la parada física no queda aislada
-como efecto exclusivo de RB. La alerta permanece enclavada, con salidas cero;
-su causa requiere diagnóstico antes de otra prueba con potencia.
+como efecto exclusivo de RB. En esa captura la alerta quedó enclavada,
+con salidas cero. Después se corrigió el despertar de los drivers en STM32:
+dos avances cortos en modo alto, con pausa y nuevo arranque, completaron
+sin fallos y con 80 % de PWM observado en cada motor. La parada final
+dejó todas las salidas en cero. Detalles y alcance:
+[diagnóstico del modo alto](../../docs/DRV8874_HIGH_MODE.md).
 Véase `Tests/evidence/manual_arm_v25_20261127/validation.json` en la raíz.
 
 El ESP32 transmite referencias, no PWM de motor. La calibración de dirección,

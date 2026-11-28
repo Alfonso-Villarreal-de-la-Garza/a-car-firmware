@@ -29,6 +29,7 @@ TESTS = [
     ("encoder-health", "c", ["acar_control/tests/encoder_peripheral_health_test.c"], []),
     ("speed-controller", "c", [CORE[0], "acar_control/tests/speed_controller_test.c"], []),
     ("motor-supervisor", "c", CORE + ["acar_control/tests/motor_supervisor_test.c"], []),
+    ("driver-startup-guard", "c", ["acar_control/driver_startup_guard.c", "acar_control/tests/driver_startup_guard_test.c"], []),
     ("fused-navigation", "c", ["acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
     ("remote-control", "c", ["acar_control/remote_control.c", "acar_control/tests/remote_control_test.c"], []),
     ("control-protocol-c", "c", ["shared/AcControlProtocol/tests/control_protocol_test.c"], ["-Ishared/AcControlProtocol/src"]),
@@ -42,7 +43,7 @@ TESTS = [
     ("rear-pair", "c", CORE + ["acar_control/rear_pair.c", "acar_control/tests/rear_pair_test.c"], []),
     ("output-three", "c", ["acar_control/motor_output_drv8871_three.c", "acar_control/tests/motor_output_drv8871_three_test.c"], ["-Iacar_control/tests/fake_hal"]),
     ("output-single", "c", ["acar_control/motor_output_drv8871.c", "acar_control/tests/motor_output_drv8871_three_test.c"], ["-DTEST_SINGLE_DRIVER", "-Iacar_control/tests/fake_hal"]),
-    ("output-pcb", "c", ["acar_control/motor_output_stm32.c", "acar_control/tests/motor_output_pcb_test.c"], ["-Iacar_control/tests/fake_hal"]),
+    ("output-pcb", "c", ["acar_control/motor_output_stm32.c", "acar_control/driver_startup_guard.c", "acar_control/tests/motor_output_pcb_test.c"], ["-Iacar_control/tests/fake_hal"]),
     ("manual-drive", "c", CORE + ["acar_control/manual_drive.c", "acar_control/tests/manual_drive_test.c"], []),
     # The intent suite includes RecoveryRequest acknowledgement and B-hold tests.
     ("manual-intent-recovery", "cpp", ["esp32/manual_drive/tests/manual_drive_logic_test.cpp"], ["-Ishared/AcManualProtocol/src"]),
@@ -155,6 +156,7 @@ def main():
         "acar_control/tests/motor_response_replay.c", "acar_control/manual_uart_stm32.c",
         "acar_control/lidar_probe.c", "acar_control/lidar_uart_stm32.c",
         "tools/verify_esp32_build.py", "Tests/test_verify_esp32_build.py",
+        "tools/check_output_startup_integration.py", "acar_control/main.c",
     )))
     initial_hashes = {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(source_paths)}
     receipt["source_sha256"] = initial_hashes
@@ -187,6 +189,8 @@ def main():
         command.extend(flags + sources + ["-lm", "-o", str(executable)])
         if run(name + "-compile", command, environment=environment):
             run(name, [str(executable)])
+    run("output-startup-integration", [sys.executable, str(ROOT / "tools/check_output_startup_integration.py"),
+        "--compiler", str(cc), "--output-dir", str(output / "output-startup-integration")], environment=environment)
     run("firmware-preflight-tests", [sys.executable, "-m", "unittest", "discover",
         "-s", "Tests", "-p", "test_verify_esp32_build.py", "-v"], environment=environment)
     replay = [sys.executable, str(ROOT / "tools/replay_motor_response.py"), "--compiler", str(cc),

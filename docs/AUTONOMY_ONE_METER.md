@@ -115,6 +115,13 @@ la aplicación y lectura de ganancias desde la GUI y la prueba física de un
 metro siguen pendientes. Evidencia resumida:
 `Tests/evidence/autonomy_upload_20261127/validation.json`.
 
+Una actualizacion STM32 posterior corrigio el intervalo de despertar del
+DRV8874 y conservo las fallas enclavadas en las rutas STOP. Con el ESP32 v25
+se completaron dos avances cortos en modo alto y la parada con ruedas
+levantadas: se observaron 80 % de PWM en cada motor y cero fallos en los
+441 registros vivos. Sigue pendiente la precision de un metro en el suelo.
+Detalles: [diagnostico del modo alto](DRV8874_HIGH_MODE.md).
+
 Los módulos y protocolos tienen pruebas de software y una simulación de
 avance con planta asimétrica. Ese resultado no es un ensayo del vehículo.
 Las versiones compiladas, cargas y pruebas físicas se registran por separado;
