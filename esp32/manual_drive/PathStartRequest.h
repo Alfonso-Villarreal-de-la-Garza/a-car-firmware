@@ -14,6 +14,12 @@ class PathStartRequest {
     was_down_=true; released_=false; return edge;
   }
   void Reset() { released_=was_down_=false; }
+  static bool LocalStartStateAllowed(uint32_t state,uint32_t reason) {
+    // Only a new LB edge may request STM32 recovery of an expired local lease.
+    // Sensor, driver, timing and other navigation faults remain rejected.
+    return state==AC_CONTROL_NAV_IDLE || state==AC_CONTROL_NAV_COMPLETE ||
+      state==AC_CONTROL_NAV_STOPPED || (state==AC_CONTROL_NAV_FAULT && reason==7U);
+  }
   static bool RouteReady(const AcControlPath &path,uint32_t path_ms,
       const AcControlNavigation &nav,uint32_t navigation_ms,uint32_t now) {
     return AcControl_ValidPath(&path) && AcControl_ValidNavigation(&nav) &&

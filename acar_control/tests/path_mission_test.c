@@ -180,9 +180,42 @@ static void Synthetic(const PurePursuitPoint *points,unsigned count,float initia
   assert(position_error<=m.pursuit_config.goal_tolerance_m&&heading_error<=m.heading_config.release_tolerance_rad);
   printf("path mission synthetic %s: home error%.3fm heading%.3fdeg time%.2fs; not physical validation\n",label,position_error,heading_error*180/pi,step*.01);
 }
+static void DirectHomeReturn(void)
+{
+  PathMission m;PurePursuitConfig c=PurePursuitConfig_Default();HeadingControllerConfig h=Heading();
+  PurePursuitPoint last={.6f,.2f},home={0,0};
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,.25f));
+  assert(m.direct_return&&m.count==2&&fabsf(m.total_length_m-hypotf(.6f,.2f))<.000001f);
+  PathMissionInput in=Input(100);in.x_m=.6f;in.y_m=.2f;in.yaw_rad=.6f;
+  assert(PathMission_Start(&m,&in)&&m.phase==PATH_MISSION_TURNAROUND);
+  float left=0,right=0;bool followed=false;unsigned step;
+  for(step=0;step<10000&&m.phase!=PATH_MISSION_COMPLETE;step++){
+    in.now_ms+=10;in.gyro_ccw_rad_s=(right-left)/.2f;
+    in.measured_max_wheel_mps=fmaxf(fabsf(left),fabsf(right));
+    assert(PathMission_Step(&m,&in));Bounded(&m);
+    if(m.phase==PATH_MISSION_RETURN)followed=true;
+    assert(m.phase!=PATH_MISSION_OUTBOUND);
+    float scale=pi*.068f/60;
+    left+=(m.target_rpm[0]*scale*.95f-left)*(.01f/.12f);
+    right+=(m.target_rpm[1]*scale-right)*(.01f/.12f);
+    float speed=(left+right)*.5f,rate=(right-left)/.2f;
+    in.x_m+=speed*cosf(in.yaw_rad+rate*.005f)*.01f;
+    in.y_m+=speed*sinf(in.yaw_rad+rate*.005f)*.01f;
+    in.yaw_rad=remainderf(in.yaw_rad+rate*.01f,2*pi);
+  }
+  assert(m.phase==PATH_MISSION_COMPLETE&&followed);Zero(&m);
+  assert(hypotf(in.x_m,in.y_m)<=.03f&&fabsf(remainderf(in.yaw_rad-.25f,2*pi))<=pi/180);
+  printf("direct Xbox home return synthetic: home%.3fm heading%.3fdeg %.2fs; not physical validation\n",hypotf(in.x_m,in.y_m),fabsf(remainderf(in.yaw_rad-.25f,2*pi))*180/pi,step*.01);
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,.25f));
+  in=Input(100);assert(!PathMission_Start(&m,&in)); /* Home is too far from last checkpoint to re-run. */
+  last=(PurePursuitPoint){.01f,0};assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));
+  in=Input(100);in.x_m=.01f;assert(PathMission_Start(&m,&in)&&m.phase==PATH_MISSION_FINAL_ALIGN);
+  for(unsigned i=0;i<120&&m.phase!=PATH_MISSION_COMPLETE;i++)Tick(&m,&in);
+  assert(m.phase==PATH_MISSION_COMPLETE);Zero(&m);
+}
 int main(void)
 {
-  LoadStartAndStop();InvalidInputAndFaultLatch();FullPhaseBoundaries(false);FullPhaseBoundaries(true);StallsTimeoutAndClockWrap();
+  LoadStartAndStop();InvalidInputAndFaultLatch();FullPhaseBoundaries(false);FullPhaseBoundaries(true);StallsTimeoutAndClockWrap();DirectHomeReturn();
   Synthetic(line,2,0,"straight out/back");
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){float a=i*pi/16;arc[i]=(PurePursuitPoint){.6f*sinf(a),.6f*(1-cosf(a))};}
   Synthetic(arc,9,0,"curve out/back");

@@ -143,7 +143,8 @@ static inline bool AcManual_ParseCommand(const char *line, size_t length, AcManu
   result.flags = (uint8_t)flags;
   result.op = fields[5][0];
   if (result.op != 'H' && result.op != 'A' && result.op != 'D' &&
-      result.op != 'S' && result.op != 'R' && result.op != 'P') {
+      result.op != 'S' && result.op != 'R' && result.op != 'P' && result.op != 'G' &&
+      result.op != 'X' && result.op != 'C' && result.op != 'K') {
     return false;
   }
   int limit = result.op == 'D' && (result.flags & AC_MANUAL_FLAG_FULL_POWER) != 0U ?
@@ -154,8 +155,9 @@ static inline bool AcManual_ParseCommand(const char *line, size_t length, AcManu
       result.left != 0 || result.right != 0)) { return false; }
   /* P only requests the already committed path under fresh physical input.
    * The STM32 intercepts it; it is never a wheel command or USB passthrough. */
-  if (result.op == 'P' && (!result.session || !result.input ||
-      result.flags != AC_MANUAL_REQUIRED_FLAGS || result.left != 0 || result.right != 0)) return false;
+  if ((result.op == 'P' || result.op == 'G' || result.op == 'X' || result.op == 'C' || result.op == 'K') &&
+      (!result.session || !result.input || (result.flags != 6U && result.flags != 7U) ||
+       result.left != 0 || result.right != 0)) return false;
   *out = result;
   return true;
 }

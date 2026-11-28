@@ -18,6 +18,8 @@ $diagnosticProtocol = Join-Path $sharedLibraries 'AcDiagnosticProtocol\src\AcDia
 $diagnosticProperties = Join-Path $sharedLibraries 'AcDiagnosticProtocol\library.properties'
 $navigationProtocol = Join-Path $sharedLibraries 'AcNavigationProtocol\src\AcNavigationProtocol.h'
 $navigationProperties = Join-Path $sharedLibraries 'AcNavigationProtocol\library.properties'
+$routeProtocol = Join-Path $sharedLibraries 'AcRouteProtocol\src\AcRouteProtocol.h'
+$routeProperties = Join-Path $sharedLibraries 'AcRouteProtocol\library.properties'
 $imuProtocol = Join-Path $sharedLibraries 'AcImuProtocol\src\AcImuProtocol.h'
 $imuProperties = Join-Path $sharedLibraries 'AcImuProtocol\library.properties'
 $espNowProtocol = Join-Path $sharedLibraries 'AcEspNowProtocol\src\AcEspNowProtocol.h'
@@ -35,6 +37,7 @@ if (!(Test-Path -LiteralPath $ArduinoCli) -or !(Test-Path -LiteralPath $platform
     !(Test-Path -LiteralPath $protocol) -or !(Test-Path -LiteralPath $telemetryProtocol) -or
     !(Test-Path -LiteralPath $diagnosticProtocol) -or !(Test-Path -LiteralPath $diagnosticProperties) -or
     !(Test-Path -LiteralPath $navigationProtocol) -or !(Test-Path -LiteralPath $navigationProperties) -or
+    !(Test-Path -LiteralPath $routeProtocol) -or !(Test-Path -LiteralPath $routeProperties) -or
     !(Test-Path -LiteralPath $imuProtocol) -or !(Test-Path -LiteralPath $imuProperties) -or
     !(Test-Path -LiteralPath $espNowProtocol) -or !(Test-Path -LiteralPath $espNowProperties) -or
     !(Test-Path -LiteralPath $sdkBootApp0)) {
@@ -94,7 +97,7 @@ function Get-SourceSnapshot {
         $sourceFiles += Get-ChildItem -LiteralPath $sketchSources -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
     }
-    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol', 'AcEspNowProtocol', 'AcControlProtocol')) {
+    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol', 'AcEspNowProtocol', 'AcControlProtocol', 'AcRouteProtocol')) {
         $libraryRoot = Join-Path $sharedLibraries $libraryName
         $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $libraryRoot 'src') -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
@@ -158,7 +161,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 27 } else { 19 }
+    firmware_version = if ($espNowProfile) { 28 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine
@@ -192,9 +195,13 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     full_power_button = 'Y'
     full_power_protocol_flag = 8
     waypoint_capture_button = 'X'
-    waypoint_capture_pose_max_age_ms = 150
-    waypoint_capture_history = 8
+    waypoint_capture_pose_max_age_ms = if ($espNowProfile) { 30 } else { 150 }
+    waypoint_capture_history = if ($espNowProfile) { 1 } else { 8 }
     waypoint_capture_is_motion_command = $false
+    waypoint_storage = if ($espNowProfile) { 'STM32 authoritative session RAM, 32 points' } else { 'legacy navigation capture' }
+    autonomous_route = if ($espNowProfile) { 'Xbox LB: direct last-to-first closure and first-point heading' } else { $null }
+    autonomous_requires_rb = if ($espNowProfile) { $false } else { $true }
+    manual_requires_rb = $true
     source_sha256 = $sourcesBefore.hashes['esp32/manual_drive/manual_drive.ino']
     source_bundle_sha256 = $sourcesBefore.bundle_hash
     source_files_sha256 = $sourcesBefore.hashes

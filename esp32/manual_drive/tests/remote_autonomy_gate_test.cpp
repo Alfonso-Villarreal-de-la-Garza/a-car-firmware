@@ -45,6 +45,12 @@ static void TestPathSnapshot() {
 }
 static void TestPathRequest() {
   PathStartRequest request;
+  assert(PathStartRequest::LocalStartStateAllowed(AC_CONTROL_NAV_IDLE,0));
+  assert(PathStartRequest::LocalStartStateAllowed(AC_CONTROL_NAV_STOPPED,1));
+  assert(PathStartRequest::LocalStartStateAllowed(AC_CONTROL_NAV_COMPLETE,0));
+  assert(!PathStartRequest::LocalStartStateAllowed(AC_CONTROL_NAV_RUNNING,0));
+  for(unsigned reason=0;reason<=10;reason++)
+    assert(PathStartRequest::LocalStartStateAllowed(AC_CONTROL_NAV_FAULT,reason)==(reason==7));
   assert(!request.Edge(true,true));assert(!request.Edge(true,true));
   assert(!request.Edge(false,true));assert(request.Edge(true,true));
   assert(!request.Edge(true,true));assert(!request.Edge(false,false));
@@ -72,6 +78,9 @@ static void TestPathOwnership() {
   path.route_token++;assert(gate.ObservePath(path,250));path.route_token--;
   path.owner=2;assert(gate.ObservePath(path,250));gate.Revoke();
   gate.BeginController(8,9,2,99,1000);assert(gate.Owner()==2);
+  assert(!gate.MustStop(3999,true,true,3999));assert(gate.MustStop(4000,true,true,4000));
+  auto old_path=path;old_path.route_token=0;old_path.count=0;old_path.owner=0;
+  assert(!gate.ObservePath(old_path,1200));
   AcControlCommand beat=start;beat.op=AC_CONTROL_HEARTBEAT;
   assert(!gate.HeartbeatAllowed(beat,1001,true,true,1001));
   assert(!gate.ObserveNavigation(nav));assert(!gate.ObservePath(path,1050));

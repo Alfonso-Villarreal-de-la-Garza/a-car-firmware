@@ -59,7 +59,7 @@ def source_inventory(root, transport="wifi"):
         files.discard(sketch / "GuiAssets.h")
     files.update(path for path in (sketch / "src").rglob("*")
                  if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS)
-    for name in ("AcManualProtocol", "AcTelemetryProtocol", "AcDiagnosticProtocol", "AcNavigationProtocol", "AcImuProtocol", "AcEspNowProtocol", "AcControlProtocol"):
+    for name in ("AcManualProtocol", "AcTelemetryProtocol", "AcDiagnosticProtocol", "AcNavigationProtocol", "AcImuProtocol", "AcEspNowProtocol", "AcControlProtocol", "AcRouteProtocol"):
         library = root / "shared" / name
         files.update(path for path in (library / "src").rglob("*")
                      if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS)

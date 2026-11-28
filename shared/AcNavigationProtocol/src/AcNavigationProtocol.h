@@ -20,7 +20,9 @@ typedef struct {
 } AcNavigationPose;
 typedef enum {
   AC_NAV_CAPTURE_OK = 0, AC_NAV_CAPTURE_NO_POSE = 1,
-  AC_NAV_CAPTURE_STALE = 2, AC_NAV_CAPTURE_INVALID = 3
+  AC_NAV_CAPTURE_STALE = 2, AC_NAV_CAPTURE_INVALID = 3,
+  AC_NAV_CAPTURE_FULL = 4, AC_NAV_CAPTURE_DUPLICATE = 5,
+  AC_NAV_CAPTURE_BUSY = 6, AC_NAV_CAPTURE_FRAME = 7
 } AcNavigationCaptureReason;
 typedef struct {
   uint32_t session, seq, pressed_ms;
@@ -51,7 +53,7 @@ static inline bool AcNavigation_ValidPose(const AcNavigationPose *value)
 static inline bool AcNavigation_ValidCapture(const AcNavigationCapture *value)
 {
   if (value == NULL || value->session == 0U || value->accepted > 1U ||
-      value->reason > AC_NAV_CAPTURE_INVALID ||
+      value->reason > AC_NAV_CAPTURE_FRAME ||
       !AcNavigation_Coordinates(value->x_mm, value->y_mm, value->heading_mdeg)) return false;
   if (value->accepted != 0U) {
     return value->reason == AC_NAV_CAPTURE_OK && value->boot_id != 0U &&
@@ -170,7 +172,7 @@ static inline bool AcNavigation_ParsePose(const char *line, size_t length, AcNav
 static inline bool AcNavigation_ParseCapture(const char *line, size_t length, AcNavigationCapture *out)
 {
   uint32_t n[14] = {0}; int32_t s[14] = {0};
-  if (out == NULL || !AcNavigation_Fields(line, length, 'W', 14U, 10U, n, s) || n[4] > 1U || n[5] > 3U) return false;
+  if (out == NULL || !AcNavigation_Fields(line, length, 'W', 14U, 10U, n, s) || n[4] > 1U || n[5] > 7U) return false;
   AcNavigationCapture value;
   value.session=n[1]; value.seq=n[2]; value.pressed_ms=n[3]; value.accepted=(uint8_t)n[4]; value.reason=(uint8_t)n[5];
   value.boot_id=n[6]; value.frame_seq=n[7]; value.pose_seq=n[8]; value.pose_ms=n[9];

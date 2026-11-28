@@ -10,6 +10,8 @@
 #include "fused_navigation.h"
 #include "remote_control.h"
 #include "route_store.h"
+#include "xbox_route.h"
+#include "../shared/AcRouteProtocol/src/AcRouteProtocol.h"
 #include "autonomy_motor.h"
 #endif
 #ifdef ACAR_HEADING_BENCH
@@ -102,8 +104,11 @@ static const float odometry_cpr[4] = ACAR_ODOMETRY_CPR;
 #define NAVIGATION_RELAY_SIZE 8U
 static AcNavigationCapture navigation_relay[NAVIGATION_RELAY_SIZE];
 static unsigned navigation_head, navigation_tail;
-static uint32_t navigation_relay_dropped, navigation_session, navigation_sequence;
+static uint32_t navigation_relay_dropped;
+#ifndef ACAR_AUTONOMY
+static uint32_t navigation_session,navigation_sequence;
 static bool navigation_have_sequence;
+#endif
 #endif
 static MotorSupervisorConfig configuration = {.ramp_rpm_per_second = 200.0f};
 static float counts_per_revolution[4] = ACAR_ODOMETRY_CPR;
@@ -159,6 +164,15 @@ static RouteStore route;
 static uint32_t route_local_revision=1U;
 static uint32_t path_owner; /* 0 none, 1 GUI lease, 2 Xbox guarded input. */
 static MotorSupervisorConfig autonomy_configuration;
+static XboxRoute taught_route;
+static bool controller_route_active,controller_route_pending;
+static XboxRouteGuard controller_guard;
+static uint32_t controller_pending_ms;
+static bool controller_calibration_pending;
+static bool controller_calibration_apply_zero;
+static uint32_t controller_calibration_ms;
+static AcNavigationCapture controller_capture_reply;
+static bool controller_capture_pending;
 #ifdef ACAR_HEADING_BENCH
 static bool heading_status_requested;
 #endif
@@ -264,6 +278,8 @@ static void Stop(void)
   ACarFusedNavigation_Stop(&fused, ACAR_FUSED_REASON_REQUESTED);
   xbox_guard_valid = false;
   path_owner=0;
+  controller_route_active=controller_route_pending=false;XboxRouteGuard_Stop(&controller_guard);
+  controller_calibration_pending=false;
 #endif
   RecordDiagnostic(AC_DIAG_SOURCE_NONE);
   MotorOutput_Sleep();
@@ -312,9 +328,14 @@ static bool AutonomyXboxGuard(uint32_t now)
   return xbox_guard_valid && xbox_guard_session == manual.session &&
       !manual.usb_owner && now - xbox_guard_ms < (fused.state==ACAR_FUSED_RUNNING?150U:300U);
 }
+static bool ControllerAutoGuard(uint32_t now)
+{
+  return !manual.usb_owner&&XboxRouteGuard_Fresh(&controller_guard,manual.session,now);
+}
 static void AutonomyHalt(ACarFusedNavigationReason reason)
 {
   path_owner=0;
+  controller_route_active=controller_route_pending=false;XboxRouteGuard_Stop(&controller_guard);
   ACarFusedNavigation_Stop(&fused, reason);
   MotorOutput_Sleep(); hardware_awake=false; StopSupervisorPreservingFault();
   manual.authorized=false; manual.full_power=false; manual.have_input=false;
@@ -339,10 +360,40 @@ static bool RouteReady(void)
   return route.committed&&RouteStore_Current(&route,RouteCarSession(),
       diagnostics.record.boot_id,fused_frame)&&route.count>=2;
 }
-static void InvalidateRoute(void)
+static void InvalidatePreparedRoute(void)
 {
   RouteStore_Reset(&route);
   if(++route_local_revision==0)route_local_revision=1;
+}
+static void InvalidateRoute(void)
+{
+  InvalidatePreparedRoute();XboxRoute_Clear(&taught_route,diagnostics.record.boot_id,fused_frame);
+}
+static AcRouteMeta TaughtRouteSnapshot(void)
+{
+  if(!taught_route.revision||taught_route.boot_id!=diagnostics.record.boot_id||taught_route.frame_seq!=fused_frame)
+    XboxRoute_Clear(&taught_route,diagnostics.record.boot_id,fused_frame);
+  AcRouteMeta meta={.boot_id=diagnostics.record.boot_id,.frame_seq=fused_frame,
+    .car_session=manual.session,.revision=taught_route.revision,.seq=fused_sequence,
+    .time_ms=fused.last_update_ms,.count=taught_route.count,
+    .home_heading_mdeg=taught_route.count?taught_route.home_heading_mdeg:0,
+    .flags=taught_route.count?AC_ROUTE_HOME_VALID:0};
+  meta.checksum32=AcRoute_ChecksumBegin(&meta);
+  for(unsigned i=0;i<taught_route.count;i++)meta.checksum32=AcRoute_ChecksumPoint(meta.checksum32,
+      (int32_t)lroundf(taught_route.points[i].x_m*1000),(int32_t)lroundf(taught_route.points[i].y_m*1000));
+  return meta;
+}
+static AcRouteChunk TaughtRouteChunk(const AcRouteMeta *meta,unsigned part)
+{
+  AcRouteChunk chunk={.boot_id=meta->boot_id,.frame_seq=meta->frame_seq,
+    .car_session=meta->car_session,.revision=meta->revision,.part_index=part,
+    .part_count=(meta->count+7U)/8U,.point_offset=part*8U};
+  chunk.point_count=meta->count-chunk.point_offset;if(chunk.point_count>8U)chunk.point_count=8U;
+  for(unsigned i=0;i<chunk.point_count;i++){
+    chunk.x_mm[i]=(int32_t)lroundf(taught_route.points[chunk.point_offset+i].x_m*1000);
+    chunk.y_mm[i]=(int32_t)lroundf(taught_route.points[chunk.point_offset+i].y_m*1000);
+  }
+  return chunk;
 }
 static void PrepareAutonomyConfiguration(void)
 {
@@ -377,6 +428,64 @@ static bool StartRoute(uint32_t now,uint32_t owner)
   memset(manual.requested,0,sizeof(manual.requested));
   return true;
 }
+static bool StartControllerHome(uint32_t now)
+{
+  if(!AutonomyQuiet(now)||!ControllerAutoGuard(now)||controller_calibration_pending||
+      !XboxRoute_Current(&taught_route,diagnostics.record.boot_id,fused_frame)||taught_route.count<2)
+    return false;
+  if(fused.state==ACAR_FUSED_FAULT&&!ACarFusedNavigation_RecoverLease(&fused,now))return false;
+  PurePursuitConfig config=PurePursuitConfig_Default();
+  config.track_m=fused.config.track_mm*.001f;config.wheel_diameter_m=fused.config.wheel_diameter_mm*.001f;
+  config.max_wheel_rpm=fused.config.max_target_rpm;config.max_turn_rad_s=fused.config.max_turn_rad_s;
+  if(!ACarFusedNavigation_LoadHomeReturn(&fused,&config,taught_route.points[taught_route.count-1],
+      taught_route.points[0],taught_route.home_heading_mdeg*3.14159265358979323846f/180000)||
+      !ACarFusedNavigation_StartPath(&fused,now))return false;
+  RouteStore_Reset(&route);route.boot_id=diagnostics.record.boot_id;route.frame_seq=fused_frame;
+  route.car_session=manual.session;route.token=taught_route.revision;
+  route.count=route.expected_count=taught_route.count;route.speed_mm_s=80;route.lookahead_mm=200;
+  route.home_heading_mdeg=taught_route.home_heading_mdeg;
+  route.config_set=route.home_set=route.committed=true;
+  memcpy(route.points,taught_route.points,taught_route.count*sizeof(taught_route.points[0]));
+  route.checksum=RouteStore_Checksum(&route);
+  PrepareAutonomyConfiguration();path_owner=2;controller_route_active=true;controller_route_pending=false;
+  return true;
+}
+static void ControllerRouteProcess(uint32_t now)
+{
+  if(!controller_route_pending)return;
+  if(!ControllerAutoGuard(now)||now-controller_pending_ms>=2500U||supervisor.faults){
+    AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);manual.reason=AC_MANUAL_REASON_TIMEOUT;return;
+  }
+  if(AutonomyQuiet(now)){
+    if(!StartControllerHome(now)){
+      AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);manual.reason=AC_MANUAL_REASON_INPUT;
+    }
+  }
+}
+static void ControllerCalibrationProcess(const Bmi088Sample *sample,uint32_t now)
+{
+  if(!controller_calibration_pending)return;
+  uint32_t mask=Lock();
+  bool quiet=AutonomyQuiet(now);
+  if(!quiet)controller_calibration_apply_zero=false;
+  bool failed=now-controller_calibration_ms>10500U||
+      sample->calibration==BMI088_CALIBRATION_FAILED||sample->fault!=BMI088_FAULT_NONE;
+  bool complete=quiet&&gyro_ready&&sample->calibration==BMI088_CALIBRATED;
+  if(failed)controller_calibration_pending=false;
+  Unlock(mask);
+  if(!complete||failed)return;
+  mask=Lock();bool apply_zero=controller_calibration_apply_zero;
+  if(!apply_zero)controller_calibration_pending=false;
+  Unlock(mask);
+  if(!apply_zero)return;
+  bool zeroed=ImuStm32_Zero();mask=Lock();
+  if(controller_calibration_pending&&zeroed&&AutonomyQuiet(now)){
+    (void)ACarFusedNavigation_ResetPose(&fused,0,0,0);
+    if(++fused_frame==0)fused_frame=1;
+    (void)Odometry_Zero(&odometry,now);InvalidateRoute();
+  }
+  controller_calibration_pending=false;Unlock(mask);
+}
 static AcControlNavigation AutonomySnapshot(uint32_t now)
 {
   uint32_t mask=Lock();
@@ -385,7 +494,8 @@ static AcControlNavigation AutonomySnapshot(uint32_t now)
   AcControlNavigation n={.boot_id=diagnostics.record.boot_id,.frame_seq=fused_frame,
     .seq=fused_sequence,.time_ms=fused.last_update_ms,.state=(uint32_t)fused.state,.reason=(uint32_t)fused.reason,
     .flags=(fused.valid && now-fused.last_update_ms<=50U?1U:0U)|(gyro_ready?2U:0U)|
-        (imu_fresh?4U:0U)|(quiet?8U:0U)|(AutonomyXboxGuard(now)?16U:0U)|(quiet?32U:0U),
+        (imu_fresh?4U:0U)|(quiet?8U:0U)|
+        ((controller_route_active||controller_route_pending?ControllerAutoGuard(now):AutonomyXboxGuard(now))?16U:0U)|(quiet?32U:0U),
     .x_mm=(int32_t)lround(fused.x_m*1000),.y_mm=(int32_t)lround(fused.y_m*1000),
     .heading_mdeg=(int32_t)lround(fused.yaw_rad*180000/3.141592653589793),
     .goal_mm=(uint32_t)lroundf(fused.goal_distance_m*1000),
@@ -427,7 +537,8 @@ static void AutonomyTick(uint32_t now, float elapsed)
   if(was_running && now-fused.started_ms>=deadline)
     AutonomyHalt(ACAR_FUSED_REASON_TIMEOUT);
 #else
-  if (was_running && !AutonomyXboxGuard(now)) AutonomyHalt(ACAR_FUSED_REASON_LEASE);
+  if(was_running&&!(controller_route_active&&path_owner==2U?
+      ControllerAutoGuard(now):AutonomyXboxGuard(now)))AutonomyHalt(ACAR_FUSED_REASON_LEASE);
 #endif
   ACarFusedNavigationInput in={.now_ms=now,.dt_s=elapsed,.gyro_sample_ms=gyro_sample_ms,
     .gyro_ccw_rad_s=gyro_ccw_rad_s,.gyro_valid=gyro_ready,.gyro_calibrated=gyro_ready,
@@ -450,6 +561,7 @@ static void AutonomyTick(uint32_t now, float elapsed)
     MotorOutput_Sleep();hardware_awake=false;StopSupervisorPreservingFault();
     manual.authorized=false;
     path_owner=0;
+    controller_route_active=false;XboxRouteGuard_Stop(&controller_guard);
     manual.state=supervisor.status==MOTOR_FAULT?AC_MANUAL_FAULT:AC_MANUAL_DISARMED;
     if(supervisor.status==MOTOR_FAULT)manual.reason=AC_MANUAL_REASON_FAULT;
   }
@@ -1014,7 +1126,10 @@ static bool ProcessRemoteFrame(const char *line, size_t length)
     fused.state==ACAR_FUSED_RUNNING,AutonomyQuiet(now),AutonomyXboxGuard(now)};
   AcControlResult result=RemoteControl_Check(&remote_control,&command,&context,&duplicate);
   if (!duplicate && result==AC_CONTROL_OK) {
-    if (command.op==AC_CONTROL_STOP) {
+    if((controller_calibration_pending||controller_route_pending)&&command.op!=AC_CONTROL_STOP){
+      result=AC_CONTROL_BUSY;
+    }else if (command.op==AC_CONTROL_STOP) {
+      controller_calibration_apply_zero=false;
       AutonomyHalt(ACAR_FUSED_REASON_REQUESTED); xbox_guard_valid=false;
     } else if (command.op==AC_CONTROL_PID) {
       unsigned w=command.wheel;
@@ -1046,17 +1161,20 @@ static bool ProcessRemoteFrame(const char *line, size_t length)
         }
       }
     } else if (command.op==AC_CONTROL_HEARTBEAT) {
-      if(path_owner==2U || !ACarFusedNavigation_Heartbeat(&fused,now))result=AC_CONTROL_STATE;
+      if(path_owner==2U || !ACarFusedNavigation_Heartbeat(&fused,now)){
+        result=AC_CONTROL_STATE;
+        if(fused.state==ACAR_FUSED_FAULT)AutonomyHalt(fused.reason);
+      }
     } else if(command.op>=AC_CONTROL_PATH_BEGIN && command.op<=AC_CONTROL_PATH_INVALIDATE){
       if(command.op==AC_CONTROL_PATH_INVALIDATE){
         if(fused.mode==ACAR_FUSED_PATH&&fused.state==ACAR_FUSED_RUNNING)
           AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
-        InvalidateRoute();result=AC_CONTROL_OK;
+        InvalidatePreparedRoute();result=AC_CONTROL_OK;
       }else result=RouteStore_Apply(&route,&command,RouteCarSession(),diagnostics.record.boot_id,fused_frame);
       if(result==AC_CONTROL_OK&&command.op==AC_CONTROL_PATH_COMMIT){
         if(!fused.valid||hypot(fused.x_m-route.points[0].x_m,fused.y_m-route.points[0].y_m)>.15||
             !LoadRouteMission()){
-          InvalidateRoute();result=AC_CONTROL_STATE;
+          InvalidatePreparedRoute();result=AC_CONTROL_STATE;
         }
       }
       if(result==AC_CONTROL_OK&&command.op==AC_CONTROL_PATH_START&&!StartRoute(now,1U))result=AC_CONTROL_STATE;
@@ -1423,6 +1541,36 @@ static uint32_t ManualBootTag(uint32_t session, uint32_t first_sequence)
   tag ^= tag >> 16;
   return tag == 0U ? 1U : tag;
 }
+#ifdef ACAR_AUTONOMY
+static bool ControllerCommandGuard(const AcManualCommand *command)
+{
+  return command->session==manual.session&&command->session&&command->input&&
+    !manual.usb_owner&&(command->flags==6U||command->flags==7U)&&
+    command->left==0&&command->right==0;
+}
+static void QueueControllerCapture(const AcManualCommand *command,uint32_t now)
+{
+  AcNavigationPose pose=NavigationPose(now);
+  XboxRoutePose source={.boot_id=pose.boot_id,.frame_seq=pose.frame_seq,
+    .seq=pose.seq,.time_ms=pose.time_ms,.x_mm=pose.x_mm,.y_mm=pose.y_mm,
+    .heading_mdeg=pose.heading_mdeg,.valid=pose.valid&&gyro_ready&&now-gyro_sample_ms<=30U};
+  XboxRouteResult result=ControllerCommandGuard(command)?XboxRoute_Capture(&taught_route,
+      &source,now,fused.state==ACAR_FUSED_RUNNING||controller_route_pending||controller_calibration_pending):XBOX_ROUTE_INVALID;
+  if(result==XBOX_ROUTE_OK)RouteStore_Reset(&route);
+  controller_capture_reply=(AcNavigationCapture){.session=command->session,.seq=command->seq,
+    .pressed_ms=now,.accepted=result==XBOX_ROUTE_OK,.reason=(uint8_t)result,
+    .boot_id=source.boot_id,.frame_seq=source.frame_seq,.pose_seq=source.seq,.pose_ms=source.time_ms,
+    .pose_age_ms=now-source.time_ms};
+  if(result==XBOX_ROUTE_OK){
+    controller_capture_reply.x_mm=source.x_mm;controller_capture_reply.y_mm=source.y_mm;
+    controller_capture_reply.heading_mdeg=source.heading_mdeg;
+  }
+  controller_capture_pending=true;
+  unsigned next=(navigation_head+1U)%NAVIGATION_RELAY_SIZE;
+  if(next==navigation_tail){navigation_tail=(navigation_tail+1U)%NAVIGATION_RELAY_SIZE;++navigation_relay_dropped;}
+  navigation_relay[navigation_head]=controller_capture_reply;navigation_head=next;
+}
+#endif
 
 #ifdef ACAR_HEADING_BENCH
 /* USB bench profiles deliberately leave the manual UART uninitialized. */
@@ -1434,7 +1582,8 @@ static void ProcessManual(void)
   if (ManualUart_TakeFault()) {
 #ifdef ACAR_AUTONOMY
     if(fused.state==ACAR_FUSED_RUNNING)AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
-    xbox_guard_valid=false;
+    xbox_guard_valid=false;XboxRouteGuard_Stop(&controller_guard);controller_route_pending=false;
+    controller_calibration_pending=false;
 #endif
     bool had_permission = manual.authorized;
     MotorDiagnosticEvent link_event = DiagnosticContext(AC_DIAG_SOURCE_LINK, HAL_GetTick());
@@ -1451,6 +1600,7 @@ static void ProcessManual(void)
 #ifdef ACAR_AUTONOMY
     if(ProcessRemoteFrame(line,length))return;
 #endif
+#ifndef ACAR_AUTONOMY
     AcNavigationCapture capture;
     if (AcNavigation_ParseCapture(line, length, &capture)) {
       mask = Lock();
@@ -1472,6 +1622,7 @@ static void ProcessManual(void)
       Unlock(mask);
       return; /* W1 is observational: never touches arm/drive/lease state. */
     }
+#endif
     AcManualCommand command;
     if (AcManual_ParseCommand(line, length, &command)) {
       mask = Lock();
@@ -1480,6 +1631,39 @@ static void ProcessManual(void)
 #ifdef ACAR_AUTONOMY
       bool fresh_manual=command.session==manual.session && command.session!=0U &&
         (!manual.have_sequence||AcManual_SequenceNewer(command.seq,manual.sequence));
+      if(fresh_manual&&command.op=='X'){
+        QueueControllerCapture(&command,HAL_GetTick());
+        manual.sequence=command.seq;manual.have_sequence=true;
+        ApplyOutputs();Unlock(mask);return;
+      }
+      if(fresh_manual&&command.op=='C'){
+        if(ControllerCommandGuard(&command)&&AutonomyQuiet(HAL_GetTick())&&
+            fused.state!=ACAR_FUSED_RUNNING&&!controller_route_pending&&!controller_calibration_pending)
+          InvalidateRoute();
+        manual.sequence=command.seq;manual.have_sequence=true;
+        ApplyOutputs();Unlock(mask);return;
+      }
+      if(fresh_manual&&command.op=='K'){
+        bool accept=ControllerCommandGuard(&command)&&AutonomyQuiet(HAL_GetTick())&&
+          taught_route.count==0&&fused.state!=ACAR_FUSED_RUNNING&&!controller_route_pending&&!controller_calibration_pending;
+        manual.sequence=command.seq;manual.have_sequence=true;
+        if(accept){
+          controller_calibration_pending=true;controller_calibration_apply_zero=true;
+          controller_calibration_ms=HAL_GetTick();
+          Unlock(mask);accept=ImuStm32_Calibrate();mask=Lock();
+          if(!accept)controller_calibration_pending=false;else gyro_ready=false;
+        }
+        ApplyOutputs();Unlock(mask);return;
+      }
+      if(fresh_manual&&command.op=='G'){
+        if((controller_route_pending||controller_route_active)&&ControllerCommandGuard(&command)&&
+            XboxRouteGuard_Renew(&controller_guard,command.session,command.input,HAL_GetTick())){
+          if(controller_route_active&&path_owner==2U&&
+              !ACarFusedNavigation_Heartbeat(&fused,HAL_GetTick()))AutonomyHalt(ACAR_FUSED_REASON_LEASE);
+        }else if(controller_route_pending||controller_route_active)AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
+        manual.sequence=command.seq;manual.have_sequence=true;
+        ApplyOutputs();Unlock(mask);return;
+      }
       if(fresh_manual && (command.op=='D'||command.op=='P')){
         xbox_guard_valid=(command.flags&AC_MANUAL_REQUIRED_FLAGS)==AC_MANUAL_REQUIRED_FLAGS &&
           command.left==0 && command.right==0;
@@ -1487,15 +1671,35 @@ static void ProcessManual(void)
       }
       if(command.op=='S')xbox_guard_valid=false;
       if(fresh_manual&&command.op=='P'){
-        if(fused.state==ACAR_FUSED_RUNNING)AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
-        else if(AutonomyXboxGuard(HAL_GetTick()))(void)StartRoute(HAL_GetTick(),2U);
+        bool can_start=ControllerCommandGuard(&command)&&taught_route.count>=2&&
+          XboxRoute_Current(&taught_route,diagnostics.record.boot_id,fused_frame)&&
+          !controller_calibration_pending&&(fused.state!=ACAR_FUSED_FAULT||fused.reason==ACAR_FUSED_REASON_LEASE);
+        if(fused.state==ACAR_FUSED_RUNNING||controller_route_pending)AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
+        else if(can_start){
+          AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
+          controller_pending_ms=HAL_GetTick();controller_route_pending=true;
+          XboxRouteGuard_Begin(&controller_guard,command.session,command.input,controller_pending_ms);
+        }
         manual.sequence=command.seq;manual.have_sequence=true;
+        ApplyOutputs();Unlock(mask);return;
+      }
+      if(controller_calibration_pending){
+        if(command.op=='S')controller_calibration_apply_zero=false;
+        else if(fresh_manual&&command.op!='H'){
+          manual.sequence=command.seq;manual.have_sequence=true;
+          ApplyOutputs();Unlock(mask);return;
+        }
+      }
+      if(controller_route_pending){
+        if(command.op=='S'||command.op=='H'||command.op=='A'||(fresh_manual&&command.op=='D'))
+          AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);
+        if(fresh_manual){manual.sequence=command.seq;manual.have_sequence=true;}
         ApplyOutputs();Unlock(mask);return;
       }
       if(fused.state==ACAR_FUSED_RUNNING){
         if(fresh_manual && command.op=='D' && xbox_guard_valid){
           manual.sequence=command.seq;manual.have_sequence=true;
-          if(fused.mode==ACAR_FUSED_PATH&&path_owner==2U)
+          if(fused.mode==ACAR_FUSED_PATH&&path_owner==2U&&!controller_route_active)
             (void)ACarFusedNavigation_Heartbeat(&fused,HAL_GetTick());
         }else if(command.op=='S'||command.op=='H'||command.op=='A'||
                  (fresh_manual&&command.op=='D')){
@@ -1504,8 +1708,8 @@ static void ProcessManual(void)
         }
         ApplyOutputs();Unlock(mask);return;
       }
-      if(fresh_manual&&(command.op=='A'||(command.op=='D'&&(command.left!=0||command.right!=0))))
-        InvalidateRoute();
+      /* Manual motion preserves taught checkpoints; only explicit clear or a
+       * frame reset invalidates their storage. A later LB closes last->home. */
 #endif
       bool allow_manual_arm = DIRECTION_CALIBRATED != 0;
 #ifdef ACAR_LIDAR_C1
@@ -1564,6 +1768,12 @@ static void ProcessManual(void)
         remote_ack_sent_ms=now;return;
       }
     }
+    if(controller_capture_pending){
+      AcManualStatus capture_status=ManualStatus();bool optional=false;
+      if(ManualUart_ReportRoute(&capture_status,NULL,NULL,NULL,NULL,&controller_capture_reply,now,&optional))
+        controller_capture_pending=false;
+      return;
+    }
 #endif
     bool diagnostic_due = now - last_diagnostic_report >= 500U;
     if (!diagnostic_due && manual_telemetry_wheel == 0U) { CaptureManualTelemetry(); }
@@ -1583,6 +1793,15 @@ static void ProcessManual(void)
     AcControlNavigation autonomy_status=AutonomySnapshot(now);
     const AcControlNavigation *autonomy_frame=auxiliary_slot==2U?&autonomy_status:NULL;
     AcControlPath path_status=PathSnapshot();
+    static unsigned route_part;
+    static uint32_t route_revision_seen,route_session_seen;
+    AcRouteMeta route_meta=TaughtRouteSnapshot();
+    if(route_meta.revision!=route_revision_seen||route_meta.car_session!=route_session_seen){
+      route_part=0;route_revision_seen=route_meta.revision;route_session_seen=route_meta.car_session;
+    }
+    unsigned route_parts=(route_meta.count+7U)/8U;
+    if(route_part>=route_parts)route_part=0;
+    AcRouteChunk route_chunk={0};if(route_parts)route_chunk=TaughtRouteChunk(&route_meta,route_part);
     Unlock(snapshot_mask);
     pose_due=auxiliary_slot==0U;imu_frame=NULL;
     if(auxiliary_slot==1U){motion=ImuStm32_Frame(diagnostics.record.boot_id,now);imu_frame=&motion;}
@@ -1593,14 +1812,19 @@ static void ProcessManual(void)
 #endif
 #ifdef ACAR_AUTONOMY
     bool optional_included=true;
-    bool sent=autonomy_frame?ManualUart_ReportPath(&status,
+    bool route_due=auxiliary_slot==3U&&AcRoute_ValidMeta(&route_meta);
+    bool sent=route_due?ManualUart_ReportRoute(&status,
+        diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
+        diagnostic_due?&diagnostic:NULL,&route_meta,route_parts?&route_chunk:NULL,NULL,now,&optional_included):
+        autonomy_frame?ManualUart_ReportPath(&status,
         diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
         diagnostic_due?&diagnostic:NULL,autonomy_frame,&path_status,now,&optional_included):
         ManualUart_ReportExtended(&status,
         diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
         diagnostic_due?&diagnostic:NULL,pose_due?&pose:NULL,imu_frame,NULL,NULL,now);
     if(sent){
-      auxiliary_slot=(auxiliary_slot+1U)%3U;
+      if(route_due&&route_parts)route_part=(route_part+1U)%route_parts;
+      auxiliary_slot=(auxiliary_slot+1U)%4U;
 #else
     if (ManualUart_Report(&status,
         diagnostic_due ? NULL : &manual_telemetry[manual_telemetry_wheel],
@@ -2018,6 +2242,8 @@ int main(void)
     gyro_ready=current_imu.present&&current_imu.configured&&current_imu.sample_valid&&
       current_imu.bias_valid&&current_imu.calibration==BMI088_CALIBRATED&&current_imu.fault==BMI088_FAULT_NONE;
     Unlock(imu_lock);
+    ControllerCalibrationProcess(&current_imu,HAL_GetTick());
+    uint32_t route_lock=Lock();ControllerRouteProcess(HAL_GetTick());Unlock(route_lock);
 #endif
 #endif
     Report();

@@ -1,0 +1,62 @@
+{
+  "status": "software_verified_candidate_not_deployed",
+  "created_utc": "2026-11-28T07:21:28.689564+00:00",
+  "hardware_tested": false,
+  "firmware_upload_attempted": false,
+  "workflow": "Xbox X teaches; LB closes directly from last point to first and restores first heading",
+  "gui_role": "read_only_route_observer",
+  "route_storage": "STM32 RAM, max 32 points",
+  "receiver_v4_compatible": true,
+  "images": {
+    "autonomous-imu": {
+      "target": "autonomous-imu",
+      "git_revision": "d90da052ed7a6034c40e201d7ee0f3a2c061ab95",
+      "git_dirty": true,
+      "source_sha256": "3ab327186ec4a1dc0e9575cc81ca128de0d5458c2e97aacf34bb81947af2f9e3",
+      "hex_sha256": "5203ba1a53e8bfa50ffdd37bc1f2d9831acfebd4bb37e9b3f59c1aee6e91fd0f"
+    },
+    "pure-pursuit-bench": {
+      "target": "pure-pursuit-bench",
+      "git_revision": "d90da052ed7a6034c40e201d7ee0f3a2c061ab95",
+      "git_dirty": true,
+      "source_sha256": "e1c1018c32b31293862e9faf1bbf8c70543b2651830a1a77a8081aba4bf458d6",
+      "hex_sha256": "06af59fc259cd3ef2f657b51f6a5ba7c58e2bc0ee05f4cf7f0f085ff178b7079"
+    },
+    "manual-imu": {
+      "target": "manual-imu",
+      "git_revision": "d90da052ed7a6034c40e201d7ee0f3a2c061ab95",
+      "git_dirty": true,
+      "source_sha256": "82c22f5fb8696f73407fe645ada261049f4ae651bcb64b8a036e260b187c9b50",
+      "hex_sha256": "f69548d5b1243a15d08152e884f156c0705a4da7830ea396de9523114fecdb0f"
+    },
+    "lidar-diagnostic": {
+      "target": "lidar-diagnostic",
+      "git_revision": "d90da052ed7a6034c40e201d7ee0f3a2c061ab95",
+      "git_dirty": true,
+      "source_sha256": "8add8703889c15c4beac10d4a123845404aa36c5aca911d99a2b676089abc1ce",
+      "hex_sha256": "4d79f4176236a3a29fae75d391a761120b148363b8259619905f2ea9e502acc0"
+    },
+    "esp-car-v28": {
+      "firmware_version": 28,
+      "binaries_sha256": {
+        "manual_drive.ino.bin": "bec2d248607597fe453c6e430b8810679e89b5bb6b48ef95285bb54d6d435e6d",
+        "manual_drive.ino.bootloader.bin": "b61058ae1ecd791a372322a941baaa4e1f2f78c81dab71cd0f24cefb04ed45e6",
+        "manual_drive.ino.partitions.bin": "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd"
+      }
+    },
+    "receiver-v4": {
+      "firmware_version": 4,
+      "binaries_sha256": {
+        "espnow_receiver.ino.bin": "0c430fbbbfb8695282d57b08b3833ea070cbc8a4be405b62c30fa54ad2f5392b",
+        "espnow_receiver.ino.bootloader.bin": "1191eb3d913873c709c2fa100f829f4b824971000c0b8831b33f05f98be3282a",
+        "espnow_receiver.ino.merged.bin": "e6661086274c8f936700989686bc0fc23d1540171fa583c4bdbee0ccbcd72700",
+        "espnow_receiver.ino.partitions.bin": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+      }
+    }
+  },
+  "limitations": [
+    "No physical accuracy claim.",
+    "STM32 reset clears the route.",
+    "Keep the direct last-to-first segment clear. LiDAR is not part of this controller."
+  ]
+}

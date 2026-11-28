@@ -4,6 +4,7 @@
 #include "../../shared/AcNavigationProtocol/src/AcNavigationProtocol.h"
 #include "../../shared/AcImuProtocol/src/AcImuProtocol.h"
 #include "../../shared/AcControlProtocol/src/AcControlProtocol.h"
+#include "../../shared/AcRouteProtocol/src/AcRouteProtocol.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -89,6 +90,9 @@ static unsigned Count(char kind)
       case 'A': { AcControlAck value; assert(AcControl_ParseAck(start,length,&value)); break; }
       case 'N': { AcControlNavigation value; assert(AcControl_ParseNavigation(start,length,&value)); break; }
       case 'Q': { AcControlPath value; assert(AcControl_ParsePath(start,length,&value)); break; }
+      case 'R': { AcRouteMeta value; assert(AcRoute_ParseMeta(start,length,&value)); break; }
+      case 'V': { AcRouteChunk value; assert(AcRoute_ParseChunk(start,length,&value)); break; }
+      case 'W': { AcNavigationCapture value; assert(AcNavigation_ParseCapture(start,length,&value)); break; }
       default: assert(!"Unknown frame in production UART output");
     }
     if (start[1]==kind) count++; start=end+1;
@@ -252,10 +256,65 @@ static void PathAckPressureCapacity(void)
   assert(path_count>=12U&&max_gap<=200U);
   printf("Path ACK pressure capacity: %u coherent N1/Q1 pairs, largest gap%ums\n",path_count,max_gap);
 }
+static void OnboardRouteBudgetAndFailure(void)
+{
+  const AcRouteMeta meta={UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,
+    UINT32_MAX,32,-180000,AC_ROUTE_HOME_VALID,UINT32_MAX};
+  AcRouteChunk chunk={.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.car_session=UINT32_MAX,
+    .revision=UINT32_MAX,.part_index=3,.part_count=4,.point_offset=24,.point_count=8};
+  for(unsigned i=0;i<8;i++){chunk.x_mm[i]=-3000;chunk.y_mm[i]=3000;}
+  const AcNavigationCapture capture={.session=UINT32_MAX,.seq=UINT32_MAX,.pressed_ms=UINT32_MAX,
+    .accepted=1,.reason=0,.boot_id=UINT32_MAX,.frame_seq=UINT32_MAX,.pose_seq=UINT32_MAX,
+    .pose_ms=UINT32_MAX,.x_mm=-3000,.y_mm=-3000,.heading_mdeg=-180000,.pose_age_ms=30};
+  char wire[576];
+  const size_t sizes[]={AcRoute_FormatMeta(wire,sizeof(wire),&meta),
+    AcRoute_FormatChunk(wire,sizeof(wire),&chunk),AcNavigation_FormatCapture(wire,sizeof(wire),&capture)};
+  const size_t status_size=AcManual_FormatStatus(wire,sizeof(wire),&status);
+  for(unsigned kind=0;kind<3;kind++)for(unsigned optional_kind=0;optional_kind<3;optional_kind++){
+    Reset();bool included=true;
+    assert(sizes[kind]&&status_size+sizes[kind]<=480U);
+    assert(ManualUart_ReportRoute(&status,optional_kind==1?&telemetry:NULL,
+      optional_kind==2?&diagnostic:NULL,kind==0?&meta:NULL,kind==1?&chunk:NULL,
+      kind==2?&capture:NULL,100,&included));
+    assert(Count('S')==1&&Count(kind==0?'R':kind==1?'V':'W')==1&&captured_length<=480U);
+    size_t optional=optional_kind==1?AcTelemetry_FormatWheel(wire,sizeof(wire),&telemetry):
+      optional_kind==2?AcDiagnostic_Format(wire,sizeof(wire),&diagnostic):0;
+    assert(included==(optional!=0&&status_size+sizes[kind]+optional<=480U));
+  }
+  Reset();
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,NULL,NULL,NULL,100,NULL));
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,&meta,NULL,&capture,100,NULL));
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,NULL,&chunk,&capture,100,NULL));
+  assert(!ManualUart_ReportRoute(&status,&telemetry,&diagnostic,&meta,NULL,NULL,100,NULL));
+  AcRouteMeta other=meta;other.car_session--;
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,&other,NULL,NULL,100,NULL));
+  other=meta;other.count=33;
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,&other,NULL,NULL,100,NULL));
+  assert(transmit_calls==0&&last_report==0);
+  transmit_result=HAL_ERROR;bool included=true;
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,&meta,NULL,NULL,100,&included));
+  assert(!included&&last_report==0&&ManualUart_ReportReady(100));
+  transmit_result=HAL_OK;
+  assert(ManualUart_ReportRoute(&status,NULL,NULL,&meta,NULL,NULL,100,&included));
+  assert(Count('R')==1&&last_report==100&&!included);
+  Reset();included=true;
+  assert(ManualUart_ReportRoute(&status,&telemetry,NULL,&meta,&chunk,NULL,100,&included));
+  assert(Count('S')==1&&Count('R')==1&&Count('V')==1&&captured_length<=480U);
+  const size_t wheel_size=AcTelemetry_FormatWheel(wire,sizeof(wire),&telemetry);
+  assert(included==(status_size+sizes[0]+sizes[1]+wheel_size<=480U));
+  Reset();AcRouteChunk different=chunk;different.revision--;
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,&meta,&different,NULL,100,NULL));
+  different=chunk;different.point_count=7;
+  assert(!ManualUart_ReportRoute(&status,NULL,NULL,&meta,&different,NULL,100,NULL));
+  assert(transmit_calls==0&&last_report==0);
+  printf("Onboard route UART: R1=%u V1=%u W1=%u; every mix bounded to480 bytes\n",
+    (unsigned)sizes[0],(unsigned)sizes[1],(unsigned)sizes[2]);
+}
 int main(void)
 {
   WorstValidFrames(); WorstFrameBudgetAndBackoff(); InvalidMixesDoNotSpendSlots();
   BusyFailureSlotAndWrap(); BoundedAckPressureCapacity(); PathCoherenceBudgetAndFailure();
   PathAckPressureCapacity();
+  OnboardRouteBudgetAndFailure();
   puts("autonomy UART production-report tests passed"); return 0;
 }

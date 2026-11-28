@@ -221,5 +221,52 @@ bool ManualUart_ReportPath(const AcManualStatus *status,const AcTelemetryWheel *
   if(HAL_UART_Transmit_IT(&link,(uint8_t*)transmitting,(uint16_t)length)!=HAL_OK)return false;
   last_report=now;if(optional_included)*optional_included=included;return true;
 }
+bool ManualUart_ReportRoute(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const AcRouteMeta *meta,const AcRouteChunk *chunk,
+    const AcNavigationCapture *capture,uint32_t now,bool *optional_included)
+{
+  if(optional_included)*optional_included=false;
+  if(!ManualUart_ReportReady(now)||!status||(!meta&&!chunk&&!capture)||
+      (capture&&(meta||chunk))||(telemetry&&diagnostic))return false;
+  if((meta&&meta->car_session!=status->session)||(chunk&&chunk->car_session!=status->session)||
+      (capture&&capture->session!=status->session))return false;
+  if(meta&&chunk){
+    if(meta->boot_id!=chunk->boot_id||meta->frame_seq!=chunk->frame_seq||
+       meta->car_session!=chunk->car_session||meta->revision!=chunk->revision||
+       chunk->point_offset>=meta->count||chunk->part_count!=(meta->count+7U)/8U)return false;
+    const uint32_t remaining=meta->count-chunk->point_offset;
+    if(chunk->point_count!=(remaining>8U?8U:remaining))return false;
+  }
+  size_t length=AcManual_FormatStatus(transmitting,sizeof(transmitting),status);
+  if(!length)return false;
+  size_t extra=0;
+  if(meta){
+    extra=AcRoute_FormatMeta(transmitting+length,sizeof(transmitting)-length,meta);
+    if(!extra||length+extra>480U)return false;
+    length+=extra;
+  }
+  if(chunk){
+    extra=AcRoute_FormatChunk(transmitting+length,sizeof(transmitting)-length,chunk);
+    if(!extra||length+extra>480U)return false;
+    length+=extra;
+  }
+  if(capture){
+    extra=AcNavigation_FormatCapture(transmitting+length,sizeof(transmitting)-length,capture);
+    if(!extra||length+extra>480U)return false;
+    length+=extra;
+  }
+  bool included=false;
+  if(telemetry||diagnostic){
+    char optional[AC_TELEMETRY_FRAME_BYTES+AC_DIAGNOSTIC_FRAME_BYTES];
+    extra=diagnostic?AcDiagnostic_Format(optional,sizeof(optional),diagnostic):
+        AcTelemetry_FormatWheel(optional,sizeof(optional),telemetry);
+    if(!extra)return false;
+    if(length+extra<=480U){memcpy(transmitting+length,optional,extra);length+=extra;included=true;}
+  }
+  if(HAL_UART_Transmit_IT(&link,(uint8_t*)transmitting,(uint16_t)length)!=HAL_OK)return false;
+  last_report=now;
+  if(optional_included)*optional_included=included;
+  return true;
+}
 #endif
 #endif

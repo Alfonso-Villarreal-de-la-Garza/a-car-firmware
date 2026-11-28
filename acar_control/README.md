@@ -4,10 +4,12 @@ Esta base conecta los cuatro encoders con el regulador y TIM1 en la
 NUCLEO-H753ZI. La telemetría y los comandos usan USART3 PD8/PD9,
 USB ST-LINK a 230400 baudios, 8N1.
 
-La misión nueva de **enseñar y repetir con Pure Pursuit** usa
-`autonomous-imu`, ESP32 del carrito v27 y receptor USB v4. Incluye regreso
-al inicio y orientación inicial, con simulaciones aprobadas y aceptación
-física pendiente. [Procedimiento y límites](../docs/PURE_PURSUIT_TEACH_REPEAT.md).
+La misión nueva de **enseñar con Xbox y cerrar la ruta con Pure Pursuit** usa
+`autonomous-imu`, ESP32 del carrito v28 y receptor USB v4 compatible. X guarda
+los puntos en el STM32 y LB desde el último inicia el regreso directo al
+primero, sin mantener RB, con orientación final del primer X. La GUI solo
+observa. Las simulaciones están aprobadas y la aceptación física sigue
+pendiente. [Procedimiento y límites](../docs/PURE_PURSUIT_TEACH_REPEAT.md).
 
 El perfil `manual-imu` corresponde al respaldo funcional. Sus versiones exactas,
 conexiones y recuperación se fijaron en

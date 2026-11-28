@@ -9,6 +9,7 @@
 #include "../shared/AcImuProtocol/src/AcImuProtocol.h"
 #ifdef ACAR_AUTONOMY
 #include "../shared/AcControlProtocol/src/AcControlProtocol.h"
+#include "../shared/AcRouteProtocol/src/AcRouteProtocol.h"
 #endif
 
 bool ManualUart_Init(void);
@@ -29,6 +30,9 @@ bool ManualUart_ReportExtended(const AcManualStatus *status, const AcTelemetryWh
 bool ManualUart_ReportPath(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
     const AcDiagnostic *diagnostic,const AcControlNavigation *navigation,
     const AcControlPath *path,uint32_t now,bool *optional_included);
+bool ManualUart_ReportRoute(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const AcRouteMeta *meta,const AcRouteChunk *chunk,
+    const AcNavigationCapture *capture,uint32_t now,bool *optional_included);
 #endif
 
 #endif

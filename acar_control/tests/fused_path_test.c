@@ -94,6 +94,25 @@ static void FailStopsAndLease(void)
   assert(n.state==ACAR_FUSED_RUNNING);ACarFusedNavigation_Stop(&n,ACAR_FUSED_REASON_REQUESTED);
   assert(!ACarFusedNavigation_StartPath(&n,n.last_update_ms));Zero(&n);
 }
+static void ExplicitLeaseRecovery(void)
+{
+  ACarFusedNavigation n=Started(100);assert(!ACarFusedNavigation_Heartbeat(&n,400));
+  assert(n.state==ACAR_FUSED_FAULT&&n.reason==ACAR_FUSED_REASON_LEASE);
+  for(uint32_t now=110;now<=400;now+=10){ACarFusedNavigationInput in=Input(now);assert(ACarFusedNavigation_Step(&n,&in));}
+  assert(n.state==ACAR_FUSED_FAULT); /* Fresh sensor data never rearms itself. */
+  n.x_m=.4;n.y_m=-.2;n.yaw_rad=.3;n.path_m=1.2;
+  double x=n.x_m,y=n.y_m,yaw=n.yaw_rad,path=n.path_m;
+  assert(!ACarFusedNavigation_RecoverLease(&n,431));
+  n.reason=ACAR_FUSED_REASON_IMU;assert(!ACarFusedNavigation_RecoverLease(&n,400));n.reason=ACAR_FUSED_REASON_LEASE;
+  n.measured_max_wheel_mps=.031f;assert(!ACarFusedNavigation_RecoverLease(&n,400));n.measured_max_wheel_mps=0;
+  n.supervisor_ok=false;assert(!ACarFusedNavigation_RecoverLease(&n,400));n.supervisor_ok=true;
+  n.gyro_ccw_rad_s=.11f;assert(!ACarFusedNavigation_RecoverLease(&n,400));n.gyro_ccw_rad_s=0;
+  assert(ACarFusedNavigation_RecoverLease(&n,400));Zero(&n);
+  assert(n.state==ACAR_FUSED_STOPPED&&n.reason==ACAR_FUSED_REASON_REQUESTED);
+  assert(n.x_m==x&&n.y_m==y&&n.yaw_rad==yaw&&n.path_m==path);
+  assert(!ACarFusedNavigation_RecoverLease(&n,400));
+  assert(!ACarFusedNavigation_StartPath(&n,400)); /* Recovery alone cannot restart an old stopped mission. */
+}
 static void PathUsesItsOwnRuntime(void)
 {
   ACarFusedNavigation n=Started(100);double residual=0;
@@ -110,11 +129,14 @@ static void PathUsesItsOwnRuntime(void)
   }
   assert(step==18000&&n.reason==ACAR_FUSED_REASON_TIMEOUT);Zero(&n);
 }
-static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,double heading,const char *label)
+static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,double heading,const char *label,bool direct)
 {
   ACarFusedNavigation n=Ready(100);assert(ACarFusedNavigation_ResetPose(&n,points[0].x_m,points[0].y_m,heading));
   ACarFusedNavigationInput in=Input(110);assert(ACarFusedNavigation_Step(&n,&in));
-  Load(&n,points,count,(float)heading);assert(ACarFusedNavigation_StartPath(&n,110));
+  const double final_heading=direct?.25:heading;
+  if(direct){PurePursuitConfig c=PurePursuitConfig_Default();assert(ACarFusedNavigation_LoadHomeReturn(&n,&c,points[0],points[1],(float)final_heading));}
+  else Load(&n,points,count,(float)heading);
+  assert(ACarFusedNavigation_StartPath(&n,110));
   double rpm[4]={0},residual[4]={0},true_x=n.x_m,true_y=n.y_m,true_yaw=heading;
   bool phases[8]={0};unsigned step;
   for(step=1;step<18000;step++){
@@ -139,10 +161,11 @@ static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,dou
   }
   if(n.state!=ACAR_FUSED_COMPLETE)printf("fused path failed state%d reason%d mission%d/%d at%.3f %.3f %.2fdeg step%u\n",n.state,n.reason,n.mission.phase,n.mission.reason,n.x_m,n.y_m,n.yaw_rad*180/pi,step);
   assert(n.state==ACAR_FUSED_COMPLETE&&n.mission.phase==PATH_MISSION_COMPLETE);Zero(&n);
-  assert(phases[PATH_MISSION_OUTBOUND]&&phases[PATH_MISSION_FINAL_ALIGN]);
-  assert(phases[PATH_MISSION_RETURN]==n.mission.return_required);
-  assert(hypot(n.x_m-points[0].x_m,n.y_m-points[0].y_m)<=.03);
-  assert(fabs(remainder(n.yaw_rad-heading,2*pi))<=pi/180);
+  const PurePursuitPoint home=points[direct?1:0];
+  assert((direct||phases[PATH_MISSION_OUTBOUND])&&phases[PATH_MISSION_FINAL_ALIGN]);
+  assert(phases[PATH_MISSION_RETURN]==(direct||n.mission.return_required));
+  assert(hypot(n.x_m-home.x_m,n.y_m-home.y_m)<=.03);
+  assert(fabs(remainder(n.yaw_rad-final_heading,2*pi))<=pi/180);
   assert(hypot(n.x_m-true_x,n.y_m-true_y)<.003);
   float progress=n.progress_m,remaining=n.remaining_m;
   assert(!ACarFusedNavigation_StartPath(&n,n.last_update_ms));
@@ -151,15 +174,17 @@ static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,dou
     assert(n.state==ACAR_FUSED_COMPLETE&&n.progress_m==progress&&n.remaining_m==remaining);Zero(&n);
   }
   printf("fused path synthetic %s: home%.3fm, heading%.3fdeg, %.2fs; not physical validation\n",label,
-    hypot(n.x_m-points[0].x_m,n.y_m-points[0].y_m),fabs(remainder(n.yaw_rad-heading,2*pi))*180/pi,step*.01);
+    hypot(n.x_m-home.x_m,n.y_m-home.y_m),fabs(remainder(n.yaw_rad-final_heading,2*pi))*180/pi,step*.01);
 }
 int main(void)
 {
-  ConfigurationAndFreshPose();FailStopsAndLease();PathUsesItsOwnRuntime();
-  SyntheticRoundTrip(line,2,0,"straight");
+  ConfigurationAndFreshPose();FailStopsAndLease();ExplicitLeaseRecovery();PathUsesItsOwnRuntime();
+  SyntheticRoundTrip(line,2,0,"straight",false);
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){double a=i*pi/16;arc[i]=(PurePursuitPoint){(float)(.6*sin(a)),(float)(.6*(1-cos(a)))};}
-  SyntheticRoundTrip(arc,9,0,"curve");
+  SyntheticRoundTrip(arc,9,0,"curve",false);
   PurePursuitPoint closed[25];for(unsigned i=0;i<25;i++){double a=i*pi/12;closed[i]=(PurePursuitPoint){(float)(.4*sin(a)),(float)(.4*(1-cos(a)))};}
-  SyntheticRoundTrip(closed,25,0,"closed route, one traversal");
+  SyntheticRoundTrip(closed,25,0,"closed route, one traversal",false);
+  const PurePursuitPoint direct[]={{.6f,.2f},{0,0}};
+  SyntheticRoundTrip(direct,2,.6,"Xbox direct last-to-first closure",true);
   puts("fused path guards, fresh pose, lease, fault latch, runtime and full mission tests passed");return 0;
 }

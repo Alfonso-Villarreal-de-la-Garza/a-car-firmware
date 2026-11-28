@@ -42,7 +42,7 @@ static void CaptureRoundTrip(void)
   assert(AcNavigation_ParseCapture(wire,n,&parsed));
   assert(AcNavigation_FormatCapture(other,sizeof(other),&parsed)==n&&!strcmp(wire,other));
   for(size_t cap=0;cap<=n;cap++){char bounded[AC_NAVIGATION_FRAME_BYTES];memset(bounded,'x',sizeof(bounded));assert(AcNavigation_FormatCapture(bounded,cap,&c)==0);assert(bounded[cap]=='x');}
-  for(unsigned reason=1;reason<=3;reason++){
+  for(unsigned reason=1;reason<=7;reason++){
     c=Capture();c.accepted=0;c.reason=(uint8_t)reason;c.x_mm=0;c.y_mm=0;c.heading_mdeg=0;c.pose_age_ms=UINT32_MAX;
     assert(AcNavigation_ValidCapture(&c));n=AcNavigation_FormatCapture(wire,sizeof(wire),&c);assert(AcNavigation_ParseCapture(wire,n,&parsed));assert(parsed.reason==reason&&!parsed.accepted);
   }
@@ -56,7 +56,7 @@ static void InvalidDomains(void)
   AcNavigationCapture c=Capture();c.pose_age_ms=151;assert(!AcNavigation_ValidCapture(&c));
   c=Capture();c.session=0;assert(!AcNavigation_ValidCapture(&c));c=Capture();c.reason=1;assert(!AcNavigation_ValidCapture(&c));
   c=Capture();c.accepted=0;assert(!AcNavigation_ValidCapture(&c));c.reason=3;assert(!AcNavigation_ValidCapture(&c));
-  c.x_mm=0;c.y_mm=0;c.heading_mdeg=0;assert(AcNavigation_ValidCapture(&c));c.reason=4;assert(!AcNavigation_ValidCapture(&c));
+  c.x_mm=0;c.y_mm=0;c.heading_mdeg=0;assert(AcNavigation_ValidCapture(&c));c.reason=8;assert(!AcNavigation_ValidCapture(&c));
 }
 static void CorruptionAndStrictNumbers(void)
 {

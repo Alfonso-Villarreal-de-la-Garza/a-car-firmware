@@ -1,0 +1,2551 @@
+{
+  "checks_passed": true,
+  "status": "passed",
+  "hardware_access": false,
+  "compiler": "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+  "cxx": "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+  "tests": [
+    {
+      "name": "manual-uart-producer-budget-guards",
+      "passed": true,
+      "guards_bytes": [
+        "480",
+        "480",
+        "480",
+        "480",
+        "480",
+        "480",
+        "480",
+        "480",
+        "480",
+        "480",
+        "480"
+      ],
+      "buffer_expression": "AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES"
+    },
+    {
+      "name": "encoder-math-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "Tests/encoder_math_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\encoder-math.exe"
+      ],
+      "seconds": 0.172,
+      "log": "encoder-math-compile.log"
+    },
+    {
+      "name": "encoder-math",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\encoder-math.exe"
+      ],
+      "seconds": 0.125,
+      "log": "encoder-math.log"
+    },
+    {
+      "name": "encoder-health-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/encoder_peripheral_health_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\encoder-health.exe"
+      ],
+      "seconds": 0.172,
+      "log": "encoder-health-compile.log"
+    },
+    {
+      "name": "encoder-health",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\encoder-health.exe"
+      ],
+      "seconds": 0.078,
+      "log": "encoder-health.log"
+    },
+    {
+      "name": "speed-controller-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/tests/speed_controller_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\speed-controller.exe"
+      ],
+      "seconds": 0.156,
+      "log": "speed-controller-compile.log"
+    },
+    {
+      "name": "speed-controller",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\speed-controller.exe"
+      ],
+      "seconds": 0.078,
+      "log": "speed-controller.log"
+    },
+    {
+      "name": "motor-supervisor-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/motor_supervisor.c",
+        "acar_control/tests/motor_supervisor_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\motor-supervisor.exe"
+      ],
+      "seconds": 0.172,
+      "log": "motor-supervisor-compile.log"
+    },
+    {
+      "name": "motor-supervisor",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\motor-supervisor.exe"
+      ],
+      "seconds": 0.047,
+      "log": "motor-supervisor.log"
+    },
+    {
+      "name": "driver-startup-guard-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/driver_startup_guard.c",
+        "acar_control/tests/driver_startup_guard_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\driver-startup-guard.exe"
+      ],
+      "seconds": 0.172,
+      "log": "driver-startup-guard-compile.log"
+    },
+    {
+      "name": "driver-startup-guard",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\driver-startup-guard.exe"
+      ],
+      "seconds": 0.078,
+      "log": "driver-startup-guard.log"
+    },
+    {
+      "name": "heading-controller-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/heading_controller.c",
+        "acar_control/tests/heading_controller_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\heading-controller.exe"
+      ],
+      "seconds": 0.156,
+      "log": "heading-controller-compile.log"
+    },
+    {
+      "name": "heading-controller",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\heading-controller.exe"
+      ],
+      "seconds": 0.079,
+      "log": "heading-controller.log"
+    },
+    {
+      "name": "heading-bench-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/heading_bench.c",
+        "acar_control/tests/heading_bench_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\heading-bench.exe"
+      ],
+      "seconds": 0.156,
+      "log": "heading-bench-compile.log"
+    },
+    {
+      "name": "heading-bench",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\heading-bench.exe"
+      ],
+      "seconds": 0.078,
+      "log": "heading-bench.log"
+    },
+    {
+      "name": "pure-pursuit-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/pure_pursuit.c",
+        "acar_control/tests/pure_pursuit_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\pure-pursuit.exe"
+      ],
+      "seconds": 0.172,
+      "log": "pure-pursuit-compile.log"
+    },
+    {
+      "name": "pure-pursuit",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\pure-pursuit.exe"
+      ],
+      "seconds": 0.078,
+      "log": "pure-pursuit.log"
+    },
+    {
+      "name": "path-mission-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/pure_pursuit.c",
+        "acar_control/heading_controller.c",
+        "acar_control/path_mission.c",
+        "acar_control/tests/path_mission_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\path-mission.exe"
+      ],
+      "seconds": 0.187,
+      "log": "path-mission-compile.log"
+    },
+    {
+      "name": "path-mission",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\path-mission.exe"
+      ],
+      "seconds": 0.094,
+      "log": "path-mission.log"
+    },
+    {
+      "name": "path-bench-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/path_bench.c",
+        "acar_control/tests/path_bench_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\path-bench.exe"
+      ],
+      "seconds": 0.172,
+      "log": "path-bench-compile.log"
+    },
+    {
+      "name": "path-bench",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\path-bench.exe"
+      ],
+      "seconds": 0.094,
+      "log": "path-bench.log"
+    },
+    {
+      "name": "route-store-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/route_store.c",
+        "acar_control/tests/route_store_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-store.exe"
+      ],
+      "seconds": 0.156,
+      "log": "route-store-compile.log"
+    },
+    {
+      "name": "route-store",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-store.exe"
+      ],
+      "seconds": 0.078,
+      "log": "route-store.log"
+    },
+    {
+      "name": "xbox-route-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/xbox_route.c",
+        "acar_control/tests/xbox_route_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\xbox-route.exe"
+      ],
+      "seconds": 0.172,
+      "log": "xbox-route-compile.log"
+    },
+    {
+      "name": "xbox-route",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\xbox-route.exe"
+      ],
+      "seconds": 0.078,
+      "log": "xbox-route.log"
+    },
+    {
+      "name": "fused-navigation-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/pure_pursuit.c",
+        "acar_control/path_mission.c",
+        "acar_control/heading_controller.c",
+        "acar_control/fused_navigation.c",
+        "acar_control/tests/fused_navigation_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\fused-navigation.exe"
+      ],
+      "seconds": 0.172,
+      "log": "fused-navigation-compile.log"
+    },
+    {
+      "name": "fused-navigation",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\fused-navigation.exe"
+      ],
+      "seconds": 0.078,
+      "log": "fused-navigation.log"
+    },
+    {
+      "name": "fused-path-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/pure_pursuit.c",
+        "acar_control/path_mission.c",
+        "acar_control/heading_controller.c",
+        "acar_control/fused_navigation.c",
+        "acar_control/tests/fused_path_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\fused-path.exe"
+      ],
+      "seconds": 0.172,
+      "log": "fused-path-compile.log"
+    },
+    {
+      "name": "fused-path",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\fused-path.exe"
+      ],
+      "seconds": 0.093,
+      "log": "fused-path.log"
+    },
+    {
+      "name": "autonomy-motor-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/motor_supervisor.c",
+        "acar_control/autonomy_motor.c",
+        "acar_control/tests/autonomy_motor_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\autonomy-motor.exe"
+      ],
+      "seconds": 0.157,
+      "log": "autonomy-motor-compile.log"
+    },
+    {
+      "name": "autonomy-motor",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\autonomy-motor.exe"
+      ],
+      "seconds": 0.093,
+      "log": "autonomy-motor.log"
+    },
+    {
+      "name": "remote-control-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/remote_control.c",
+        "acar_control/tests/remote_control_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\remote-control.exe"
+      ],
+      "seconds": 0.157,
+      "log": "remote-control-compile.log"
+    },
+    {
+      "name": "remote-control",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\remote-control.exe"
+      ],
+      "seconds": 0.078,
+      "log": "remote-control.log"
+    },
+    {
+      "name": "control-protocol-c-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcControlProtocol/src",
+        "shared/AcControlProtocol/tests/control_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\control-protocol-c.exe"
+      ],
+      "seconds": 0.172,
+      "log": "control-protocol-c-compile.log"
+    },
+    {
+      "name": "control-protocol-c",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\control-protocol-c.exe"
+      ],
+      "seconds": 0.093,
+      "log": "control-protocol-c.log"
+    },
+    {
+      "name": "manual-uart-autonomy-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/tests/manual_uart_autonomy_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-uart-autonomy.exe"
+      ],
+      "seconds": 0.172,
+      "log": "manual-uart-autonomy-compile.log"
+    },
+    {
+      "name": "manual-uart-autonomy",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-uart-autonomy.exe"
+      ],
+      "seconds": 0.078,
+      "log": "manual-uart-autonomy.log"
+    },
+    {
+      "name": "remote-autonomy-gate-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcControlProtocol/src",
+        "esp32/manual_drive/tests/remote_autonomy_gate_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\remote-autonomy-gate.exe"
+      ],
+      "seconds": 0.203,
+      "log": "remote-autonomy-gate-compile.log"
+    },
+    {
+      "name": "remote-autonomy-gate",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\remote-autonomy-gate.exe"
+      ],
+      "seconds": 0.078,
+      "log": "remote-autonomy-gate.log"
+    },
+    {
+      "name": "pcb-diagnostic-guard-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/pcb_diagnostic_guard_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\pcb-diagnostic-guard.exe"
+      ],
+      "seconds": 0.188,
+      "log": "pcb-diagnostic-guard-compile.log"
+    },
+    {
+      "name": "pcb-diagnostic-guard",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\pcb-diagnostic-guard.exe"
+      ],
+      "seconds": 0.078,
+      "log": "pcb-diagnostic-guard.log"
+    },
+    {
+      "name": "profile-pcb-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-pcb.exe"
+      ],
+      "seconds": 0.156,
+      "log": "profile-pcb-compile.log"
+    },
+    {
+      "name": "profile-pcb",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-pcb.exe"
+      ],
+      "seconds": 0.078,
+      "log": "profile-pcb.log"
+    },
+    {
+      "name": "profile-single-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DACAR_DRV8871_BENCH",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-single.exe"
+      ],
+      "seconds": 0.172,
+      "log": "profile-single-compile.log"
+    },
+    {
+      "name": "profile-single",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-single.exe"
+      ],
+      "seconds": 0.078,
+      "log": "profile-single.log"
+    },
+    {
+      "name": "profile-three-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DACAR_DRV8871_THREE",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-three.exe"
+      ],
+      "seconds": 0.172,
+      "log": "profile-three-compile.log"
+    },
+    {
+      "name": "profile-three",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-three.exe"
+      ],
+      "seconds": 0.078,
+      "log": "profile-three.log"
+    },
+    {
+      "name": "profile-rear-pair-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DACAR_DRV8871_REAR_PAIR",
+        "acar_control/tests/control_profile_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-rear-pair.exe"
+      ],
+      "seconds": 0.172,
+      "log": "profile-rear-pair-compile.log"
+    },
+    {
+      "name": "profile-rear-pair",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\profile-rear-pair.exe"
+      ],
+      "seconds": 0.078,
+      "log": "profile-rear-pair.log"
+    },
+    {
+      "name": "rear-pair-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/motor_supervisor.c",
+        "acar_control/rear_pair.c",
+        "acar_control/tests/rear_pair_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\rear-pair.exe"
+      ],
+      "seconds": 0.172,
+      "log": "rear-pair-compile.log"
+    },
+    {
+      "name": "rear-pair",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\rear-pair.exe"
+      ],
+      "seconds": 0.078,
+      "log": "rear-pair.log"
+    },
+    {
+      "name": "output-three-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/motor_output_drv8871_three.c",
+        "acar_control/tests/motor_output_drv8871_three_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\output-three.exe"
+      ],
+      "seconds": 0.157,
+      "log": "output-three-compile.log"
+    },
+    {
+      "name": "output-three",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\output-three.exe"
+      ],
+      "seconds": 0.093,
+      "log": "output-three.log"
+    },
+    {
+      "name": "output-single-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DTEST_SINGLE_DRIVER",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/motor_output_drv8871.c",
+        "acar_control/tests/motor_output_drv8871_three_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\output-single.exe"
+      ],
+      "seconds": 0.157,
+      "log": "output-single-compile.log"
+    },
+    {
+      "name": "output-single",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\output-single.exe"
+      ],
+      "seconds": 0.078,
+      "log": "output-single.log"
+    },
+    {
+      "name": "output-pcb-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/motor_output_stm32.c",
+        "acar_control/driver_startup_guard.c",
+        "acar_control/tests/motor_output_pcb_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\output-pcb.exe"
+      ],
+      "seconds": 0.187,
+      "log": "output-pcb-compile.log"
+    },
+    {
+      "name": "output-pcb",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\output-pcb.exe"
+      ],
+      "seconds": 0.172,
+      "log": "output-pcb.log"
+    },
+    {
+      "name": "manual-drive-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/speed_controller.c",
+        "acar_control/motor_supervisor.c",
+        "acar_control/manual_drive.c",
+        "acar_control/tests/manual_drive_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-drive.exe"
+      ],
+      "seconds": 0.203,
+      "log": "manual-drive-compile.log"
+    },
+    {
+      "name": "manual-drive",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-drive.exe"
+      ],
+      "seconds": 0.094,
+      "log": "manual-drive.log"
+    },
+    {
+      "name": "manual-intent-recovery-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcManualProtocol/src",
+        "esp32/manual_drive/tests/manual_drive_logic_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-intent-recovery.exe"
+      ],
+      "seconds": 0.203,
+      "log": "manual-intent-recovery-compile.log"
+    },
+    {
+      "name": "manual-intent-recovery",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-intent-recovery.exe"
+      ],
+      "seconds": 0.078,
+      "log": "manual-intent-recovery.log"
+    },
+    {
+      "name": "telemetry-protocol-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/tests/telemetry_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\telemetry-protocol.exe"
+      ],
+      "seconds": 0.156,
+      "log": "telemetry-protocol-compile.log"
+    },
+    {
+      "name": "telemetry-protocol",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\telemetry-protocol.exe"
+      ],
+      "seconds": 0.079,
+      "log": "telemetry-protocol.log"
+    },
+    {
+      "name": "telemetry-snapshot-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcTelemetryProtocol/src",
+        "esp32/manual_drive/tests/telemetry_snapshot_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\telemetry-snapshot.exe"
+      ],
+      "seconds": 0.203,
+      "log": "telemetry-snapshot-compile.log"
+    },
+    {
+      "name": "telemetry-snapshot",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\telemetry-snapshot.exe"
+      ],
+      "seconds": 0.093,
+      "log": "telemetry-snapshot.log"
+    },
+    {
+      "name": "snapshot-read-clock-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "esp32/manual_drive/tests/snapshot_read_clock_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\snapshot-read-clock.exe"
+      ],
+      "seconds": 0.188,
+      "log": "snapshot-read-clock-compile.log"
+    },
+    {
+      "name": "snapshot-read-clock",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\snapshot-read-clock.exe"
+      ],
+      "seconds": 0.094,
+      "log": "snapshot-read-clock.log"
+    },
+    {
+      "name": "bmi088-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/bmi088.c",
+        "acar_control/tests/bmi088_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\bmi088.exe"
+      ],
+      "seconds": 0.172,
+      "log": "bmi088-compile.log"
+    },
+    {
+      "name": "bmi088",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\bmi088.exe"
+      ],
+      "seconds": 0.093,
+      "log": "bmi088.log"
+    },
+    {
+      "name": "lidar-protocol-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/lidar_protocol.c",
+        "acar_control/tests/lidar_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\lidar-protocol.exe"
+      ],
+      "seconds": 0.172,
+      "log": "lidar-protocol-compile.log"
+    },
+    {
+      "name": "lidar-protocol",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\lidar-protocol.exe"
+      ],
+      "seconds": 0.078,
+      "log": "lidar-protocol.log"
+    },
+    {
+      "name": "lidar-probe-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_hal",
+        "acar_control/lidar_protocol.c",
+        "acar_control/tests/lidar_probe_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\lidar-probe.exe"
+      ],
+      "seconds": 0.157,
+      "log": "lidar-probe-compile.log"
+    },
+    {
+      "name": "lidar-probe",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\lidar-probe.exe"
+      ],
+      "seconds": 0.093,
+      "log": "lidar-probe.log"
+    },
+    {
+      "name": "lidar-uart-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_lidar_hal",
+        "-Iacar_control/tests/fake_cmsis",
+        "acar_control/tests/lidar_uart_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\lidar-uart.exe"
+      ],
+      "seconds": 0.157,
+      "log": "lidar-uart-compile.log"
+    },
+    {
+      "name": "lidar-uart",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\lidar-uart.exe"
+      ],
+      "seconds": 0.078,
+      "log": "lidar-uart.log"
+    },
+    {
+      "name": "control-lock-normal-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iacar_control/tests/fake_cmsis",
+        "acar_control/tests/control_lock_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\control-lock-normal.exe"
+      ],
+      "seconds": 0.172,
+      "log": "control-lock-normal-compile.log"
+    },
+    {
+      "name": "control-lock-normal",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\control-lock-normal.exe"
+      ],
+      "seconds": 0.078,
+      "log": "control-lock-normal.log"
+    },
+    {
+      "name": "control-lock-lidar-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DACAR_LIDAR_C1",
+        "-Iacar_control/tests/fake_cmsis",
+        "acar_control/tests/control_lock_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\control-lock-lidar.exe"
+      ],
+      "seconds": 0.172,
+      "log": "control-lock-lidar-compile.log"
+    },
+    {
+      "name": "control-lock-lidar",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\control-lock-lidar.exe"
+      ],
+      "seconds": 0.078,
+      "log": "control-lock-lidar.log"
+    },
+    {
+      "name": "imu-protocol-c-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "shared/AcImuProtocol/tests/imu_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\imu-protocol-c.exe"
+      ],
+      "seconds": 0.187,
+      "log": "imu-protocol-c-compile.log"
+    },
+    {
+      "name": "imu-protocol-c",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\imu-protocol-c.exe"
+      ],
+      "seconds": 0.078,
+      "log": "imu-protocol-c.log"
+    },
+    {
+      "name": "imu-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-x",
+        "c++",
+        "shared/AcImuProtocol/tests/imu_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\imu-protocol-cpp.exe"
+      ],
+      "seconds": 0.188,
+      "log": "imu-protocol-cpp-compile.log"
+    },
+    {
+      "name": "imu-protocol-cpp",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\imu-protocol-cpp.exe"
+      ],
+      "seconds": 0.094,
+      "log": "imu-protocol-cpp.log"
+    },
+    {
+      "name": "imu-snapshot-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcImuProtocol/src",
+        "esp32/manual_drive/tests/imu_snapshot_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\imu-snapshot.exe"
+      ],
+      "seconds": 0.203,
+      "log": "imu-snapshot-compile.log"
+    },
+    {
+      "name": "imu-snapshot",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\imu-snapshot.exe"
+      ],
+      "seconds": 0.093,
+      "log": "imu-snapshot.log"
+    },
+    {
+      "name": "motor-diagnostics-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/motor_diagnostics.c",
+        "acar_control/tests/motor_diagnostics_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\motor-diagnostics.exe"
+      ],
+      "seconds": 0.172,
+      "log": "motor-diagnostics-compile.log"
+    },
+    {
+      "name": "motor-diagnostics",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\motor-diagnostics.exe"
+      ],
+      "seconds": 0.094,
+      "log": "motor-diagnostics.log"
+    },
+    {
+      "name": "diagnostic-protocol-c-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\diagnostic-protocol-c.exe"
+      ],
+      "seconds": 0.172,
+      "log": "diagnostic-protocol-c-compile.log"
+    },
+    {
+      "name": "diagnostic-protocol-c",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\diagnostic-protocol-c.exe"
+      ],
+      "seconds": 0.093,
+      "log": "diagnostic-protocol-c.log"
+    },
+    {
+      "name": "diagnostic-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-x",
+        "c++",
+        "shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\diagnostic-protocol-cpp.exe"
+      ],
+      "seconds": 0.219,
+      "log": "diagnostic-protocol-cpp-compile.log"
+    },
+    {
+      "name": "diagnostic-protocol-cpp",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\diagnostic-protocol-cpp.exe"
+      ],
+      "seconds": 0.125,
+      "log": "diagnostic-protocol-cpp.log"
+    },
+    {
+      "name": "network-policy-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "esp32/manual_drive/tests/network_policy_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\network-policy.exe"
+      ],
+      "seconds": 0.188,
+      "log": "network-policy-compile.log"
+    },
+    {
+      "name": "network-policy",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\network-policy.exe"
+      ],
+      "seconds": 0.093,
+      "log": "network-policy.log"
+    },
+    {
+      "name": "espnow-protocol-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcEspNowProtocol/src",
+        "shared/AcEspNowProtocol/tests/esp_now_protocol_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\espnow-protocol.exe"
+      ],
+      "seconds": 0.203,
+      "log": "espnow-protocol-compile.log"
+    },
+    {
+      "name": "espnow-protocol",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\espnow-protocol.exe"
+      ],
+      "seconds": 0.094,
+      "log": "espnow-protocol.log"
+    },
+    {
+      "name": "odometry-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "acar_control/odometry.c",
+        "acar_control/tests/odometry_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\odometry.exe"
+      ],
+      "seconds": 0.156,
+      "log": "odometry-compile.log"
+    },
+    {
+      "name": "odometry",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\odometry.exe"
+      ],
+      "seconds": 0.078,
+      "log": "odometry.log"
+    },
+    {
+      "name": "navigation-protocol-c-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "shared/AcNavigationProtocol/tests/navigation_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\navigation-protocol-c.exe"
+      ],
+      "seconds": 0.172,
+      "log": "navigation-protocol-c-compile.log"
+    },
+    {
+      "name": "navigation-protocol-c",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\navigation-protocol-c.exe"
+      ],
+      "seconds": 0.078,
+      "log": "navigation-protocol-c.log"
+    },
+    {
+      "name": "navigation-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-x",
+        "c++",
+        "shared/AcNavigationProtocol/tests/navigation_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\navigation-protocol-cpp.exe"
+      ],
+      "seconds": 0.203,
+      "log": "navigation-protocol-cpp-compile.log"
+    },
+    {
+      "name": "navigation-protocol-cpp",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\navigation-protocol-cpp.exe"
+      ],
+      "seconds": 0.094,
+      "log": "navigation-protocol-cpp.log"
+    },
+    {
+      "name": "route-protocol-c-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcRouteProtocol/src",
+        "shared/AcRouteProtocol/tests/route_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-protocol-c.exe"
+      ],
+      "seconds": 0.25,
+      "log": "route-protocol-c-compile.log"
+    },
+    {
+      "name": "route-protocol-c",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-protocol-c.exe"
+      ],
+      "seconds": 0.094,
+      "log": "route-protocol-c.log"
+    },
+    {
+      "name": "route-protocol-cpp-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-x",
+        "c++",
+        "-Ishared/AcRouteProtocol/src",
+        "shared/AcRouteProtocol/tests/route_protocol_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-protocol-cpp.exe"
+      ],
+      "seconds": 0.281,
+      "log": "route-protocol-cpp-compile.log"
+    },
+    {
+      "name": "route-protocol-cpp",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-protocol-cpp.exe"
+      ],
+      "seconds": 0.094,
+      "log": "route-protocol-cpp.log"
+    },
+    {
+      "name": "route-snapshot-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcRouteProtocol/src",
+        "esp32/manual_drive/tests/route_snapshot_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-snapshot.exe"
+      ],
+      "seconds": 0.203,
+      "log": "route-snapshot-compile.log"
+    },
+    {
+      "name": "route-snapshot",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\route-snapshot.exe"
+      ],
+      "seconds": 0.094,
+      "log": "route-snapshot.log"
+    },
+    {
+      "name": "navigation-capture-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcNavigationProtocol/src",
+        "esp32/manual_drive/tests/navigation_capture_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\navigation-capture.exe"
+      ],
+      "seconds": 0.203,
+      "log": "navigation-capture-compile.log"
+    },
+    {
+      "name": "navigation-capture",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\navigation-capture.exe"
+      ],
+      "seconds": 0.094,
+      "log": "navigation-capture.log"
+    },
+    {
+      "name": "manual-uart-budget-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcImuProtocol/src",
+        "acar_control/tests/manual_uart_budget_test.c",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-uart-budget.exe"
+      ],
+      "seconds": 0.171,
+      "log": "manual-uart-budget-compile.log"
+    },
+    {
+      "name": "manual-uart-budget",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\manual-uart-budget.exe"
+      ],
+      "seconds": 0.094,
+      "log": "manual-uart-budget.log"
+    },
+    {
+      "name": "bt-allocation-recovery-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "esp32/manual_drive/tests/bt_allocation_recovery_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\bt-allocation-recovery.exe"
+      ],
+      "seconds": 0.187,
+      "log": "bt-allocation-recovery-compile.log"
+    },
+    {
+      "name": "bt-allocation-recovery",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\bt-allocation-recovery.exe"
+      ],
+      "seconds": 0.078,
+      "log": "bt-allocation-recovery.log"
+    },
+    {
+      "name": "bt-classic-inquiry-stop-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "esp32/manual_drive/tests/bt_classic_inquiry_stop_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\bt-classic-inquiry-stop.exe"
+      ],
+      "seconds": 0.204,
+      "log": "bt-classic-inquiry-stop-compile.log"
+    },
+    {
+      "name": "bt-classic-inquiry-stop",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\bt-classic-inquiry-stop.exe"
+      ],
+      "seconds": 0.078,
+      "log": "bt-classic-inquiry-stop.log"
+    },
+    {
+      "name": "telemetry-lines-json-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "c++",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Ishared/AcTelemetryProtocol/src",
+        "esp32/manual_drive/tests/telemetry_lines_json_test.cpp",
+        "-lm",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\telemetry-lines-json.exe"
+      ],
+      "seconds": 0.203,
+      "log": "telemetry-lines-json-compile.log"
+    },
+    {
+      "name": "telemetry-lines-json",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\telemetry-lines-json.exe"
+      ],
+      "seconds": 0.125,
+      "log": "telemetry-lines-json.log"
+    },
+    {
+      "name": "output-startup-integration",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Users\\alfon\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "D:\\Documents\\DC_Motor_Encoder\\tools\\check_output_startup_integration.py",
+        "--compiler",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "--output-dir",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\output-startup-integration"
+      ],
+      "seconds": 0.485,
+      "log": "output-startup-integration.log"
+    },
+    {
+      "name": "firmware-preflight-tests",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Users\\alfon\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Tests",
+        "-p",
+        "test_verify_esp32_build.py",
+        "-v"
+      ],
+      "seconds": 0.907,
+      "log": "firmware-preflight-tests.log"
+    },
+    {
+      "name": "pure-pursuit-client-tests",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Users\\alfon\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "Tests",
+        "-p",
+        "test_pure_pursuit_bench.py",
+        "-v"
+      ],
+      "seconds": 0.156,
+      "log": "pure-pursuit-client-tests.log"
+    },
+    {
+      "name": "recorded-response-replay",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Users\\alfon\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "D:\\Documents\\DC_Motor_Encoder\\tools\\replay_motor_response.py",
+        "--compiler",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "--output-dir",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\replay"
+      ],
+      "seconds": 0.344,
+      "log": "recorded-response-replay.log"
+    },
+    {
+      "name": "gui-navigation-fixture",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\navigation-protocol-c.exe",
+        "--emit-fixtures"
+      ],
+      "seconds": 0.047,
+      "log": "gui-navigation-fixture.log"
+    },
+    {
+      "name": "gui-navigation-fixture-match",
+      "passed": true,
+      "log": "gui-navigation-fixture.log"
+    },
+    {
+      "name": "gui-diagnostic-fixture-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ID:\\Documents\\DC_Motor_Encoder\\shared\\AcDiagnosticProtocol\\src",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\fixtures\\diagnostic_wire.c",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\gui-diagnostic-fixture.exe"
+      ],
+      "seconds": 0.187,
+      "log": "gui-diagnostic-fixture-compile.log"
+    },
+    {
+      "name": "gui-diagnostic-fixture",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\gui-diagnostic-fixture.exe"
+      ],
+      "seconds": 0.078,
+      "log": "gui-diagnostic-fixture.log"
+    },
+    {
+      "name": "gui-diagnostic-fixture-match",
+      "passed": true,
+      "log": "gui-diagnostic-fixture.log"
+    },
+    {
+      "name": "gui-imu-fixture-present",
+      "passed": true
+    },
+    {
+      "name": "gui-imu-fixture-compile",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\host-toolchain\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ID:\\Documents\\DC_Motor_Encoder\\shared\\AcImuProtocol\\src",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\fixtures\\imu_wire.c",
+        "-o",
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\gui-imu-fixture.exe"
+      ],
+      "seconds": 0.156,
+      "log": "gui-imu-fixture-compile.log"
+    },
+    {
+      "name": "gui-imu-fixture",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "D:\\Documents\\DC_Motor_Encoder\\build\\xbox-route\\verification\\gui-imu-fixture.exe"
+      ],
+      "seconds": 0.078,
+      "log": "gui-imu-fixture.log"
+    },
+    {
+      "name": "gui-imu-fixture-match",
+      "passed": true,
+      "log": "gui-imu-fixture.log"
+    },
+    {
+      "name": "gui-syntax-app",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\app.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-app.log"
+    },
+    {
+      "name": "gui-syntax-autonomy-ui",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\autonomy-ui.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-autonomy-ui.log"
+    },
+    {
+      "name": "gui-syntax-diagnostics",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\diagnostics.js"
+      ],
+      "seconds": 0.062,
+      "log": "gui-syntax-diagnostics.log"
+    },
+    {
+      "name": "gui-syntax-espnow",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\espnow.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-espnow.log"
+    },
+    {
+      "name": "gui-syntax-imu",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\imu.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-imu.log"
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization-client",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\lidar-map-localization-client.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-lidar-map-localization-client.log"
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization-worker",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\lidar-map-localization-worker.js"
+      ],
+      "seconds": 0.063,
+      "log": "gui-syntax-lidar-map-localization-worker.log"
+    },
+    {
+      "name": "gui-syntax-lidar-map-localization",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\lidar-map-localization.js"
+      ],
+      "seconds": 0.046,
+      "log": "gui-syntax-lidar-map-localization.log"
+    },
+    {
+      "name": "gui-syntax-lidar-map",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\lidar-map.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-lidar-map.log"
+    },
+    {
+      "name": "gui-syntax-lidar-odometry",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\lidar-odometry.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-lidar-odometry.log"
+    },
+    {
+      "name": "gui-syntax-lidar",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\lidar.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-lidar.log"
+    },
+    {
+      "name": "gui-syntax-map-viewport",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\map-viewport.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-map-viewport.log"
+    },
+    {
+      "name": "gui-syntax-mapping-ui",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\mapping-ui.js"
+      ],
+      "seconds": 0.046,
+      "log": "gui-syntax-mapping-ui.log"
+    },
+    {
+      "name": "gui-syntax-navigation",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\navigation.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-navigation.log"
+    },
+    {
+      "name": "gui-syntax-pid",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\pid.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-pid.log"
+    },
+    {
+      "name": "gui-syntax-pursuit-ui",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\pursuit-ui.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-pursuit-ui.log"
+    },
+    {
+      "name": "gui-syntax-remote-control",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\remote-control.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-remote-control.log"
+    },
+    {
+      "name": "gui-syntax-route-viewer",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\route-viewer.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-route-viewer.log"
+    },
+    {
+      "name": "gui-syntax-routes",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\routes.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-routes.log"
+    },
+    {
+      "name": "gui-syntax-telemetry",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\telemetry.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-telemetry.log"
+    },
+    {
+      "name": "gui-syntax-waypoints",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\waypoints.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-waypoints.log"
+    },
+    {
+      "name": "gui-syntax-wireless",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--check",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\public\\wireless.js"
+      ],
+      "seconds": 0.047,
+      "log": "gui-syntax-wireless.log"
+    },
+    {
+      "name": "gui-node-tests",
+      "passed": true,
+      "returncode": 0,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--test",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\app-diagnostics.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\diagnostics.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\espnow.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\imu.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\lidar-localization-ui.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\lidar-map-localization-client.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\lidar-map-localization.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\lidar-map.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\lidar-odometry.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\lidar.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\map-viewport.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\navigation.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\offline-server.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\pid-canvas.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\pid-view.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\pursuit-ui.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\remote-control.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\route-viewer.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\routes.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\telemetry.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\waypoints.test.js",
+        "D:\\Documents\\DC_Motor_Encoder\\telemetry_hub\\tests\\wireless.test.js"
+      ],
+      "seconds": 1.0,
+      "log": "gui-node-tests.log"
+    }
+  ],
+  "source_sha256": {
+    "acar_control/autonomy_motor.c": "7e1e0da5e729336d660959a4f8ace61ccb7cba2eb920778c69d4575a2f09c3d1",
+    "acar_control/autonomy_motor.h": "e26efeb46769a5604521694941f8fdd893e759ec6988e18a0614e5f4035f3157",
+    "acar_control/bmi088.c": "4b1f090552d78e84f3026f54f608df3bd14aae7c9d19e1e03a50644ef1c912fe",
+    "acar_control/bmi088.h": "493889f1cbff648674e0919a41b351fd2c7d52738213a64322edd925a241ba30",
+    "acar_control/control_lock.h": "e8155e0fc93e38042b59a6ff5523a3c854ba27cb66ee073a5540a87754e4a219",
+    "acar_control/control_profile.h": "1eb67be730e6a11d9401d576b389769087b6f3677c4f9b2ebdcd960e1b2d72d9",
+    "acar_control/driver_startup_guard.c": "ebed6b37f40b212d7bedb9f81b72bfa3053c0f21cb09d0dc5db26526f6134de1",
+    "acar_control/driver_startup_guard.h": "5cbfa5ed2199d1eb39ed54d7f6e4acfbdee9389b95db4b41dfe97e5e9e5004d2",
+    "acar_control/encoder_peripheral_health.h": "34b0697811c968da3c8079b596f794047c500d5211b8e1c2632d9115ff2ab673",
+    "acar_control/encoders_stm32.h": "e07c5e80da37aae19f0f481923313d807f93cf678654bc8f519fdd1a2a5d3e79",
+    "acar_control/fused_navigation.c": "36c7b3971d4dd5129ec3dd262df78968677e4772f609ad3ff0ae902a9e9a62e6",
+    "acar_control/fused_navigation.h": "6541fe9810af8212f915243f1fdcb3b3e8a1e18bf4b788efbf7e00eb8b4d3544",
+    "acar_control/heading_bench.c": "a7ed3205e74300ad5fb3400b33580f27c22e4aae88a0ed45270d59a22d7d9918",
+    "acar_control/heading_bench.h": "13eff766cfb1df7dc1fde4b6a216f76be223b287154713dec0001b93adebbfb9",
+    "acar_control/heading_controller.c": "4e92b9777b65f9900f42c3afc0deeda7268199befbc00bef35441dea065f4cc6",
+    "acar_control/heading_controller.h": "05daa7f77bf917fd8c1074e83b58345cdcc939ffc88508688bafa622c5cf11ea",
+    "acar_control/imu_stm32.h": "7d53fb52b84bac85ecfff8bf2068ec6f002ab6e5f7d9ae96a67c4ef2b85eeca9",
+    "acar_control/interrupt_policy.h": "78c77f39a96371810d424acf3315d3851b53b9dc569dc4a8b6e8a844dd32b739",
+    "acar_control/lidar_probe.c": "9b96f6c98b21476553d9ad7d856cbc76af7be569cb5f3aff867a4ff17d6dd3bf",
+    "acar_control/lidar_probe.h": "a81dbb9b1512d7241417a572953ec3e160b065e44cf4b2e9fff07b98261a37de",
+    "acar_control/lidar_protocol.c": "98677d315e6fabcf7b17c5dcd629d30aa821aaefa63d09e7890873f16d1a27f5",
+    "acar_control/lidar_protocol.h": "559eddf4c27413ce0647d9b3d9235fed369723c9ad870adf9a7a6de816d69c96",
+    "acar_control/lidar_uart_stm32.c": "d5c26e5ac382d90071ffa7879ca8b0993f0bd2f9b119d02f3b029f284b850fb5",
+    "acar_control/lidar_uart_stm32.h": "b5af2b3aeb33e7f2075bdfb3e3ef6fe61e3db1b6948b4597b11730b56c430e47",
+    "acar_control/main.c": "044ea793da842d0bd55f09d6a2926d8cd37423b8ce921fe34384b87ccf58044e",
+    "acar_control/manual_config.h": "6d6a89ba6353efc993075dfd512f78983b911fb9c8243116f04659d961a40a1f",
+    "acar_control/manual_drive.c": "9229bef702045ae424711e64e611a565bfe3dc33d32dc115883af348de0027d8",
+    "acar_control/manual_drive.h": "49142c39e1df068210674856ef00a36875cca3459bdf3581b85b13173c129e50",
+    "acar_control/manual_uart_stm32.c": "ce0902444e91449f7ff8bd9ea14db55c093702e577c89ec91153aec75dbacfe1",
+    "acar_control/manual_uart_stm32.h": "672bfcffae879ea7f2fe8666ea6264e4d914ec00daff5b073a685f675a60baea",
+    "acar_control/motor_diagnostics.c": "5f24e94a4a8b052c3447fb42a99400cb2d75905841d0be60d8d2f10fece6077a",
+    "acar_control/motor_diagnostics.h": "b010325efefa1b30417982e15e95428cee82a4cbc1d353219e6a3cf0be88c5c1",
+    "acar_control/motor_output_drv8871.c": "1fe66123db87facaefb391c47285e2dc3d74d58146b312c59c280535945d57f3",
+    "acar_control/motor_output_drv8871_three.c": "a10435dd4480be15d1cb2da66551ecfcfe1ffa0ddb6ffc70af83e61a5e3cb5dc",
+    "acar_control/motor_output_stm32.c": "e9297ff6b5caa7f9616ae51dff8997330af498ebffefde38aadcca3377e79f4a",
+    "acar_control/motor_output_stm32.h": "d56c51048c318f94f80cabae18f7fb4f478b26eb32ebc276c1f1d9324ef5eb88",
+    "acar_control/motor_supervisor.c": "eabdbe3c4d2ecd7731c72e4c8568dfe099a7fa706ae04827510c535878d8bd9d",
+    "acar_control/motor_supervisor.h": "280e2d0391520af25003d3525cba142f6a5c9d9bcb5e93ec96d04b17e44c6054",
+    "acar_control/odometry.c": "ff4c6408b7d8731a2d31d73ca404848f05a42d5e8b621a331d61d09cd8baca5c",
+    "acar_control/odometry.h": "8b8eebd6949c639f8786c1393444e4b5c911695555a21fec23ed82bacb8e1181",
+    "acar_control/path_bench.c": "ce1b68a80c9118bcadd24aa3d4b5a7d0b761d5c1e99f2f6d4f0fd9644edd5f9b",
+    "acar_control/path_bench.h": "40d104b9136d8c295a12a072952da8c1b340b00d8d68e0f91972a6321c10c8a3",
+    "acar_control/path_mission.c": "0b30dc33612bf0371fa151d6ceffa736b4bfd27d5d7b21b97077d0720a8a8945",
+    "acar_control/path_mission.h": "e8de9a569ac68d7d3106b4fd9a32d99f9d117b99904975e228c28e5ba8b24b9e",
+    "acar_control/pcb_diagnostic_guard.h": "7cd2c34a4d2a1605e74d22326fcc13086a45b2d5ff1f976cd38cd66d9797ff24",
+    "acar_control/pure_pursuit.c": "8b178c82f4ae0bb5f85faeace840ce2209302d7612250edb239dfd639dad7092",
+    "acar_control/pure_pursuit.h": "efd027c71d1dec5f663c99f4fa7bf5f88dcd0ba237807960315da238ec56ebfd",
+    "acar_control/rear_pair.c": "08518b7f20fe9c0be4ef11c76df379cd56704cec2ec2620c8ab2dc88289726f8",
+    "acar_control/rear_pair.h": "aa7d0d6e5517def6ced057e02ffc03be51456a05d884c99f7c4d6a8364d4b250",
+    "acar_control/remote_control.c": "266eaaa4c481e6f7f65d502750e0eae7e067e5b88f3749b5271fff07ec043477",
+    "acar_control/remote_control.h": "8dc0b24c71fbf99663fce490346bb0452a1d449e91264b22b675cb4718ee9eed",
+    "acar_control/route_store.c": "645bd5a7448fb1a21418f3e1d34da3293ec8af4d8b77cc68aa00dda011740fe9",
+    "acar_control/route_store.h": "3a1a3c0e34d0744bfc61538185cde234b8c135aa3a899e3d12865117e2e4fa77",
+    "acar_control/speed_controller.c": "1546a360c9a3b7f46e5354cfc00701150e7de319bb0e2bf38ef30195736701a5",
+    "acar_control/speed_controller.h": "06c26ee12b7910e88ea385484c9b9e06a1ce6850f6d9fa8bae9b13d489f1304c",
+    "acar_control/tests/autonomy_motor_test.c": "f2d9f8c0060457b51025c5ed3c5925d393b6f5c76fb199282cf4c4b296f82b40",
+    "acar_control/tests/bmi088_test.c": "863317a7bb28f6afe97ed0f0291c8e91c9e1b8f959a3c276d86e6e860354f0d0",
+    "acar_control/tests/control_lock_test.c": "42fcdf965e31b1ab1b96eabc04abe928ec5a70a6b3e6cc1b3f0f1143ebf80210",
+    "acar_control/tests/control_profile_test.c": "6cef5af899b80c56c3faa2faca1b81006681b8d7fe17830ff4bd31ba061bd2c5",
+    "acar_control/tests/driver_startup_guard_test.c": "e2175dbac0e407d336590c7e1d8f3a56f2a98ff013c8e2c35ac90bcbb934609b",
+    "acar_control/tests/encoder_peripheral_health_test.c": "b1c3d82e212148e32ab60973663af53a523e45f78febcdd391fe2270cb4d8526",
+    "acar_control/tests/fake_cmsis/stm32h7xx.h": "d2617c2202e2bf8ffc1fc796ef2d6032021a91a85077c8ab4a828325a174b355",
+    "acar_control/tests/fake_hal/stm32h7xx_hal.h": "78f1ec04dfc53cc27841b4de5e7a385fb552840d71d18fe7678dc569749d239d",
+    "acar_control/tests/fake_lidar_hal/stm32h7xx_hal.h": "0b2f5196ae3e85f88fb41ac013b620727cdb4001743e42f39fc9c447adcff35b",
+    "acar_control/tests/fused_navigation_test.c": "9251a56db85088f37d9ddd936949fc37302d4ade9f90f113033b8263820d7017",
+    "acar_control/tests/fused_path_test.c": "845e97efbcd27c9b7fb72405ac298f59c5be9f3ef927439ec26df7a5078b7f6c",
+    "acar_control/tests/heading_bench_test.c": "b01eb39871daab04f34c7d4a8b7ba4c6fe05bae49483631a448cf7d7f00a4c2a",
+    "acar_control/tests/heading_controller_test.c": "860bd4ee2e4d4ec92e8ac9c42f3f52e261ebfc43587d508e23545a668c322c43",
+    "acar_control/tests/lidar_probe_test.c": "5ad0127971cc557910a7d4cae201a9e5c43121317a94df58c1dd365453d71e60",
+    "acar_control/tests/lidar_protocol_test.c": "9bba844083b9364dbe738627b27ec688416799163635feec1d3f185fb67a685a",
+    "acar_control/tests/lidar_uart_test.c": "bed1c2e5180ee9197ff61bf1474eeca2de5ac5badee14ced131bc36d011c7a6b",
+    "acar_control/tests/manual_drive_test.c": "badf4c95594b7196ed57a6c3ac68bc12acd654e1f23fa6e99dfea12a71100517",
+    "acar_control/tests/manual_uart_autonomy_test.c": "3de622c82d39f40cf28ff3bd18afa4f60b220bc02907005eb34313b0b2c2e366",
+    "acar_control/tests/manual_uart_budget_test.c": "7a76541845549311d8c449a990d4cd7ddcde1d6fed50e951e3b3263ba7d7d26e",
+    "acar_control/tests/motor_diagnostics_test.c": "7e23977d9ee06f88e52069ad00bfe767cf781637d6ce4063c13aa0e675b1882a",
+    "acar_control/tests/motor_output_drv8871_three_test.c": "acfbe57e611087785ba0ebcc4aa15c48df8de4b3281fe228b691a15db551ba4e",
+    "acar_control/tests/motor_output_pcb_test.c": "abb45a32eebcae12b86ae044bad3d517a16fba1f2d9c08c73dfa404cc3573366",
+    "acar_control/tests/motor_response_replay.c": "bae28b5ec19652c2f5c6a94f9e3432291542c9ac986a669a1af5241efba83696",
+    "acar_control/tests/motor_supervisor_test.c": "8934aefafa4165ff0587563f5b32667fb04ebe8cc3759bd520d4b2552f0b0363",
+    "acar_control/tests/odometry_test.c": "643264e69e14702db40c4fa0e8994502738cac5498d48dc7503f8d4777ddfd76",
+    "acar_control/tests/path_bench_test.c": "175cdecae5fc6e1ddc2b3f34ae037385500f22d85c4ee67e4912f1882bd40383",
+    "acar_control/tests/path_mission_test.c": "7f087cdacc877ddb8c607cfa187dc947a77e60fa8b49eb2f7df4e60f395287ca",
+    "acar_control/tests/pcb_diagnostic_guard_test.c": "978d191e6c62f2f039d21f8ebc7f1cef3163fbe565a5898481d50c4949ba3526",
+    "acar_control/tests/pure_pursuit_test.c": "5581108859340f605431e031f686ef8853f20ce633133e906d0e8ff553238e5a",
+    "acar_control/tests/rear_pair_test.c": "50c8b06d641b10388bdd0015af00581f3dab7f838d2f75cefb9d3485a1c143fb",
+    "acar_control/tests/remote_control_test.c": "e981783b885e1d30ed416c75bd1d573366389b6577fe48ecad18b956d6afb8fc",
+    "acar_control/tests/route_store_test.c": "ec5b14fd1106857bb49a575b90c8e2cdbe975ee416fa180ef9474ff993e49990",
+    "acar_control/tests/speed_controller_test.c": "08391766ce0e115d568d29e2d2179d552af7cf7215f00b3021beaf631607837d",
+    "acar_control/tests/telemetry_protocol_test.c": "997c4be0e552f6cc6085e066ffd192823071dce673fd2dfc732fb7dcd4f9e7b8",
+    "acar_control/tests/xbox_route_test.c": "e84ab98ec36166efb1309265fb657e27a3dcb52d194de5a78ada3ee21ecf9bea",
+    "acar_control/vehicle_geometry.h": "19734dd073b260961b2bf27856a90d210d5aef459bc68d653b31e2f23f1fe577",
+    "acar_control/xbox_route.c": "8fe8f2b7e56de730d25d19334b2dfd107ec513cc216091aa81a9a9f8cb66b26b",
+    "acar_control/xbox_route.h": "2638371588a52f2b3af1a8d4f09a4241172a335d22c30317b733f68b6e386f13",
+    "esp32/manual_drive/BtAllocationRecovery.h": "c97d1f7a998515c49522c20829ebe2b1be822befd8a833ec5dfe8e0be739727d",
+    "esp32/manual_drive/BtLinkGuard.h": "a8afbf86ebff0f89f4085579ba08e4de1ca8a487d4cb7b72c7f00291dfb2a3cd",
+    "esp32/manual_drive/ControllerHoldRequest.h": "a87178eb4a6d6cb53872ebe6d041a5b5500f636b9136117e55fc798e7276d79f",
+    "esp32/manual_drive/ImuSnapshot.h": "5c08eaf1bf6ee554a3e81bfcda7b7f904fb7d522358a6915897d7f012e1b1c5d",
+    "esp32/manual_drive/ManualDriveLogic.h": "32e3329af7896303f82b51e47aad579790cf477f1fbbf3609af2973b092c9a22",
+    "esp32/manual_drive/NavigationCapture.h": "46f77ce7d8b86020e7c54b385e5187370ce28d5de1727ba9fa8044e914d29753",
+    "esp32/manual_drive/NetworkPolicy.h": "fa7e60269634e69400c6f79f3cbb0be6225057efd3e6a8f4337be2e877ec9a83",
+    "esp32/manual_drive/PathSnapshot.h": "b06698a067b7278afa0470a2c11652bea682c7ccbee46d1baee9d0345100fab1",
+    "esp32/manual_drive/PathStartRequest.h": "3ff0aca28e935515ccac13e93389b0e0024fded0c2a3f7f8f9490949f89cf48c",
+    "esp32/manual_drive/RecoveryRequest.h": "04af386c2c1685fc212d46204ef604e084cbe34211148dae1b75ff23ecd5315a",
+    "esp32/manual_drive/RouteSnapshot.h": "d80a4bef43894b2b9028dd9eebdd798492e95815cc83460a8793c2b6cf9cdfac",
+    "esp32/manual_drive/SnapshotReadClock.h": "dfa20216dee25f838dd1f3a223b028a9e719aab99d328fc7d5c48c90bc5f4664",
+    "esp32/manual_drive/TelemetryLinesJson.h": "bf2bfd6d3ba617b5271d0e41f4537bb3a306fc294d86d2a710f49491730d9ef3",
+    "esp32/manual_drive/TelemetrySnapshot.h": "705e84164da4ba0b48721fc10655b620eeb9ae5ab07d6791f57dd76ff1187359",
+    "esp32/manual_drive/tests/bt_allocation_recovery_test.cpp": "e85fdf93ed13e53e33cb8b3fe43d8dcbab7aa373292b1079f472d67f7fb31e5f",
+    "esp32/manual_drive/tests/bt_classic_inquiry_stop_test.cpp": "1e83fba168b02290794eb28af8293ecbbbbb62b880bbf50025cc5f972afe5c4c",
+    "esp32/manual_drive/tests/imu_snapshot_test.cpp": "bba4463c324fad787b46b3ccf54df4617e4531d3208313e899aed7becd25f703",
+    "esp32/manual_drive/tests/manual_drive_logic_test.cpp": "fe4e2c2783308047b5d7c63683cdb8cc31b904ddaba5aef228bea3c06d8f31a2",
+    "esp32/manual_drive/tests/navigation_capture_test.cpp": "c830afb7e9b2540b874906760675c20941e137d82e611827be14d6e1cefb2700",
+    "esp32/manual_drive/tests/network_policy_test.cpp": "c1ca43234134481b685dd026feff866e8c15b2fb1def67027ceb6358bf332f82",
+    "esp32/manual_drive/tests/remote_autonomy_gate_test.cpp": "75b8d28b4a56b3f1d8b1d90515f23ef89131c835e4f45bb18c0344936d50335b",
+    "esp32/manual_drive/tests/route_snapshot_test.cpp": "418f3cc37aaefccf605a7ec0cfd4dcfee25a4d038852573803606de9892f75e9",
+    "esp32/manual_drive/tests/snapshot_read_clock_test.cpp": "ffa1eebed83bfa2cbc24d3a80febbf1b583c89cf820d6afb261a0cae4df82f62",
+    "esp32/manual_drive/tests/telemetry_lines_json_test.cpp": "7f0d8d42199abf6a0538a9fe89fa21e78a03df93d8541708efcbaa2ab3eebbaf",
+    "esp32/manual_drive/tests/telemetry_snapshot_test.cpp": "de2fc4477fd34f20656eba95154c17317a0926f50d8889453a02f8c4d105bd86",
+    "shared/AcControlProtocol/src/AcControlProtocol.h": "6ff1d2b1c8cf835ae036a7870df9be4041827f25bf30efe35d6b7cd1fe578bba",
+    "shared/AcControlProtocol/tests/control_protocol_test.c": "670feee12a72042237fa0c1d3cce4c65ea031a890615f71985adc3311035d88b",
+    "shared/AcDiagnosticProtocol/src/AcDiagnosticProtocol.h": "6720857d941a3c5151dd7122551cdb5f2b2366a5e457af3ee0e803f68ad682fe",
+    "shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c": "7b8e751dfc5e273b7576b4bd4153ec406f884791ffcddee2be992b98be3f32ad",
+    "shared/AcEspNowProtocol/src/AcEspNowProtocol.h": "360c05b2ed4b341d3524732b72e75ff8fccdea99fbe097d034c8f07391d920fe",
+    "shared/AcEspNowProtocol/tests/esp_now_protocol_test.cpp": "0d0893b3caa4b10fce1d94c3df9c63da197b34f45f08f2308834dfa03b583ed1",
+    "shared/AcImuProtocol/src/AcImuProtocol.h": "6ecbaa354b2fa2564b695661c665add03a59af1369521c19bc5f5ebead7bdf53",
+    "shared/AcImuProtocol/tests/imu_protocol_test.c": "124c23c8ad936d8f6d5b5562e89b26c34632fd4c7fc538aa562f2a6bfa0f0f19",
+    "shared/AcManualProtocol/src/AcManualProtocol.h": "9bc65fa2894121c3e5269b182397da0c9cd46b8692be114fc1907b8b7afdc86a",
+    "shared/AcNavigationProtocol/src/AcNavigationProtocol.h": "b59d179cc6dddd0b5177a9648e5ead042e6ba07ef22a974c4eac3eea67f68264",
+    "shared/AcNavigationProtocol/tests/navigation_protocol_test.c": "e77378174f7b501cef48f5fdf74778a8a287172d6de78d225a20925ac0b7abad",
+    "shared/AcRouteProtocol/src/AcRouteProtocol.h": "26ebf04c827c718ec463275e06d09ad8b7b8767890f93a0ff785f0a8892b0d80",
+    "shared/AcRouteProtocol/tests/route_protocol_test.c": "6f19cb8827c40749f80b32bc3609639c8083f2d34846cf1398ce9dafb6208ca3",
+    "shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h": "d8f46a9bc9c4df76b5abca90deb2b422bdd03d3444d8f75ca2dbf8a1c484d4eb",
+    "Tests/encoder_math_test.c": "5e0b5b569609cbd0a968d6b1f7b644b7013a36c003716f469bede1f7e0104c7f",
+    "Tests/test_pure_pursuit_bench.py": "77da3d30f3b24c949fa1825ba8022c4a8838cf738a6fb447539d644c0bc7ca57",
+    "Tests/test_verify_esp32_build.py": "71c7c5b2fc7c134fa0a8b0fe8983804f11c69829d4a775d2210e2187b561cf9f",
+    "tools/check_output_startup_integration.py": "2fb843e703384cacc3271aa81a022d90baa9e6adc859f0242535637918ae7666",
+    "tools/pure_pursuit_bench.py": "9834a01961ea4a170d759c196f72fd81180725aa9da33863498f473ba29b3a5f",
+    "tools/replay_motor_response.py": "ba1910dbcfdd1502723b2c312dfaf7938ee0584e87084e0b34016ffbe8ed212a",
+    "tools/run_host_tests.py": "8b2eee0a4430c448dd0660e94e768c18c16c7bdb5946d979ce15661b3e22bda7",
+    "tools/verify_esp32_build.py": "44f1fb2a22a2db6b6fe52cf60cc56a3942df532dd543066ae6a26e50edcc058a"
+  },
+  "gui_source_sha256": {
+    "package.json": "fd3c5323ac67d14aa95bb726a6db90a0510a99459917a47b96b817d1e4d923ae",
+    "public/app.js": "c84c4a3cb61a5570870222a9a90d9ee976d2b8a8145d24f20ce89322283b22f7",
+    "public/autonomy-ui.js": "3f7c852e718dc2ac9537d53604d470cd8042a7ab0986c101951bedf5f4976165",
+    "public/diagnostics.js": "c519c25dfd8b09467f0c1166f11d6280b5c93088fdc7fbaf0c75390e212acfb1",
+    "public/espnow.js": "a3cdc4bb42761eb421a79fbd423f4d2e5a110c948f01cb3981767f3347529085",
+    "public/imu.js": "5e63f58c7967db1fcbfc9f302ebb74a20422de330e45e66a030ce7ccddf9c4ca",
+    "public/lidar-map-localization-client.js": "821a5284d53ea9040c9133643713b97886009f5d1e889b08c0af159beaeec41a",
+    "public/lidar-map-localization-worker.js": "2515481bcd2215faa3456ace4e72f9a87c594cfd743b8221e7f9567d6033f7f6",
+    "public/lidar-map-localization.js": "3df5a812ca365e6caa51d3e90b37a7bd821fd54959e43154db6c7f47057a349a",
+    "public/lidar-map.js": "657d163d104293544801c8cabde1bbd806ffc282696ada1f61162835ab9044e5",
+    "public/lidar-odometry.js": "cca09e80549f25b23df083656379a7fa87dbb153ccd7a6a7d2df590ea58d5e85",
+    "public/lidar.js": "33d2c56e7f4d934f6c03592ad358132f340077a1669391f804a655b36decf7f8",
+    "public/map-viewport.js": "1d4edc85ea0022fe44ebaf3e593134d2a04e02fe53ff1e46e152720a7a58fddb",
+    "public/mapping-ui.js": "b8d8d7c55ec3aed69fb0eeb8d8ee74445de767ba089bc67441d2bd56a0d47f66",
+    "public/navigation.js": "82f09c2f259f0f78b8c58e7072aec65e92054acb873959007ed9f03e0fb363f0",
+    "public/pid.js": "98331c2e7c144c5e232238c3bcd74af22011ecff0c12077b012f7cfb9262d3b5",
+    "public/pursuit-ui.js": "bbbc6fce26ebfd6d329c79713c56d6bf9eeeffb1ad1a239eecfec3047dfc6933",
+    "public/remote-control.js": "aa4083cd3936d7684c6ce6452c2e5fbdee2948b3601efee575a1d3740ae49a00",
+    "public/route-viewer.js": "974e70e5b3526fe8fa0a508b2dbab5f20c362e4e21e289b13ed45f7e96d811e6",
+    "public/routes.js": "dccf463c68de4b4376883fdd143cb8e1b0d567c2fd3838c3202f3762ec247d5b",
+    "public/telemetry.js": "04112ca879c306cfed05d5fe8ad6c82428662090ee1c7f10fbb3c5e5e4b136b3",
+    "public/waypoints.js": "6cd478e82e011880e0ddab33ec0dc35fc887afe9e3b8761d16bbfa3ffef8a05f",
+    "public/wireless.js": "9357a6ecc4f67eb988ddefc8eee34a1a3d9a94dd466acf2aff780bdb6cf40fc0",
+    "tests/app-diagnostics.test.js": "0e960a699ac136b12be210dde36d53d6c1447c3b33276b69bf054348dd56cad1",
+    "tests/diagnostics.test.js": "795bea7cebef6dcc0bec6163e41541081de438589d453d88114731c91ebf7a03",
+    "tests/espnow.test.js": "f82312b90769c50df0a2c1bfbdc5218ccf908ff55f4b2f0165b1727b63ae94fe",
+    "tests/fixtures/diagnostic_wire.c": "9e75fa0ac6d28115760c314aa100275a2985eeae2761873c8cb001f629d7ec81",
+    "tests/fixtures/diagnostic_wire.txt": "1981bba0a2120910cce084c29a379b3b0b2c8e484d9e978d934b1e64070cce83",
+    "tests/fixtures/imu_wire.c": "02d2571986b3b6c33721c5e6378a10d938ea9335163e75c45ef4fdc6fc78f30a",
+    "tests/fixtures/imu_wire.txt": "2678db74f6a030e1f441aaabe4308a6351ae78e8ad01ce82a90e1983efc5ba7e",
+    "tests/fixtures/navigation_wire.txt": "a6cb8b3f39baa4aa9df4e17074af93848bea567924e8a9e436086a3e45f46ed3",
+    "tests/imu.test.js": "75788f7271a93af284eda238a3a5a0ad582eda443fdf3568afbfab4d02ad60a2",
+    "tests/lidar-localization-ui.test.js": "a23e16de425387447c294c3124b626eb6850893bd449da78f29779ff683880aa",
+    "tests/lidar-map-localization-client.test.js": "5b0f354269cf17632b9e9b34f324ebdde81ba3878cd5e48af93694e7d6fd8b26",
+    "tests/lidar-map-localization.test.js": "396b19136da4f31e35a07674bd2082a00a67fd23ef3a72a851d000c542cdd43b",
+    "tests/lidar-map.test.js": "db97b0f5980a84b0107982d09b63b29cedcf6540d46260f051c41aed229ff49b",
+    "tests/lidar-odometry.test.js": "c0b098747cac7d023527e5c57c64760ceb4a59d4fd5ce92c1efce75a52b8d0a1",
+    "tests/lidar.test.js": "98dfdc56fcf2ad871e7c0b57fa0fab570c6ad9ba432e5fd5fa1bd0cde2b74fc1",
+    "tests/map-viewport.test.js": "974c25b9b77e82f29c9849d7918fde1e2a01be286074bd5042490e86aa68e5fb",
+    "tests/navigation.test.js": "d6b2d9def72acd29cfb3602e249633b499419f7b87741fb3ad2990944dee80fb",
+    "tests/offline-server.test.js": "1e8c5f8ab0c6c2125e7b9b9fb893730b4b1e132aafa409c1413a814d29516df0",
+    "tests/pid-canvas.test.js": "694ce2fd25bef20310498bd945f460f8cd65644b4bc4d98ddec7d5e52b795c2f",
+    "tests/pid-view.test.js": "442e6e444a8323b08f36a3c9fcfe5f55d7eab59e81e71c6742943f8a4c03b3f5",
+    "tests/pursuit-ui.test.js": "cbb139074fa44ef0ffeff99fe270f1529173ceb97e27fa745c7596fd840cee8a",
+    "tests/remote-control.test.js": "4da352b2fc3d0504f7ee1397d6f4895e048ed4f741d36487ca781ee411431548",
+    "tests/route-viewer.test.js": "384e73a2313d9c1f2b528faf6d2f356401b1c965dfae4d07bc8fcd930cd257e9",
+    "tests/routes.test.js": "de5a5eb2c335907f710fe5ecb1107ad57b808282201ae464c20b75afe1a2d727",
+    "tests/telemetry.test.js": "74ba7899ebe37ca22e462f5a75da76db1d62932d676a39d1e6c81edc6710290e",
+    "tests/waypoints.test.js": "05363e34844640bf186b577a918c73b5e707203ede2291bdf12a4ca73e28fcc1",
+    "tests/wireless.test.js": "7b315adef9f8e48ea4d6d1df1f6caeee658e797535bf7faf6a22db8941477222"
+  },
+  "changed_during_run": [],
+  "portable_suites": 58,
+  "gui_checked": true
+}

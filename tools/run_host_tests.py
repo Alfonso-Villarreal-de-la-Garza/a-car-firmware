@@ -36,6 +36,7 @@ TESTS = [
     ("path-mission", "c", ["acar_control/pure_pursuit.c", "acar_control/heading_controller.c", "acar_control/path_mission.c", "acar_control/tests/path_mission_test.c"], []),
     ("path-bench", "c", ["acar_control/path_bench.c", "acar_control/tests/path_bench_test.c"], []),
     ("route-store", "c", ["acar_control/route_store.c", "acar_control/tests/route_store_test.c"], []),
+    ("xbox-route", "c", ["acar_control/xbox_route.c", "acar_control/tests/xbox_route_test.c"], []),
     ("fused-navigation", "c", ["acar_control/pure_pursuit.c", "acar_control/path_mission.c", "acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
     ("fused-path", "c", ["acar_control/pure_pursuit.c", "acar_control/path_mission.c", "acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_path_test.c"], []),
     ("autonomy-motor", "c", CORE + ["acar_control/autonomy_motor.c", "acar_control/tests/autonomy_motor_test.c"], []),
@@ -75,6 +76,9 @@ TESTS = [
     ("odometry", "c", ["acar_control/odometry.c", "acar_control/tests/odometry_test.c"], []),
     ("navigation-protocol-c", "c", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], []),
     ("navigation-protocol-cpp", "cpp", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], ["-x", "c++"]),
+    ("route-protocol-c", "c", ["shared/AcRouteProtocol/tests/route_protocol_test.c"], ["-Ishared/AcRouteProtocol/src"]),
+    ("route-protocol-cpp", "cpp", ["shared/AcRouteProtocol/tests/route_protocol_test.c"], ["-x", "c++", "-Ishared/AcRouteProtocol/src"]),
+    ("route-snapshot", "cpp", ["esp32/manual_drive/tests/route_snapshot_test.cpp"], ["-Ishared/AcRouteProtocol/src"]),
     ("navigation-capture", "cpp", ["esp32/manual_drive/tests/navigation_capture_test.cpp"], ["-Ishared/AcNavigationProtocol/src"]),
     ("manual-uart-budget", "c", ["acar_control/tests/manual_uart_budget_test.c"], ["-Ishared/AcImuProtocol/src"]),
     ("bt-allocation-recovery", "cpp", ["esp32/manual_drive/tests/bt_allocation_recovery_test.cpp"], []),
@@ -149,7 +153,7 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "acar_control/tests/fake_cmsis", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src", "shared/AcControlProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "acar_control/tests/fake_cmsis", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src", "shared/AcControlProtocol/src", "shared/AcRouteProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.
@@ -158,7 +162,7 @@ def main():
         "NetworkPolicy.h", "TelemetrySnapshot.h", "NavigationCapture.h",
         "BtAllocationRecovery.h", "TelemetryLinesJson.h", "SnapshotReadClock.h",
         "ImuSnapshot.h",
-        "PathSnapshot.h", "PathStartRequest.h",
+        "PathSnapshot.h", "PathStartRequest.h", "RouteSnapshot.h", "ControllerHoldRequest.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",

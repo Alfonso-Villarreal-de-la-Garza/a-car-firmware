@@ -2,6 +2,7 @@
 #include "TelemetryLinesJson.h"
 #include "SnapshotReadClock.h"
 #include "PathSnapshot.h"
+#include "RouteSnapshot.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_idf_version.h>
@@ -42,6 +43,7 @@ struct Snapshot {
   AcControlAck remote_ack;
   AcControlNavigation autonomy;
   PathSnapshot path;
+  RouteSnapshot route;
   uint32_t remote_ack_ms, autonomy_ms;
   bool have_remote_ack, have_autonomy;
   uint32_t session, sequence, received_ms, manual_ms, diagnostic_ms;
@@ -120,11 +122,11 @@ bool station_profile = false;
 // Valid P1 fields encode in <=110 bytes; valid W1 fields in <=134 bytes.
 // These are wire bounds, distinct from the parsers' 192-byte capacity.
 static constexpr size_t kNavigationJsonBound =
-    110U + ACAR_NAV_CAPTURE_HISTORY * (134U + 3U) + 128U;
+    110U + 1U * (134U + 3U) + 128U;
 static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
 // Codec tests prove A1<=80, N1<=160 and Q1<=144 bytes, including LF.
 static constexpr size_t kControlJsonBound = 80U + 160U + 128U;
-static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound + ACAR_PATH_JSON_BOUND < 4096U,
+static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound + ACAR_PATH_JSON_BOUND + ACAR_ROUTE_JSON_BOUND < 4096U,
               "navigation, IMU and remote-control JSON must fit fixed server buffer");
 char json_buffer[4096];
 #if !ACAR_ESPNOW_TELEMETRY
@@ -278,11 +280,12 @@ bool FormatPayload(size_t &used, bool &ready) {
   } else if (!Append(json_buffer, sizeof(json_buffer), used, "null")) return false;
   if (!Append(json_buffer, sizeof(json_buffer), used, ",\"pose_age_ms\":%lu,\"events\":[",
       (unsigned long)NavigationCapture_PoseAge(navigation, now))) return false;
-  for (unsigned index = 0; index < navigation.event_count; ++index) {
+  const unsigned first_capture=navigation.event_count?navigation.event_count-1U:0U;
+  for (unsigned index = first_capture; index < navigation.event_count; ++index) {
     size_t length = AcNavigation_FormatCapture(navigation_wire, sizeof(navigation_wire), &navigation.events[index]);
     if (length == 0 || length > 134U) return false;
     while (length && (navigation_wire[length - 1] == '\r' || navigation_wire[length - 1] == '\n')) --length;
-    if (!Append(json_buffer, sizeof(json_buffer), used, "%s\"%.*s\"", index ? "," : "", (int)length, navigation_wire)) return false;
+    if (!Append(json_buffer, sizeof(json_buffer), used, "%s\"%.*s\"", index>first_capture ? "," : "", (int)length, navigation_wire)) return false;
   }
   if (!Append(json_buffer, sizeof(json_buffer), used, "],\"dropped\":%lu,\"autonomy\":", (unsigned long)navigation.dropped)) return false;
   if (snapshot.have_autonomy) {
@@ -305,6 +308,7 @@ bool FormatPayload(size_t &used, bool &ready) {
   if (!PathSnapshot_AppendJson(json_buffer,sizeof(json_buffer),used,
       snapshot.path.Have()?&snapshot.path.Value():nullptr,
       snapshot.path.Have()?now-snapshot.path.ReceivedMs():UINT32_MAX)) return false;
+  if (!RouteSnapshot_AppendJson(json_buffer,sizeof(json_buffer),used,snapshot.route,now)) return false;
   if (snapshot.have_diagnostic) {
     const AcDiagnostic &d = snapshot.diagnostic;
     if (!Append(json_buffer, sizeof(json_buffer), used,
@@ -826,6 +830,7 @@ void Invalidate() {
   shared.have_autonomy = false;
   shared.have_remote_ack = false;
   shared.path.Invalidate();
+  shared.route.Invalidate();
   portEXIT_CRITICAL(&snapshot_mux);
 #if ACAR_ESPNOW_TELEMETRY
   portENTER_CRITICAL(&control_mux);
@@ -919,6 +924,11 @@ void UpdatePath(const char *wire, size_t length, uint32_t now) {
   if (!AcControl_ParsePath(wire,length,&value)) return;
   portENTER_CRITICAL(&snapshot_mux);
   (void)shared.path.Accept(value,now);
+  portEXIT_CRITICAL(&snapshot_mux);
+}
+void UpdateRoute(const RouteSnapshot &route) {
+  portENTER_CRITICAL(&snapshot_mux);
+  shared.route=route;
   portEXIT_CRITICAL(&snapshot_mux);
 }
 }

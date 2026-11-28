@@ -6,6 +6,7 @@
 #include <AcControlProtocol.h>
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
+#include "RouteSnapshot.h"
 
 #ifndef ACAR_ESPNOW_TELEMETRY
 #define ACAR_ESPNOW_TELEMETRY 0
@@ -58,6 +59,7 @@ bool TakeCommand(AcControlCommand *command, uint32_t *received_ms);
 void UpdateRemoteAck(const AcControlAck &ack, uint32_t now);
 void UpdateAutonomy(const char *wire, size_t length, uint32_t now);
 void UpdatePath(const char *wire, size_t length, uint32_t now);
+void UpdateRoute(const RouteSnapshot &route);
 }
 
 #endif

@@ -14,6 +14,8 @@
 #include "RemoteAutonomyGate.h"
 #include "PathSnapshot.h"
 #include "PathStartRequest.h"
+#include "RouteSnapshot.h"
+#include "ControllerHoldRequest.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -66,6 +68,13 @@ bool haveRemoteNavigation = false;
 RemoteAutonomyGate remoteGate;
 PathSnapshot remotePath;
 PathStartRequest pathButton;
+PathStartRequest captureButton;
+ControllerHoldRequest clearButton,calibrateButton;
+RouteSnapshot taughtRoute;
+AcNavigationCapture authoritativeCapture={};
+bool haveAuthoritativeCapture=false;
+bool haveCaptureSequence=false;
+uint32_t lastCaptureSequence=0;
 bool remoteStopPending = false;
 struct RemoteRequestRecord {
   AcControlCommand command;
@@ -93,6 +102,44 @@ bool RemoteGuard(uint32_t now, const BtLinkGuard::State &guard) {
   return IsConnected() && guard.safe && intent.HasInput() &&
       input.rb && !input.a && !input.b && ManualDrive_Centered(input) &&
       AckHealthy(now) && stmStatus.session == session && stmStatus.faults == 0U && stmStatus.valid == 15U;
+}
+
+bool LocalAutoGuard(uint32_t now,const BtLinkGuard::State &guard) {
+  const ManualDriveInput &input=intent.Input();
+  return IsConnected()&&guard.safe&&intent.HasInput()&&now-lastInputMs<=300U&&
+      !input.a&&!input.b&&ManualDrive_Centered(input)&&!gamepad->x()&&
+      !gamepad->miscSelect()&&!gamepad->miscStart()&&AckHealthy(now)&&
+      stmStatus.session==session&&stmStatus.faults==0U&&stmStatus.valid==15U;
+}
+
+NavigationCaptureSnapshot NavigationObservation() {
+  NavigationCaptureSnapshot result=navigation.Snapshot();result.event_count=0;
+  if(haveAuthoritativeCapture){result.events[0]=authoritativeCapture;result.event_count=1;}
+  return result;
+}
+
+void OnRouteMeta(const char *line,size_t length,uint32_t now) {
+  AcRouteMeta value;if(!AcRoute_ParseMeta(line,length,&value)){++navigationBadFrames;return;}
+  if(taughtRoute.Have()&&(value.boot_id!=taughtRoute.Meta().boot_id||value.frame_seq!=taughtRoute.Meta().frame_seq))
+    haveAuthoritativeCapture=false;
+  if(taughtRoute.Observe(value,now))WifiTelemetry::UpdateRoute(taughtRoute);
+}
+void OnRouteChunk(const char *line,size_t length,uint32_t now) {
+  AcRouteChunk value;if(!AcRoute_ParseChunk(line,length,&value)){++navigationBadFrames;return;}
+  if(taughtRoute.Accept(value,now))WifiTelemetry::UpdateRoute(taughtRoute);
+}
+void OnAuthoritativeCapture(const char *line,size_t length,uint32_t now) {
+  AcNavigationCapture value;
+  if(!AcNavigation_ParseCapture(line,length,&value)||value.session!=session||
+     AcManual_SequenceNewer(value.seq,commandSequence)||
+     (haveCaptureSequence&&!AcManual_SequenceNewer(value.seq,lastCaptureSequence)))return;
+  haveCaptureSequence=true;lastCaptureSequence=value.seq;
+  authoritativeCapture=value;haveAuthoritativeCapture=true;++navigationCaptureEvents;
+  if(IsConnected())gamepad->playDualRumble(0,value.accepted?80U:180U,
+      value.accepted?0U:128U,value.accepted?96U:0U);
+  WifiTelemetry::UpdateNavigation(NavigationObservation(),now);
+  Serial.printf("event=waypoint_authoritative accepted=%u reason=%u seq=%lu\n",
+      (unsigned)value.accepted,(unsigned)value.reason,(unsigned long)value.seq);
 }
 
 void RemoteAck(const AcControlCommand &command, uint32_t status, uint32_t detail, uint32_t now) {
@@ -224,21 +271,42 @@ void ProcessPathButton(bool edge,uint32_t now,const BtLinkGuard::State &guard) {
   if (remoteGate.State()!=RemoteAutonomyGate::IDLE) {
     RevokeRemoteMotion(); intent.StopMotion(); return;
   }
-  const bool disarmed=stmStatus.state==AC_MANUAL_DISARMED && !intent.HasPermission() &&
-      !intent.ArmPending() && !intent.RemoteActivity() && !remoteStopPending;
-  if (!disarmed || !RemoteGuard(now,guard) || (gamepad && gamepad->x()) ||
-      !haveRemoteNavigation || !remotePath.Have() ||
-      !PathStartRequest::RouteReady(remotePath.Value(),remotePath.ReceivedMs(),
-          remoteNavigation,remoteNavigationMs,now)) {
+  if(!LocalAutoGuard(now,guard)||!haveRemoteNavigation||now-remoteNavigationMs>=500U||
+      (remoteNavigation.flags&7U)!=7U||
+      !PathStartRequest::LocalStartStateAllowed(remoteNavigation.state,remoteNavigation.reason)||
+      !taughtRoute.Have()||now-taughtRoute.ReceivedMs()>=500U||taughtRoute.Meta().count<2U||
+      taughtRoute.Meta().boot_id!=remoteNavigation.boot_id||
+      taughtRoute.Meta().frame_seq!=remoteNavigation.frame_seq) {
     Serial.println("event=path_start_rejected source=xbox reason=guard_or_route"); return;
   }
+  const unsigned last=taughtRoute.Meta().count-1U;
+  const int64_t dx=(int64_t)taughtRoute.X(last)-remoteNavigation.x_mm;
+  const int64_t dy=(int64_t)taughtRoute.Y(last)-remoteNavigation.y_mm;
+  if(dx*dx+dy*dy>INT64_C(22500)){Serial.println("event=path_start_rejected reason=return_to_last_point");return;}
   intent.StopMotion();
+  (void)intent.TakeStopRequest();
   if (!Send('P',0,0,guard,nullptr)) { remoteStopPending=true; return; }
   remoteGate.BeginController(session,remoteNavigation.boot_id,remoteNavigation.frame_seq,
-      remotePath.Value().route_token,now);
+      taughtRoute.Meta().revision,now);
   lastDriveMs=now;
   Serial.printf("event=path_start_requested source=xbox token=%lu\n",
-      (unsigned long)remotePath.Value().route_token);
+      (unsigned long)taughtRoute.Meta().revision);
+}
+
+void ProcessHeldRequest(ControllerHoldRequest::Action action,char operation,uint32_t now,
+    const BtLinkGuard::State &guard) {
+  if(action==ControllerHoldRequest::NONE)return;
+  if(action==ControllerHoldRequest::BEGIN){
+    intent.StopMotion();(void)intent.TakeStopRequest();
+    if(!Send('S',0,0,guard,nullptr))remoteStopPending=true;
+    return;
+  }
+  const bool quiet=stmStatus.state==AC_MANUAL_DISARMED&&!intent.HasPermission()&&!intent.ArmPending();
+  if(!quiet||!AckHealthy(now)||!taughtRoute.Have()||now-taughtRoute.ReceivedMs()>=500U||
+      (operation=='K'&&taughtRoute.Meta().count!=0U)){
+    Serial.println("event=xbox_gesture_rejected reason=quiet_or_route");return;
+  }
+  if(!Send(operation,0,0,guard,nullptr))remoteStopPending=true;
 }
 
 bool AckHealthy(uint32_t now) {
@@ -274,7 +342,8 @@ bool Send(char operation, int16_t left, int16_t right,
   command.seq = ++commandSequence;
   command.input = inputSequence;
   command.flags = Flags(guard);
-  if (operation=='P') command.flags &= (uint8_t)~AC_MANUAL_FLAG_FULL_POWER;
+  if(operation=='P'||operation=='G'||operation=='X'||operation=='C'||operation=='K')
+    command.flags&=(uint8_t)~AC_MANUAL_FLAG_FULL_POWER;
   if (operation == 'H' && intent.HasInput() &&
       (intent.Input().a || intent.Input().b || !ManualDrive_Centered(intent.Input()))) {
     command.flags &= (uint8_t)~1U;
@@ -406,6 +475,12 @@ void ReceiveStatus(uint32_t now) {
       if (!rxOverflow && rxUsed != 0) {
         if (rxUsed >= 4 && memcmp(rxLine, "@A1,", 4) == 0) {
           OnRemoteAck(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@R1,", 4) == 0) {
+          OnRouteMeta(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@V1,", 4) == 0) {
+          OnRouteChunk(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@W1,", 4) == 0) {
+          OnAuthoritativeCapture(rxLine,rxUsed,now);
         } else if (rxUsed >= 4 && memcmp(rxLine, "@N1,", 4) == 0) {
           OnAutonomy(rxLine,rxUsed,now);
         } else if (rxUsed >= 4 && memcmp(rxLine, "@Q1,", 4) == 0) {
@@ -492,8 +567,9 @@ void setup() {
   session = esp_random();
   if (session == 0) { session = 1; }
   navigation.SetSession(session);
+  taughtRoute.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 27;
+  constexpr unsigned firmwareVersion = 28;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else
@@ -521,7 +597,6 @@ void loop() {
     break;
   }
   uint32_t now = millis();
-  AcNavigationCapture pendingCapture = {};
   bool captureReady = false;
   bool pathButtonEdge = false;
   BtLinkGuard::State guard = BtLinkGuard::Read(now);
@@ -532,6 +607,7 @@ void loop() {
     recovery.Cancel();
     navigation.Invalidate();
     pathButton.Reset();
+    captureButton.Reset();clearButton.Reset();calibrateButton.Reset();
     lastGuardInvalidation = guard.invalidation_counter;
   }
   ReceiveStatus(now);
@@ -542,27 +618,35 @@ void loop() {
         (int16_t)gamepad->axisX(), (int16_t)gamepad->axisY(),
         gamepad->a(), gamepad->b(), gamepad->r1(), gamepad->y()};
     intent.NewInput(input, remoteGate.State() == RemoteAutonomyGate::IDLE && MayRequestArm(now, guard));
-    pathButtonEdge=pathButton.Edge(gamepad->l1(),guard.safe && AckHealthy(now));
-    captureReady = navigation.Input(gamepad->x(), guard.safe && remoteGate.State()==RemoteAutonomyGate::IDLE,
-        AckHealthy(now) && stmStatus.session == session, now, &pendingCapture);
+    const bool usable=guard.safe&&AckHealthy(now)&&now-lastInputMs<=300U;
+    pathButtonEdge=pathButton.Edge(gamepad->l1(),usable);
+    captureReady=captureButton.Edge(gamepad->x(),usable&&remoteGate.State()==RemoteAutonomyGate::IDLE&&!gamepad->miscSelect());
   }
   if (!IsConnected() || !guard.safe || !AckHealthy(now)) {
     intent.Cancel();
     recovery.Cancel();
   }
   if (!IsConnected() || !guard.safe || !AckHealthy(now)) {
-    navigation.ResetInput(); pathButton.Reset();
+    navigation.ResetInput(); pathButton.Reset();captureButton.Reset();clearButton.Reset();calibrateButton.Reset();
   }
   if (recovery.Expire(now) == RecoveryRequest::TIMED_OUT) {
     Serial.println("event=manual_recovery_timeout accepted=0");
   }
   intent.TickRecovery(now, MayRequestRecovery(now, guard));
 
-  if (remoteGate.MustStop(now,RemoteGuard(now,guard),haveRemoteNavigation,remoteNavigationMs)) {
+  const bool localAutoSafe=LocalAutoGuard(now,guard);
+  if (remoteGate.MustStop(now,remoteGate.Owner()==2U?localAutoSafe:RemoteGuard(now,guard),haveRemoteNavigation,remoteNavigationMs)) {
     RevokeRemoteMotion();
   }
   ProcessRemote(now,guard);
   ProcessPathButton(pathButtonEdge,now,guard);
+  const bool gestureSafe=IsConnected()&&guard.safe&&AckHealthy(now)&&intent.HasInput()&&
+      now-lastInputMs<=300U&&ManualDrive_Centered(intent.Input())&&!intent.Input().a&&!intent.Input().b&&
+      remoteGate.State()==RemoteAutonomyGate::IDLE;
+  const bool clearHeld=IsConnected()&&gamepad->miscSelect()&&gamepad->x();
+  const bool calHeld=IsConnected()&&gamepad->miscStart()&&!gamepad->x();
+  ProcessHeldRequest(clearButton.Poll(clearHeld,gestureSafe&&!calHeld,now,1000U),'C',now,guard);
+  ProcessHeldRequest(calibrateButton.Poll(calHeld,gestureSafe&&!clearHeld,now,2000U),'K',now,guard);
 
   if (remoteStopPending || intent.TakeStopRequest()) {
     remoteStopPending = false;
@@ -574,7 +658,7 @@ void loop() {
     // Centered D frames carry only the fresh physical Xbox permission. STM32
     // intercepts them while autonomous, without replacing its control output.
     if (now - lastDriveMs >= drivePeriodMs) {
-      if (!Send('D',0,0,guard,nullptr)) RevokeRemoteMotion();
+      if (!Send(remoteGate.Owner()==2U?'G':'D',0,0,guard,nullptr)) RevokeRemoteMotion();
       lastDriveMs = now;
     }
   } else if (intent.TakeArmRequest()) {
@@ -605,7 +689,8 @@ void loop() {
   }
 
   // STOP/drive/authorization traffic wins UART priority over observational X.
-  if (captureReady) { RelayCapture(pendingCapture); }
+  if(captureReady&&remoteGate.State()==RemoteAutonomyGate::IDLE&&!clearHeld&&!calHeld)
+    if(!Send('X',0,0,guard,nullptr))++navigationRelayDropped;
 
   digitalWrite(led2Pin, IsConnected() || ((now / 250U) & 1U) ? HIGH : LOW);
   static uint32_t lastGuardEvent = UINT32_MAX;
@@ -625,7 +710,7 @@ void loop() {
         stmStatus.faults, stmStatus.valid, stmStatus.reason,
         haveAck ? now - lastAckMs : UINT32_C(1000000)};
     WifiTelemetry::UpdateManual(wirelessState, now);
-    WifiTelemetry::UpdateNavigation(navigation.Snapshot(), now);
+    WifiTelemetry::UpdateNavigation(NavigationObservation(), now);
     ManualDriveTargets targets = intent.Targets();
     const ManualDriveInput &input = intent.Input();
     Serial.printf("manual t=%lu connected=%u ble_guard=%u bt_loop_age=%lu input=%lu input_age=%lu permission=%u x=%d y=%d a=%u b=%u rb=%u y_button=%u full_power=%u left=%d right=%d txseq=%lu ackseq=%lu ack_age=%lu stm_state=%lu faults=%lu valid=%lu reason=%lu op=%c rx_bad=%lu tx_failed=%lu\n",

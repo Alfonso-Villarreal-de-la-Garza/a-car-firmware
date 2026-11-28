@@ -35,19 +35,25 @@ typedef struct {
   PathMissionPhase phase;
   PathMissionReason reason;
   float home_heading_rad, leg_length_m, total_length_m;
+  float home_x_m,home_y_m;
   float progress_m, remaining_m, goal_distance_m;
   float target_x_m, target_y_m, heading_error_rad, heading_target_rad;
   float command_speed_mps, command_turn_rad_s, target_rpm[4];
   uint32_t started_ms, last_update_ms, phase_started_ms, checkpoint_ms;
   uint32_t stationary_since_ms;
   float checkpoint_progress_m, checkpoint_angle_abs_rad;
-  bool configured, input_seen, turn_permitted, tracking_stationary, return_required;
+  bool configured, input_seen, turn_permitted, tracking_stationary, return_required,direct_return;
 } PathMission;
 
 bool PathMission_Load(PathMission *mission, const PurePursuitConfig *pursuit_config,
     const HeadingControllerConfig *heading_config, const PurePursuitPoint *points,
     unsigned count, float home_heading_rad);
 bool PathMission_Start(PathMission *mission, const PathMissionInput *input);
+/* Xbox teaching closes only the direct segment last -> first, then aligns
+ * the first checkpoint's heading. It never resets the navigation frame. */
+bool PathMission_LoadHomeReturn(PathMission *mission,const PurePursuitConfig *pursuit_config,
+    const HeadingControllerConfig *heading_config,PurePursuitPoint last,
+    PurePursuitPoint home,float home_heading_rad);
 /* START is accepted only after an explicit Load, not after STOP/COMPLETE/FAULT. */
 bool PathMission_Step(PathMission *mission, const PathMissionInput *input);
 void PathMission_Stop(PathMission *mission);

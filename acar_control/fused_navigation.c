@@ -158,6 +158,27 @@ bool ACarFusedNavigation_StartPath(ACarFusedNavigation *nav,uint32_t now)
   nav->state=ACAR_FUSED_RUNNING;nav->reason=ACAR_FUSED_REASON_NONE;
   ZeroCommands(nav);return true;
 }
+bool ACarFusedNavigation_LoadHomeReturn(ACarFusedNavigation *nav,const PurePursuitConfig *config,
+    PurePursuitPoint last,PurePursuitPoint home,float home_heading)
+{
+  if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||!config)
+    return false;
+  if(fabsf(config->track_m-nav->config.track_mm*.001f)>.00001f||
+      fabsf(config->wheel_diameter_m-nav->config.wheel_diameter_mm*.001f)>.00001f||
+      config->max_wheel_rpm>nav->config.max_target_rpm||config->max_turn_rad_s>nav->config.max_turn_rad_s)
+    return false;
+  return PathMission_LoadHomeReturn(&nav->mission,config,&nav->config.heading_pid,last,home,home_heading);
+}
+bool ACarFusedNavigation_RecoverLease(ACarFusedNavigation *nav,uint32_t now)
+{
+  if(!nav||!nav->configured||nav->state!=ACAR_FUSED_FAULT||nav->reason!=ACAR_FUSED_REASON_LEASE||
+      !nav->valid||!nav->input_seen||!nav->supervisor_ok||now-nav->last_update_ms>30U||
+      now-nav->last_gyro_sample_ms>30U||nav->measured_max_wheel_mps>.03f||
+      !isfinite(nav->measured_max_wheel_mps)||!isfinite(nav->gyro_ccw_rad_s)||
+      fabsf(nav->gyro_ccw_rad_s)>.1f)return false;
+  ZeroCommands(nav);nav->state=ACAR_FUSED_STOPPED;nav->reason=ACAR_FUSED_REASON_REQUESTED;
+  return true;
+}
 
 static void UpdateRelativePose(ACarFusedNavigation *nav)
 {
