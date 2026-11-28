@@ -1737,6 +1737,14 @@ static void ProcessManual(void)
       if (accepted && (command.op == 'R' || command.op == 'A')) {
         MotorDiagnostics_EndEpisode(&diagnostics);
       }
+#ifdef ACAR_AUTONOMY
+      if(accepted&&command.op=='R'&&AutonomyQuiet(HAL_GetTick())&&gyro_ready&&
+          HAL_GetTick()-gyro_sample_ms<=30U){
+        /* Motor R already required 500ms stopped/driver-clear. Its cached
+         * navigation supervisor input updates at the next 10ms sample. */
+        (void)ACarFusedNavigation_RequestSupervisorRecovery(&fused,HAL_GetTick());
+      }
+#endif
       if (accepted && command.op == 'A' && manual.authorized) {
         for (unsigned wheel = 0; wheel < 4; ++wheel) {
           counts_per_revolution[wheel] = odometry.configured ?

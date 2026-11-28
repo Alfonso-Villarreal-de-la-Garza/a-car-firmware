@@ -1,0 +1,147 @@
+{
+  "schema": "acar-diagnostic-evidence-1",
+  "exported_at": "2026-11-28T09:03:59.342Z",
+  "scope": "Read-only observations. Saved incidents are separate from current control state. STM32 incident RAM is cleared by reset; this page history is lost on reload/close. Publication-time live fields are not event-time measurements.",
+  "current": {
+    "mode": "serial",
+    "transport": "espnow",
+    "diagnostic_fresh": true,
+    "control_fresh": true,
+    "received_at": "2026-11-28T09:03:59.292Z",
+    "diagnostic_age_ms": 703,
+    "diagnostic": {
+      "boot_id": 355043606,
+      "reset_flags": 4587520,
+      "event_seq": 1,
+      "event_ms": 4646106,
+      "age_ms": 317,
+      "present": 1,
+      "source": 1,
+      "manual_reason": 3,
+      "faults": 128,
+      "drivers": 0,
+      "bad_feedback": 0,
+      "no_response": 4,
+      "live_drivers": 0,
+      "current_valid": 15,
+      "recovery_ready": 1,
+      "ref_milli": [
+        16851,
+        -16851,
+        16851,
+        -16851
+      ],
+      "rpm_milli": [
+        10586,
+        -5293,
+        0,
+        -5293
+      ],
+      "duty_milli": [
+        103,
+        124,
+        142,
+        125
+      ]
+    },
+    "control": {
+      "state": 3,
+      "faults": 128,
+      "drivers": 0,
+      "valid": 15,
+      "readings": {
+        "lf": {
+          "rpm": 0,
+          "countsPerTurn": 1132.1,
+          "sign": -1,
+          "dutyMilli": 0
+        },
+        "rf": {
+          "rpm": 0,
+          "countsPerTurn": 1132.1,
+          "sign": 1,
+          "dutyMilli": 0
+        },
+        "lb": {
+          "rpm": 0,
+          "countsPerTurn": 1132.1,
+          "sign": -1,
+          "dutyMilli": 0
+        },
+        "rb": {
+          "rpm": 0,
+          "countsPerTurn": 1132.1,
+          "sign": 1,
+          "dutyMilli": 0
+        }
+      },
+      "time": 4881806
+    },
+    "network": {
+      "connected": 1,
+      "stations": 0,
+      "event": 0,
+      "event_ms": 0,
+      "disconnect_reason": 0,
+      "heap": 69112,
+      "min_heap": 68464,
+      "max_block": 49140,
+      "reset_reason": 1,
+      "ws_clients": 0,
+      "tx_timeouts": 0,
+      "rx_timeouts": 0,
+      "tx_errors": 0,
+      "http_stack_hwm_bytes": 0,
+      "publisher_stack_hwm_bytes": 3916,
+      "mode": "espnow",
+      "sdk_version": "4.4.7",
+      "software_coexistence": true,
+      "ip": "0.0.0.0"
+    },
+    "boot": {
+      "esp_session": 855425231,
+      "esp_reset_reason": 1,
+      "stm_boot_id": 355043606
+    }
+  },
+  "saved_events": [
+    {
+      "key": "espnow:355043606:1",
+      "transport": "espnow",
+      "observedAt": 1795856404683,
+      "boot_id": 355043606,
+      "reset_flags": 4587520,
+      "event_seq": 1,
+      "event_ms": 4646106,
+      "age_ms": 61,
+      "present": 1,
+      "source": 1,
+      "manual_reason": 3,
+      "faults": 128,
+      "drivers": 0,
+      "bad_feedback": 0,
+      "no_response": 4,
+      "live_drivers": 0,
+      "current_valid": 15,
+      "recovery_ready": 0,
+      "ref_milli": [
+        16851,
+        -16851,
+        16851,
+        -16851
+      ],
+      "rpm_milli": [
+        10586,
+        -5293,
+        0,
+        -5293
+      ],
+      "duty_milli": [
+        103,
+        124,
+        142,
+        125
+      ]
+    }
+  ]
+}

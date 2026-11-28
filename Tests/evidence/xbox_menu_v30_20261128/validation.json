@@ -1,0 +1,636 @@
+{
+  "schema": 1,
+  "test": "Xbox Menu hold: calibration and navigation zero, ESP32 car v30",
+  "date": "2026-11-28",
+  "scope": "Read-only offline validation of receiver logs; no port access or actuator commands performed by the analyzer.",
+  "result": {
+    "menu_calibration": "confirmed",
+    "host_c1_during_observed_captures": false,
+    "host_reset_during_observed_captures": false,
+    "stm_boot_unchanged": true,
+    "car_session_unchanged": true,
+    "imu_origin_transition": [
+      2,
+      3,
+      4
+    ],
+    "calibration_transition": [
+      2,
+      1,
+      2
+    ],
+    "final_pose_frame": 3,
+    "final_route_count": 0,
+    "final_xy_mm": {
+      "x": [
+        0,
+        0
+      ],
+      "y": [
+        0,
+        0
+      ]
+    },
+    "final_pose_heading_deg": [
+      0.032,
+      0.065
+    ],
+    "actuator_outputs_observed_zero": true,
+    "x_checkpoint_capture": "pending",
+    "lb_direct_closure": "pending"
+  },
+  "parser_sources": [
+    "telemetry_hub/public/espnow.js",
+    "telemetry_hub/public/imu.js",
+    "telemetry_hub/public/navigation.js",
+    "telemetry_hub/public/autonomy-ui.js",
+    "telemetry_hub/public/pursuit-ui.js",
+    "telemetry_hub/public/telemetry.js",
+    "telemetry_hub/public/route-viewer.js"
+  ],
+  "captures": [
+    {
+      "name": "receiver-baseline",
+      "sources": {
+        "metadata": {
+          "path": "build/xbox-route/deployment-v30-20261128/receiver-baseline.json",
+          "sha256": "c337bc64922ab8ba471a88954179ebd4d303eae97e60ac36293bde66e9625808"
+        },
+        "raw_log": {
+          "path": "captures/xbox_route_v30_20261128/receiver_20261128_024557_617.log",
+          "sha256": "ecf0e9552380c1ae018dd592f0657dbcce0d5d60119e8c2abbfa20c18e0cd9fd"
+        }
+      },
+      "utc": {
+        "start": "2026-11-28T08:45:57.6265569Z",
+        "end": "2026-11-28T08:46:01.7338118Z"
+      },
+      "host_capture": {
+        "commands_sent": [],
+        "reset_requested": false,
+        "dtr_enable": false,
+        "rts_enable": false,
+        "failure": null
+      },
+      "validation": {
+        "complete_json_lines": 19,
+        "valid_envelopes": 19,
+        "excluded_incomplete_tail_bytes": 0,
+        "crc_valid": {
+          "P1": 19,
+          "N1": 19,
+          "Q1": 19,
+          "I1": 19
+        },
+        "route_fnv_valid": 19,
+        "route_tracker_new_observations": 19
+      },
+      "identity": {
+        "stm_boot_ids": [
+          355043606
+        ],
+        "car_sessions": [
+          855425231
+        ],
+        "receiver_sessions": [
+          251032600
+        ]
+      },
+      "imu_and_pose_transitions": [
+        {
+          "imu_origin": 2,
+          "calibration": 2,
+          "imu_flags": 31,
+          "pose_frame": 2,
+          "pose_valid": 1,
+          "route_frame": 2,
+          "route_revision": 3
+        },
+        {
+          "imu_origin": 2,
+          "calibration": 2,
+          "imu_flags": 31,
+          "pose_frame": 2,
+          "pose_valid": 0,
+          "route_frame": 2,
+          "route_revision": 3
+        },
+        {
+          "imu_origin": 2,
+          "calibration": 2,
+          "imu_flags": 31,
+          "pose_frame": 2,
+          "pose_valid": 1,
+          "route_frame": 2,
+          "route_revision": 3
+        }
+      ],
+      "pad_gesture_transitions": [
+        {
+          "menu_pressed": false,
+          "hold_state": 0,
+          "gesture": 0,
+          "opcode_ascii": 0,
+          "opcode": null,
+          "result": 0,
+          "request_sequence": 0
+        }
+      ],
+      "pad_observation": {
+        "input_age_ms": [
+          4294967295,
+          4294967295
+        ],
+        "first": [
+          0,
+          4294967295,
+          32,
+          0,
+          0,
+          0,
+          0,
+          14
+        ],
+        "last": [
+          0,
+          4294967295,
+          32,
+          0,
+          0,
+          0,
+          0,
+          34
+        ]
+      },
+      "pose_observation": {
+        "valid_samples": 18,
+        "x_mm": [
+          0,
+          0
+        ],
+        "y_mm": [
+          0,
+          0
+        ],
+        "heading_mdeg": [
+          -55249,
+          -55161
+        ]
+      },
+      "imu_observation": {
+        "source_age_ms": [
+          3,
+          11
+        ],
+        "yaw_mdeg": [
+          56393,
+          56480
+        ],
+        "faults": [
+          0
+        ]
+      },
+      "control_observation": {
+        "states": [
+          0
+        ],
+        "faults": [
+          0
+        ],
+        "feedback_valid_masks": [
+          15
+        ],
+        "max_abs_rpm": 0,
+        "max_duty_milli": 0
+      },
+      "last": {
+        "imu": {
+          "boot_id": 355043606,
+          "origin_seq": 2,
+          "seq": 70974,
+          "time_ms": 3799656,
+          "age_ms": 4,
+          "flags": 31,
+          "calibration": 2,
+          "fault": 0,
+          "yaw_mdeg": 56480,
+          "rate_mdps": -6
+        },
+        "pose": {
+          "boot_id": 355043606,
+          "frame_seq": 2,
+          "seq": 379951,
+          "time_ms": 3799606,
+          "valid": 1,
+          "x_mm": 0,
+          "y_mm": 0,
+          "heading_mdeg": -55249,
+          "wheel_diameter_um": 68000,
+          "track_um": 200000
+        },
+        "route": {
+          "boot_id": 355043606,
+          "frame_seq": 2,
+          "car_session": 855425231,
+          "revision": 3,
+          "seq": 379966,
+          "time_ms": 3799756,
+          "count": 0,
+          "home_heading_mdeg": 0,
+          "flags": 0,
+          "checksum32": 3375935106,
+          "age_ms": 30,
+          "points_mm": []
+        }
+      }
+    },
+    {
+      "name": "menu-connected",
+      "sources": {
+        "metadata": {
+          "path": "build/xbox-route/deployment-v30-20261128/menu-connected.json",
+          "sha256": "5b1b1d3bcc47d5dee9c396e2e873ae8f1269994cfe52901f28dcbf1cb0f727fd"
+        },
+        "raw_log": {
+          "path": "captures/xbox_route_v30_20261128/receiver_20261128_025038_603.log",
+          "sha256": "830701de896f0b73a1b2ab28ea0b3caa4e2207e4540c29902adbac84ce8f236d"
+        }
+      },
+      "utc": {
+        "start": "2026-11-28T08:50:38.6115466Z",
+        "end": "2026-11-28T08:50:42.7216217Z"
+      },
+      "host_capture": {
+        "commands_sent": [],
+        "reset_requested": false,
+        "dtr_enable": false,
+        "rts_enable": false,
+        "failure": null
+      },
+      "validation": {
+        "complete_json_lines": 18,
+        "valid_envelopes": 18,
+        "excluded_incomplete_tail_bytes": 416,
+        "crc_valid": {
+          "P1": 18,
+          "N1": 18,
+          "Q1": 18,
+          "I1": 18
+        },
+        "route_fnv_valid": 18,
+        "route_tracker_new_observations": 18
+      },
+      "identity": {
+        "stm_boot_ids": [
+          355043606
+        ],
+        "car_sessions": [
+          855425231
+        ],
+        "receiver_sessions": [
+          251032600
+        ]
+      },
+      "imu_and_pose_transitions": [
+        {
+          "imu_origin": 2,
+          "calibration": 2,
+          "imu_flags": 31,
+          "pose_frame": 2,
+          "pose_valid": 1,
+          "route_frame": 2,
+          "route_revision": 3
+        },
+        {
+          "imu_origin": 3,
+          "calibration": 1,
+          "imu_flags": 7,
+          "pose_frame": 2,
+          "pose_valid": 0,
+          "route_frame": 2,
+          "route_revision": 3
+        },
+        {
+          "imu_origin": 3,
+          "calibration": 1,
+          "imu_flags": 7,
+          "pose_frame": 2,
+          "pose_valid": 0,
+          "route_frame": 3,
+          "route_revision": 4
+        }
+      ],
+      "pad_gesture_transitions": [
+        {
+          "menu_pressed": true,
+          "hold_state": 2,
+          "gesture": 1,
+          "opcode_ascii": 83,
+          "opcode": "S",
+          "result": 1,
+          "request_sequence": 1417
+        },
+        {
+          "menu_pressed": true,
+          "hold_state": 3,
+          "gesture": 1,
+          "opcode_ascii": 75,
+          "opcode": "K",
+          "result": 2,
+          "request_sequence": 1428
+        }
+      ],
+      "pad_observation": {
+        "input_age_ms": [
+          39,
+          708
+        ],
+        "first": [
+          1,
+          123,
+          242,
+          1,
+          83,
+          1,
+          1417,
+          1419
+        ],
+        "last": [
+          1,
+          144,
+          243,
+          1,
+          75,
+          2,
+          1428,
+          1438
+        ]
+      },
+      "pose_observation": {
+        "valid_samples": 8,
+        "x_mm": [
+          0,
+          0
+        ],
+        "y_mm": [
+          0,
+          0
+        ],
+        "heading_mdeg": [
+          -60744,
+          -60719
+        ]
+      },
+      "imu_observation": {
+        "source_age_ms": [
+          3,
+          8
+        ],
+        "yaw_mdeg": [
+          0,
+          62112
+        ],
+        "faults": [
+          0
+        ]
+      },
+      "control_observation": {
+        "states": [
+          0
+        ],
+        "faults": [
+          0
+        ],
+        "feedback_valid_masks": [
+          15
+        ],
+        "max_abs_rpm": 0,
+        "max_duty_milli": 0
+      },
+      "last": {
+        "imu": {
+          "boot_id": 355043606,
+          "origin_seq": 3,
+          "seq": 76545,
+          "time_ms": 4081620,
+          "age_ms": 7,
+          "flags": 7,
+          "calibration": 1,
+          "fault": 0,
+          "yaw_mdeg": 0,
+          "rate_mdps": -274
+        },
+        "pose": {
+          "boot_id": 355043606,
+          "frame_seq": 2,
+          "seq": 408148,
+          "time_ms": 4081576,
+          "valid": 0,
+          "x_mm": 0,
+          "y_mm": 0,
+          "heading_mdeg": -60738,
+          "wheel_diameter_um": 68000,
+          "track_um": 200000
+        },
+        "route": {
+          "boot_id": 355043606,
+          "frame_seq": 3,
+          "car_session": 855425231,
+          "revision": 4,
+          "seq": 408163,
+          "time_ms": 4081726,
+          "count": 0,
+          "home_heading_mdeg": 0,
+          "flags": 0,
+          "checksum32": 543989440,
+          "age_ms": 106,
+          "points_mm": []
+        }
+      }
+    },
+    {
+      "name": "menu-result",
+      "sources": {
+        "metadata": {
+          "path": "build/xbox-route/deployment-v30-20261128/menu-result.json",
+          "sha256": "b049b0464015d2493d46fb184234b7027c12d6e3ab862fd64edbc6530459e865"
+        },
+        "raw_log": {
+          "path": "captures/xbox_route_v30_20261128/receiver_20261128_025055_011.log",
+          "sha256": "2f1bfbafd4c2593532d8532cffdfdaf79b0ebd13068c34b5fdb0bedd0a5cea12"
+        }
+      },
+      "utc": {
+        "start": "2026-11-28T08:50:55.0190899Z",
+        "end": "2026-11-28T08:51:00.1273862Z"
+      },
+      "host_capture": {
+        "commands_sent": [],
+        "reset_requested": false,
+        "dtr_enable": false,
+        "rts_enable": false,
+        "failure": null
+      },
+      "validation": {
+        "complete_json_lines": 23,
+        "valid_envelopes": 23,
+        "excluded_incomplete_tail_bytes": 0,
+        "crc_valid": {
+          "P1": 23,
+          "N1": 23,
+          "Q1": 23,
+          "I1": 23
+        },
+        "route_fnv_valid": 23,
+        "route_tracker_new_observations": 23
+      },
+      "identity": {
+        "stm_boot_ids": [
+          355043606
+        ],
+        "car_sessions": [
+          855425231
+        ],
+        "receiver_sessions": [
+          251032600
+        ]
+      },
+      "imu_and_pose_transitions": [
+        {
+          "imu_origin": 4,
+          "calibration": 2,
+          "imu_flags": 31,
+          "pose_frame": 3,
+          "pose_valid": 1,
+          "route_frame": 3,
+          "route_revision": 4
+        }
+      ],
+      "pad_gesture_transitions": [
+        {
+          "menu_pressed": true,
+          "hold_state": 3,
+          "gesture": 1,
+          "opcode_ascii": 75,
+          "opcode": "K",
+          "result": 2,
+          "request_sequence": 1428
+        }
+      ],
+      "pad_observation": {
+        "input_age_ms": [
+          12927,
+          17594
+        ],
+        "first": [
+          1,
+          12927,
+          115,
+          1,
+          75,
+          2,
+          1428,
+          1502
+        ],
+        "last": [
+          1,
+          17594,
+          115,
+          1,
+          75,
+          2,
+          1428,
+          1526
+        ]
+      },
+      "pose_observation": {
+        "valid_samples": 23,
+        "x_mm": [
+          0,
+          0
+        ],
+        "y_mm": [
+          0,
+          0
+        ],
+        "heading_mdeg": [
+          32,
+          65
+        ]
+      },
+      "imu_observation": {
+        "source_age_ms": [
+          3,
+          16
+        ],
+        "yaw_mdeg": [
+          -59,
+          -29
+        ],
+        "faults": [
+          0
+        ]
+      },
+      "control_observation": {
+        "states": [
+          0
+        ],
+        "faults": [
+          0
+        ],
+        "feedback_valid_masks": [
+          15
+        ],
+        "max_abs_rpm": 0,
+        "max_duty_milli": 0
+      },
+      "last": {
+        "imu": {
+          "boot_id": 355043606,
+          "origin_seq": 4,
+          "seq": 76895,
+          "time_ms": 4099329,
+          "age_ms": 3,
+          "flags": 31,
+          "calibration": 2,
+          "fault": 0,
+          "yaw_mdeg": -41,
+          "rate_mdps": 65
+        },
+        "pose": {
+          "boot_id": 355043606,
+          "frame_seq": 3,
+          "seq": 409918,
+          "time_ms": 4099276,
+          "valid": 1,
+          "x_mm": 0,
+          "y_mm": 0,
+          "heading_mdeg": 49,
+          "wheel_diameter_um": 68000,
+          "track_um": 200000
+        },
+        "route": {
+          "boot_id": 355043606,
+          "frame_seq": 3,
+          "car_session": 855425231,
+          "revision": 4,
+          "seq": 409913,
+          "time_ms": 4099226,
+          "count": 0,
+          "home_heading_mdeg": 0,
+          "flags": 0,
+          "checksum32": 543989440,
+          "age_ms": 126,
+          "points_mm": []
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Embedded P1/N1/Q1/I1 CRC16 and authoritative route JSON FNV32 were validated. The receiver JSON does not expose the original R1/V1 transport CRC, so this report makes no direct R1/V1 CRC claim.",
+    "All complete JSON lines were validated; the transition capture ends with a 416-byte incomplete JSON fragment excluded from packet counts.",
+    "Application HID-event age is not Bluetooth RF liveness. No independent RF measurement was made.",
+    "The final XY and yaw ranges describe the reported estimate after reset, not external metrology or navigation accuracy.",
+    "No X checkpoint or LB autonomous closure result is claimed by these captures."
+  ]
+}

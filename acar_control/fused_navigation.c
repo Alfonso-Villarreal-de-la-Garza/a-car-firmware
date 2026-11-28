@@ -59,6 +59,7 @@ bool ACarFusedNavigation_Init(ACarFusedNavigation *nav, const ACarFusedNavigatio
 void ACarFusedNavigation_Stop(ACarFusedNavigation *nav, ACarFusedNavigationReason reason)
 {
   if (nav == NULL) return;
+  nav->supervisor_recovery_pending=false;
   ZeroCommands(nav);
   HeadingController_Reset(&nav->heading_controller);
   PathMission_Stop(&nav->mission);
@@ -79,6 +80,7 @@ float ACarFusedNavigation_GyroCwDpsToCcwRadS(float rate)
 
 static bool InvalidInput(ACarFusedNavigation *nav, ACarFusedNavigationReason reason)
 {
+  nav->supervisor_recovery_pending=false;
   nav->valid = false; ZeroCommands(nav);
   if (nav->state == ACAR_FUSED_RUNNING) ACarFusedNavigation_Stop(nav, reason);
   else if (nav->state != ACAR_FUSED_FAULT) nav->reason = reason;
@@ -178,6 +180,30 @@ bool ACarFusedNavigation_RecoverLease(ACarFusedNavigation *nav,uint32_t now)
       fabsf(nav->gyro_ccw_rad_s)>.1f)return false;
   ZeroCommands(nav);nav->state=ACAR_FUSED_STOPPED;nav->reason=ACAR_FUSED_REASON_REQUESTED;
   return true;
+}
+static bool RecoverySensorsReady(const ACarFusedNavigation *nav,uint32_t now)
+{
+  return nav&&nav->configured&&nav->valid&&nav->input_seen&&nav->gyro_seen&&
+    now-nav->last_update_ms<=30U&&now-nav->last_gyro_sample_ms<=30U&&
+    Between(nav->measured_max_wheel_mps,0,.03f)&&Between(nav->gyro_ccw_rad_s,-.1f,.1f);
+}
+bool ACarFusedNavigation_RequestSupervisorRecovery(ACarFusedNavigation *nav,uint32_t now)
+{
+  if(!nav)return false;
+  nav->supervisor_recovery_pending=false;
+  if(nav->state!=ACAR_FUSED_FAULT||nav->reason!=ACAR_FUSED_REASON_SUPERVISOR||
+      !RecoverySensorsReady(nav,now))return false;
+  ZeroCommands(nav);nav->supervisor_recovery_pending=true;nav->supervisor_recovery_ms=now;
+  return true;
+}
+static void CompleteSupervisorRecovery(ACarFusedNavigation *nav,uint32_t now)
+{
+  if(!nav->supervisor_recovery_pending)return;
+  nav->supervisor_recovery_pending=false;
+  if(nav->state==ACAR_FUSED_FAULT&&nav->reason==ACAR_FUSED_REASON_SUPERVISOR&&
+      now-nav->supervisor_recovery_ms<=100U&&nav->supervisor_ok&&RecoverySensorsReady(nav,now)){
+    ZeroCommands(nav);nav->state=ACAR_FUSED_STOPPED;nav->reason=ACAR_FUSED_REASON_REQUESTED;
+  }
 }
 
 static void UpdateRelativePose(ACarFusedNavigation *nav)
@@ -310,6 +336,7 @@ bool ACarFusedNavigation_Step(ACarFusedNavigation *nav, const ACarFusedNavigatio
   nav->x_m = x; nav->y_m = y; nav->yaw_rad = Wrap(nav->yaw_rad + turn);
   nav->wheel_yaw_rad = Wrap(nav->wheel_yaw_rad + wheel_turn); nav->path_m += fabs(distance);
   nav->last_gyro_sample_ms = in->gyro_sample_ms; nav->gyro_seen = true; nav->gyro_ccw_rad_s = in->gyro_ccw_rad_s; nav->valid = true;
+  CompleteSupervisorRecovery(nav,in->now_ms);
   if (nav->mode == ACAR_FUSED_HEADING)
     nav->heading_error_rad = (float)Wrap(nav->heading_target_rad - nav->yaw_rad);
   else if (nav->mode==ACAR_FUSED_DISTANCE && nav->goal_distance_m > 0.0f) UpdateRelativePose(nav);

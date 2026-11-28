@@ -68,6 +68,8 @@ typedef struct {
   float heading_target_rad, heading_checkpoint_error_rad;
   HeadingControllerState heading_controller;
   PathMission mission;
+  bool supervisor_recovery_pending;
+  uint32_t supervisor_recovery_ms;
 } ACarFusedNavigation;
 
 ACarFusedNavigationConfig ACarFusedNavigation_DefaultConfig(void);
@@ -90,6 +92,10 @@ bool ACarFusedNavigation_LoadHomeReturn(ACarFusedNavigation *nav,const PurePursu
 /* Explicit new operator request only. Caller additionally verifies 500ms
  * standstill, driver-clear and that its stored route belongs to this frame. */
 bool ACarFusedNavigation_RecoverLease(ACarFusedNavigation *nav,uint32_t now_ms);
+/* Only after an accepted explicit motor-supervisor R recovery. Request does
+ * not clear a fault or arm: the next sample must independently validate all
+ * sensors, standstill and the now-cleared supervisor, within 100ms. */
+bool ACarFusedNavigation_RequestSupervisorRecovery(ACarFusedNavigation *nav,uint32_t now_ms);
 bool ACarFusedNavigation_Heartbeat(ACarFusedNavigation *nav, uint32_t now_ms);
 void ACarFusedNavigation_Stop(ACarFusedNavigation *nav, ACarFusedNavigationReason reason);
 /* BMI088 wire yaw/rate are clockwise-positive in the current board profile. */

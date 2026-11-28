@@ -1,0 +1,573 @@
+{
+  "schema": 1,
+  "test": "Xbox v30: first checkpoint and first LB closure attempt",
+  "date": "2026-11-28",
+  "scope": "Read-only offline validation; no source edits, hardware access or GUI commands.",
+  "result": {
+    "first_x_checkpoint": "confirmed",
+    "unique_accepted_events": 1,
+    "route_revision": 5,
+    "route_point_count": 1,
+    "first_point_mm": [
+      0,
+      0
+    ],
+    "home_heading_mdeg": 179544,
+    "home_heading_deg": 179.544,
+    "home_heading_rule": "Use the first X capture heading, not an assumed zero heading.",
+    "second_checkpoint": "confirmed stored in later raw full-route snapshots; separate button-press timing not captured",
+    "lb_direct_closure": "not passed: initial alignment began, then response fault 0x80",
+    "physical_distance_accuracy": "not measured",
+    "post_fault_motor_state": "faults cleared, all sampled outputs zero",
+    "autonomy_state": "FAULT reason6 remains stored after motor fault clear"
+  },
+  "sources": {
+    "metadata": {
+      "path": "build/xbox-route/deployment-v30-20261128/first-x.json",
+      "sha256": "9489af4b1c91f5ba991b606363e17c4c4de262824474eca61d2ee6f69487b473"
+    },
+    "raw_log": {
+      "path": "captures/xbox_route_v30_20261128/receiver_20261128_025232_675.log",
+      "sha256": "643e37ca5447f9733bf87c83c138fd5012053a4dc75496d7c0eaee84167360a1"
+    },
+    "first_lb_diagnostic": {
+      "path": "Tests/evidence/xbox_route_v30_20261128/A-CAR-diagnostic-2026-11-28T09-03-59-343Z.json",
+      "original_file": "C:/Users/alfon/Downloads/A-CAR-diagnostic-2026-11-28T09-03-59-343Z.json",
+      "sha256": "73ef8ee5d6c00bc652765ac50d13548f49a3c5c7168ded622a45520fe2843506",
+      "exported_at": "2026-11-28T09:03:59.342Z"
+    }
+  },
+  "utc": {
+    "start": "2026-11-28T08:52:32.6827716Z",
+    "end": "2026-11-28T08:52:36.7806354Z"
+  },
+  "host_capture": {
+    "commands_sent": [],
+    "reset_requested": false,
+    "dtr_enable": false,
+    "rts_enable": false,
+    "failure": null
+  },
+  "identity": {
+    "stm_boot_ids": [
+      355043606
+    ],
+    "car_sessions": [
+      855425231
+    ],
+    "receiver_sessions": [
+      251032600
+    ],
+    "pose_frames": [
+      3
+    ]
+  },
+  "validation": {
+    "complete_json_lines": 19,
+    "valid_envelopes": 19,
+    "excluded_incomplete_tail_bytes": 0,
+    "crc_valid": {
+      "P1": 19,
+      "N1": 19,
+      "Q1": 19,
+      "I1": 19,
+      "W1_observations": 19,
+      "W1_unique": 1
+    },
+    "route_fnv_valid": 19,
+    "route_tracker_new_observations": 19,
+    "route_checksum32": [
+      1417317188
+    ],
+    "w1_route_point_and_heading_match": true
+  },
+  "events": [
+    {
+      "wire": "@W1,855425231,1918,4178094,1,0,355043606,3,417799,4178086,0,0,179544,8*8CE3",
+      "capture": {
+        "session": 855425231,
+        "seq": 1918,
+        "pressed_ms": 4178094,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 355043606,
+        "frame_seq": 3,
+        "pose_seq": 417799,
+        "pose_ms": 4178086,
+        "x_mm": 0,
+        "y_mm": 0,
+        "heading_mdeg": 179544,
+        "pose_age_ms": 8
+      },
+      "feedback": {
+        "session": 855425231,
+        "seq": 1918,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 355043606,
+        "frame_seq": 3,
+        "message": "Punto guardado"
+      }
+    }
+  ],
+  "last_route": {
+    "boot_id": 355043606,
+    "frame_seq": 3,
+    "car_session": 855425231,
+    "revision": 5,
+    "seq": 419613,
+    "time_ms": 4196226,
+    "count": 1,
+    "home_heading_mdeg": 179544,
+    "flags": 1,
+    "checksum32": 1417317188,
+    "age_ms": 192,
+    "points_mm": [
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "pose_observation": {
+    "valid_values": [
+      1
+    ],
+    "x_mm": [
+      0,
+      0
+    ],
+    "y_mm": [
+      0,
+      0
+    ],
+    "heading_mdeg": [
+      179602,
+      179642
+    ]
+  },
+  "imu_observation": {
+    "origins": [
+      4
+    ],
+    "calibrations": [
+      2
+    ],
+    "flags": [
+      31
+    ],
+    "faults": [
+      0
+    ]
+  },
+  "control_observation": {
+    "states": [
+      0
+    ],
+    "faults": [
+      0
+    ],
+    "max_abs_rpm": 0,
+    "max_duty_milli": 0
+  },
+  "session_context": {
+    "source": "Coordinating agent physical-session observations; not inferred from the serial log.",
+    "car_placed_on_floor_before_first_x": true,
+    "gui": {
+      "port": "COM10",
+      "displayed_point_count": 1,
+      "displayed_first_point_m": [
+        0,
+        0
+      ],
+      "displayed_return_heading_deg": 179.5,
+      "route_mutation_by_gui": false
+    }
+  },
+  "limits": [
+    "The repeated W1 event is one accepted checkpoint, not 19 separate captures. W1 pose_age_ms=8 describes the STM pose age at the button capture, not the later receiver delivery age.",
+    "The authoritative full route snapshot, not W1 replay, is the route source for the GUI.",
+    "Original R1/V1 CRC is not exposed in receiver JSON; embedded P1/N1/Q1/I1/W1 CRC16 and full-route FNV32 were checked.",
+    "The diagnostic export contains parsed fields rather than the original D1 wire frame, so its numeric/schema checks do not provide an independent D1 CRC check.",
+    "Publication-time live fields such as current_valid, live_drivers and recovery_ready are not event-time measurements. The saved incident and current stopped control state are reported separately.",
+    "No physical distance or return-heading accuracy was measured. The first LB attempt failed; no successful autonomous return is claimed.",
+    "The first-X raw trace validates one point. Later full-route snapshots independently confirm the stored two-point route and checksum; the original second-X capture timing is not established.",
+    "All 425 sampled control records in the two later captures have zero RPM and zero duty. The user-reported three-second manual wheel motion is separate evidence and must not be presented as captured actuation in these logs.",
+    "Motor control faults=0 after reset and N1 state=FAULT/reason6 can coexist: the latter is the stored autonomous attempt result, not evidence that the motor fault remains active."
+  ],
+  "first_x_raw_scope": "Fields utc, host_capture, identity, validation, events, last_route, pose_observation, imu_observation and control_observation above apply only to first-x.json. The later GUI and LB observations are recorded separately below.",
+  "gui_two_point_observation": {
+    "provenance": "Coordinating agent live GUI/session observation; no second-point raw trace was supplied.",
+    "point_count": 2,
+    "home_m": [
+      0,
+      0
+    ],
+    "home_heading_deg": 179.544,
+    "second_point_m": [
+      -0.749,
+      -0.016
+    ],
+    "position_source": "estimated encoder/IMU odometry",
+    "physical_distance_measured": false
+  },
+  "first_lb_attempt": {
+    "source": "Tests/evidence/xbox_route_v30_20261128/A-CAR-diagnostic-2026-11-28T09-03-59-343Z.json",
+    "provenance": {
+      "initial_alignment": "Coordinating agent observed LB begin initial alignment before the fault.",
+      "diagnostic": "Preserved GUI diagnostic export, validated with production parseDiagnostic; no original D1 wire/CRC is present in this artifact."
+    },
+    "identity": {
+      "car_session": 855425231,
+      "stm_boot_id": 355043606
+    },
+    "saved_event": {
+      "boot_id": 355043606,
+      "event_seq": 1,
+      "event_ms": 4646106,
+      "source": 1,
+      "manual_reason": 3,
+      "faults": 128,
+      "fault_hex": "0x80",
+      "no_response_mask": 4,
+      "affected_wheel": "LB (rear left)",
+      "driver_fault_mask": 0,
+      "bad_feedback_mask": 0,
+      "reference_rpm": [
+        16.851,
+        -16.851,
+        16.851,
+        -16.851
+      ],
+      "measured_rpm": [
+        10.586,
+        -5.293,
+        0,
+        -5.293
+      ],
+      "duty_percent": [
+        10.3,
+        12.4,
+        14.2,
+        12.5
+      ],
+      "rear_left": {
+        "reference_rpm": 16.851,
+        "measured_rpm": 0,
+        "duty_percent": 14.2
+      }
+    },
+    "post_fault_observation": {
+      "received_at": "2026-11-28T09:03:59.292Z",
+      "control_state": 3,
+      "faults": 128,
+      "driver_fault_mask": 0,
+      "feedback_valid_mask": 15,
+      "rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "duty_milli": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "all_outputs_zero": true
+    },
+    "outcome": "stopped on response supervisor fault; autonomous return not passed",
+    "physical_return_distance_measured": false,
+    "root_cause": "not established by this evidence"
+  },
+  "raw_post_fault_checks": [
+    {
+      "name": "lifted-manual-check",
+      "sources": {
+        "metadata": {
+          "path": "build/xbox-route/deployment-v30-20261128/lifted-manual-check.json",
+          "sha256": "769f1e07c34f9a166bedda1ca4fcf27d92a9dfa9a7e12b738aba2febe5f699a4"
+        },
+        "raw_log": {
+          "path": "captures/xbox_route_v30_20261128/receiver_20261128_031201_333.log",
+          "sha256": "3f18eeb3239c644ddeaf9c3262187dfe388174d62db8a2cea986d73257cefe58"
+        }
+      },
+      "utc": {
+        "start": "2026-11-28T09:12:01.3413596Z",
+        "end": "2026-11-28T09:12:31.4967547Z"
+      },
+      "host_capture": {
+        "commands_sent": [],
+        "reset_requested": false,
+        "failure": null
+      },
+      "validation": {
+        "complete_json_lines": 141,
+        "valid_envelopes": 141,
+        "excluded_incomplete_tail_bytes": 1760,
+        "crc_valid": {
+          "P1": 141,
+          "N1": 141,
+          "Q1": 141,
+          "I1": 141
+        },
+        "route_fnv_valid": 141,
+        "route_tracker_new_observations": 141
+      },
+      "identity": {
+        "stm_boot_ids": [
+          355043606
+        ],
+        "car_sessions": [
+          855425231
+        ],
+        "receiver_sessions": [
+          294269316
+        ],
+        "pose_frames": [
+          3
+        ]
+      },
+      "route": {
+        "all_snapshots_same_content": true,
+        "last": {
+          "boot_id": 355043606,
+          "frame_seq": 3,
+          "car_session": 855425231,
+          "revision": 6,
+          "seq": 539608,
+          "time_ms": 5396176,
+          "count": 2,
+          "home_heading_mdeg": 179544,
+          "flags": 1,
+          "checksum32": 3501227549,
+          "age_ms": 160,
+          "points_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              -749,
+              -16
+            ]
+          ]
+        }
+      },
+      "control_observation": {
+        "states": [
+          0
+        ],
+        "faults": [
+          0
+        ],
+        "drivers": [
+          0
+        ],
+        "feedback_valid_masks": [
+          15
+        ],
+        "max_abs_rpm": 0,
+        "max_duty_milli": 0
+      },
+      "autonomy_observation": {
+        "states": [
+          4
+        ],
+        "reasons": [
+          6
+        ],
+        "reason6": "Supervisión de motores",
+        "last": {
+          "bootId": 355043606,
+          "frameSequence": 3,
+          "sequence": 539603,
+          "timeMs": 5396126,
+          "state": 4,
+          "reason": 6,
+          "flags": 63,
+          "xMm": -750,
+          "yMm": -16,
+          "headingMdeg": -176880,
+          "goalMm": 749,
+          "progressMm": 0,
+          "lateralMm": 0,
+          "headingErrorMdeg": -176928,
+          "leftRpmMilli": 0,
+          "rightRpmMilli": 0,
+          "remainingMm": 749
+        }
+      },
+      "last_manual_status": {
+        "connected": 1,
+        "ble_guard": 1,
+        "permission": 0,
+        "stm_state": 0,
+        "faults": 0,
+        "valid": 15,
+        "reason": 8,
+        "ack_age": 55,
+        "pad": [
+          64,
+          32,
+          245,
+          4,
+          80,
+          3,
+          0,
+          8196
+        ]
+      }
+    },
+    {
+      "name": "lifted-manual-check-2",
+      "sources": {
+        "metadata": {
+          "path": "build/xbox-route/deployment-v30-20261128/lifted-manual-check-2.json",
+          "sha256": "8346616c490d067e7673ba0234a035990c0bdea8fe73ff27e3b236a660cf6ca2"
+        },
+        "raw_log": {
+          "path": "captures/xbox_route_v30_20261128/receiver_20261128_031258_658.log",
+          "sha256": "0b1572400944455eca5bb8fcab26c9927254058aec5c9c2d4b48f075fbf84396"
+        }
+      },
+      "utc": {
+        "start": "2026-11-28T09:12:58.6678101Z",
+        "end": "2026-11-28T09:13:58.8638930Z"
+      },
+      "host_capture": {
+        "commands_sent": [],
+        "reset_requested": false,
+        "failure": null
+      },
+      "validation": {
+        "complete_json_lines": 284,
+        "valid_envelopes": 284,
+        "excluded_incomplete_tail_bytes": 0,
+        "crc_valid": {
+          "P1": 284,
+          "N1": 284,
+          "Q1": 284,
+          "I1": 284
+        },
+        "route_fnv_valid": 284,
+        "route_tracker_new_observations": 284
+      },
+      "identity": {
+        "stm_boot_ids": [
+          355043606
+        ],
+        "car_sessions": [
+          855425231
+        ],
+        "receiver_sessions": [
+          294269316
+        ],
+        "pose_frames": [
+          3
+        ]
+      },
+      "route": {
+        "all_snapshots_same_content": true,
+        "last": {
+          "boot_id": 355043606,
+          "frame_seq": 3,
+          "car_session": 855425231,
+          "revision": 6,
+          "seq": 548383,
+          "time_ms": 5483926,
+          "count": 2,
+          "home_heading_mdeg": 179544,
+          "flags": 1,
+          "checksum32": 3501227549,
+          "age_ms": 191,
+          "points_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              -749,
+              -16
+            ]
+          ]
+        }
+      },
+      "control_observation": {
+        "states": [
+          0
+        ],
+        "faults": [
+          0
+        ],
+        "drivers": [
+          0
+        ],
+        "feedback_valid_masks": [
+          15
+        ],
+        "max_abs_rpm": 0,
+        "max_duty_milli": 0
+      },
+      "autonomy_observation": {
+        "states": [
+          4
+        ],
+        "reasons": [
+          6
+        ],
+        "reason6": "Supervisión de motores",
+        "last": {
+          "bootId": 355043606,
+          "frameSequence": 3,
+          "sequence": 548398,
+          "timeMs": 5484076,
+          "state": 4,
+          "reason": 6,
+          "flags": 47,
+          "xMm": -1076,
+          "yMm": -55,
+          "headingMdeg": -174696,
+          "goalMm": 749,
+          "progressMm": 0,
+          "lateralMm": 0,
+          "headingErrorMdeg": -176928,
+          "leftRpmMilli": 0,
+          "rightRpmMilli": 0,
+          "remainingMm": 749
+        }
+      },
+      "last_manual_status": {
+        "connected": 1,
+        "ble_guard": 1,
+        "permission": 0,
+        "stm_state": 0,
+        "faults": 0,
+        "valid": 15,
+        "reason": 1,
+        "ack_age": 191,
+        "pad": [
+          0,
+          532,
+          117,
+          4,
+          80,
+          3,
+          0,
+          9009
+        ]
+      }
+    }
+  ],
+  "user_reported_manual_check": {
+    "provenance": "User confirmation relayed by coordinating agent; not a nonzero-duty/RPM event captured in the two raw logs.",
+    "car_lifted": true,
+    "four_wheels_turned": true,
+    "reported_duration_s": 3,
+    "wheels_stopped_afterward": true,
+    "motor_fault_reset_context": "B held approximately 2 seconds, per session report; the raw records confirm the later cleared motor fault state, not the gesture timing.",
+    "physical_distance_measured": false
+  }
+}

@@ -16,18 +16,26 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
-- Pure Pursuit, 28 de noviembre: operación completa desde Xbox. X guarda
+- Pure Pursuit, 28 de noviembre: operación desde Xbox implementada. X guarda
   hasta 32 checkpoints en el STM32; LB desde el último punto ejecuta el
   cierre directo hasta el primero y recupera su orientación, sin mantener RB.
   La GUI solo observa y recupera la ruta íntegra al reconectar. Menu calibra
   y fija un origen explícito con ruta vacía; View + X borra puntos sin cambiar
-  la pose. Conjunto preparado: `autonomous-imu`, carrito ESP32 v30 y receptor
-  USB v4 compatible. Pruebas portables y cierre sintético aprobados; carga
-  y aceptación física nuevas pendientes. V29 confirmó que Menu se detecta,
-  pero el último evento HID puede envejecer aunque Bluetooth siga activo.
-  V30 separa eventos de entrada y vigencia del enlace para los gestos y el
-  automático; conserva la parada por desconexión. LiDAR todavía no participa en este
-  control. [Uso, límites y evidencia](docs/PURE_PURSUIT_TEACH_REPEAT.md).
+  la pose. Están cargados `autonomous-imu`, carrito ESP32 v30 y receptor USB v4.
+  Menu completó calibración y cambio de origen/marco; dos checkpoints quedaron
+  confirmados en la ruta íntegra. El primer LB inició alineación y paró por
+  fallo 128: LB reportó 0 revoluciones por minuto con referencia 16.851 y duty
+  14.2 %, sin fallo del driver. B mantenido unos dos segundos recuperó el
+  supervisor de motores, pero N1 conservó FAULT/motivo 6. El retorno **no pasó**.
+  La corrección candidata del STM32 aplica recuperación explícita R en el
+  siguiente muestreo válido dentro de 100 ms, sin armar ni borrar pose, marco
+  o ruta. Conserva el límite autónomo del 25 %, supervisión de respuesta de
+  un segundo y ganancias de velocidad 0.002/0.003/0. Compilaron los cuatro
+  perfiles ARM sin advertencias; **todavía no está cargada ni validada físicamente**. La etiqueta
+  GUI del motivo 6 ya indica supervisión de motores; pasaron 28 pruebas focales.
+  LiDAR no participa en este control. [Menu verificado](Tests/evidence/xbox_menu_v30_20261128/README.md),
+  [ruta e intento LB](Tests/evidence/xbox_route_v30_20261128/README.md) y
+  [uso y límites](docs/PURE_PURSUIT_TEACH_REPEAT.md).
 
 - Control angular, 27 de noviembre: prueba independiente `heading-bench`
   exclusivamente por comandos USB ST-LINK. No está integrado al manejo

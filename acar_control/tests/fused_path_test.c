@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 static const double pi=3.14159265358979323846;
 static const PurePursuitPoint line[]={{0,0},{1,0}};
@@ -129,6 +130,56 @@ static void PathUsesItsOwnRuntime(void)
   }
   assert(step==18000&&n.reason==ACAR_FUSED_REASON_TIMEOUT);Zero(&n);
 }
+static ACarFusedNavigation SupervisorFault(void)
+{
+  ACarFusedNavigation n=Started(100);ACarFusedNavigationInput in=Input(110);in.supervisor_ok=false;
+  assert(ACarFusedNavigation_Step(&n,&in));
+  assert(n.state==ACAR_FUSED_FAULT&&n.reason==ACAR_FUSED_REASON_SUPERVISOR&&n.valid);Zero(&n);
+  return n;
+}
+static void ExplicitSupervisorRecovery(void)
+{
+  ACarFusedNavigation n=SupervisorFault();
+  n.x_m=.4;n.y_m=-.2;n.yaw_rad=.3;n.path_m=1.2;
+  const double x=n.x_m,y=n.y_m,yaw=n.yaw_rad,path=n.path_m;
+  const PathMission mission=n.mission;
+  assert(ACarFusedNavigation_RequestSupervisorRecovery(&n,110));
+  assert(n.supervisor_recovery_pending&&n.state==ACAR_FUSED_FAULT);Zero(&n);
+  ACarFusedNavigationInput in=Input(120);assert(ACarFusedNavigation_Step(&n,&in));
+  assert(!n.supervisor_recovery_pending&&n.state==ACAR_FUSED_STOPPED&&n.reason==ACAR_FUSED_REASON_NONE);
+  assert(n.x_m==x&&n.y_m==y&&n.yaw_rad==yaw&&n.path_m==path);
+  assert(memcmp(&n.mission,&mission,sizeof(mission))==0); /* Route/configuration/heading retained. */
+  assert(!ACarFusedNavigation_StartPath(&n,120));Zero(&n); /* No reload, arm or implicit restart. */
+  in=Input(130);assert(ACarFusedNavigation_Step(&n,&in));assert(n.state==ACAR_FUSED_STOPPED);Zero(&n);
+  for(unsigned reason=0;reason<=ACAR_FUSED_REASON_STALLED;reason++){
+    if(reason==ACAR_FUSED_REASON_SUPERVISOR)continue;
+    n=SupervisorFault();n.reason=(ACarFusedNavigationReason)reason;
+    assert(!ACarFusedNavigation_RequestSupervisorRecovery(&n,110));
+    assert(n.state==ACAR_FUSED_FAULT&&n.reason==(ACarFusedNavigationReason)reason);Zero(&n);
+  }
+  n=SupervisorFault();assert(!ACarFusedNavigation_RequestSupervisorRecovery(&n,141));
+  n=SupervisorFault();n.valid=false;assert(!ACarFusedNavigation_RequestSupervisorRecovery(&n,110));
+  n=SupervisorFault();n.last_gyro_sample_ms=79;assert(!ACarFusedNavigation_RequestSupervisorRecovery(&n,110));
+  for(unsigned failure=0;failure<8;failure++){
+    n=SupervisorFault();assert(ACarFusedNavigation_RequestSupervisorRecovery(&n,110));in=Input(120);
+    if(failure==0)in.encoders_valid=false;
+    if(failure==1)in.gyro_calibrated=false;
+    if(failure==2)in.gyro_sample_ms=89;
+    if(failure==3)in.supervisor_ok=false;
+    if(failure==4)in.gyro_ccw_rad_s=.11f;
+    if(failure==5)for(unsigned w=0;w<4;w++)in.raw_delta[w]=(int16_t)(5*n.config.encoder_sign[w]);
+    if(failure==6)in.dt_s=.04f;
+    if(failure==7)in.now_ms=in.gyro_sample_ms=220; /* No timely follow-up sample. */
+    (void)ACarFusedNavigation_Step(&n,&in);
+    assert(!n.supervisor_recovery_pending&&n.state==ACAR_FUSED_FAULT&&n.reason==ACAR_FUSED_REASON_SUPERVISOR);Zero(&n);
+    in=Input(in.now_ms+10);assert(ACarFusedNavigation_Step(&n,&in));
+    assert(n.state==ACAR_FUSED_FAULT&&n.reason==ACAR_FUSED_REASON_SUPERVISOR);Zero(&n); /* No delayed retry. */
+  }
+  n=SupervisorFault();assert(ACarFusedNavigation_RequestSupervisorRecovery(&n,110));
+  ACarFusedNavigation_Stop(&n,ACAR_FUSED_REASON_REQUESTED);
+  in=Input(120);assert(ACarFusedNavigation_Step(&n,&in));
+  assert(n.state==ACAR_FUSED_FAULT&&n.reason==ACAR_FUSED_REASON_SUPERVISOR);Zero(&n);
+}
 static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,double heading,const char *label,bool direct)
 {
   ACarFusedNavigation n=Ready(100);assert(ACarFusedNavigation_ResetPose(&n,points[0].x_m,points[0].y_m,heading));
@@ -178,7 +229,7 @@ static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,dou
 }
 int main(void)
 {
-  ConfigurationAndFreshPose();FailStopsAndLease();ExplicitLeaseRecovery();PathUsesItsOwnRuntime();
+  ConfigurationAndFreshPose();FailStopsAndLease();ExplicitLeaseRecovery();ExplicitSupervisorRecovery();PathUsesItsOwnRuntime();
   SyntheticRoundTrip(line,2,0,"straight",false);
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){double a=i*pi/16;arc[i]=(PurePursuitPoint){(float)(.6*sin(a)),(float)(.6*(1-cos(a)))};}
   SyntheticRoundTrip(arc,9,0,"curve",false);
