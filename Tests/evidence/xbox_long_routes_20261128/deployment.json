@@ -1,0 +1,40 @@
+{
+  "status": "flash_and_startup_verified_NVS_preserved",
+  "nvs_before_sha256": "8d40e38bb5896af0a190b7d6a6802c6a1fb08158eb508fa122c064b483ab9f4f",
+  "nvs_after_sha256": "8d40e38bb5896af0a190b7d6a6802c6a1fb08158eb508fa122c064b483ab9f4f",
+  "exact_match": true,
+  "flash_write_address": "0x10000",
+  "esp_app_sha256": "e3cd6e97a3e7d73a897cf7a7475a98799cf9d57784fb6b94d1e7e705afc77d9c",
+  "stm_hex_sha256": "18af47e35c8be4c1f51f93d125bd8f6af64633cbdb563da2fad8c5b9ef5f294c",
+  "startup_verified": true,
+  "physical_long_route_validated": false,
+  "startup": {
+    "esp_version": 31,
+    "transport": "espnow",
+    "ready_disarmed": true,
+    "session": 4070748453,
+    "matching_stm_manual_ack_seen": true,
+    "stm_source_sha256": "e7fd42b77fe2c31d77801aabc1713e0bf2624f97ba7fd88c20a2b6f0a380a71f",
+    "stm_control_frames": 24,
+    "state_values": [
+      0
+    ],
+    "faults_values": [
+      0
+    ],
+    "driver_fault_values": [
+      0
+    ],
+    "valid_values": [
+      15
+    ],
+    "duty_milli": [
+      "0,0,0,0"
+    ],
+    "uart_error_counter": 1,
+    "uart_error_counter_did_not_increase_between_idle_captures": true,
+    "raw_startup_sha256": "3d325ecfdcef9df2b9b58e51776a10371b395e74c3e42a2851969d26cdba11c3",
+    "stm_passive_metadata_sha256": "000e806d0d1a97925da01d98ec74853b148b8f660c0ea70fadc9df0572c86d02",
+    "scope": "Startup and stationary output checks before user restored the receiver; no motion or long route test."
+  }
+}

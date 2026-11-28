@@ -1,6 +1,6 @@
 # Candidata 31: rutas largas
 
-**Estado: software validado; NO CARGADA y sin prueba física de recorridos largos.** La configuración físicamente probada sigue siendo ESP32 30, STM32 fuente `e47654bf89daadab738c0cd2aa12b5019d08f76194389ccc41f79401f1cbaf27` y receptor USB 4. Su primer cierre corto completado se conserva como evidencia separada; no demuestra navegación física de 50 m.
+**Estado actual: imágenes cargadas y verificadas, con arranque confirmado; prueba física de recorridos largos pendiente.** El único cierre físico completado documentado corresponde al conjunto anterior ESP32 30, STM32 fuente `e47654bf89daadab738c0cd2aa12b5019d08f76194389ccc41f79401f1cbaf27` y receptor USB 4. Ese resultado se conserva como evidencia separada; no demuestra navegación física de 50 m.
 
 | Contrato candidato | Valor |
 | --- | --- |
@@ -14,6 +14,16 @@
 | Presupuesto de tiempo | `distancia / velocidad × 1.25 + 40 s`, redondeado hacia arriba; mínimo 180 s y rechazo sobre 1800 s |
 
 **180 s son 3 minutos; 1800 s son 30 minutos.** Las protecciones de mando/enlace, sensores, respuesta de motores y falta de avance siguen activas. La extensión es del cierre Xbox; C1/PATH y el HomeReturn anterior conservan 3 m por eje, 5 m enseñados y 180 s.
+
+## Carga y arranque verificados
+
+[deployment.json](deployment.json) es una copia exacta del recibo saneado de carga. Confirma el HEX STM32 `18af47e3…` y la aplicación ESP32 31 `e3cd6e97…`, escrita en `0x10000`. Los SHA-256 de NVS antes y después coinciden exactamente; esta carpeta solo contiene los hashes y el resultado, no una imagen NVS.
+
+El arranque observado mostró ESP32 31 en ESP-NOW listo/desarmado, sesión `4070748453`, con respuesta manual del STM32. La identidad STM32 corresponde a la fuente `e7fd42b7…`; sus 24 muestras de control reportaron estado 0, fallos de motor/driver 0, máscara válida 15 y las cuatro salidas en cero. Es una comprobación estática de arranque anterior a la restauración del receptor y al nuevo ciclo de alimentación; no valida navegación física ni movimiento.
+
+El paquete `build/backups/xbox-long-routes-candidate-20261128_104415_315206Z` registra `candidate31_images_flashed_startup_verified`. Conserva las revisiones, imágenes y evidencia, sin reemplazar el respaldo del primer cierre ni la línea funcional del 25 de noviembre.
+
+**El estado `NOT_LOADED` de [software-validation.json](software-validation.json) permanece intacto como recibo histórico de la validación previa a la carga.** La carga real posterior se documenta por separado en `deployment.json`; no se reescribe la historia de las pruebas sin hardware.
 
 ## Validación de software
 
@@ -39,6 +49,6 @@ Los resultados visuales y capturas permanecen en `build/xbox-route/long-routes-f
 
 La revisión del primer cierre `47a4affa2472fb69d5ce61e547d181a1c5c07599` y `build/backups/xbox-first-return-candidate-20261128_100126Z` se conservan. La línea `backup-functional-2026-11-25` permanece intacta. El Ki = 0.006 del ensayo anterior y la ruta son volátiles; el Ki inicial persistente sigue siendo 0.003.
 
-La carga verificada de la candidata, recorridos físicos de más de 50 m, medición externa de posición/orientación, repeticiones y recuperación R tras fallo real siguen pendientes. Un único cierre corto completado no acredita precisión estadística ni eficacia para todas las rutas.
+La carga y el arranque ya se verificaron. Los recorridos físicos de más de 50 m, medición externa de posición/orientación, repeticiones y recuperación R tras fallo real siguen pendientes. Un único cierre corto completado no acredita precisión estadística ni eficacia para todas las rutas.
 
 [software-validation.json](software-validation.json) reúne rutas y SHA-256 de las fuentes de evidencia, recuentos, binarios y alcance de cada comprobación. No se copiaron logs masivos, imágenes NVS ni archivos personales a esta carpeta.
