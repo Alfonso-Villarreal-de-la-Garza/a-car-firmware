@@ -44,6 +44,7 @@ TESTS = [
     ("control-protocol-c", "c", ["shared/AcControlProtocol/tests/control_protocol_test.c"], ["-Ishared/AcControlProtocol/src"]),
     ("manual-uart-autonomy", "c", ["acar_control/tests/manual_uart_autonomy_test.c"], ["-Iacar_control/tests/fake_hal"]),
     ("remote-autonomy-gate", "cpp", ["esp32/manual_drive/tests/remote_autonomy_gate_test.cpp"], ["-Ishared/AcControlProtocol/src"]),
+    ("controller-guard-policy", "cpp", ["esp32/manual_drive/tests/controller_guard_policy_test.cpp"], ["-Ishared/AcManualProtocol/src", "-Ishared/AcControlProtocol/src"]),
     ("pcb-diagnostic-guard", "c", ["acar_control/tests/pcb_diagnostic_guard_test.c"], []),
     ("profile-pcb", "c", ["acar_control/tests/control_profile_test.c"], []),
     ("profile-single", "c", ["acar_control/tests/control_profile_test.c"], ["-DACAR_DRV8871_BENCH"]),
@@ -164,6 +165,7 @@ def main():
         "ImuSnapshot.h",
         "PathSnapshot.h", "PathStartRequest.h", "RouteSnapshot.h", "ControllerHoldRequest.h",
         "ControllerGestureDiagnostics.h",
+        "ControllerGuardPolicy.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",

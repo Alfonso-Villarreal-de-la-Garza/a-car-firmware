@@ -21,11 +21,12 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
   cierre directo hasta el primero y recupera su orientación, sin mantener RB.
   La GUI solo observa y recupera la ruta íntegra al reconectar. Menu calibra
   y fija un origen explícito con ruta vacía; View + X borra puntos sin cambiar
-  la pose. Conjunto preparado: `autonomous-imu`, carrito ESP32 v29 y receptor
+  la pose. Conjunto preparado: `autonomous-imu`, carrito ESP32 v30 y receptor
   USB v4 compatible. Pruebas portables y cierre sintético aprobados; carga
-  y aceptación física nuevas pendientes. En v28 se verificó la carga y el
-  enlace, pero Menu no inició la calibración; v29 reduce registros bloqueantes
-  y añade diagnóstico del gesto. LiDAR todavía no participa en este
+  y aceptación física nuevas pendientes. V29 confirmó que Menu se detecta,
+  pero el último evento HID puede envejecer aunque Bluetooth siga activo.
+  V30 separa eventos de entrada y vigencia del enlace para los gestos y el
+  automático; conserva la parada por desconexión. LiDAR todavía no participa en este
   control. [Uso, límites y evidencia](docs/PURE_PURSUIT_TEACH_REPEAT.md).
 
 - Control angular, 27 de noviembre: prueba independiente `heading-bench`

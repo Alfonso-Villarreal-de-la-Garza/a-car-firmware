@@ -5,7 +5,7 @@ NUCLEO-H753ZI. La telemetría y los comandos usan USART3 PD8/PD9,
 USB ST-LINK a 230400 baudios, 8N1.
 
 La misión nueva de **enseñar con Xbox y cerrar la ruta con Pure Pursuit** usa
-`autonomous-imu`, ESP32 del carrito v29 y receptor USB v4 compatible. X guarda
+`autonomous-imu`, ESP32 del carrito v30 y receptor USB v4 compatible. X guarda
 los puntos en el STM32 y LB desde el último inicia el regreso directo al
 primero, sin mantener RB, con orientación final del primer X. La GUI solo
 observa. Las simulaciones están aprobadas y la aceptación física sigue

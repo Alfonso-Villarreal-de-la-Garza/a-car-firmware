@@ -2,9 +2,9 @@
 
 La operación actual se controla desde el **Xbox**. X guarda checkpoints en el STM32; LB inicia un regreso autónomo **directo desde el último punto hasta el primero** y recupera la orientación guardada en ese primer punto. El recorrido manual y ese segmento automático forman el circuito. No se vuelven a recorrer los checkpoints ni se invierte la trayectoria enseñada.
 
-El conjunto preparado es **STM32 `autonomous-imu` + ESP32 del carrito v29 (`espnow`) + receptor USB v4 compatible + GUI local como visor**. La GUI no prepara rutas, modifica puntos ni concede permiso de movimiento. La integración nueva necesita carga y aceptación física; las pruebas de software y simulaciones descritas abajo no acreditan precisión real del carrito.
+El conjunto preparado es **STM32 `autonomous-imu` + ESP32 del carrito v30 (`espnow`) + receptor USB v4 compatible + GUI local como visor**. La GUI no prepara rutas, modifica puntos ni concede permiso de movimiento. La integración nueva necesita carga y aceptación física; las pruebas de software y simulaciones descritas abajo no acreditan precisión real del carrito.
 
-En la prueba de v28, ambos procesadores se programaron y verificaron; el receptor recibió la ruta vacía y el estado del Xbox. Menu no inició la calibración, mientras que una solicitud C1 de diagnóstico sí produjo calibración válida sin fallos. V29 elimina los registros periódicos bloqueantes del bucle ESP-NOW y publica diagnóstico compacto de botones, gesto y ACK para identificar el rechazo. No se han relajado los plazos ni se atribuye todavía una causa física definitiva. El gesto Menu y el cierre con LB requieren una nueva comprobación en hardware.
+En v28, Menu no inició la calibración, mientras que una solicitud C1 de diagnóstico sí produjo calibración válida sin fallos. V29 retiró los registros periódicos bloqueantes y añadió diagnóstico del gesto. La captura de Menu mantenido confirmó el botón detectado, ACK y Bluetooth válidos, pero una edad del último evento HID de 7–10 s: el requisito de un reporte nuevo cada 300 ms cancelaba el gesto. V30 utiliza la conexión Bluetooth supervisada y su tarea independiente para gestos y automático; no exige cambios continuos de botones. Menu y el cierre con LB requieren todavía comprobación física de esta revisión.
 
 ## Mandos
 
@@ -90,13 +90,16 @@ El tramo se aproxima con tolerancia de 1.5 cm para dejar margen al giro final. C
 | Error lateral del tramo | Parada al superar 0.15 m. |
 | IMU | Calibrada y válida; muestra de hasta 30 ms. |
 | Ruedas | Las cuatro mediciones deben ser válidas; el supervisor vigila vigencia, respuesta y drivers. |
-| Permiso del Xbox | G reciente, con separación menor de 150 ms; un contador de entrada congelado durante 300 ms deja de autorizar. |
+| Permiso del Xbox | G reciente, con separación menor de 150 ms; un token de tarea Bluetooth congelado durante 300 ms deja de autorizar. |
+| Conexión Bluetooth | Propietario y generación actuales, supervisión BLE de 100–500 ms, tarea BT actualizada cada 50 ms y antigüedad máxima de 200 ms. |
 | Heartbeat del STM32 | Vencimiento de 300 ms; no puede renovarse con una trama tardía después de detenerse. |
 | Falta de avance | 4 s sin al menos 3 mm de progreso. |
 | Giro detenido | Máximo 20 s por fase y vigilancia de mejora angular de 0.5° en 4 s. |
 | Cierre completo | Máximo 180 s; admite solo `distancia_directa / crucero + 20 s ≤ 180 s`. |
 
-P solicita el inicio desde LB y G mantiene exclusivamente esta misión Xbox. No depende de heartbeat de la GUI. G no autoriza el manejo manual ni relaja los permisos de las pruebas antiguas desde GUI. B, segunda LB, palanca movida, desconexión, entrada Bluetooth vieja, fin de permiso, sensor inválido o fallo del supervisor detienen la misión. Una entrada antigua, una repetición o una reconexión no la rearman automáticamente.
+P solicita el inicio desde LB y G mantiene exclusivamente esta misión Xbox. En P/G, el campo `input` transporta el tiempo de la última ejecución de la tarea Bluetooth, actualizado por esa tarea independiente; A/D y los comandos de botones conservan el contador real de reportes HID. La edad del último evento HID es diagnóstica para los gestos y el automático: una entrada estable no equivale a pérdida del enlace. Se exige haber recibido datos reales de la conexión actual y se mantienen los botones y la palanca supervisados.
+
+El permiso no depende de heartbeat de la GUI. G no autoriza el manejo manual ni cambia los permisos de las pruebas antiguas desde GUI. B, segunda LB, palanca movida, desconexión, tarea Bluetooth detenida, fin de permiso, sensor inválido o fallo del supervisor detienen la misión. Cualquier invalidación de Bluetooth revoca el modo automático, aunque el enlace se recupere antes de la siguiente lectura. Una reconexión o recuperación no reanuda la marcha: hace falta una nueva solicitud LB válida.
 
 El modo manual alto de 330 revoluciones por minuto y 100 % de salida no se aplica al cierre autónomo. El duty no es una medición de corriente; la integración y calibración de corriente y las pruebas de carga siguen siendo tareas separadas.
 

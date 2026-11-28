@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "scope": "Observed Menu-held behavior on ESP32v29; no navigation test",
+  "sources": {
+    "metadata": {
+      "path": "build/xbox-route/deployment-v29-20261128/menu-held.json",
+      "sha256": "1d10112d26106dd8f26029883d76aa9bcef6bbdcb55c924678ad57e663189f06"
+    },
+    "raw_log": {
+      "path": "captures/xbox_route_v29_20261128/receiver_20261128_023254_404.log",
+      "sha256": "bd235cd01eb53cdef354223e43733ad43135cea1a134d685606b3e5fd77495e1"
+    }
+  },
+  "window_utc": {
+    "started": "2026-11-28T08:32:54.4136032Z",
+    "ended": "2026-11-28T08:32:58.5426357Z"
+  },
+  "firmware": {
+    "car_revision": 29,
+    "receiver_revision": 4,
+    "menu_held_confirmed_by_team_member": true
+  },
+  "session": {
+    "car": [
+      95972122
+    ],
+    "receiver": [
+      2891116398
+    ],
+    "stm_boot": [
+      355043606
+    ]
+  },
+  "frames": {
+    "complete_JSON": 18,
+    "valid_I1_CRC_fields": 18,
+    "valid_P1_CRC_fields": 18,
+    "valid_N1_CRC_fields": 18,
+    "valid_Q1_CRC_fields": 18,
+    "valid_route_FNV": 18,
+    "incomplete_final_line_bytes": 672
+  },
+  "manual_pad": {
+    "layout": [
+      "buttons",
+      "input_age_ms",
+      "hold_flags",
+      "gesture",
+      "opcode_ascii",
+      "result",
+      "request_seq",
+      "ack_seq"
+    ],
+    "first": [
+      1,
+      7065,
+      112,
+      1,
+      75,
+      10,
+      0,
+      1543
+    ],
+    "last": [
+      1,
+      10656,
+      112,
+      1,
+      75,
+      10,
+      0,
+      1561
+    ],
+    "buttons": [
+      1
+    ],
+    "menu_asserted_all": true,
+    "input_age_ms": {
+      "min": 7065,
+      "max": 10656
+    },
+    "hold_flags": [
+      112
+    ],
+    "decoded_flags": {
+      "menu_hold_state": "needs_release",
+      "clear_hold_state": "needs_release",
+      "centered": true,
+      "ACK_healthy": true,
+      "BLE_guard": true,
+      "recent_HID_event": false
+    },
+    "gesture": [
+      1
+    ],
+    "opcode_ascii": [
+      75
+    ],
+    "opcode_label": "K",
+    "result": [
+      10
+    ],
+    "result_label": "NEEDS_RELEASE",
+    "request_seq": [
+      0
+    ],
+    "ack_seq": {
+      "min": 1543,
+      "max": 1561
+    }
+  },
+  "manual_status": {
+    "connected": [
+      1
+    ],
+    "ble_guard": [
+      1
+    ],
+    "permission": [
+      0
+    ],
+    "stm_state": [
+      0
+    ],
+    "ack_age_ms": {
+      "min": 36,
+      "max": 231
+    }
+  },
+  "IMU": {
+    "origins": [
+      2
+    ],
+    "flags": [
+      31
+    ],
+    "calibrations": [
+      2
+    ],
+    "faults": [
+      0
+    ],
+    "new_calibration_or_zero_observed": false,
+    "calibration_source": "Earlier successful explicit C1 diagnostic, not this Menu-held attempt."
+  },
+  "route": {
+    "frames": [
+      2
+    ],
+    "revisions": [
+      3
+    ],
+    "counts": [
+      0
+    ],
+    "checksum32": [
+      3880023499
+    ]
+  },
+  "control": {
+    "states": [
+      0
+    ],
+    "faults": [
+      0
+    ],
+    "valid_masks": [
+      15
+    ],
+    "max_abs_RPM": 0,
+    "max_duty_milli": 0
+  },
+  "acquisition": {
+    "host_commands_sent": [],
+    "reset_requested": false
+  },
+  "conclusions": {
+    "application_received_new_HID_events_during_held_window": false,
+    "basis": "Menu stayed asserted while application input_age increased7065..10656ms; gesture remained NEEDS_RELEASE,request_seq0, with current ACKs and true BLE guard.",
+    "RF_traffic_measured": false,
+    "radio_silence_established": false,
+    "link_loss_established": false,
+    "new_Menu_calibration_or_zero_completed": false,
+    "no_commanded_actuation_observed": true
+  },
+  "candidate_v30": {
+    "status": "candidate_pending_physical_validation",
+    "proposed_change": "Separate Bluetooth liveness supervision from HID-change-event age, using50ms P/G coordination; protocol/core guard audit remains required.",
+    "hardware_result_claimed": false
+  },
+  "limits": [
+    "input_age describes the application HID-change-event timestamp, not a measurement of radio traffic.",
+    "Already-calibrated I1 does not show that this Menu attempt recalibrated or reset the origin.",
+    "OpcodeK in diagnostics is not evidence of transmission: request_seq stayed0 and result stayedNEEDS_RELEASE.",
+    "The incomplete final USB line was excluded rather than treated as a full invalid frame.",
+    "No raw logs or NVS binaries were copied into this directory."
+  ]
+}

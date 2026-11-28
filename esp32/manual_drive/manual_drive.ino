@@ -16,6 +16,7 @@
 #include "PathStartRequest.h"
 #include "RouteSnapshot.h"
 #include "ControllerHoldRequest.h"
+#include "ControllerGuardPolicy.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -94,6 +95,10 @@ bool IsConnected() {
   return gamepad != nullptr && gamepad->isConnected() && gamepad->isGamepad();
 }
 
+ControllerGuardEvidence ControllerEvidence(uint32_t now,const BtLinkGuard::State &guard) {
+  return {IsConnected(),guard.safe,AckHealthy(now),intent.HasInput(),guard.bt_loop_ms,inputSequence};
+}
+
 uint8_t GestureButtons() {
   if(!IsConnected())return 0;
   return (gamepad->miscStart()?1U:0U)|(gamepad->miscSelect()?2U:0U)|
@@ -129,9 +134,9 @@ bool RemoteGuard(uint32_t now, const BtLinkGuard::State &guard) {
 
 bool LocalAutoGuard(uint32_t now,const BtLinkGuard::State &guard) {
   const ManualDriveInput &input=intent.Input();
-  return IsConnected()&&guard.safe&&intent.HasInput()&&now-lastInputMs<=300U&&
-      !input.a&&!input.b&&ManualDrive_Centered(input)&&!gamepad->x()&&
-      !gamepad->miscSelect()&&!gamepad->miscStart()&&AckHealthy(now)&&
+  const uint8_t buttons=GestureButtons();
+  return ControllerGuard_AutoReady(now,ControllerEvidence(now,guard),input,
+      (buttons&4U)!=0U,(buttons&2U)!=0U,(buttons&1U)!=0U)&&
       stmStatus.session==session&&stmStatus.faults==0U&&stmStatus.valid==15U;
 }
 
@@ -386,7 +391,7 @@ bool Send(char operation, int16_t left, int16_t right,
   AcManualCommand command = {};
   command.session = session;
   command.seq = ++commandSequence;
-  command.input = inputSequence;
+  command.input = ControllerGuard_CommandInput(operation,inputSequence,guard.bt_loop_ms);
   command.flags = Flags(guard);
   if(operation=='P'||operation=='G'||operation=='X'||operation=='C'||operation=='K')
     command.flags&=(uint8_t)~AC_MANUAL_FLAG_FULL_POWER;
@@ -615,7 +620,7 @@ void setup() {
   navigation.SetSession(session);
   taughtRoute.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 29;
+  constexpr unsigned firmwareVersion = 30;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else
@@ -651,6 +656,7 @@ void loop() {
     NoteHeldReset(ControllerGestureDiagnostics::RESET_LINK);
     // Recovery between two application iterations must not restore old permission.
     intent.Cancel();
+    RevokeRemoteMotion();
     recovery.Cancel();
     navigation.Invalidate();
     pathButton.Reset();
@@ -665,7 +671,7 @@ void loop() {
         (int16_t)gamepad->axisX(), (int16_t)gamepad->axisY(),
         gamepad->a(), gamepad->b(), gamepad->r1(), gamepad->y()};
     intent.NewInput(input, remoteGate.State() == RemoteAutonomyGate::IDLE && MayRequestArm(now, guard));
-    const bool usable=guard.safe&&AckHealthy(now)&&now-lastInputMs<=300U;
+    const bool usable=ControllerGuard_Ready(now,ControllerEvidence(now,guard));
     pathButtonEdge=pathButton.Edge(gamepad->l1(),usable);
     captureReady=captureButton.Edge(gamepad->x(),usable&&remoteGate.State()==RemoteAutonomyGate::IDLE&&!gamepad->miscSelect());
   }
@@ -689,14 +695,13 @@ void loop() {
   }
   ProcessRemote(now,guard);
   ProcessPathButton(pathButtonEdge,now,guard);
-  const bool gestureSafe=IsConnected()&&guard.safe&&AckHealthy(now)&&intent.HasInput()&&
-      now-lastInputMs<=300U&&ManualDrive_Centered(intent.Input())&&!intent.Input().a&&!intent.Input().b&&
-      remoteGate.State()==RemoteAutonomyGate::IDLE;
+  const bool gestureSafe=ControllerGuard_GestureReady(now,ControllerEvidence(now,guard),
+      intent.Input(),remoteGate.State()==RemoteAutonomyGate::IDLE);
   const bool clearHeld=IsConnected()&&gamepad->miscSelect()&&gamepad->x();
   const bool calHeld=IsConnected()&&gamepad->miscStart()&&!gamepad->x();
-  const uint8_t unsafeReason=(!IsConnected()||!guard.safe)?ControllerGestureDiagnostics::RESET_LINK:
+  const uint8_t unsafeReason=(!IsConnected()||!guard.safe||!BtLinkGuard::LoopFresh(now,guard.bt_loop_ms))?
+      ControllerGestureDiagnostics::RESET_LINK:
       !AckHealthy(now)?ControllerGestureDiagnostics::RESET_ACK:
-      (!intent.HasInput()||now-lastInputMs>300U)?ControllerGestureDiagnostics::RESET_INPUT_AGE:
       remoteGate.State()!=RemoteAutonomyGate::IDLE?ControllerGestureDiagnostics::RESET_REMOTE:
       ControllerGestureDiagnostics::RESET_CONDITION;
   if(!gestureSafe)NoteHeldReset(unsafeReason);

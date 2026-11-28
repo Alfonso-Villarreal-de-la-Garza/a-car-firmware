@@ -10,7 +10,8 @@ static constexpr size_t ACAR_CONTROLLER_DIAG_JSON_BOUND=80U;
 //               result, request_seq, ack_seq]. SENT means UART write, not MCU acceptance.
 // Buttons: Menu1 View2 X4 LB8 A16 B32 RB64 Y128.
 // hold_flags: Menu state bits0..1, clear state bits2..3; centered16,
-// ACK healthy32, BLE guard64, input age<=300ms128. Hold states 0=needs
+// ACK healthy32, BLE guard64, HID event_recent<=300ms128 (observation only).
+// Hold states 0=needs
 // release, 1=ready, 2=holding, 3=fired. Counters are unsigned and wrap normally.
 struct ControllerGestureRecord {
   uint8_t buttons=0,hold_flags=0,gesture=0,opcode=0,result=0;
