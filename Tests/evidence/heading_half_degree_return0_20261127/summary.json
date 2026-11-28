@@ -1,0 +1,93 @@
+{
+  "date_local": "2026-11-27",
+  "hardware_access": true,
+  "target_deg": 0,
+  "reference_reset": false,
+  "gains_changed": false,
+  "firmware_fingerprint": "5151d5dd2d899963cc64b440e7844d2a724afaed2d792e7d659cfb6d86bbe480",
+  "same_boot_frame_as_previous_90": [
+    [
+      "3677523850",
+      "2"
+    ]
+  ],
+  "acquisition_tolerance_deg": 0.5,
+  "reactivation_deg": 1,
+  "first_hold": {
+    "host_elapsed_s": 15.25,
+    "t": 282905.0,
+    "target_deg": 0.0,
+    "yaw_deg": 0.531,
+    "error_deg": -0.531,
+    "rate_dps": -0.072,
+    "turn_rad_s": 0.0,
+    "integral_rad_s": 0.0,
+    "kp": 1.5,
+    "ki": 0.0,
+    "kd": 0.15,
+    "state": 1.0,
+    "reason": 0.0,
+    "holding": 1.0,
+    "valid": 1.0,
+    "enabled": 1.0,
+    "faults": 0.0
+  },
+  "first_hold_s_from_command": 14.406,
+  "min_abs_error_deg": 0.519,
+  "final_control": {
+    "t": 283415,
+    "target_deg": 0.0,
+    "yaw_deg": 0.538,
+    "error_deg": -0.538,
+    "rate_dps": 0.019,
+    "turn_rad_s": 0.0,
+    "integral_rad_s": 0.0,
+    "kp": 1.5,
+    "ki": 0.0,
+    "kd": 0.15,
+    "state": 1,
+    "reason": 0,
+    "holding": 1,
+    "valid": 1,
+    "enabled": 1,
+    "faults": 0,
+    "host_elapsed_s": 15.75
+  },
+  "final_stop": {
+    "t": 302435,
+    "target_deg": 0.0,
+    "yaw_deg": 0.635,
+    "error_deg": -0.635,
+    "rate_dps": 0.065,
+    "turn_rad_s": 0.0,
+    "integral_rad_s": 0.0,
+    "kp": 1.5,
+    "ki": 0.0,
+    "kd": 0.15,
+    "state": 3,
+    "reason": 0,
+    "holding": 0,
+    "valid": 1,
+    "enabled": 0,
+    "faults": 0,
+    "host_elapsed_s": 2.062
+  },
+  "final_rpm": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "final_duty": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "faults": 0,
+  "hysteresis_note": "Controller reported heading hold. First H1-equivalent angle display was0.531deg; final0.538deg remains below1deg release threshold. Acquisition condition is evaluated every10ms, angular display every100ms.",
+  "xbox_used": false,
+  "capture": "captures/heading_bench/20261128_044921_524798Z",
+  "serial_sha256": "cea0eeae44cfc81cb3d6b89acf9e8fedf6ac9c96c0eb8f8abccdb3a4f6f666f2",
+  "minimum_abs_pose_sampled_deg": 0.529
+}

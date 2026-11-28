@@ -146,3 +146,11 @@ a 1.01°. La simulación angular terminó en 0.41° y la regresión de un metro
 conservó 0.995 m en 13.15 s. Estas simulaciones y la lectura fusionada no
 sustituyen la medición angular externa.
 [Evidencia de la banda nueva](../Tests/evidence/heading_half_degree_20261127/summary.json).
+
+El regreso posterior de +90° a 0° conservó el mismo arranque, marco de
+navegación, bandas y ganancias; no se envió ZERO ni se recalibró la IMU.
+Indicó objetivo adquirido y terminó con lectura de **0.538°**, sin fallos.
+Esa lectura final sigue dentro de la histéresis de 1° y por ello
+no reactiva la corrección. STOP y la captura posterior confirmaron las
+cuatro RPM/duty en cero y los actuadores deshabilitados.
+[Datos del regreso](../Tests/evidence/heading_half_degree_return0_20261127/summary.json).
