@@ -12,6 +12,7 @@
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
 #include "RemoteAutonomyGate.h"
+#include "HeadingSnapshot.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -61,6 +62,7 @@ uint32_t navigationRelayDropped = 0;
 AcControlNavigation remoteNavigation = {};
 uint32_t remoteNavigationMs = 0;
 bool haveRemoteNavigation = false;
+HeadingSnapshot remoteHeading;
 RemoteAutonomyGate remoteGate;
 bool remoteStopPending = false;
 struct RemoteRequestRecord {
@@ -131,11 +133,21 @@ void OnAutonomy(const char *line, size_t length, uint32_t now) {
   if (haveRemoteNavigation && value.boot_id == remoteNavigation.boot_id &&
       !AcControl_SequenceNewer(value.seq, remoteNavigation.seq)) return;
   if (haveRemoteNavigation && value.boot_id != remoteNavigation.boot_id) RevokeRemoteMotion();
+  remoteHeading.ObserveOrigin(value);
+  if (!remoteHeading.Have()) WifiTelemetry::ClearHeading();
   remoteNavigation = value; remoteNavigationMs = now; haveRemoteNavigation = true;
   WifiTelemetry::UpdateAutonomy(line, length, now);
   if (remoteGate.ObserveNavigation(value)) {
     remoteStopPending = true; RevokeRemoteMotion();
   }
+}
+
+void OnHeading(const char *line, size_t length, uint32_t now) {
+  AcControlHeading value;
+  if (!AcControl_ParseHeading(line,length,&value)) { ++rxBadFrames; return; }
+  if (!haveRemoteNavigation || value.boot_id!=remoteNavigation.boot_id ||
+      value.frame_seq!=remoteNavigation.frame_seq || !remoteHeading.Accept(value,now)) return;
+  WifiTelemetry::UpdateHeading(line,length,now);
 }
 
 void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
@@ -161,18 +173,26 @@ void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
   }
   bool disarmed = stmStatus.state == AC_MANUAL_DISARMED && !intent.HasPermission() && !intent.ArmPending() &&
       remoteGate.State() == RemoteAutonomyGate::IDLE && !remoteStopPending;
-  if (command.op == AC_CONTROL_PID) {
+  if (command.op == AC_CONTROL_PID || command.op == AC_CONTROL_HEADING_PID) {
+    if (command.op == AC_CONTROL_HEADING_PID && !AcControl_HeadingGainsAllowed(command.a,command.b,command.c)) {
+      RemoteAck(command,AC_CONTROL_RANGE,0,now); return;
+    }
     const uint32_t gains[3] = {command.a,command.b,command.c};
-    for (uint32_t bits : gains) {
-      if ((bits & UINT32_C(0x80000000)) || !AcControl_FiniteFloatBits(bits) || AcControl_BitsFloat(bits) > 10.0f) {
+    for (unsigned index=0;index<3;++index) {
+      const uint32_t bits=gains[index];
+      const float maximum=command.op==AC_CONTROL_HEADING_PID && index>0U ? 3.0f : 10.0f;
+      if ((bits & UINT32_C(0x80000000)) || !AcControl_FiniteFloatBits(bits) || AcControl_BitsFloat(bits) > maximum) {
         RemoteAck(command,AC_CONTROL_RANGE,0,now); return;
       }
     }
     if (!disarmed || !AckHealthy(now)) { RemoteAck(command,AC_CONTROL_STATE,0,now); return; }
-  } else if (command.op == AC_CONTROL_NAV_START) {
+  } else if (command.op == AC_CONTROL_NAV_START || command.op == AC_CONTROL_HEADING_START) {
+    const bool requestAllowed=command.op==AC_CONTROL_NAV_START ?
+        command.a==1000U && command.b==100U && command.c==0U :
+        command.a<=360000U && command.b==0U && command.c==0U;
     if (!disarmed || !RemoteGuard(now,guard) || !haveRemoteNavigation ||
         now - remoteNavigationMs >= 500U || remoteNavigation.boot_id != command.boot_id ||
-        (remoteNavigation.flags & 31U) != 31U || command.a != 1000U || command.b != 100U || command.c != 0U) {
+        (remoteNavigation.flags & 31U) != 31U || !requestAllowed) {
       RemoteAck(command,AC_CONTROL_GUARD,0,now); return;
     }
     if (!Send('D',0,0,guard,nullptr)) { RemoteAck(command,AC_CONTROL_UART,0,now); return; }
@@ -182,7 +202,7 @@ void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
     }
   } else if (!disarmed || !AckHealthy(now)) { RemoteAck(command,AC_CONTROL_STATE,0,now); return; }
   if (!ForwardRemote(command)) { RemoteAck(command,AC_CONTROL_UART,0,now); return; }
-  if (command.op == AC_CONTROL_NAV_START) {
+  if (command.op == AC_CONTROL_NAV_START || command.op == AC_CONTROL_HEADING_START) {
     remoteGate.Begin(command,now);
     lastDriveMs = now;
   }
@@ -275,7 +295,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   if (status.session != session) {
     // A boot status (session zero) or changed owner revokes local permission.
     intent.Cancel();
-    RevokeRemoteMotion(); haveRemoteNavigation = false;
+    RevokeRemoteMotion(); haveRemoteNavigation = false; remoteHeading.Invalidate();
     recovery.Cancel();
     navigation.Invalidate();
     haveHandshake = false;
@@ -289,7 +309,7 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   }
   if (haveStatusUptime && status.uptime < lastStatusUptime) {
     intent.Cancel();
-    RevokeRemoteMotion(); haveRemoteNavigation = false;
+    RevokeRemoteMotion(); haveRemoteNavigation = false; remoteHeading.Invalidate();
     recovery.Cancel();
     navigation.Invalidate();
     haveHandshake = false;
@@ -354,6 +374,8 @@ void ReceiveStatus(uint32_t now) {
           OnRemoteAck(rxLine,rxUsed,now);
         } else if (rxUsed >= 4 && memcmp(rxLine, "@N1,", 4) == 0) {
           OnAutonomy(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@H1,", 4) == 0) {
+          OnHeading(rxLine,rxUsed,now);
         } else if (rxUsed >= 4 && memcmp(rxLine, "@I1,", 4) == 0) {
           AcImuFrame frame;
           if (!AcImu_Parse(rxLine, rxUsed, &frame)) { ++imuBadFrames; }
@@ -437,7 +459,7 @@ void setup() {
   if (session == 0) { session = 1; }
   navigation.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 26;
+  constexpr unsigned firmwareVersion = 27;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else

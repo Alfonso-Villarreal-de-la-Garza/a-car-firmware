@@ -23,6 +23,9 @@ ACarFusedNavigationConfig ACarFusedNavigation_DefaultConfig(void)
     .encoder_sign = {-1, 1, -1, 1}, .fusion_tau_s = 2.0f,
     .cruise_speed_mps = 0.10f, .max_target_rpm = 45.0f,
     .heading_kp = 1.5f, .heading_kd = 0.15f, .max_turn_rad_s = 0.6f,
+    .heading_pid = {.kp = 1.5f, .ki = 0, .kd = .15f,
+      .max_rate_rad_s = .6f, .max_accel_rad_s2 = 1.2f,
+      .tolerance_rad = .034906585f, .release_tolerance_rad = .05235988f},
     .max_heading_error_rad = 0.523598776f, .max_lateral_error_m = 0.10f,
     .slowdown_distance_m = 0.20f, .stop_tolerance_m = 0.008f,
     .acceleration_mps2 = 0.25f, .max_measured_rpm = 450.0f,
@@ -39,7 +42,8 @@ static bool ValidConfig(const ACarFusedNavigationConfig *c)
       !Between(c->max_lateral_error_m, .02f, .5f) || !Between(c->slowdown_distance_m, .02f, 1) ||
       !Between(c->stop_tolerance_m, .003f, .03f) || !Between(c->acceleration_mps2, .02f, .5f) ||
       !Between(c->max_measured_rpm, 45, 1000) || c->lease_ms < 50U || c->lease_ms > 300U ||
-      c->timeout_ms < 1000U || c->timeout_ms > 20000U || c->stall_ms < 500U || c->stall_ms > 5000U) return false;
+      c->timeout_ms < 1000U || c->timeout_ms > 20000U || c->stall_ms < 500U || c->stall_ms > 5000U ||
+      !HeadingController_ConfigValid(&c->heading_pid)) return false;
   for (unsigned i = 0; i < 4U; ++i)
     if (!Between(c->counts_per_rev[i], 1, 1000000) || (c->encoder_sign[i] != -1 && c->encoder_sign[i] != 1)) return false;
   return true;
@@ -56,6 +60,7 @@ void ACarFusedNavigation_Stop(ACarFusedNavigation *nav, ACarFusedNavigationReaso
 {
   if (nav == NULL) return;
   ZeroCommands(nav);
+  HeadingController_Reset(&nav->heading_controller);
   if (nav->state == ACAR_FUSED_FAULT && (reason == ACAR_FUSED_REASON_REQUESTED || reason == ACAR_FUSED_REASON_NONE)) return;
   nav->reason = reason;
   nav->state = reason == ACAR_FUSED_REASON_NONE || reason == ACAR_FUSED_REASON_REQUESTED ? ACAR_FUSED_STOPPED : ACAR_FUSED_FAULT;
@@ -89,8 +94,27 @@ bool ACarFusedNavigation_StartDistance(ACarFusedNavigation *nav, uint32_t now, f
   nav->progress_m = nav->lateral_error_m = nav->heading_error_rad = 0.0f;
   nav->remaining_m = nav->goal_distance_m; nav->started_ms = nav->heartbeat_ms = now;
   nav->motion_checkpoint_ms = now; nav->motion_checkpoint_m = 0.0f;
+  nav->mode = ACAR_FUSED_DISTANCE; nav->heading_target_rad = (float)nav->start_yaw_rad;
+  HeadingController_Reset(&nav->heading_controller);
   nav->state = ACAR_FUSED_RUNNING; nav->reason = ACAR_FUSED_REASON_NONE; ZeroCommands(nav);
   return true;
+}
+bool ACarFusedNavigation_StartHeading(ACarFusedNavigation *nav, uint32_t now, float target)
+{
+  if (nav == NULL || !nav->configured || !nav->valid || !nav->input_seen || !nav->supervisor_ok ||
+      nav->state == ACAR_FUSED_RUNNING || !Between(target, -(float)pi, (float)pi) ||
+      now - nav->last_update_ms > 30U || now - nav->last_gyro_sample_ms > 30U ||
+      nav->measured_max_wheel_mps > .03f || fabsf(nav->gyro_ccw_rad_s) > .1f) return false;
+  nav->mode = ACAR_FUSED_HEADING; nav->heading_target_rad = (float)Wrap(target);
+  nav->start_x_m = nav->x_m; nav->start_y_m = nav->y_m; nav->start_yaw_rad = nav->yaw_rad;
+  nav->start_path_m = nav->path_m;
+  nav->goal_distance_m = nav->progress_m = nav->remaining_m = nav->lateral_error_m = 0;
+  nav->heading_error_rad = (float)Wrap(nav->heading_target_rad - nav->yaw_rad);
+  nav->heading_checkpoint_error_rad = fabsf(nav->heading_error_rad);
+  nav->started_ms = nav->heartbeat_ms = nav->motion_checkpoint_ms = nav->heading_acquisition_ms = now;
+  HeadingController_Reset(&nav->heading_controller);
+  nav->state = ACAR_FUSED_RUNNING; nav->reason = ACAR_FUSED_REASON_NONE;
+  ZeroCommands(nav); return true;
 }
 bool ACarFusedNavigation_Heartbeat(ACarFusedNavigation *nav, uint32_t now)
 {
@@ -109,11 +133,47 @@ static void UpdateRelativePose(ACarFusedNavigation *nav)
   nav->remaining_m = fmaxf(0.0f, nav->goal_distance_m - nav->progress_m);
   nav->heading_error_rad = (float)Wrap(nav->start_yaw_rad - nav->yaw_rad);
 }
-static void Control(ACarFusedNavigation *nav, float dt, uint32_t now)
+static void ControlHeading(ACarFusedNavigation *nav, float dt, uint32_t now, bool actuator_ready)
+{
+  const ACarFusedNavigationConfig *c = &nav->config;
+  const float rpm_per_mps = (float)(60.0 / (pi * c->wheel_diameter_mm * .001));
+  const float half_track_m = c->track_mm * .0005f;
+  HeadingControllerConfig pid = c->heading_pid;
+  /* Feed the actual kinematic wheel limit into outer-loop anti-windup. */
+  pid.max_rate_rad_s = fminf(pid.max_rate_rad_s, c->max_target_rpm / (rpm_per_mps * half_track_m));
+  const bool was_holding = nav->heading_controller.holding;
+  float turn = 0;
+  if (!HeadingController_Step(&pid, &nav->heading_controller, nav->heading_target_rad,
+      (float)nav->yaw_rad, nav->gyro_ccw_rad_s, dt, actuator_ready, &turn)) {
+    ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_CONFIG); return;
+  }
+  const float error = fabsf(nav->heading_error_rad);
+  if (nav->heading_controller.holding || was_holding) {
+    nav->heading_acquisition_ms = nav->motion_checkpoint_ms = now;
+    nav->heading_checkpoint_error_rad = error;
+  } else {
+    if (now - nav->heading_acquisition_ms >= c->timeout_ms) {
+      ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_TIMEOUT); return;
+    }
+    if (nav->heading_checkpoint_error_rad - error >= .008726646f) {
+      nav->heading_checkpoint_error_rad = error; nav->motion_checkpoint_ms = now;
+    } else if (now - nav->motion_checkpoint_ms >= 4000U) {
+      ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_STALLED); return;
+    }
+  }
+  nav->command_speed_mps = 0;
+  nav->command_turn_rad_s = turn;
+  const float rpm = turn * half_track_m * rpm_per_mps;
+  nav->target_rpm[0] = nav->target_rpm[2] = -rpm;
+  nav->target_rpm[1] = nav->target_rpm[3] = rpm;
+}
+
+static void Control(ACarFusedNavigation *nav, float dt, uint32_t now, bool actuator_ready)
 {
   const ACarFusedNavigationConfig *c = &nav->config;
   if (!nav->supervisor_ok) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_SUPERVISOR); return; }
   if (now - nav->heartbeat_ms >= c->lease_ms) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_LEASE); return; }
+  if (nav->mode == ACAR_FUSED_HEADING) { ControlHeading(nav, dt, now, actuator_ready); return; }
   if (now - nav->started_ms >= c->timeout_ms) { ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_TIMEOUT); return; }
   if (fabsf(nav->lateral_error_m) > c->max_lateral_error_m || fabsf(nav->heading_error_rad) > c->max_heading_error_rad || nav->progress_m < -.03f) {
     ACarFusedNavigation_Stop(nav, ACAR_FUSED_REASON_DEVIATION); return;
@@ -170,8 +230,10 @@ bool ACarFusedNavigation_Step(ACarFusedNavigation *nav, const ACarFusedNavigatio
   nav->x_m = x; nav->y_m = y; nav->yaw_rad = Wrap(nav->yaw_rad + turn);
   nav->wheel_yaw_rad = Wrap(nav->wheel_yaw_rad + wheel_turn); nav->path_m += fabs(distance);
   nav->last_gyro_sample_ms = in->gyro_sample_ms; nav->gyro_seen = true; nav->gyro_ccw_rad_s = in->gyro_ccw_rad_s; nav->valid = true;
-  if (nav->goal_distance_m > 0.0f) UpdateRelativePose(nav);
-  if (nav->state == ACAR_FUSED_RUNNING) Control(nav, in->dt_s, in->now_ms);
+  if (nav->mode == ACAR_FUSED_HEADING)
+    nav->heading_error_rad = (float)Wrap(nav->heading_target_rad - nav->yaw_rad);
+  else if (nav->goal_distance_m > 0.0f) UpdateRelativePose(nav);
+  if (nav->state == ACAR_FUSED_RUNNING) Control(nav, in->dt_s, in->now_ms, in->actuator_ready);
   else { ZeroCommands(nav); if (nav->state != ACAR_FUSED_FAULT) nav->reason = ACAR_FUSED_REASON_NONE; }
   return true;
 }

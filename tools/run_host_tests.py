@@ -30,7 +30,9 @@ TESTS = [
     ("speed-controller", "c", [CORE[0], "acar_control/tests/speed_controller_test.c"], []),
     ("motor-supervisor", "c", CORE + ["acar_control/tests/motor_supervisor_test.c"], []),
     ("driver-startup-guard", "c", ["acar_control/driver_startup_guard.c", "acar_control/tests/driver_startup_guard_test.c"], []),
-    ("fused-navigation", "c", ["acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
+    ("heading-controller", "c", ["acar_control/heading_controller.c", "acar_control/tests/heading_controller_test.c"], []),
+    ("fused-navigation", "c", ["acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
+    ("autonomy-motor", "c", CORE + ["acar_control/autonomy_motor.c", "acar_control/tests/autonomy_motor_test.c"], []),
     ("remote-control", "c", ["acar_control/remote_control.c", "acar_control/tests/remote_control_test.c"], []),
     ("control-protocol-c", "c", ["shared/AcControlProtocol/tests/control_protocol_test.c"], ["-Ishared/AcControlProtocol/src"]),
     ("manual-uart-autonomy", "c", ["acar_control/tests/manual_uart_autonomy_test.c"], ["-Iacar_control/tests/fake_hal"]),
@@ -146,6 +148,7 @@ def main():
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.
     source_paths.update(ROOT / "esp32/manual_drive" / name for name in (
+        "HeadingSnapshot.h",
         "ManualDriveLogic.h", "BtLinkGuard.h", "RecoveryRequest.h",
         "NetworkPolicy.h", "TelemetrySnapshot.h", "NavigationCapture.h",
         "BtAllocationRecovery.h", "TelemetryLinesJson.h", "SnapshotReadClock.h",

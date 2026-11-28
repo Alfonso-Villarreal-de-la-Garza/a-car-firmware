@@ -193,4 +193,35 @@ bool ManualUart_ReportExtended(const AcManualStatus *status, const AcTelemetryWh
   }
   return false;
 }
+#ifdef ACAR_AUTONOMY
+bool ManualUart_ReportHeading(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic, const AcControlNavigation *navigation,
+    const AcControlHeading *heading, uint32_t now, bool *optional_included)
+{
+  if (optional_included) *optional_included=false;
+  if (!ManualUart_ReportReady(now) || !status || !navigation || !heading ||
+      (telemetry && diagnostic) || navigation->boot_id!=heading->boot_id ||
+      navigation->frame_seq!=heading->frame_seq || navigation->seq!=heading->seq ||
+      navigation->time_ms!=heading->time_ms) return false;
+  size_t length=AcManual_FormatStatus(transmitting,sizeof(transmitting),status);
+  if (!length) return false;
+  size_t extra=AcControl_FormatNavigation(transmitting+length,sizeof(transmitting)-length,navigation);
+  if (!extra) return false;
+  length+=extra;
+  extra=AcControl_FormatHeading(transmitting+length,sizeof(transmitting)-length,heading);
+  if (!extra || length+extra>480U) return false;
+  length+=extra;
+  bool included=false;
+  if (diagnostic || telemetry) {
+    extra=diagnostic ? AcDiagnostic_Format(transmitting+length,sizeof(transmitting)-length,diagnostic) :
+        AcTelemetry_FormatWheel(transmitting+length,sizeof(transmitting)-length,telemetry);
+    if (!extra) return false;
+    if (length+extra<=480U) { length+=extra; included=true; }
+  }
+  if (HAL_UART_Transmit_IT(&link,(uint8_t*)transmitting,(uint16_t)length)!=HAL_OK) return false;
+  last_report=now;
+  if (optional_included) *optional_included=included;
+  return true;
+}
+#endif
 #endif

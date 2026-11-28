@@ -30,4 +30,4 @@ foreach($path in $inputs){
 }
 $binaries=[ordered]@{}
 foreach($file in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File){$binaries[$file.Name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
-[ordered]@{profile='espnow-usb-receiver';firmware_version=3;fqbn=$Board;channel=6;serial_baud=230400;expected_car_mac='8c:8c:29:b2:a0:e8';motor_commands='bounded_C1_intent_to_supervised_car';source_pre_post_verified=$true;source_files_sha256=$sources;binaries_sha256=$binaries} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'build_info.json') -Encoding utf8
+[ordered]@{profile='espnow-usb-receiver';firmware_version=4;fqbn=$Board;channel=6;serial_baud=230400;expected_car_mac='8c:8c:29:b2:a0:e8';motor_commands='bounded_C1_intent_to_supervised_car_ops_1_to_8';heading_telemetry='H1 in unchanged bounded ESP-NOW snapshot';source_pre_post_verified=$true;source_files_sha256=$sources;binaries_sha256=$binaries} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'build_info.json') -Encoding utf8

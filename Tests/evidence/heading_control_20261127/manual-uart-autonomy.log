@@ -1,0 +1,4 @@
+Autonomy UART maxima: S=61 T=176 D=205 N=156 A=59; S+T+N=393 S+D+N=422; limit480
+Bounded ACK pressure capacity: 20 ACKs, 7 N1 reports, largest N1 gap300ms
+Heading UART: 13 coherent N1/H1 pairs; maximum gap200ms; 480-byte ceiling retained
+autonomy UART production-report tests passed

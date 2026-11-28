@@ -16,6 +16,13 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- Control angular, 27 de noviembre: nueva subvista **PID → Control de ángulo**,
+  referencia local ajustable y PID externo que solicita velocidades opuestas
+  a los PID de las ruedas. Incluye mantenimiento en tolerancia, anti-windup,
+  límites y cambio de sentido con parada previa. STM32 y ESP32 del carrito
+  v27/receptor v4 compilados; validación física pendiente. El manejo manual y
+  el respaldo anterior se conservan. [Funcionamiento y prueba](docs/CONTROL_ANGULAR_PID.md).
+
 - Corrección de latencia UART LiDAR, 26 de noviembre: UART4 ahora puede
   interrumpir el cálculo de control y sus secciones críticas en el perfil
   diagnóstico. La revisión final también protege las ventanas de lectura de

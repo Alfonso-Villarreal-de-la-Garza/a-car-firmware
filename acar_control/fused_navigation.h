@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "heading_controller.h"
 
 /* Local session frame: +X initial forward, +Y initial left, yaw CCW radians.
  * No absolute position or magnetic heading is inferred. All gains provisional. */
@@ -10,6 +11,10 @@ typedef enum {
   ACAR_FUSED_IDLE = 0, ACAR_FUSED_RUNNING, ACAR_FUSED_COMPLETE,
   ACAR_FUSED_STOPPED, ACAR_FUSED_FAULT
 } ACarFusedNavigationState;
+
+typedef enum {
+  ACAR_FUSED_DISTANCE = 0, ACAR_FUSED_HEADING = 1
+} ACarFusedNavigationMode;
 
 typedef enum {
   ACAR_FUSED_REASON_NONE = 0, ACAR_FUSED_REASON_REQUESTED,
@@ -26,6 +31,7 @@ typedef struct {
   float fusion_tau_s;
   float cruise_speed_mps, max_target_rpm;
   float heading_kp, heading_kd; /* (rad/s)/rad and (rad/s)/(rad/s). */
+  HeadingControllerConfig heading_pid; /* Separate stationary heading hold. */
   float max_turn_rad_s, max_heading_error_rad, max_lateral_error_m;
   float slowdown_distance_m, stop_tolerance_m, acceleration_mps2;
   float max_measured_rpm;
@@ -37,15 +43,18 @@ typedef struct {
   float dt_s, gyro_ccw_rad_s;
   int16_t raw_delta[4]; /* LF, RF, LB, RB; apply configured raw encoder signs. */
   bool encoders_valid, gyro_valid, gyro_calibrated, supervisor_ok;
+  bool actuator_ready; /* False while disarmed, waking, or changing direction. */
 } ACarFusedNavigationInput;
 
 typedef struct {
   ACarFusedNavigationConfig config;
   ACarFusedNavigationState state;
   ACarFusedNavigationReason reason;
+  ACarFusedNavigationMode mode;
   bool configured, valid, input_seen, gyro_seen, supervisor_ok;
   uint32_t last_update_ms, last_gyro_sample_ms, started_ms, heartbeat_ms;
   uint32_t motion_checkpoint_ms;
+  uint32_t heading_acquisition_ms;
   double x_m, y_m, yaw_rad, path_m, wheel_yaw_rad;
   double start_x_m, start_y_m, start_yaw_rad, start_path_m;
   float goal_distance_m, progress_m, remaining_m, lateral_error_m;
@@ -53,6 +62,8 @@ typedef struct {
   float measured_forward_mps, measured_max_wheel_mps;
   float command_speed_mps, command_turn_rad_s, target_rpm[4];
   float motion_checkpoint_m;
+  float heading_target_rad, heading_checkpoint_error_rad;
+  HeadingControllerState heading_controller;
 } ACarFusedNavigation;
 
 ACarFusedNavigationConfig ACarFusedNavigation_DefaultConfig(void);
@@ -62,6 +73,9 @@ bool ACarFusedNavigation_ResetPose(ACarFusedNavigation *nav, double x_m, double 
 bool ACarFusedNavigation_Step(ACarFusedNavigation *nav, const ACarFusedNavigationInput *input);
 /* Explicit rearm only; supported forward test distance is 20..1000 mm. */
 bool ACarFusedNavigation_StartDistance(ACarFusedNavigation *nav, uint32_t now_ms, float distance_mm);
+/* Target uses the existing local orientation reference; Start never zeros it.
+ * Heading hold stays RUNNING while settled and must retain its heartbeat. */
+bool ACarFusedNavigation_StartHeading(ACarFusedNavigation *nav, uint32_t now_ms, float target_rad);
 bool ACarFusedNavigation_Heartbeat(ACarFusedNavigation *nav, uint32_t now_ms);
 void ACarFusedNavigation_Stop(ACarFusedNavigation *nav, ACarFusedNavigationReason reason);
 /* BMI088 wire yaw/rate are clockwise-positive in the current board profile. */

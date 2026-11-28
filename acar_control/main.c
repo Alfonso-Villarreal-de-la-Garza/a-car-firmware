@@ -9,6 +9,7 @@
 #ifdef ACAR_AUTONOMY
 #include "fused_navigation.h"
 #include "remote_control.h"
+#include "autonomy_motor.h"
 #endif
 #include "vehicle_geometry.h"
 #include "control_profile.h"
@@ -130,6 +131,7 @@ static int8_t usb_encoder_sign[4] = {1, 1, 1, 1};
 #endif
 #ifdef ACAR_AUTONOMY
 static ACarFusedNavigation fused;
+static MotorSupervisorConfig autonomy_configuration;
 static RemoteControlServer remote_control;
 static AcControlAck remote_ack;
 static bool remote_ack_present, gyro_ready;
@@ -293,6 +295,24 @@ static void AutonomyHalt(ACarFusedNavigationReason reason)
   manual.state=supervisor.status==MOTOR_FAULT?AC_MANUAL_FAULT:AC_MANUAL_DISARMED;
   manual.reason=supervisor.status==MOTOR_FAULT?AC_MANUAL_REASON_FAULT:AC_MANUAL_REASON_STOPPED;
 }
+static void AutonomySleepOutputs(void)
+{
+  MotorOutput_Sleep();
+  hardware_awake = false;
+}
+static void PrepareAutonomyConfiguration(void)
+{
+  autonomy_configuration = manual_configuration;
+  autonomy_configuration.response = (MotorResponseConfig){.enabled=true,
+    .min_target_rpm=8.0f,.min_ramped_rpm=5.0f,.min_duty=.08f,
+    .min_revolutions=.02f,.window_ms=1000U};
+  for (unsigned w=0; w<4; ++w) {
+    autonomy_configuration.speed[w].output_limit =
+        fminf(autonomy_configuration.speed[w].output_limit, .35f);
+    counts_per_revolution[w] = odometry_cpr[w];
+    encoder_sign[w] = autonomy_configuration.forward_phase[w] ? -1 : 1;
+  }
+}
 static AcControlNavigation AutonomySnapshot(uint32_t now)
 {
   uint32_t mask=Lock();
@@ -312,18 +332,40 @@ static AcControlNavigation AutonomySnapshot(uint32_t now)
     .remaining_mm=(int32_t)lroundf(fused.remaining_m*1000)};
   Unlock(mask); return n;
 }
+static AcControlHeading HeadingSnapshot(void)
+{
+  uint32_t mask = Lock();
+  const double to_mdeg = 180000.0 / 3.141592653589793;
+  AcControlHeading heading = {.boot_id=diagnostics.record.boot_id,
+    .frame_seq=fused_frame,.seq=fused_sequence,.time_ms=fused.last_update_ms,
+    .mode=(uint32_t)fused.mode,
+    .target_mdeg=(int32_t)lround(fused.heading_target_rad * to_mdeg),
+    .error_mdeg=(int32_t)lround(remainder(fused.heading_target_rad-fused.yaw_rad,
+        2.0*3.141592653589793)*to_mdeg),
+    .rate_mdps=(int32_t)lround(gyro_ccw_rad_s * to_mdeg),
+    .omega_mrad_s=(int32_t)lroundf(fused.command_turn_rad_s*1000),
+    .integral_mrad_s=(int32_t)lroundf(fused.heading_controller.integral*1000),
+    .kp_bits=AcControl_FloatBits(fused.config.heading_pid.kp),
+    .ki_bits=AcControl_FloatBits(fused.config.heading_pid.ki),
+    .kd_bits=AcControl_FloatBits(fused.config.heading_pid.kd),
+    .settled=fused.heading_controller.holding ? 1U : 0U};
+  Unlock(mask);
+  return heading;
+}
 static void AutonomyTick(uint32_t now, float elapsed)
 {
   bool was_running=fused.state==ACAR_FUSED_RUNNING;
   if (was_running && !AutonomyXboxGuard(now)) AutonomyHalt(ACAR_FUSED_REASON_LEASE);
   ACarFusedNavigationInput in={.now_ms=now,.dt_s=elapsed,.gyro_sample_ms=gyro_sample_ms,
     .gyro_ccw_rad_s=gyro_ccw_rad_s,.gyro_valid=gyro_ready,.gyro_calibrated=gyro_ready,
-    .encoders_valid=true,.supervisor_ok=supervisor.faults==0U};
+    .encoders_valid=true,.supervisor_ok=supervisor.faults==0U,
+    .actuator_ready=supervisor.enabled && supervisor.status==MOTOR_ACTIVE && hardware_awake};
   for(unsigned w=0;w<4;w++){in.raw_delta[w]=encoder_readings[w].delta;
     in.encoders_valid=in.encoders_valid&&encoder_readings[w].valid;}
   (void)ACarFusedNavigation_Step(&fused,&in); ++fused_sequence;
   if(fused.state==ACAR_FUSED_RUNNING){
-    if(!MotorSupervisor_Command(&supervisor,fused.target_rpm,now)) AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
+    if(!AutonomyMotor_Apply(&supervisor,&autonomy_configuration,fused.target_rpm,now,
+        AutonomySleepOutputs)) AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
   }else if(was_running){
     /* Preserve COMPLETE/FAULT as the test result while resetting motor PID state. */
     MotorOutput_Sleep();hardware_awake=false;StopSupervisorPreservingFault();
@@ -801,18 +843,22 @@ static bool ProcessRemoteFrame(const char *line, size_t length)
       fused.config.cruise_speed_mps=(float)command.b/1000.0f;
       if (!ACarFusedNavigation_StartDistance(&fused,now,(float)command.a)) result=AC_CONTROL_STATE;
       else {
-        MotorSupervisorConfig safe=manual_configuration;
-        safe.response=(MotorResponseConfig){.enabled=true,.min_target_rpm=8.0f,
-          .min_ramped_rpm=5.0f,.min_duty=.08f,.min_revolutions=.02f,.window_ms=1000U};
-        for(unsigned w=0;w<4;w++){
-          safe.speed[w].output_limit=fminf(safe.speed[w].output_limit,.35f);
-          counts_per_revolution[w]=odometry_cpr[w];
-          encoder_sign[w]=safe.forward_phase[w]?-1:1;
-        }
-        const float zero[4]={0};
-        if (!MotorSupervisor_Command(&supervisor,zero,now) || !MotorSupervisor_Arm(&supervisor,&safe,now)) {
-          result=AC_CONTROL_STATE; AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
-        }
+        /* Arm on the first signed request, after its direction is known. */
+        PrepareAutonomyConfiguration();
+      }
+    } else if (command.op==AC_CONTROL_HEADING_START) {
+      const float target=((float)(int32_t)command.a-180000.0f)*3.14159265358979323846f/180000.0f;
+      if (!ACarFusedNavigation_StartHeading(&fused,now,target)) result=AC_CONTROL_STATE;
+      else PrepareAutonomyConfiguration();
+    } else if (command.op==AC_CONTROL_HEADING_PID) {
+      HeadingControllerConfig candidate=fused.config.heading_pid;
+      candidate.kp=AcControl_BitsFloat(command.a);
+      candidate.ki=AcControl_BitsFloat(command.b);
+      candidate.kd=AcControl_BitsFloat(command.c);
+      if (!HeadingController_ConfigValid(&candidate)) result=AC_CONTROL_RANGE;
+      else {
+        fused.config.heading_pid=candidate;
+        HeadingController_Reset(&fused.heading_controller);
       }
     } else if (command.op==AC_CONTROL_HEARTBEAT) {
       if (!ACarFusedNavigation_Heartbeat(&fused,now)) result=AC_CONTROL_STATE;
@@ -1286,8 +1332,11 @@ static void ProcessManual(void)
       imu_frame = &motion;
     }
 #ifdef ACAR_AUTONOMY
+    uint32_t snapshot_mask=Lock();
     AcControlNavigation autonomy_status=AutonomySnapshot(now);
     const AcControlNavigation *autonomy_frame=auxiliary_slot==2U?&autonomy_status:NULL;
+    AcControlHeading heading_status=HeadingSnapshot();
+    Unlock(snapshot_mask);
     pose_due=auxiliary_slot==0U;imu_frame=NULL;
     if(auxiliary_slot==1U){motion=ImuStm32_Frame(diagnostics.record.boot_id,now);imu_frame=&motion;}
 #endif
@@ -1296,9 +1345,14 @@ static void ProcessManual(void)
     const AcImuFrame *imu_frame = NULL;
 #endif
 #ifdef ACAR_AUTONOMY
-    if (ManualUart_ReportExtended(&status,
+    bool optional_included=true;
+    bool report_sent=autonomy_frame != NULL ? ManualUart_ReportHeading(&status,
         diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
-        diagnostic_due?&diagnostic:NULL,pose_due?&pose:NULL,imu_frame,NULL,autonomy_frame,now)) {
+        diagnostic_due?&diagnostic:NULL,autonomy_frame,&heading_status,now,&optional_included) :
+        ManualUart_ReportExtended(&status,
+        diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
+        diagnostic_due?&diagnostic:NULL,pose_due?&pose:NULL,imu_frame,NULL,NULL,now);
+    if (report_sent) {
       auxiliary_slot=(auxiliary_slot+1U)%3U;
 #else
     if (ManualUart_Report(&status,
@@ -1312,8 +1366,14 @@ static void ProcessManual(void)
 #else
       if (pose_due) { last_pose_report = now; }
 #endif
-      if (diagnostic_due) { last_diagnostic_report = now; }
-      else { manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U; }
+#ifdef ACAR_AUTONOMY
+      if (optional_included) {
+#endif
+        if (diagnostic_due) { last_diagnostic_report = now; }
+        else { manual_telemetry_wheel = (manual_telemetry_wheel + 1U) % 4U; }
+#ifdef ACAR_AUTONOMY
+      }
+#endif
     }
   }
 }
@@ -1616,7 +1676,7 @@ int main(void)
   };
   for (unsigned wheel = 0; wheel < 4; ++wheel) {
     manual_configuration.speed[wheel] = (SpeedControllerConfig){
-      .kp = MANUAL_KP, .feedforward_gain = MANUAL_FEEDFORWARD,
+      .kp = MANUAL_KP, .ki = MANUAL_KI, .feedforward_gain = MANUAL_FEEDFORWARD,
       .output_limit = MANUAL_DUTY_LIMIT, .derivative_filter_seconds = 0.03f
     };
     manual_configuration.forward_phase[wheel] = (FORWARD_PHASE_MASK & (1U << wheel)) != 0U;

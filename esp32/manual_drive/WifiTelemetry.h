@@ -6,6 +6,7 @@
 #include <AcControlProtocol.h>
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
+#include "HeadingSnapshot.h"
 
 #ifndef ACAR_ESPNOW_TELEMETRY
 #define ACAR_ESPNOW_TELEMETRY 0
@@ -57,6 +58,8 @@ void UpdateImu(const ImuSnapshotRecord &imu);
 bool TakeCommand(AcControlCommand *command, uint32_t *received_ms);
 void UpdateRemoteAck(const AcControlAck &ack, uint32_t now);
 void UpdateAutonomy(const char *wire, size_t length, uint32_t now);
+void UpdateHeading(const char *wire, size_t length, uint32_t now);
+void ClearHeading();
 }
 
 #endif

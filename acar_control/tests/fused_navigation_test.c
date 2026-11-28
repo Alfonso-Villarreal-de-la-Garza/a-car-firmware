@@ -8,7 +8,8 @@ static const double pi = 3.14159265358979323846;
 static ACarFusedNavigationInput Input(uint32_t now)
 {
   ACarFusedNavigationInput in = {.now_ms = now, .gyro_sample_ms = now, .dt_s = .01f,
-    .encoders_valid = true, .gyro_valid = true, .gyro_calibrated = true, .supervisor_ok = true};
+    .encoders_valid = true, .gyro_valid = true, .gyro_calibrated = true, .supervisor_ok = true,
+    .actuator_ready = true};
   return in;
 }
 static ACarFusedNavigation Ready(uint32_t now)
@@ -31,6 +32,7 @@ static void ConfigurationAndStart(void)
   OutputsZero(&nav); assert(nav.state == ACAR_FUSED_FAULT);
   bad = good; bad.encoder_sign[2] = 0; assert(!ACarFusedNavigation_Init(&nav, &bad));
   bad = good; bad.max_target_rpm = 46; assert(!ACarFusedNavigation_Init(&nav, &bad));
+  bad = good; bad.heading_pid.ki = 3.01f; assert(!ACarFusedNavigation_Init(&nav, &bad));
   nav = Ready(100); assert(!ACarFusedNavigation_StartDistance(&nav, 100, 1001));
   assert(!ACarFusedNavigation_StartDistance(&nav, 100, 0)); assert(!ACarFusedNavigation_StartDistance(&nav, 131, 1000));
   assert(ACarFusedNavigation_StartDistance(&nav, 100, 1000)); assert(!ACarFusedNavigation_StartDistance(&nav, 100, 1000));
@@ -193,9 +195,116 @@ static void DeviationAndRateLimits(void)
   ACarFusedNavigationInput good = Input(UINT32_MAX - 14U); assert(ACarFusedNavigation_Step(&nav, &good));
 }
 
+static void HeadingStartWrapAndHold(void)
+{
+  ACarFusedNavigation nav=Ready(100);
+  assert(ACarFusedNavigation_ResetPose(&nav,2,-1,pi/2));
+  ACarFusedNavigationInput in=Input(110);assert(ACarFusedNavigation_Step(&nav,&in));
+  assert(!ACarFusedNavigation_StartHeading(&nav,110,NAN));
+  assert(!ACarFusedNavigation_StartHeading(&nav,141,0));
+  assert(ACarFusedNavigation_StartHeading(&nav,110,0));
+  assert(nav.mode==ACAR_FUSED_HEADING && fabs(nav.yaw_rad-pi/2)<1e-12);
+  assert(nav.x_m==2 && nav.y_m==-1 && nav.heading_target_rad==0);
+  in=Input(120);assert(ACarFusedNavigation_Step(&nav,&in));
+  assert(nav.heading_error_rad<0 && nav.command_turn_rad_s<0 && nav.command_speed_mps==0);
+  assert(nav.target_rpm[0]>0 && nav.target_rpm[1]<0);
+  assert(nav.target_rpm[0]==nav.target_rpm[2] && nav.target_rpm[1]==nav.target_rpm[3]);
+  assert(fabsf(nav.target_rpm[0])<45);
+  ACarFusedNavigation_Stop(&nav,ACAR_FUSED_REASON_REQUESTED);OutputsZero(&nav);
+  in=Input(130);assert(ACarFusedNavigation_Step(&nav,&in));assert(nav.state==ACAR_FUSED_STOPPED);
+  nav.config.heading_pid.tolerance_rad=.005f;nav.config.heading_pid.release_tolerance_rad=.01f;
+  assert(ACarFusedNavigation_ResetPose(&nav,0,0,179*pi/180));
+  in=Input(140);assert(ACarFusedNavigation_Step(&nav,&in));
+  assert(ACarFusedNavigation_StartHeading(&nav,140,(float)(-179*pi/180)));
+  in=Input(150);assert(ACarFusedNavigation_Step(&nav,&in));
+  assert(nav.command_turn_rad_s>0 && fabsf(nav.heading_error_rad-(float)(2*pi/180))<1e-6f);
+
+  nav=Ready(100);assert(ACarFusedNavigation_StartHeading(&nav,100,0));
+  for(uint32_t now=110;now<=30100;now+=10){
+    if(now%100==0)assert(ACarFusedNavigation_Heartbeat(&nav,now));
+    in=Input(now);assert(ACarFusedNavigation_Step(&nav,&in));
+    assert(nav.state==ACAR_FUSED_RUNNING && nav.heading_controller.holding);OutputsZero(&nav);
+  }
+  in=Input(30110);in.gyro_ccw_rad_s=8;
+  assert(ACarFusedNavigation_Step(&nav,&in));
+  assert(!nav.heading_controller.holding && nav.command_turn_rad_s<0);
+  assert(nav.state==ACAR_FUSED_RUNNING); /* A disturbance after 30s re-corrects. */
+}
+
+static void HeadingStopsAndReadiness(void)
+{
+  for(unsigned failure=0;failure<9;failure++){
+    ACarFusedNavigation nav=Ready(100);assert(ACarFusedNavigation_StartHeading(&nav,100,1));
+    ACarFusedNavigationInput in=Input(110);
+    if(failure==0)in.encoders_valid=false;
+    if(failure==1)in.gyro_calibrated=false;
+    if(failure==2)in.gyro_sample_ms=79;
+    if(failure==3)in.gyro_ccw_rad_s=NAN;
+    if(failure==4)in.raw_delta[0]=INT16_MIN;
+    if(failure==5)in.dt_s=.031f;
+    if(failure==6)in.supervisor_ok=false;
+    if(failure==7)in.now_ms=in.gyro_sample_ms=100;
+    if(failure==8)in.gyro_sample_ms=90;
+    (void)ACarFusedNavigation_Step(&nav,&in);assert(nav.state==ACAR_FUSED_FAULT);OutputsZero(&nav);
+    in=Input(in.now_ms+10);assert(ACarFusedNavigation_Step(&nav,&in));
+    assert(nav.state==ACAR_FUSED_FAULT);OutputsZero(&nav);
+  }
+  ACarFusedNavigation nav=Ready(100);assert(ACarFusedNavigation_StartHeading(&nav,100,1));
+  for(uint32_t now=110;now<=400;now+=10){ACarFusedNavigationInput in=Input(now);assert(ACarFusedNavigation_Step(&nav,&in));}
+  assert(nav.reason==ACAR_FUSED_REASON_LEASE && nav.state==ACAR_FUSED_FAULT);OutputsZero(&nav);
+  assert(!ACarFusedNavigation_Heartbeat(&nav,401));
+  nav=Ready(100);assert(ACarFusedNavigation_StartHeading(&nav,100,1));
+  for(uint32_t now=110;now<=4100;now+=10){
+    if(now%100==0)assert(ACarFusedNavigation_Heartbeat(&nav,now));
+    ACarFusedNavigationInput in=Input(now);assert(ACarFusedNavigation_Step(&nav,&in));
+  }
+  assert(nav.reason==ACAR_FUSED_REASON_STALLED);OutputsZero(&nav);
+  ACarFusedNavigationConfig c=ACarFusedNavigation_DefaultConfig();c.timeout_ms=1000;
+  assert(ACarFusedNavigation_Init(&nav,&c));ACarFusedNavigationInput in=Input(100);
+  assert(ACarFusedNavigation_Step(&nav,&in));assert(ACarFusedNavigation_StartHeading(&nav,100,1));
+  for(uint32_t now=110;now<=1100;now+=10){
+    if(now%100==0)assert(ACarFusedNavigation_Heartbeat(&nav,now));
+    in=Input(now);assert(ACarFusedNavigation_Step(&nav,&in));
+  }
+  assert(nav.reason==ACAR_FUSED_REASON_TIMEOUT);OutputsZero(&nav);
+  nav=Ready(UINT32_MAX-14U);assert(ACarFusedNavigation_StartHeading(&nav,UINT32_MAX-14U,1));
+  in=Input(UINT32_MAX-4U);assert(ACarFusedNavigation_Step(&nav,&in));
+  in=Input(5);assert(ACarFusedNavigation_Step(&nav,&in));assert(nav.state==ACAR_FUSED_RUNNING);
+  assert(ACarFusedNavigation_Heartbeat(&nav,5));
+}
+
+static void HeadingSyntheticPlant(void)
+{
+  ACarFusedNavigation nav=Ready(100);assert(ACarFusedNavigation_ResetPose(&nav,1,2,pi/2));
+  ACarFusedNavigationInput in=Input(110);assert(ACarFusedNavigation_Step(&nav,&in));
+  assert(ACarFusedNavigation_StartHeading(&nav,110,0));
+  double rate=0,residual[4]={0};bool settled=false;
+  for(unsigned step=1;step<=1500;step++){
+    const uint32_t now=110+step*10;
+    if(step%10==0)assert(ACarFusedNavigation_Heartbeat(&nav,now));
+    rate+=(nav.command_turn_rad_s-rate)*(.01/.12);
+    in=Input(now);in.gyro_ccw_rad_s=(float)rate;
+    for(unsigned wheel=0;wheel<4;wheel++){
+      const double distance=(wheel==0||wheel==2?-1:1)*rate*.1*.01;
+      residual[wheel]+=distance/(pi*.068)*nav.config.counts_per_rev[wheel];
+      const int count=(int)lround(residual[wheel]);residual[wheel]-=count;
+      in.raw_delta[wheel]=(int16_t)(count*nav.config.encoder_sign[wheel]);
+    }
+    assert(ACarFusedNavigation_Step(&nav,&in));assert(nav.state==ACAR_FUSED_RUNNING);
+    assert(nav.command_speed_mps==0 && fabsf(nav.command_turn_rad_s)<=.600001f);
+    for(unsigned wheel=0;wheel<4;wheel++)assert(fabsf(nav.target_rpm[wheel])<=45);
+    if(nav.heading_controller.holding)settled=true;
+  }
+  assert(settled && fabs(nav.yaw_rad)<3*pi/180);
+  assert(hypot(nav.x_m-1,nav.y_m-2)<.001);
+  assert(nav.heading_controller.holding);OutputsZero(&nav);
+  printf("heading synthetic plant: %.2fdeg, hold active after15s (not physical validation)\n",nav.yaw_rad*180/pi);
+}
+
 int main(void)
 {
   ConfigurationAndStart(); OneMetrePlant(); TurnSignAndWrap(); WheelBiasDoesNotBecomeGyroHeading();
   SensorAndSupervisorStops(); LeasesTimeoutStallAndTickWrap(); DeviationAndRateLimits();
+  HeadingStartWrapAndHold();HeadingStopsAndReadiness();HeadingSyntheticPlant();
   puts("fused navigation tests passed"); return 0;
 }

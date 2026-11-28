@@ -1,0 +1,85 @@
+{
+  "date_local": "2026-11-27",
+  "status": "software_verified_not_uploaded",
+  "hardware_access": false,
+  "upload_attempted": false,
+  "physical_heading_accuracy_verified": false,
+  "portable_suites_passed": 48,
+  "gui_tests_passed": 268,
+  "gui_tests_failed": 0,
+  "syntax_check": "passed",
+  "esp_car_preflight": "verified local artifacts; no device access",
+  "built_targets": [
+    "STM32 autonomous-imu",
+    "STM32 manual-imu regression",
+    "STM32 lidar-diagnostic regression",
+    "ESP32 car 27",
+    "ESP32 receiver 4"
+  ],
+  "stm32": {
+    "target": "autonomous-imu",
+    "git_revision": "2ff79ff07f2c9d32220dae250fd1be6f96ce4a1b",
+    "git_dirty": true,
+    "source_sha256": "5ca6d676239eadcbc3c068168dfa5e39f6ac0ea09050c9b66857e1640ed16555",
+    "hex_sha256": "b5d5c24f4770b25de4da1969c860823b053de7bd77193d9ded18a1992b75f092"
+  },
+  "esp_car": {
+    "version": 27,
+    "application_sha256": "61e80396ab61533af36e99001f385e7e6ab814f2b7534d29baaf50a991459fbc"
+  },
+  "esp_receiver": {
+    "version": 4,
+    "application_sha256": "ea5d63dd7d5e08d47da7f9652cc4a47359f63b429c875b73000f051edcb3006b"
+  },
+  "gui_sources_sha256": {
+    "public/heading-ui.js": "14dc4fd650d5fa17302169cc17a8157d071b47946e842f90cda38f0a2ec19203",
+    "public/remote-control.js": "e6d6f84af28c5dc7a9298c3ab6f6a644c8b98fc7539fc5e99ea9a540c0fadbcd",
+    "public/pid.js": "0e38c6f5457cbb3ca36f5827df0eca8fb2c69464df0713c05465496d88e33ec6",
+    "public/app.js": "30b9168e9a31025170a6b78d66c281a435f2a78a978175ca1735e6269a1250c6",
+    "public/espnow.js": "b1d4b020835a3b7d7b39ef5b335937a73bc2eece417bb7d65339dc0b3fae40fc"
+  },
+  "gui_visual": {
+    "viewport": [
+      1422,
+      791
+    ],
+    "document": [
+      1422,
+      791
+    ],
+    "scroll_required": false,
+    "state": "disconnected; real readings absent",
+    "screenshot": "captures/heading_control_20261127/gui_angle.jpg"
+  },
+  "synthetic_only": {
+    "heading_final_error_degrees": 1.59,
+    "heading_hold_active_after_s": 15,
+    "distance_path_m": 0.995,
+    "distance_completion_s": 13.15
+  },
+  "parameters": {
+    "kp": 1.5,
+    "ki": 0,
+    "kd": 0.15,
+    "kp_range": [
+      0.001,
+      10
+    ],
+    "ki_kd_range": [
+      0,
+      3
+    ],
+    "max_rate_rad_s": 0.6,
+    "max_acceleration_rad_s2": 1.2,
+    "acquire_tolerance_deg": 2,
+    "release_tolerance_deg": 3,
+    "sampling_s": 0.01,
+    "zero_on_start": false
+  },
+  "pending": [
+    "Upload matched STM32 + ESP car27 + receiver4",
+    "Calibrate with rigid IMU mount",
+    "Verify physical turn sign with small target",
+    "Measure return to existing zero; tune provisional gains"
+  ]
+}

@@ -9,15 +9,18 @@ class RemoteAutonomyGate {
  public:
   enum Phase { IDLE, PENDING, RUNNING };
   Phase State() const { return phase_; }
-  void Begin(const AcControlCommand &command, uint32_t now) {
+  bool Begin(const AcControlCommand &command, uint32_t now) {
+    if (phase_ != IDLE || !AcControl_ValidCommand(&command) ||
+        (command.op != AC_CONTROL_NAV_START && command.op != AC_CONTROL_HEADING_START)) return false;
     client_ = command.client_session; request_ = command.request;
     car_ = command.car_session; boot_ = command.boot_id;
-    started_ms_ = now; start_acknowledged_ = false; phase_ = PENDING;
+    start_op_ = command.op;
+    started_ms_ = now; start_acknowledged_ = false; phase_ = PENDING; return true;
   }
   void Revoke() { phase_ = IDLE; start_acknowledged_ = false; }
   bool ObserveAck(const AcControlAck &ack) {
     if (phase_ == IDLE || ack.client_session != client_ || ack.request != request_ ||
-        ack.boot_id != boot_ || ack.op != AC_CONTROL_NAV_START) return false;
+        ack.boot_id != boot_ || ack.op != start_op_) return false;
     if (ack.status != AC_CONTROL_OK) return true;
     start_acknowledged_ = true; return false;
   }
@@ -46,7 +49,7 @@ class RemoteAutonomyGate {
   }
  private:
   Phase phase_ = IDLE;
-  uint32_t client_ = 0, request_ = 0, car_ = 0, boot_ = 0, started_ms_ = 0;
+  uint32_t client_ = 0, request_ = 0, car_ = 0, boot_ = 0, started_ms_ = 0, start_op_ = 0;
   bool start_acknowledged_ = false;
 };
 #endif
