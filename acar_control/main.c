@@ -396,13 +396,13 @@ static AcRouteChunk TaughtRouteChunk(const AcRouteMeta *meta,unsigned part)
   }
   return chunk;
 }
-static void PrepareAutonomyConfiguration(void)
+static void PrepareAutonomyConfiguration(float output_limit)
 {
   autonomy_configuration=manual_configuration;
   autonomy_configuration.response=(MotorResponseConfig){.enabled=true,
     .min_target_rpm=8,.min_ramped_rpm=5,.min_duty=.08f,.min_revolutions=.02f,.window_ms=1000U};
   for(unsigned w=0;w<4;w++){
-    autonomy_configuration.speed[w].output_limit=fminf(autonomy_configuration.speed[w].output_limit,.25f);
+    autonomy_configuration.speed[w].output_limit=fminf(autonomy_configuration.speed[w].output_limit,output_limit);
     counts_per_revolution[w]=odometry_cpr[w];
     encoder_sign[w]=autonomy_configuration.forward_phase[w]?-1:1;
   }
@@ -424,7 +424,7 @@ static bool StartRoute(uint32_t now,uint32_t owner)
 {
   if(!AutonomyQuiet(now)||fused.state==ACAR_FUSED_RUNNING||!RouteReady()||!LoadRouteMission()||
       !ACarFusedNavigation_StartPath(&fused,now))return false;
-  PrepareAutonomyConfiguration();path_owner=owner;
+  PrepareAutonomyConfiguration(ACAR_AUTONOMY_LEGACY_OUTPUT_LIMIT);path_owner=owner;
   manual.authorized=false;manual.full_power=false;manual.have_input=false;
   memset(manual.requested,0,sizeof(manual.requested));
   return true;
@@ -437,7 +437,7 @@ static bool StartControllerHome(uint32_t now)
   if(fused.state==ACAR_FUSED_FAULT&&!ACarFusedNavigation_RecoverLease(&fused,now))return false;
   PurePursuitConfig config=ACarXboxHomeConfig();
   config.track_m=fused.config.track_mm*.001f;config.wheel_diameter_m=fused.config.wheel_diameter_mm*.001f;
-  config.max_wheel_rpm=fused.config.max_target_rpm;config.max_turn_rad_s=fused.config.max_turn_rad_s;
+  config.max_turn_rad_s=fused.config.max_turn_rad_s;
   if(!ACarFusedNavigation_LoadHomeReturn(&fused,&config,taught_route.points[taught_route.count-1],
       taught_route.points[0],taught_route.home_heading_mdeg*3.14159265358979323846f/180000)||
       !ACarFusedNavigation_StartPath(&fused,now))return false;
@@ -449,11 +449,13 @@ static bool StartControllerHome(uint32_t now)
   route.config_set=route.home_set=route.committed=true;
   memcpy(route.points,taught_route.points,taught_route.count*sizeof(taught_route.points[0]));
   route.checksum=RouteStore_Checksum(&route);
-  PrepareAutonomyConfiguration();
-  /* Provisional Coulomb-friction offset for the Xbox closure only. Keep the
-   * configured P/I/D gains, 25% cap and all response/stall watchdogs. */
-  for(unsigned w=0;w<4;w++)autonomy_configuration.speed[w].static_feedforward=
-    fminf(.14f,autonomy_configuration.speed[w].output_limit);
+  PrepareAutonomyConfiguration(ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT);
+  /* Xbox home has its own output policy; the normal manual cap remains
+   * unchanged. Keep the selected P/I/D gains and response/stall watchdogs. */
+  for(unsigned w=0;w<4;w++){
+    autonomy_configuration.speed[w].output_limit=ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT;
+    autonomy_configuration.speed[w].static_feedforward=.14f;
+  }
   path_owner=2;controller_route_active=true;controller_route_pending=false;
   return true;
 }
@@ -562,8 +564,12 @@ static void AutonomyTick(uint32_t now, float elapsed)
         ||true
 #endif
         ){
-      if(!AutonomyMotor_Apply(&supervisor,&autonomy_configuration,fused.target_rpm,now,
-          HeadingBenchSleep))AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
+      const bool xbox_fast=controller_route_active&&path_owner==2U&&fused.mode==ACAR_FUSED_PATH&&
+          fused.mission.pursuit_config.limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST;
+      bool applied=xbox_fast?AutonomyMotor_ApplyXboxHome(&supervisor,&autonomy_configuration,
+          fused.target_rpm,now,HeadingBenchSleep):AutonomyMotor_Apply(&supervisor,&autonomy_configuration,
+          fused.target_rpm,now,HeadingBenchSleep);
+      if(!applied)AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
     }else if(!MotorSupervisor_Command(&supervisor,fused.target_rpm,now))AutonomyHalt(ACAR_FUSED_REASON_SUPERVISOR);
   }else if(was_running){
     /* Preserve COMPLETE/FAULT as the test result while resetting motor PID state. */
@@ -1041,7 +1047,7 @@ static bool HeadingBenchCommand(const AngleBenchCommand *command)
       float target=command->values[0]*3.14159265358979323846f/180.0f;
       accepted=ACarFusedNavigation_StartHeading(&fused,now,target);
       if(accepted){
-        PrepareAutonomyConfiguration();
+        PrepareAutonomyConfiguration(ACAR_AUTONOMY_LEGACY_OUTPUT_LIMIT);
         ManualDrive_ClaimUsb(&manual);
       }
     }

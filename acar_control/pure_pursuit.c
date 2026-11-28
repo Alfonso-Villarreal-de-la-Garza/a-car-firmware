@@ -31,13 +31,15 @@ PurePursuitConfig PurePursuitConfig_Default(void)
     .track_m=.20f,.wheel_diameter_m=.068f,.max_wheel_rpm=45,.max_turn_rad_s=.6f,
     .linear_accel_mps2=.25f,.angular_accel_rad_s2=1.2f,.goal_tolerance_m=.03f,
     .max_cross_track_m=.15f,.start_tolerance_m=.15f,.max_start_heading_rad=pi/3,
-    .coordinate_limit_m=3,.path_length_limit_m=5};
+    .coordinate_limit_m=3,.path_length_limit_m=5,.limit_policy=PURE_PURSUIT_POLICY_LEGACY};
 }
 bool PurePursuitConfig_Valid(const PurePursuitConfig *c)
 {
-  return c&&Range(c->cruise_speed_mps,.02f,.12f)&&Range(c->lookahead_m,.10f,.50f)&&
+  if(!c||(c->limit_policy!=PURE_PURSUIT_POLICY_LEGACY&&c->limit_policy!=PURE_PURSUIT_POLICY_XBOX_FAST))return false;
+  const bool xbox=c->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST;
+  return Range(c->cruise_speed_mps,.02f,xbox?.25f:.12f)&&Range(c->lookahead_m,.10f,.50f)&&
     Range(c->track_m,.05f,.5f)&&Range(c->wheel_diameter_m,.02f,.2f)&&
-    Range(c->max_wheel_rpm,1,45)&&Range(c->max_turn_rad_s,.05f,.6f)&&
+    Range(c->max_wheel_rpm,1,xbox?90:45)&&Range(c->max_turn_rad_s,.05f,.6f)&&
     Range(c->linear_accel_mps2,.02f,.5f)&&Range(c->angular_accel_rad_s2,.1f,2)&&
     Range(c->goal_tolerance_m,.005f,.05f)&&Range(c->max_cross_track_m,.03f,.3f)&&
     Range(c->start_tolerance_m,.01f,.15f)&&Range(c->max_start_heading_rad,.1f,pi/3)&&

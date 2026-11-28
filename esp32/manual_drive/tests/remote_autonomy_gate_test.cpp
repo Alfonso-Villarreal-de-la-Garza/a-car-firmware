@@ -26,6 +26,12 @@ static void TestPathSnapshot() {
   assert(!snapshot.ObserveOrigin(nav,152));
   nav=Nav(12,1100);path=Path(12,1100);assert(snapshot.ObserveOrigin(nav,200));
   assert(snapshot.Accept(path,201));
+  // Fast Xbox N1 references must anchor Q1 without weakening epoch/age checks.
+  nav=Nav(13,1120);nav.left_rpm_milli=-90000;nav.right_rpm_milli=90000;
+  path=Path(13,1120);path.owner=2;
+  assert(snapshot.ObserveOrigin(nav,220));assert(snapshot.Accept(path,221));
+  auto too_fast=Nav(14,1140);too_fast.left_rpm_milli=90001;
+  assert(!snapshot.ObserveOrigin(too_fast,222));
   nav.frame_seq=3;nav.seq=1;nav.time_ms=1150;
   assert(snapshot.ObserveOrigin(nav,250));assert(!snapshot.Have());
   path.frame_seq=3;path.seq=1;path.time_ms=1150;assert(snapshot.Accept(path,251));

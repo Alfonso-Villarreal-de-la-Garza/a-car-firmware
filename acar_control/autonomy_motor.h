@@ -5,6 +5,14 @@
 /* Called under the control lock. The sleep callback must physically disable
  * all drivers before the supervisor is reset for a direction change. */
 typedef void (*AutonomyMotorSleep)(void);
+#define ACAR_AUTONOMY_LEGACY_MAX_RPM 45.0f
+#define ACAR_AUTONOMY_XBOX_MAX_RPM 90.0f
+#define ACAR_AUTONOMY_LEGACY_OUTPUT_LIMIT .25f
+#define ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT .45f
 bool AutonomyMotor_Apply(MotorSupervisor *motor, const MotorSupervisorConfig *config,
+    const float target[MOTOR_COUNT], uint32_t now_ms, AutonomyMotorSleep sleep);
+/* The caller must bind this policy to an active Xbox-owned home mission.
+ * All direction-change, standstill, fault and feedback guards are identical. */
+bool AutonomyMotor_ApplyXboxHome(MotorSupervisor *motor, const MotorSupervisorConfig *config,
     const float target[MOTOR_COUNT], uint32_t now_ms, AutonomyMotorSleep sleep);
 #endif

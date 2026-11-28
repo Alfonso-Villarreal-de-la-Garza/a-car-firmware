@@ -21,6 +21,49 @@ static void Feedback(uint32_t now, float rpm)
   float speeds[4]={rpm,rpm,rpm,rpm}; bool valid[4]={true,true,true,true};
   MotorSupervisor_Update(&motor,speeds,valid,0,now,.01f);
 }
+static void XboxPolicy(void)
+{
+  MotorSupervisorConfig legacy=Config(),fast=legacy;
+  for(unsigned w=0;w<4;w++)fast.speed[w].output_limit=.45f;
+  const float high[4]={70.2f,87.1f,70.2f,87.1f},zero[4]={0};
+  MotorSupervisor_Init(&motor);sleeps=0;
+  assert(!AutonomyMotor_Apply(&motor,&legacy,high,0,Sleep));
+  assert(!AutonomyMotor_Apply(&motor,&fast,zero,0,Sleep));
+  for(uint32_t t=10;t<=510;t+=10)Feedback(t,0);
+  assert(AutonomyMotor_ApplyXboxHome(&motor,&fast,high,510,Sleep)&&motor.enabled);
+  for(unsigned w=0;w<4;w++)assert(motor.config.speed[w].output_limit==.45f);
+  /* A new legacy config cannot reuse an armed fast controller or its ramp. */
+  assert(!AutonomyMotor_Apply(&motor,&legacy,zero,520,Sleep));
+  MotorSupervisor saved=motor;
+  for(unsigned w=0;w<4;w++)motor.config.speed[w].output_limit=.25f;
+  assert(!AutonomyMotor_Apply(&motor,&legacy,zero,520,Sleep));
+  for(unsigned w=0;w<4;w++)motor.targets[w]=0;
+  motor.ramped_target[0]=46;
+  assert(!AutonomyMotor_Apply(&motor,&legacy,zero,520,Sleep));
+  motor=saved;
+  assert(AutonomyMotor_ApplyXboxHome(&motor,&fast,zero,520,Sleep));
+  Feedback(520,0);for(unsigned w=0;w<4;w++)assert(motor.duty[w]==0);
+  MotorSupervisor_Stop(&motor);
+  for(uint32_t t=530;t<=1030;t+=10)Feedback(t,0);
+  assert(AutonomyMotor_Apply(&motor,&legacy,zero,1030,Sleep)&&!motor.enabled);
+  float invalid[4]={90.001f,0,0,0};
+  assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,invalid,1040,Sleep));
+  invalid[0]=NAN;assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,invalid,1040,Sleep));
+  fast.speed[0].output_limit=.45001f;
+  assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,zero,1040,Sleep));
+  fast.speed[0].output_limit=NAN;
+  assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,zero,1040,Sleep));
+  fast=legacy;
+  for(unsigned w=0;w<4;w++)fast.speed[w].output_limit=.45f;
+  motor.faults=MOTOR_FAULT_DRIVER;motor.status=MOTOR_FAULT;
+  assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,high,1040,Sleep));
+  assert(motor.faults==MOTOR_FAULT_DRIVER&&motor.status==MOTOR_FAULT);
+  MotorSupervisor_Init(&motor);
+  for(unsigned w=0;w<4;w++)fast.speed[w].output_limit=.20f;
+  for(uint32_t t=10;t<=510;t+=10)Feedback(t,0);
+  assert(AutonomyMotor_ApplyXboxHome(&motor,&fast,high,510,Sleep)&&motor.enabled);
+  for(unsigned w=0;w<4;w++)assert(motor.config.speed[w].output_limit==.20f);
+}
 int main(void)
 {
   MotorSupervisorConfig config=Config(); MotorSupervisor_Init(&motor);
@@ -46,6 +89,7 @@ int main(void)
   assert(AutonomyMotor_Apply(&motor,&config,zero,0,Sleep)&&!motor.enabled);
   for(uint32_t t=UINT32_MAX-510U;t!=UINT32_MAX-10U;t+=10U)Feedback(t,0);
   Feedback(0,0);assert(AutonomyMotor_Apply(&motor,&config,left_turn,0,Sleep)&&motor.enabled);
+  XboxPolicy();
   puts("Autonomous signed directions, physical sleep, standstill rearm and fault preservation passed");
   return 0;
 }

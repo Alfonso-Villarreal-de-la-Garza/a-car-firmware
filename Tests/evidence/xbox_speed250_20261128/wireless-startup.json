@@ -1,0 +1,32 @@
+{
+  "status": "wireless_idle_verified_speed_test_pending",
+  "started_utc": "2026-11-28T11:26:42.0793126Z",
+  "ended_utc": "2026-11-28T11:26:48.1971505Z",
+  "frames": 28,
+  "invalid_json_lines": 0,
+  "failure": null,
+  "commands_sent": [],
+  "receiver_version": 4,
+  "car_esp_version": 32,
+  "car_session": 2966301825,
+  "stm_boot_id": 3351522676,
+  "four_encoders_valid": true,
+  "faults": 0,
+  "driver_faults": 0,
+  "rpm_milli": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "duty_milli": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "route_count": 0,
+  "physical_speed_tested": false,
+  "crc_independently_verified": false,
+  "source": "Read-only receiver capture, complete JSON envelopes. Raw serial remains local and excluded."
+}

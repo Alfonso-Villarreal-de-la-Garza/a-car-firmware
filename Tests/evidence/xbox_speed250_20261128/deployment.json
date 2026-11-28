@@ -1,0 +1,44 @@
+{
+  "status": "flash_and_startup_verified_physical_speed_pending",
+  "nvs_before_sha256": "8d40e38bb5896af0a190b7d6a6802c6a1fb08158eb508fa122c064b483ab9f4f",
+  "nvs_after_sha256": "8d40e38bb5896af0a190b7d6a6802c6a1fb08158eb508fa122c064b483ab9f4f",
+  "exact_match": true,
+  "esp_write_address": "0x10000",
+  "esp_version": 32,
+  "esp_app_sha256": "2b95063be4336eff5224c4b7463b3237a859a13daf4f609e81911a78e37f513a",
+  "stm_source_sha256": "6e4bef91a4e9d266b60c3facae0817d2e4a6ff9bc1802101ba669f5678978ede",
+  "stm_hex_sha256": "82067472062eb9f70eb5d71c990eb3539a32f90a78ccf22f4b96ef963b2d02f6",
+  "startup_verified": true,
+  "physical_speed_trial": false,
+  "cruise_mps": 0.25,
+  "max_wheel_rpm": 90,
+  "output_limit": 0.45,
+  "startup": {
+    "esp_version": 32,
+    "esp_session": 2966301825,
+    "espnow_ready": true,
+    "manual_disarmed": true,
+    "stm_boot_observed_via_esp_D1": 3351522676,
+    "stm_source_verified": true,
+    "stm_control_frames": 25,
+    "state_values": [
+      0
+    ],
+    "fault_values": [
+      0
+    ],
+    "driver_fault_values": [
+      0
+    ],
+    "valid_values": [
+      15
+    ],
+    "duty_milli": [
+      "0,0,0,0"
+    ],
+    "stm_capture_timing": "After STM flash, before ESP32 RESET; ESP32 ready and D1 separately observed after RESET",
+    "esp_boot_log_sha256": "b917cff318173e11b010c2ad5e557ca90bf5aaf09b5fac06396364ff88cc278f",
+    "stm_passive_metadata_sha256": "2c00fb31ccb46109c02012b6f45bc8a76f6a7ad7db65e152f825bf04b40b530f",
+    "physical_speed_verified": false
+  }
+}

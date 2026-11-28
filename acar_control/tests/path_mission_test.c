@@ -1,4 +1,5 @@
 #include "../path_mission.h"
+#include "../xbox_home_config.h"
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
@@ -268,9 +269,21 @@ static void DefaultHomeReturnBudgetCompatibility(void)
   assert(PathMission_LoadHomeReturn(&m,&c,&h,last,far_home,0));
   assert(m.run_limit_ms>=352500&&m.run_limit_ms<=352501);Zero(&m);
 }
+static void XboxFastBudget(void)
+{
+  PathMission m;PurePursuitConfig c=ACarXboxHomeConfig();HeadingControllerConfig h=Heading();
+  const PurePursuitPoint last={100,0},home={0,0};
+  assert(PathMission_HomeReturnBudgetMs(100,.25f)==0); /* Public legacy helper stays bounded. */
+  assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));
+  assert(m.run_limit_ms==540000&&m.pursuit_config.max_wheel_rpm==90);Zero(&m);
+  c.limit_policy=PURE_PURSUIT_POLICY_LEGACY;
+  assert(!PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));Zero(&m);
+  c=ACarXboxHomeConfig();assert(PathMission_LoadHomeReturn(&m,&c,&h,(PurePursuitPoint){10,0},home,0));
+  assert(m.run_limit_ms==180000);Zero(&m);
+}
 int main(void)
 {
-  LoadStartAndStop();InvalidInputAndFaultLatch();FullPhaseBoundaries(false);FullPhaseBoundaries(true);StallsTimeoutAndClockWrap();DirectHomeReturn();LongReturnBudgetsAndAdmission();DefaultHomeReturnBudgetCompatibility();
+  LoadStartAndStop();InvalidInputAndFaultLatch();FullPhaseBoundaries(false);FullPhaseBoundaries(true);StallsTimeoutAndClockWrap();DirectHomeReturn();LongReturnBudgetsAndAdmission();DefaultHomeReturnBudgetCompatibility();XboxFastBudget();
   Synthetic(line,2,0,"straight out/back");
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){float a=i*pi/16;arc[i]=(PurePursuitPoint){.6f*sinf(a),.6f*(1-cosf(a))};}
   Synthetic(arc,9,0,"curve out/back");

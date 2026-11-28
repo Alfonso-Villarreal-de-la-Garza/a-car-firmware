@@ -130,7 +130,8 @@ bool ACarFusedNavigation_Heartbeat(ACarFusedNavigation *nav, uint32_t now)
 bool ACarFusedNavigation_LoadPath(ACarFusedNavigation *nav, const PurePursuitConfig *config,
     const PurePursuitPoint *points, unsigned count,float home_heading)
 {
-  if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||!config)
+  if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||!config||
+      config->limit_policy!=PURE_PURSUIT_POLICY_LEGACY)
     return false;
   if(fabsf(config->track_m-nav->config.track_mm*.001f)>.00001f ||
       fabsf(config->wheel_diameter_m-nav->config.wheel_diameter_mm*.001f)>.00001f ||
@@ -163,11 +164,14 @@ bool ACarFusedNavigation_StartPath(ACarFusedNavigation *nav,uint32_t now)
 bool ACarFusedNavigation_LoadHomeReturn(ACarFusedNavigation *nav,const PurePursuitConfig *config,
     PurePursuitPoint last,PurePursuitPoint home,float home_heading)
 {
-  if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||!config)
+  if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||
+      !PurePursuitConfig_Valid(config))
     return false;
+  const float max_wheel_rpm=config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?
+      90.0f:nav->config.max_target_rpm;
   if(fabsf(config->track_m-nav->config.track_mm*.001f)>.00001f||
       fabsf(config->wheel_diameter_m-nav->config.wheel_diameter_mm*.001f)>.00001f||
-      config->max_wheel_rpm>nav->config.max_target_rpm||config->max_turn_rad_s>nav->config.max_turn_rad_s)
+      config->max_wheel_rpm>max_wheel_rpm||config->max_turn_rad_s>nav->config.max_turn_rad_s)
     return false;
   return PathMission_LoadHomeReturn(&nav->mission,config,&nav->config.heading_pid,last,home,home_heading);
 }

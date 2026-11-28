@@ -21,6 +21,7 @@ static AcRouteChunk Chunk(const AcRouteMeta &m,unsigned part){
   for(unsigned i=0;i<c.point_count;i++)c.x_mm[i]=c.y_mm[i]=-AC_ROUTE_MAX_COORD_MM;return c;
 }
 int main(){
+  static_assert(AcarFirmware::kEspNowVersion==32U,"fast Xbox observational schema uses ESP32 32");
   RouteSnapshot route;route.SetSession(3);auto m=Meta();assert(route.Observe(m,100));assert(!route.Have());
   assert(!route.Observe(m,200));assert(route.ReceivedMs()==100);
   assert(route.Accept(Chunk(m,2),101));assert(route.Accept(Chunk(m,0),102));assert(!route.Have());

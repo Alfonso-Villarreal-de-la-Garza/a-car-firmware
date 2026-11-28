@@ -1,0 +1,126 @@
+{
+  "status": "SOFTWARE_VALIDATED_NOT_LOADED",
+  "date": "2026-11-28",
+  "hardware_accessed": false,
+  "upload_attempted": false,
+  "scope": {
+    "xbox_home_cruise_mps": 0.25,
+    "max_wheel_rpm": 90,
+    "output_limit": 0.45,
+    "static_feedforward": 0.14,
+    "odometry_changed": false,
+    "legacy_path_heading_max_rpm": 45,
+    "legacy_path_heading_output_limit": 0.25,
+    "pure_pursuit_default_cruise_mps": 0.08,
+    "c1_path_config_max_cruise_mps": 0.12,
+    "unchanged_distance_test_max_cruise_mps": 0.15,
+    "unchanged_distance_test_output_limit": 0.35
+  },
+  "stm32": {
+    "source_sha256": "6e4bef91a4e9d266b60c3facae0817d2e4a6ff9bc1802101ba669f5678978ede",
+    "hex_sha256": "82067472062eb9f70eb5d71c990eb3539a32f90a78ccf22f4b96ef963b2d02f6",
+    "profiles": [
+      {
+        "name": "autonomous-imu",
+        "passed": true,
+        "warnings": 0
+      },
+      {
+        "name": "manual-imu",
+        "passed": true,
+        "warnings": 0
+      },
+      {
+        "name": "heading-bench",
+        "passed": true,
+        "warnings": 0
+      },
+      {
+        "name": "pure-pursuit-bench",
+        "passed": true,
+        "warnings": 0
+      }
+    ],
+    "source_pre_post_verified": true
+  },
+  "esp32": {
+    "version": 32,
+    "app_sha256": "2b95063be4336eff5224c4b7463b3237a859a13daf4f609e81911a78e37f513a",
+    "source_bundle_sha256": "5994d064d1f87f1bf2a474067e8f28d1e9c3c6df655eef5186ec9be2e73ee6be",
+    "source_pre_post_verified": true,
+    "source_file_count": 43,
+    "preflight_passed": true,
+    "receiver_version": 4,
+    "receiver_update_required": false
+  },
+  "tests": {
+    "portable_suites": 59,
+    "node_tests": 311,
+    "visual_checks": 11,
+    "all_passed": true,
+    "gui_public_source_sha256": "98b90100c32239e49134d6e06404f36835633a10967971006c69de8b62d49276",
+    "gui_public_source_unchanged": true,
+    "final_host_gui_sources_verified": 197
+  },
+  "synthetic_only": {
+    "distance_m": 10,
+    "cruise_mps": 0.25,
+    "completion_s": 51.73,
+    "model_position_error_m": 0.014,
+    "model_heading_error_deg": 0.415,
+    "physical_validation": false
+  },
+  "prior_loaded": {
+    "stm_source_sha256": "e7fd42b77fe2c31d77801aabc1713e0bf2624f97ba7fd88c20a2b6f0a380a71f",
+    "esp_version": 31,
+    "cruise_mps": 0.08
+  },
+  "receipts": [
+    {
+      "path": "build/xbox-route/speed250-verification/verification_results.json",
+      "sha256": "445e2f81d4165469b1fc221e5b9bf788bb1847f43150eb712b641f4c1369380b"
+    },
+    {
+      "path": "build/xbox-route/speed250-verification/host-tests/results.json",
+      "sha256": "db61dac94751aa5bf6a2451d3cde4165388e15cc3d709353d8b4b364666111db"
+    },
+    {
+      "path": "build/xbox-route/speed250-verification/host-tests/gui-node-tests.log",
+      "sha256": "f6e854dcadc08f49d5215e631d81fdd67226e320f47c82d6798852523672fdd0"
+    },
+    {
+      "path": "build/xbox-route/speed250-verification/gui-browser/results.json",
+      "sha256": "30ffec3c0143437a6ca2436df4391a3b28044f0f8274058e1aeeb1ca5ba82d9d"
+    },
+    {
+      "path": "build/xbox-route/speed250-verification/esp-preflight.json",
+      "sha256": "067eb1cddda00ed0468e0bd24df68a270cf4d599eba22f07e247fb2e68f4ffe3"
+    },
+    {
+      "path": "build/esp32-manual-drive-espnow/build_info.json",
+      "sha256": "f3f5a5f51128cc58907d89d57125cc033bac044c4640ac6ef4c2752b5365a525"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "build/xbox-route/speed250-verification/gui-browser/route-viewer-1440x900.png",
+      "sha256": "1f06461c531f11fbfd852e9d648bb8838a85e79c8c7a2dcfe8d04b12d45872bf",
+      "width": 1440,
+      "height": 900,
+      "reviewed_by_coordinator": true
+    },
+    {
+      "path": "build/xbox-route/speed250-verification/gui-browser/route-viewer-1280x720.png",
+      "sha256": "d6a12a353eea204619197d060364f4ecf72445f847fc93b9fa4d3286f6a2f40c",
+      "width": 1280,
+      "height": 720,
+      "reviewed_by_coordinator": true
+    }
+  ],
+  "pending": [
+    "Load and verify STM32 plus ESP32 as a pair",
+    "Physical cruise-speed and stopping checks",
+    "Repeated externally measured return trials",
+    "Investigate reported approximately 0.50 m longitudinal error without inferring an odometry correction from that alone"
+  ]
+}

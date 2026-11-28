@@ -15,6 +15,9 @@
 #define AC_CONTROL_PATH_WIRE_BOUND 144U
 #define AC_CONTROL_ECHO_MAX_AGE_MS 600U
 #define AC_CONTROL_LEASE_MS 300U
+/* Observational N1 ceiling only. N1 has no owner/profile field; actuator
+ * authorization and legacy command limits remain on their separate paths. */
+#define AC_CONTROL_NAV_RPM_MILLI_MAX 90000
 
 typedef enum {
   AC_CONTROL_PID = 1, AC_CONTROL_NAV_START = 2, AC_CONTROL_STOP = 3,
@@ -225,8 +228,8 @@ static inline bool AcControl_ValidNavigation(const AcControlNavigation *v) {
       v->lateral_mm >= -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM && v->lateral_mm <= (int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM &&
       v->remaining_mm >= -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM && v->remaining_mm <= (int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM &&
       v->heading_error_mdeg >= -180000 && v->heading_error_mdeg <= 180000 &&
-      v->left_rpm_milli >= -45000 && v->left_rpm_milli <= 45000 &&
-      v->right_rpm_milli >= -45000 && v->right_rpm_milli <= 45000;
+      v->left_rpm_milli >= -AC_CONTROL_NAV_RPM_MILLI_MAX && v->left_rpm_milli <= AC_CONTROL_NAV_RPM_MILLI_MAX &&
+      v->right_rpm_milli >= -AC_CONTROL_NAV_RPM_MILLI_MAX && v->right_rpm_milli <= AC_CONTROL_NAV_RPM_MILLI_MAX;
 }
 static inline bool AcControl_ParseNavigation(const char *line, size_t length, AcControlNavigation *out) {
   if (!line || !out || !length || length >= AC_CONTROL_NAVIGATION_BYTES) return false;

@@ -21,7 +21,8 @@ static void TestPathWire(void) {
   c.op=8;c.a=6001;c.b=0;c.c=0;assert(!AcControl_ValidCommand(&c));
   c.a=0;c.c=32;assert(!AcControl_ValidCommand(&c));
   c.op=9;c.a=19;c.b=100;c.c=1;assert(!AcControl_ValidCommand(&c));
-  c.a=121;assert(!AcControl_ValidCommand(&c));c.a=20;c.b=99;assert(!AcControl_ValidCommand(&c));
+  c.a=121;assert(!AcControl_ValidCommand(&c));c.a=250;assert(!AcControl_ValidCommand(&c));
+  c.a=20;c.b=99;assert(!AcControl_ValidCommand(&c));
   c.b=501;assert(!AcControl_ValidCommand(&c));c.b=100;c.c=0;assert(!AcControl_ValidCommand(&c));
   c.op=11;c.a=c.b=1;c.c=1;assert(!AcControl_ValidCommand(&c));
   c.op=12;c.a=360001;c.b=1;c.c=0;assert(!AcControl_ValidCommand(&c));
@@ -86,7 +87,7 @@ int main(void) {
   assert(!AcControl_ParseAck("@A1,1,2,3,0,4,0*0000\n", 24U, &got));
   AcControlNavigation nav = {UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,
       AC_CONTROL_NAV_RUNNING,10,63,-1000000000,1000000000,-180000,AC_ROUTE_TELEMETRY_DISTANCE_MM,
-      -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,180000,-45000,45000,
+      -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,180000,-90000,90000,
       -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM}, nav_got;
   char navigation[AC_CONTROL_NAVIGATION_BYTES];
   n = AcControl_FormatNavigation(navigation,sizeof(navigation),&nav);
@@ -100,7 +101,13 @@ int main(void) {
   navigation[8] ^= 1;
   assert(!AcControl_ParseNavigation(navigation,n,&nav_got));
   nav.flags = 64; assert(!AcControl_ValidNavigation(&nav)); nav.flags = 63;
-  nav.left_rpm_milli = 45001; assert(!AcControl_ValidNavigation(&nav));
+  nav.left_rpm_milli = 90001; assert(!AcControl_ValidNavigation(&nav));
+  nav.left_rpm_milli = -90001; assert(!AcControl_ValidNavigation(&nav));
+  nav.left_rpm_milli = 90000; nav.right_rpm_milli = -90000;
+  assert(AcControl_ValidNavigation(&nav));
+  nav.right_rpm_milli = 90001; assert(!AcControl_ValidNavigation(&nav));
+  nav.right_rpm_milli = INT32_MIN; assert(!AcControl_ValidNavigation(&nav));
+  nav.right_rpm_milli = INT32_MAX; assert(!AcControl_ValidNavigation(&nav));
   ack=(AcControlAck){UINT32_MAX,UINT32_MAX,13,255,UINT32_MAX,UINT32_MAX};
   n=AcControl_FormatAck(line,sizeof(line),&ack);assert(n && n<=80U);
   printf("A1 worst valid frame: %zu bytes (bound 80)\n",n);

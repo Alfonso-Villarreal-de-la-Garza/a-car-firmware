@@ -6,6 +6,10 @@
 #define PURE_PURSUIT_MAX_POINTS AC_ROUTE_MAX_POINTS
 /* Fixed session frame: +X initial forward, +Y initial left, yaw CCW. */
 typedef struct { float x_m, y_m; } PurePursuitPoint;
+typedef enum {
+  PURE_PURSUIT_POLICY_LEGACY=0,
+  PURE_PURSUIT_POLICY_XBOX_FAST=1
+} PurePursuitLimitPolicy;
 typedef struct {
   float cruise_speed_mps, lookahead_m;
   float track_m, wheel_diameter_m, max_wheel_rpm, max_turn_rad_s;
@@ -13,6 +17,7 @@ typedef struct {
   float goal_tolerance_m, max_cross_track_m, start_tolerance_m;
   float max_start_heading_rad;
   float coordinate_limit_m,path_length_limit_m; /* Legacy defaults: 3m/5m. */
+  PurePursuitLimitPolicy limit_policy; /* Zero preserves legacy speed/RPM limits. */
 } PurePursuitConfig;
 typedef enum {
   PURE_PURSUIT_EMPTY=0, PURE_PURSUIT_READY, PURE_PURSUIT_RUNNING,

@@ -67,13 +67,15 @@ bool PathMission_Load(PathMission *m,const PurePursuitConfig *config,
   next.run_limit_ms=PATH_MISSION_MAX_RUN_MS;
   *m=next;return true;
 }
-uint32_t PathMission_HomeReturnBudgetMs(float distance,float speed)
+static uint32_t HomeReturnBudgetMs(float distance,float speed,float max_speed)
 {
-  if(!Range(distance,0,AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f)||!Range(speed,.02f,.12f))return 0;
+  if(!Range(distance,0,AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f)||!Range(speed,.02f,max_speed))return 0;
   const double estimate=ceil(((double)distance/(double)speed*1.25+40.0)*1000.0);
   if(!isfinite(estimate)||estimate>AC_ROUTE_MAX_RUNTIME_MS)return 0;
   return estimate<AC_ROUTE_LEGACY_RUNTIME_MS?AC_ROUTE_LEGACY_RUNTIME_MS:(uint32_t)estimate;
 }
+uint32_t PathMission_HomeReturnBudgetMs(float distance,float speed)
+{return HomeReturnBudgetMs(distance,speed,.12f);}
 bool PathMission_LoadHomeReturn(PathMission *m,const PurePursuitConfig *config,
     const HeadingControllerConfig *heading,PurePursuitPoint last,PurePursuitPoint home,float home_heading)
 {
@@ -90,12 +92,13 @@ bool PathMission_LoadHomeReturn(PathMission *m,const PurePursuitConfig *config,
   next.home_heading_rad=home_heading;next.home_x_m=home.x_m;next.home_y_m=home.y_m;
   next.originalpoints[0]=last;next.originalpoints[1]=home;next.count=2;next.direct_return=true;
   next.leg_length_m=next.total_length_m=hypotf(last.x_m-home.x_m,last.y_m-home.y_m);
-  if(config->coordinate_limit_m==3&&config->path_length_limit_m==5){
+  if(config->limit_policy==PURE_PURSUIT_POLICY_LEGACY&&config->coordinate_limit_m==3&&config->path_length_limit_m==5){
     /* Default/bank callers retain their original 180s admission contract. */
     if(next.total_length_m/config->cruise_speed_mps+20>(float)PATH_MISSION_MAX_RUN_MS*.001f)
       return LoadFail(m,PATH_MISSION_REASON_CONFIG);
     next.run_limit_ms=PATH_MISSION_MAX_RUN_MS;
-  }else next.run_limit_ms=PathMission_HomeReturnBudgetMs(next.total_length_m,config->cruise_speed_mps);
+  }else next.run_limit_ms=HomeReturnBudgetMs(next.total_length_m,config->cruise_speed_mps,
+      config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?.25f:.12f);
   if(next.total_length_m>config->path_length_limit_m||!next.run_limit_ms)
     return LoadFail(m,PATH_MISSION_REASON_CONFIG);
   if(next.total_length_m>config->goal_tolerance_m){

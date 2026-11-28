@@ -16,6 +16,35 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- Xbox de **0.25 m/s**, 28 de noviembre: **cargado y verificado, con arranque
+  confirmado; prueba física de velocidad pendiente**. Solo el regreso directo
+  iniciado con LB usa la política explícita de hasta 90 revoluciones por minuto,
+  salida del 45 % y kS provisional de 0.14. Conserva ganancias, rampas, giro
+  de 0.6 rad/s, tolerancias de llegada y guardas. Los perfiles PATH y giro anteriores
+  conservan 45 revoluciones por minuto, salida autónoma del 25 % y crucero
+  por defecto de Pure Pursuit de 0.08 m/s; C1/PATH_CONFIG de banco conserva
+  el máximo de 0.12 m/s. La prueba de un metro mantiene sus límites propios
+  de 0.15 m/s y salida del 35 %, sin cambios.
+  ESP32 del carrito **32** cargado, con referencias observacionales N1
+  de hasta ±90 revoluciones por minuto; receptor USB **4** sin cambios y GUI
+  compatible. Compilaron cuatro perfiles ARM sin advertencias y ESP32 32;
+  pasaron el preflight, 59 suites nativas, 311 pruebas Node de GUI y 11
+  comprobaciones visuales sin desbordamiento a 1280×720 y 1440×900.
+  Las fuentes quedaron verificadas antes/después durante esas pruebas de software.
+  También pasaron las pruebas focales del núcleo, actuador y navegación;
+  un retorno sintético de 10 m completó en 51.73 s, sin validar precisión física.
+  El candidato de 0.12 m/s `e98de4e` se conserva y queda sustituido sin haberse
+  cargado. Ahora están cargados STM32 fuente `6e4bef91…`/HEX `82067472…`
+  y ESP32 32 APP `2b95063b…`, con NVS conservada. El arranque mostró ESP-NOW
+  listo y manejo desarmado; las comprobaciones de reposo del STM32 dieron
+  cuatro mediciones válidas, fallos cero y salidas cero. El recibo conserva
+  el alcance temporal de cada captura, anterior o posterior al RESET del ESP32.
+  Con el extra restaurado como receptor, llegaron 28 registros JSON válidos
+  en seis segundos, con ruedas detenidas y ruta vacía; prueba de velocidad pendiente.
+  El desvío físico reportado de unos 50 cm en |X| del ensayo anterior sigue
+  abierto: no se corrigió la odometría con ese único dato.
+  [Configuración, verificaciones y pendientes](Tests/evidence/xbox_speed250_20261128/README.md).
+
 - Ensayo de unos **9.71 m estimados**, 28 de noviembre: la GUI confirmó cierre
   completado, Desarmado y salidas cero. El usuario indicó que **el ángulo quedó
   como al inicio**, pero el carrito terminó con **unos 50 cm de desplazamiento
