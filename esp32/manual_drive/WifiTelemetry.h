@@ -7,6 +7,7 @@
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
 #include "RouteSnapshot.h"
+#include "ControllerGestureDiagnostics.h"
 
 #ifndef ACAR_ESPNOW_TELEMETRY
 #define ACAR_ESPNOW_TELEMETRY 0
@@ -17,6 +18,7 @@ struct ManualState {
   bool connected, ble_guard;
   uint8_t permission;
   uint32_t stm_state, faults, valid, reason, ack_age;
+  ControllerGestureRecord pad;
 };
 struct TransportStats {
   uint32_t api_requests, ws_accepts, ws_rejects, ws_sends, ws_send_errors;

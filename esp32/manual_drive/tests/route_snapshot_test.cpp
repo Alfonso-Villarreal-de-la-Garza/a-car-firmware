@@ -1,5 +1,6 @@
 #include "../RouteSnapshot.h"
 #include "../ControllerHoldRequest.h"
+#include "../ControllerGestureDiagnostics.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -26,7 +27,7 @@ int main(){
   assert(route.Accept(Chunk(m,3),106));assert(route.Have());
   char json[1024]={};size_t used=0;
   assert(RouteSnapshot_AppendJson(json,sizeof(json),used,route,UINT32_MAX));
-  assert(used<=ACAR_ROUTE_JSON_BOUND);printf("32-point route JSON: %zu bytes (bound %zu); total snapshot bound3958<4096\n",used,ACAR_ROUTE_JSON_BOUND);
+  assert(used<=ACAR_ROUTE_JSON_BOUND);printf("32-point route JSON: %zu bytes (bound %zu); total snapshot with pad bound4038<4096\n",used,ACAR_ROUTE_JSON_BOUND);
   assert(strstr(json,"\"count\":32")&&strstr(json,"\"points_mm\":[[-3000,-3000]"));
   RouteSnapshot maximum;maximum.SetSession(UINT32_MAX);
   AcRouteMeta maxmeta={UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,32,-180000,1,0};
@@ -37,7 +38,30 @@ int main(){
   used=0;assert(RouteSnapshot_AppendJson(json,sizeof(json),used,maximum,UINT32_MAX));
   printf("32-point JSON with maximum metadata and age: %zu bytes; fixed bound896\n",used);
   assert(used<=ACAR_ROUTE_JSON_BOUND);
-  char snapshot[4096];size_t snapshot_used=(size_t)snprintf(snapshot,sizeof(snapshot),"{\"schema\":1,\"session\":3,\"sequence\":1,\"age_ms\":0");
+  ControllerGestureDiagnostics diagnostics;
+  diagnostics.Note(ControllerGestureDiagnostics::MENU,'S',ControllerGestureDiagnostics::BEGAN,42);
+  diagnostics.HoldReset(2,1,ControllerGestureDiagnostics::RESET_ACK);
+  auto pad=diagnostics.Snapshot(1,50,242,77);
+  assert(pad.gesture==ControllerGestureDiagnostics::MENU&&pad.opcode=='S'&&pad.result==ControllerGestureDiagnostics::RESET_ACK);
+  assert(pad.request_seq==42&&pad.ack_seq==77&&pad.input_age_ms==50);
+  diagnostics.Note(ControllerGestureDiagnostics::MENU,'K',ControllerGestureDiagnostics::SENT,43);
+  diagnostics.HoldReset(3,1,ControllerGestureDiagnostics::RESET_ACK);
+  pad=diagnostics.Snapshot(1,60,243,80);
+  assert(pad.opcode=='K'&&pad.result==ControllerGestureDiagnostics::SENT&&pad.request_seq==43);
+  ControllerGestureRecord maximum_pad={};
+  maximum_pad.buttons=maximum_pad.hold_flags=maximum_pad.gesture=maximum_pad.opcode=maximum_pad.result=255;
+  maximum_pad.input_age_ms=maximum_pad.request_seq=maximum_pad.ack_seq=UINT32_MAX;
+  char pad_json[100]={};size_t pad_used=0;
+  assert(ControllerGesture_AppendJson(pad_json,sizeof(pad_json),pad_used,maximum_pad,UINT32_MAX));
+  assert(pad_used<=ACAR_CONTROLLER_DIAG_JSON_BOUND);
+  assert(strstr(pad_json,",\"pad\":[255,4294967295,255,255,255,255,4294967295,4294967295]"));
+  printf("Controller diagnostic worst JSON: %zu bytes (bound80)\n",pad_used);
+  size_t tiny_used=0;char tiny[8];assert(!ControllerGesture_AppendJson(tiny,sizeof(tiny),tiny_used,maximum_pad));
+  assert(tiny_used==0);
+  static_assert(1919U+375U+192U+368U+208U+896U+ACAR_CONTROLLER_DIAG_JSON_BOUND==4038U,"full producer budget");
+  char snapshot[4096];size_t snapshot_used=(size_t)snprintf(snapshot,sizeof(snapshot),"{\"schema\":1,\"session\":3,\"sequence\":1,\"age_ms\":0,\"manual\":{\"connected\":1");
+  assert(ControllerGesture_AppendJson(snapshot,sizeof(snapshot),snapshot_used,maximum_pad));
+  snapshot[snapshot_used++]='}';snapshot[snapshot_used]=0;
   assert(RouteSnapshot_AppendJson(snapshot,sizeof(snapshot),snapshot_used,maximum,UINT32_MAX));
   const char suffix[] = ",\"legacy_budget_padding\":\"";
   memcpy(snapshot+snapshot_used,suffix,sizeof(suffix)-1U);snapshot_used+=sizeof(suffix)-1U;
@@ -66,13 +90,18 @@ int main(){
   assert(route.Observe(empty,140)&&route.Have()&&route.Meta().count==0);
   auto replay=empty;replay.frame_seq--;replay.seq++;replay.time_ms++;assert(!route.Observe(replay,150));
   RouteSnapshot fresh;fresh.SetSession(3);assert(fresh.Observe(m,100));assert(!fresh.Accept(Chunk(m,0),2100));
-  ControllerHoldRequest hold;assert(hold.Poll(true,true,0,1000)==ControllerHoldRequest::NONE);
+  ControllerHoldRequest hold;assert(hold.State()==0);
+  assert(hold.Poll(true,true,0,1000)==ControllerHoldRequest::NONE);assert(hold.State()==0);
   assert(hold.Poll(false,true,1,1000)==ControllerHoldRequest::NONE);
+  assert(hold.State()==1);
   assert(hold.Poll(true,true,2,1000)==ControllerHoldRequest::BEGIN);
+  assert(hold.State()==2);
   assert(hold.Poll(true,true,1001,1000)==ControllerHoldRequest::NONE);
   assert(hold.Poll(true,true,1002,1000)==ControllerHoldRequest::FIRE);
+  assert(hold.State()==3);
   assert(hold.Poll(true,true,2002,1000)==ControllerHoldRequest::NONE);
   assert(hold.Poll(true,false,2003,1000)==ControllerHoldRequest::NONE);
+  assert(hold.State()==0);
   assert(hold.Poll(true,true,4003,1000)==ControllerHoldRequest::NONE);
   puts("Authoritative route assembly, replay, CRC/FNV, JSON and Xbox hold tests passed");
 }

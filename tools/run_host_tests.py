@@ -163,6 +163,7 @@ def main():
         "BtAllocationRecovery.h", "TelemetryLinesJson.h", "SnapshotReadClock.h",
         "ImuSnapshot.h",
         "PathSnapshot.h", "PathStartRequest.h", "RouteSnapshot.h", "ControllerHoldRequest.h",
+        "ControllerGestureDiagnostics.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",

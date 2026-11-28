@@ -75,6 +75,8 @@ AcNavigationCapture authoritativeCapture={};
 bool haveAuthoritativeCapture=false;
 bool haveCaptureSequence=false;
 uint32_t lastCaptureSequence=0;
+ControllerGestureDiagnostics gestureDiagnostics;
+uint8_t previousGestureButtons=0;
 bool remoteStopPending = false;
 struct RemoteRequestRecord {
   AcControlCommand command;
@@ -90,6 +92,27 @@ uint32_t rxLastByteMs = 0;
 
 bool IsConnected() {
   return gamepad != nullptr && gamepad->isConnected() && gamepad->isGamepad();
+}
+
+uint8_t GestureButtons() {
+  if(!IsConnected())return 0;
+  return (gamepad->miscStart()?1U:0U)|(gamepad->miscSelect()?2U:0U)|
+      (gamepad->x()?4U:0U)|(gamepad->l1()?8U:0U)|(gamepad->a()?16U:0U)|
+      (gamepad->b()?32U:0U)|(gamepad->r1()?64U:0U)|(gamepad->y()?128U:0U);
+}
+
+void NoteHeldReset(uint8_t reason) {
+  gestureDiagnostics.HoldReset(calibrateButton.State(),clearButton.State(),reason);
+}
+
+ControllerGestureRecord GestureRecord(uint32_t now,const BtLinkGuard::State &guard) {
+  const uint32_t input_age=intent.HasInput()?now-lastInputMs:UINT32_MAX;
+  uint8_t flags=calibrateButton.State()|(uint8_t)(clearButton.State()<<2);
+  if(intent.HasInput()&&ManualDrive_Centered(intent.Input()))flags|=16U;
+  if(AckHealthy(now))flags|=32U;
+  if(guard.safe)flags|=64U;
+  if(input_age<=300U)flags|=128U;
+  return gestureDiagnostics.Snapshot(GestureButtons(),input_age,flags,lastAckSequence);
 }
 
 void RevokeRemoteMotion() {
@@ -135,6 +158,8 @@ void OnAuthoritativeCapture(const char *line,size_t length,uint32_t now) {
      (haveCaptureSequence&&!AcManual_SequenceNewer(value.seq,lastCaptureSequence)))return;
   haveCaptureSequence=true;lastCaptureSequence=value.seq;
   authoritativeCapture=value;haveAuthoritativeCapture=true;++navigationCaptureEvents;
+  gestureDiagnostics.Note(ControllerGestureDiagnostics::CAPTURE,'X',value.accepted?
+      ControllerGestureDiagnostics::MCU_ACCEPTED:ControllerGestureDiagnostics::MCU_REJECTED,value.seq);
   if(IsConnected())gamepad->playDualRumble(0,value.accepted?80U:180U,
       value.accepted?0U:128U,value.accepted?96U:0U);
   WifiTelemetry::UpdateNavigation(NavigationObservation(),now);
@@ -269,6 +294,7 @@ void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
 void ProcessPathButton(bool edge,uint32_t now,const BtLinkGuard::State &guard) {
   if (!edge) return;
   if (remoteGate.State()!=RemoteAutonomyGate::IDLE) {
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::STOP,'S',ControllerGestureDiagnostics::BEGAN,0);
     RevokeRemoteMotion(); intent.StopMotion(); return;
   }
   if(!LocalAutoGuard(now,guard)||!haveRemoteNavigation||now-remoteNavigationMs>=500U||
@@ -277,15 +303,23 @@ void ProcessPathButton(bool edge,uint32_t now,const BtLinkGuard::State &guard) {
       !taughtRoute.Have()||now-taughtRoute.ReceivedMs()>=500U||taughtRoute.Meta().count<2U||
       taughtRoute.Meta().boot_id!=remoteNavigation.boot_id||
       taughtRoute.Meta().frame_seq!=remoteNavigation.frame_seq) {
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::REJECTED,0);
     Serial.println("event=path_start_rejected source=xbox reason=guard_or_route"); return;
   }
   const unsigned last=taughtRoute.Meta().count-1U;
   const int64_t dx=(int64_t)taughtRoute.X(last)-remoteNavigation.x_mm;
   const int64_t dy=(int64_t)taughtRoute.Y(last)-remoteNavigation.y_mm;
-  if(dx*dx+dy*dy>INT64_C(22500)){Serial.println("event=path_start_rejected reason=return_to_last_point");return;}
+  if(dx*dx+dy*dy>INT64_C(22500)){
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::REJECTED,0);
+    Serial.println("event=path_start_rejected reason=return_to_last_point");return;
+  }
   intent.StopMotion();
   (void)intent.TakeStopRequest();
-  if (!Send('P',0,0,guard,nullptr)) { remoteStopPending=true; return; }
+  if (!Send('P',0,0,guard,nullptr)) {
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::TX_FAILED,0);
+    remoteStopPending=true; return;
+  }
+  gestureDiagnostics.Note(ControllerGestureDiagnostics::START,'P',ControllerGestureDiagnostics::SENT,commandSequence);
   remoteGate.BeginController(session,remoteNavigation.boot_id,remoteNavigation.frame_seq,
       taughtRoute.Meta().revision,now);
   lastDriveMs=now;
@@ -296,17 +330,29 @@ void ProcessPathButton(bool edge,uint32_t now,const BtLinkGuard::State &guard) {
 void ProcessHeldRequest(ControllerHoldRequest::Action action,char operation,uint32_t now,
     const BtLinkGuard::State &guard) {
   if(action==ControllerHoldRequest::NONE)return;
+  const uint8_t gesture=operation=='K'?ControllerGestureDiagnostics::MENU:ControllerGestureDiagnostics::CLEAR;
   if(action==ControllerHoldRequest::BEGIN){
     intent.StopMotion();(void)intent.TakeStopRequest();
-    if(!Send('S',0,0,guard,nullptr))remoteStopPending=true;
+    const bool sent=Send('S',0,0,guard,nullptr);
+    gestureDiagnostics.Note(gesture,'S',sent?ControllerGestureDiagnostics::BEGAN:ControllerGestureDiagnostics::TX_FAILED,
+        sent?commandSequence:0U);
+    if(!sent)remoteStopPending=true;
     return;
   }
   const bool quiet=stmStatus.state==AC_MANUAL_DISARMED&&!intent.HasPermission()&&!intent.ArmPending();
   if(!quiet||!AckHealthy(now)||!taughtRoute.Have()||now-taughtRoute.ReceivedMs()>=500U||
       (operation=='K'&&taughtRoute.Meta().count!=0U)){
+    const uint8_t result=!quiet?ControllerGestureDiagnostics::REJECT_QUIET:
+        !AckHealthy(now)?ControllerGestureDiagnostics::RESET_ACK:
+        (!taughtRoute.Have()||now-taughtRoute.ReceivedMs()>=500U)?ControllerGestureDiagnostics::REJECT_ROUTE:
+        ControllerGestureDiagnostics::REJECT_NONEMPTY;
+    gestureDiagnostics.Note(gesture,(uint8_t)operation,result,0);
     Serial.println("event=xbox_gesture_rejected reason=quiet_or_route");return;
   }
-  if(!Send(operation,0,0,guard,nullptr))remoteStopPending=true;
+  const bool sent=Send(operation,0,0,guard,nullptr);
+  gestureDiagnostics.Note(gesture,(uint8_t)operation,sent?ControllerGestureDiagnostics::SENT:ControllerGestureDiagnostics::TX_FAILED,
+      sent?commandSequence:0U);
+  if(!sent)remoteStopPending=true;
 }
 
 bool AckHealthy(uint32_t now) {
@@ -569,7 +615,7 @@ void setup() {
   navigation.SetSession(session);
   taughtRoute.SetSession(session);
 #if ACAR_ESPNOW_TELEMETRY
-  constexpr unsigned firmwareVersion = 28;
+  constexpr unsigned firmwareVersion = 29;
   const char *transportName = "espnow";
   const char *transportFailure = "event=espnow_task_failed";
 #else
@@ -602,6 +648,7 @@ void loop() {
   BtLinkGuard::State guard = BtLinkGuard::Read(now);
   static uint32_t lastGuardInvalidation;
   if (guard.invalidation_counter != lastGuardInvalidation) {
+    NoteHeldReset(ControllerGestureDiagnostics::RESET_LINK);
     // Recovery between two application iterations must not restore old permission.
     intent.Cancel();
     recovery.Cancel();
@@ -627,6 +674,8 @@ void loop() {
     recovery.Cancel();
   }
   if (!IsConnected() || !guard.safe || !AckHealthy(now)) {
+    NoteHeldReset((!IsConnected()||!guard.safe)?ControllerGestureDiagnostics::RESET_LINK:
+        ControllerGestureDiagnostics::RESET_ACK);
     navigation.ResetInput(); pathButton.Reset();captureButton.Reset();clearButton.Reset();calibrateButton.Reset();
   }
   if (recovery.Expire(now) == RecoveryRequest::TIMED_OUT) {
@@ -645,6 +694,20 @@ void loop() {
       remoteGate.State()==RemoteAutonomyGate::IDLE;
   const bool clearHeld=IsConnected()&&gamepad->miscSelect()&&gamepad->x();
   const bool calHeld=IsConnected()&&gamepad->miscStart()&&!gamepad->x();
+  const uint8_t unsafeReason=(!IsConnected()||!guard.safe)?ControllerGestureDiagnostics::RESET_LINK:
+      !AckHealthy(now)?ControllerGestureDiagnostics::RESET_ACK:
+      (!intent.HasInput()||now-lastInputMs>300U)?ControllerGestureDiagnostics::RESET_INPUT_AGE:
+      remoteGate.State()!=RemoteAutonomyGate::IDLE?ControllerGestureDiagnostics::RESET_REMOTE:
+      ControllerGestureDiagnostics::RESET_CONDITION;
+  if(!gestureSafe)NoteHeldReset(unsafeReason);
+  const uint8_t buttons=GestureButtons();
+  if(calHeld&&!(previousGestureButtons&1U)&&calibrateButton.State()==0U)
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::MENU,'K',gestureSafe?
+        ControllerGestureDiagnostics::NEEDS_RELEASE:unsafeReason,0);
+  if(clearHeld&&(previousGestureButtons&6U)!=6U&&clearButton.State()==0U)
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::CLEAR,'C',gestureSafe?
+        ControllerGestureDiagnostics::NEEDS_RELEASE:unsafeReason,0);
+  previousGestureButtons=buttons;
   ProcessHeldRequest(clearButton.Poll(clearHeld,gestureSafe&&!calHeld,now,1000U),'C',now,guard);
   ProcessHeldRequest(calibrateButton.Poll(calHeld,gestureSafe&&!clearHeld,now,2000U),'K',now,guard);
 
@@ -689,8 +752,12 @@ void loop() {
   }
 
   // STOP/drive/authorization traffic wins UART priority over observational X.
-  if(captureReady&&remoteGate.State()==RemoteAutonomyGate::IDLE&&!clearHeld&&!calHeld)
-    if(!Send('X',0,0,guard,nullptr))++navigationRelayDropped;
+  if(captureReady&&remoteGate.State()==RemoteAutonomyGate::IDLE&&!clearHeld&&!calHeld){
+    const bool sent=Send('X',0,0,guard,nullptr);
+    gestureDiagnostics.Note(ControllerGestureDiagnostics::CAPTURE,'X',sent?
+        ControllerGestureDiagnostics::SENT:ControllerGestureDiagnostics::TX_FAILED,sent?commandSequence:0U);
+    if(!sent)++navigationRelayDropped;
+  }
 
   digitalWrite(led2Pin, IsConnected() || ((now / 250U) & 1U) ? HIGH : LOW);
   static uint32_t lastGuardEvent = UINT32_MAX;
@@ -708,9 +775,10 @@ void loop() {
     WifiTelemetry::ManualState wirelessState = {
         IsConnected(), guard.safe, (uint8_t)intent.State(), stmStatus.state,
         stmStatus.faults, stmStatus.valid, stmStatus.reason,
-        haveAck ? now - lastAckMs : UINT32_C(1000000)};
+        haveAck ? now - lastAckMs : UINT32_C(1000000),GestureRecord(now,guard)};
     WifiTelemetry::UpdateManual(wirelessState, now);
     WifiTelemetry::UpdateNavigation(NavigationObservation(), now);
+#if !ACAR_ESPNOW_TELEMETRY
     ManualDriveTargets targets = intent.Targets();
     const ManualDriveInput &input = intent.Input();
     Serial.printf("manual t=%lu connected=%u ble_guard=%u bt_loop_age=%lu input=%lu input_age=%lu permission=%u x=%d y=%d a=%u b=%u rb=%u y_button=%u full_power=%u left=%d right=%d txseq=%lu ackseq=%lu ack_age=%lu stm_state=%lu faults=%lu valid=%lu reason=%lu op=%c rx_bad=%lu tx_failed=%lu\n",
@@ -725,7 +793,9 @@ void loop() {
                   (unsigned long)stmStatus.state, (unsigned long)stmStatus.faults,
                   (unsigned long)stmStatus.valid, (unsigned long)stmStatus.reason,
                   lastOperation, (unsigned long)rxBadFrames, (unsigned long)txFailedFrames);
+#endif
   }
+#if !ACAR_ESPNOW_TELEMETRY
   static uint32_t lastTelemetryReportMs;
   if (now - lastTelemetryReportMs >= 2000) {
     lastTelemetryReportMs = now;
@@ -811,5 +881,6 @@ void loop() {
         (unsigned long)diagnostic.recovery_heap_free,
         (unsigned long)diagnostic.recovery_heap_largest);
   }
+#endif
   delay(1);
 }

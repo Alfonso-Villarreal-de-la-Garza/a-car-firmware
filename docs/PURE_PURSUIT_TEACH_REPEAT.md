@@ -2,7 +2,9 @@
 
 La operación actual se controla desde el **Xbox**. X guarda checkpoints en el STM32; LB inicia un regreso autónomo **directo desde el último punto hasta el primero** y recupera la orientación guardada en ese primer punto. El recorrido manual y ese segmento automático forman el circuito. No se vuelven a recorrer los checkpoints ni se invierte la trayectoria enseñada.
 
-El conjunto preparado es **STM32 `autonomous-imu` + ESP32 del carrito v28 (`espnow`) + receptor USB v4 compatible + GUI local como visor**. La GUI no prepara rutas, modifica puntos ni concede permiso de movimiento. La integración nueva necesita carga y aceptación física; las pruebas de software y simulaciones descritas abajo no acreditan precisión real del carrito.
+El conjunto preparado es **STM32 `autonomous-imu` + ESP32 del carrito v29 (`espnow`) + receptor USB v4 compatible + GUI local como visor**. La GUI no prepara rutas, modifica puntos ni concede permiso de movimiento. La integración nueva necesita carga y aceptación física; las pruebas de software y simulaciones descritas abajo no acreditan precisión real del carrito.
+
+En la prueba de v28, ambos procesadores se programaron y verificaron; el receptor recibió la ruta vacía y el estado del Xbox. Menu no inició la calibración, mientras que una solicitud C1 de diagnóstico sí produjo calibración válida sin fallos. V29 elimina los registros periódicos bloqueantes del bucle ESP-NOW y publica diagnóstico compacto de botones, gesto y ACK para identificar el rechazo. No se han relajado los plazos ni se atribuye todavía una causa física definitiva. El gesto Menu y el cierre con LB requieren una nueva comprobación en hardware.
 
 ## Mandos
 

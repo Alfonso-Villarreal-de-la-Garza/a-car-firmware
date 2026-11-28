@@ -13,6 +13,7 @@ class ControllerHoldRequest {
     return NONE;
   }
   void Reset(){released_=holding_=sent_=false;}
+  uint8_t State()const{return sent_?3U:holding_?2U:released_?1U:0U;}
  private:
   bool released_=false,holding_=false,sent_=false;uint32_t since_=0;
 };

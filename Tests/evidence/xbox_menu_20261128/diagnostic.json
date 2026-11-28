@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "scope": "Xbox Menu calibration observation versus explicit C1 IMU calibration; no navigation acceptance test",
+  "sources": {
+    "menu_summary": {
+      "path": "build/xbox-route/deployment-20261128/menu4-verify.json",
+      "sha256": "55cda7156f9cf48a924cdc823eef3dd0e64c240e90a22b595b58209318062edc"
+    },
+    "menu_raw_log": {
+      "path": "captures/xbox_route_20261128/receiver_20261128_020434_677.log",
+      "sha256": "d6ef73fdff9fe50a7dc6a644d5658bba17ba3d03dd445f26dc758f8f8e420f46"
+    },
+    "radio_diagnostic_summary": {
+      "path": "build/xbox-route/deployment-20261128/imu-radio-diagnostic.json",
+      "sha256": "fe1c42de74f5b76fe5c0f95922fe8cdd0f1048e8deb2ef0053f16a9fd090a89a"
+    },
+    "radio_diagnostic_raw_log": {
+      "path": "build/xbox-route/deployment-20261128/imu-radio-diagnostic.log",
+      "sha256": "3189fa6ac3911a916ca0bd78aad5e7dcf59630f11cc45905f0daf0cdd47f2fff"
+    }
+  },
+  "menu_observation": {
+    "label": "menu4-verify",
+    "firmware_car_revision": 28,
+    "started_utc": "2026-11-28T08:04:34.6865895Z",
+    "ended_utc": "2026-11-28T08:04:38.7949982Z",
+    "valid_json_frames": 19,
+    "source_commands_sent": [],
+    "reset_requested": false,
+    "imu": {
+      "origins": [
+        1
+      ],
+      "flags": [
+        7
+      ],
+      "calibrations": [
+        0
+      ],
+      "faults": [
+        0
+      ]
+    },
+    "P1_valid_values": [
+      0
+    ],
+    "route_frames": [
+      1
+    ],
+    "route_revisions": [
+      2
+    ],
+    "route_counts": [
+      0
+    ],
+    "result": "No effective calibration or zero was observed after the Menu attempt in this verification window; it does not prove where the request failed."
+  },
+  "explicit_C1_diagnostic": {
+    "firmware_car_revision": 28,
+    "frame_count": 48,
+    "commands_sent": [
+      "@C1,1550391335,1,1380455800,355043606,5567,5,0,0,0,0*8F41"
+    ],
+    "command": {
+      "op": 5,
+      "meaning": "IMU_CALIBRATE",
+      "client_session": 1550391335,
+      "request": 1,
+      "car_session": 1380455800,
+      "boot_id": 355043606
+    },
+    "acknowledgement": {
+      "wire": "@A1,1550391335,1,5,0,355043606,0*7F6C",
+      "clientSession": 1550391335,
+      "request": 1,
+      "op": 5,
+      "status": 0,
+      "bootId": 355043606,
+      "detail": 0,
+      "unique_requests": 1,
+      "observations": 37
+    },
+    "final_imu": {
+      "boot_id": 355043606,
+      "origin_seq": 2,
+      "seq": 26286,
+      "time_ms": 1540904,
+      "age_ms": 5,
+      "flags": 31,
+      "calibration": 2,
+      "fault": 0,
+      "yaw_mdeg": 90,
+      "rate_mdps": -205
+    },
+    "final_pose": {
+      "boot_id": 355043606,
+      "frame_seq": 2,
+      "seq": 154076,
+      "time_ms": 1540856,
+      "valid": 1,
+      "x_mm": 0,
+      "y_mm": 0,
+      "heading_mdeg": -96,
+      "wheel_diameter_um": 68000,
+      "track_um": 200000
+    },
+    "final_route": {
+      "boot_id": 355043606,
+      "frame_seq": 2,
+      "revision": 3,
+      "count": 0,
+      "checksum32": 2643059798
+    },
+    "final_control": {
+      "state": 0,
+      "faults": 0,
+      "valid": 15,
+      "rpm": {
+        "lf": 0,
+        "rf": 0,
+        "lb": 0,
+        "rb": 0
+      },
+      "duty_milli": {
+        "lf": 0,
+        "rf": 0,
+        "lb": 0,
+        "rb": 0
+      }
+    },
+    "motion_commands_sent": false,
+    "result": "Calibration confirmed by I1 origin2/flags31/calibration2/fault0 and valid P1 in frame2; route remained empty."
+  },
+  "conclusions": {
+    "menu_path_verified": false,
+    "explicit_C1_calibration_verified": true,
+    "root_cause": "undetermined",
+    "navigation_success": "not_tested",
+    "no_commanded_actuation_observed": true
+  },
+  "candidate_esp29": {
+    "status": "candidate_not_flashed_pending_protocol_freeze",
+    "planned_changes": [
+      "remove_periodic_blocking_serial_prints",
+      "padded_snapshot_target_4038_bytes"
+    ],
+    "validated_on_hardware_by_this_evidence": false
+  },
+  "limits": [
+    "An ACK confirms acceptance of the C1 request; successful completion is established separately by final sensor telemetry.",
+    "The repeated A1 records are retained observations of one request, not additional calibration commands.",
+    "The Menu observation cannot distinguish button mapping, delivery, rejection or another internal cause.",
+    "The source logs remain in their original workspace locations; no NVS binaries, personal files or full JSON logs were copied into this evidence directory."
+  ],
+  "observed_control": {
+    "menu": {
+      "frames": 19,
+      "states": [
+        0
+      ],
+      "faults": [
+        0
+      ],
+      "max_abs_rpm": 0,
+      "max_duty_milli": 0
+    },
+    "C1": {
+      "frames": 48,
+      "states": [
+        0
+      ],
+      "faults": [
+        0
+      ],
+      "max_abs_rpm": 0,
+      "max_duty_milli": 0
+    }
+  }
+}

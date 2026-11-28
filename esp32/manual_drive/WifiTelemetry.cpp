@@ -126,7 +126,7 @@ static constexpr size_t kNavigationJsonBound =
 static constexpr size_t kImuJsonBound = AC_IMU_FRAME_BYTES + 64U;
 // Codec tests prove A1<=80, N1<=160 and Q1<=144 bytes, including LF.
 static constexpr size_t kControlJsonBound = 80U + 160U + 128U;
-static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound + ACAR_PATH_JSON_BOUND + ACAR_ROUTE_JSON_BOUND < 4096U,
+static_assert(1919U + kNavigationJsonBound + kImuJsonBound + kControlJsonBound + ACAR_PATH_JSON_BOUND + ACAR_ROUTE_JSON_BOUND + ACAR_CONTROLLER_DIAG_JSON_BOUND < 4096U,
               "navigation, IMU and remote-control JSON must fit fixed server buffer");
 char json_buffer[4096];
 #if !ACAR_ESPNOW_TELEMETRY
@@ -265,9 +265,11 @@ bool FormatPayload(size_t &used, bool &ready) {
     uint64_t ack_age = (uint64_t)m.ack_age + (uint32_t)(now - snapshot.manual_ms);
     if (ack_age > UINT32_MAX) ack_age = UINT32_MAX;
     if (!Append(json_buffer, sizeof(json_buffer), used,
-        ",\"manual\":{\"connected\":%u,\"ble_guard\":%u,\"permission\":%u,\"stm_state\":%lu,\"faults\":%lu,\"valid\":%lu,\"reason\":%lu,\"ack_age\":%lu}",
+        ",\"manual\":{\"connected\":%u,\"ble_guard\":%u,\"permission\":%u,\"stm_state\":%lu,\"faults\":%lu,\"valid\":%lu,\"reason\":%lu,\"ack_age\":%lu",
         m.connected, m.ble_guard, m.permission,
         (unsigned long)m.stm_state, (unsigned long)m.faults, (unsigned long)m.valid, (unsigned long)m.reason, (unsigned long)ack_age)) return false;
+    if(!ControllerGesture_AppendJson(json_buffer,sizeof(json_buffer),used,m.pad,now-snapshot.manual_ms))return false;
+    if(!Append(json_buffer,sizeof(json_buffer),used,"}"))return false;
   } else if (!Append(json_buffer, sizeof(json_buffer), used, ",\"error\":\"waiting_for_stm32\"")) return false;
   const NavigationCaptureSnapshot &navigation = snapshot.navigation;
   if (!Append(json_buffer, sizeof(json_buffer), used, ",\"navigation\":{\"pose\":")) return false;
