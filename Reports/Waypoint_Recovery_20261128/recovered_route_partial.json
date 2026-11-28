@@ -1,0 +1,40 @@
+{
+  "schema": "acar-route",
+  "version": 1,
+  "name": "PARCIAL X recuperada - revisar puntos y fijar HOME",
+  "frame": {
+    "id": "local-map",
+    "units": "m",
+    "origin": "start",
+    "pose_origin": {
+      "boot_id": 3200952904,
+      "frame_seq": 1
+    }
+  },
+  "points": [
+    {
+      "x": 0.196,
+      "y": 0
+    },
+    {
+      "x": 0.183,
+      "y": -0.526
+    },
+    {
+      "x": 0.067,
+      "y": -0.52
+    },
+    {
+      "x": 0.068,
+      "y": -0.52
+    },
+    {
+      "x": 0.066,
+      "y": -0.317
+    },
+    {
+      "x": 0.063,
+      "y": -0.056
+    }
+  ]
+}

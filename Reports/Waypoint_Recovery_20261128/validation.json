@@ -1,0 +1,22 @@
+{
+  "scope": "GUI recording regression and route recovery; no autonomous execution",
+  "node_tests_passed": 285,
+  "syntax_check_passed": true,
+  "physical_new_x_capture_verified": false,
+  "gui_review": {
+    "point_count": 6,
+    "saved_in_browser": true,
+    "name": "PARCIAL X recuperada - inicio y angulo pendientes",
+    "connection": "disconnected",
+    "home_heading": "unset",
+    "gui_pose_origin": "unbound; original source identity is retained in the recovered JSON",
+    "motion_started": false
+  },
+  "source_sha256": {
+    "public/navigation.js": "82f09c2f259f0f78b8c58e7072aec65e92054acb873959007ed9f03e0fb363f0",
+    "public/waypoints.js": "6cd478e82e011880e0ddab33ec0dc35fc887afe9e3b8761d16bbfa3ffef8a05f",
+    "tests/navigation.test.js": "d6b2d9def72acd29cfb3602e249633b499419f7b87741fb3ad2990944dee80fb",
+    "tests/waypoints.test.js": "05363e34844640bf186b577a918c73b5e707203ede2291bdf12a4ca73e28fcc1",
+    "tests/app-diagnostics.test.js": "d9d4e927b15a564e46280c465d627ed5e3e936a4e295c4a962c6095fa59b4537"
+  }
+}

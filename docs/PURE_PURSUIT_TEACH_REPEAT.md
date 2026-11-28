@@ -158,7 +158,9 @@ El recibo [validation.json](../Tests/evidence/pure_pursuit_20261127/validation.j
 
 Para validar en el carrito, comenzar con una recta de unos 0.5 m a 0.08 m/s, enseñar dos puntos con X y medir externamente tanto el extremo como el regreso. Registrar al menos tres repeticiones, orientación final, distancia final al primer punto, desvío lateral y cualquier parada. Después probar una curva amplia y una ruta cerrada. En cada etapa comprobar B, soltar RB y pérdida de enlace antes de ampliar la ruta. Guardar el JSON, la telemetría y el video de la misma ejecución.
 
-Quedan pendientes la carga y aceptación física del conjunto nuevo, precisión repetida sobre el suelo, escala efectiva de cada rueda, deriva IMU, curvas con deslizamiento y efecto de batería/carga. La navegación actual no evita obstáculos ni usa localización LiDAR. Esas funciones necesitan una integración posterior; una ruta enseñada no constituye por sí misma un mapa de obstáculos.
+El 28 de noviembre se cargaron y verificaron el STM32, el carrito v27 y el receptor v4. La calibración IMU aceptó 200 muestras sin rechazos y se recibió telemetría inalámbrica. La primera enseñanza detectó un problema de pausa de captura en la GUI; su corrección y los seis puntos recuperados se documentan en [el registro de recuperación](../Reports/Waypoint_Recovery_20261128/README.md). Ese borrador es parcial y no se ejecutó autónomamente.
+
+Quedan pendientes la aceptación física de la misión, precisión repetida sobre el suelo, escala efectiva de cada rueda, deriva IMU, curvas con deslizamiento y efecto de batería/carga. La navegación actual no evita obstáculos ni usa localización LiDAR. Esas funciones necesitan una integración posterior; una ruta enseñada no constituye por sí misma un mapa de obstáculos.
 
 ## Archivos de implementación
 

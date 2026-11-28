@@ -1,0 +1,425 @@
+{
+  "schema": "acar-x-recovery-evidence",
+  "version": 1,
+  "created_utc": "2026-11-28T06:35:06.856Z",
+  "status": "PARTIAL_REQUIRES_REVIEW_AND_EXPLICIT_HOME",
+  "source": {
+    "log_file": "receiver_20261128_003236_721.log",
+    "log_sha256": "a8169ad22d238a8fdb8a21c38e83715ce91c365c695c49545c2398b36955f36c",
+    "started_utc": "2026-11-28T06:32:36.7313415Z",
+    "ended_utc": "2026-11-28T06:32:40.8532260Z",
+    "port": "COM10",
+    "baud": 230400,
+    "commands_sent": [],
+    "reset_requested": false
+  },
+  "validation": {
+    "production_parsers": [
+      "telemetry_hub/public/espnow.js:parseEspNowEnvelope",
+      "telemetry_hub/public/navigation.js:parseCaptureFrame",
+      "telemetry_hub/public/navigation.js:parsePoseFrame",
+      "telemetry_hub/public/routes.js:validateRoute/serializeRoute/parseRoute"
+    ],
+    "crc": "All eight unique W1 strings pass the production CRC16 parser.",
+    "valid_envelopes": 16,
+    "skipped_serial_lines": [
+      {
+        "line": 1,
+        "kind": "non_envelope_serial_output"
+      },
+      {
+        "line": 10,
+        "kind": "non_envelope_serial_output"
+      },
+      {
+        "line": 19,
+        "kind": "incomplete_or_invalid_envelope"
+      }
+    ],
+    "event_observations": 128,
+    "unique_events": 8,
+    "accepted_events": 7,
+    "rejected_events": 1,
+    "conflicting_duplicates": 0,
+    "contiguous_sequences": [
+      1,
+      8
+    ],
+    "accepted_sequence_range": [
+      2,
+      8
+    ],
+    "reported_history_dropped": 0,
+    "esp_session": 1661264060,
+    "boot_id": 3200952904,
+    "frame_seq": 1,
+    "latest_pose": {
+      "boot_id": 3200952904,
+      "frame_seq": 1,
+      "seq": 59406,
+      "time_ms": 594156,
+      "valid": 1,
+      "x_mm": -10,
+      "y_mm": -56,
+      "heading_mdeg": -1677,
+      "wheel_diameter_um": 68000,
+      "track_um": 200000
+    }
+  },
+  "original_events": [
+    {
+      "wire": "@W1,1661264060,1,1613531,0,2,0,0,0,0,0,0,0,154*7BEB",
+      "event": {
+        "session": 1661264060,
+        "seq": 1,
+        "pressed_ms": 1613531,
+        "accepted": 0,
+        "reason": 2,
+        "boot_id": 0,
+        "frame_seq": 0,
+        "pose_seq": 0,
+        "pose_ms": 0,
+        "x_mm": 0,
+        "y_mm": 0,
+        "heading_mdeg": 0,
+        "pose_age_ms": 154
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    },
+    {
+      "wire": "@W1,1661264060,2,1618002,1,0,3200952904,1,42540,425496,196,0,279,95*1459",
+      "event": {
+        "session": 1661264060,
+        "seq": 2,
+        "pressed_ms": 1618002,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 42540,
+        "pose_ms": 425496,
+        "x_mm": 196,
+        "y_mm": 0,
+        "heading_mdeg": 279,
+        "pose_age_ms": 95
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    },
+    {
+      "wire": "@W1,1661264060,3,1638588,1,0,3200952904,1,44603,446126,183,-526,176824,140*D36D",
+      "event": {
+        "session": 1661264060,
+        "seq": 3,
+        "pressed_ms": 1638588,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 44603,
+        "pose_ms": 446126,
+        "x_mm": 183,
+        "y_mm": -526,
+        "heading_mdeg": 176824,
+        "pose_age_ms": 140
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    },
+    {
+      "wire": "@W1,1661264060,4,1641013,1,0,3200952904,1,44845,448546,67,-520,176713,135*D4ED",
+      "event": {
+        "session": 1661264060,
+        "seq": 4,
+        "pressed_ms": 1641013,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 44845,
+        "pose_ms": 448546,
+        "x_mm": 67,
+        "y_mm": -520,
+        "heading_mdeg": 176713,
+        "pose_age_ms": 135
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    },
+    {
+      "wire": "@W1,1661264060,5,1648266,1,0,3200952904,1,45579,455886,68,-520,90365,98*0ABD",
+      "event": {
+        "session": 1661264060,
+        "seq": 5,
+        "pressed_ms": 1648266,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 45579,
+        "pose_ms": 455886,
+        "x_mm": 68,
+        "y_mm": -520,
+        "heading_mdeg": 90365,
+        "pose_age_ms": 98
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    },
+    {
+      "wire": "@W1,1661264060,6,1654844,1,0,3200952904,1,46243,462526,66,-317,90434,66*E31E",
+      "event": {
+        "session": 1661264060,
+        "seq": 6,
+        "pressed_ms": 1654844,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 46243,
+        "pose_ms": 462526,
+        "x_mm": 66,
+        "y_mm": -317,
+        "heading_mdeg": 90434,
+        "pose_age_ms": 66
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    },
+    {
+      "wire": "@W1,1661264060,7,1661325,1,0,3200952904,1,46896,469056,63,-56,90488,31*8B13",
+      "event": {
+        "session": 1661264060,
+        "seq": 7,
+        "pressed_ms": 1661325,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 46896,
+        "pose_ms": 469056,
+        "x_mm": 63,
+        "y_mm": -56,
+        "heading_mdeg": 90488,
+        "pose_age_ms": 31
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    },
+    {
+      "wire": "@W1,1661264060,8,1671135,1,0,3200952904,1,47870,478796,63,-56,90320,150*882A",
+      "event": {
+        "session": 1661264060,
+        "seq": 8,
+        "pressed_ms": 1671135,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 47870,
+        "pose_ms": 478796,
+        "x_mm": 63,
+        "y_mm": -56,
+        "heading_mdeg": 90320,
+        "pose_age_ms": 150
+      },
+      "observations": 16,
+      "first_publication_sequence": 8492,
+      "last_publication_sequence": 8507
+    }
+  ],
+  "accepted_captures_exact": [
+    {
+      "wire": "@W1,1661264060,2,1618002,1,0,3200952904,1,42540,425496,196,0,279,95*1459",
+      "event": {
+        "session": 1661264060,
+        "seq": 2,
+        "pressed_ms": 1618002,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 42540,
+        "pose_ms": 425496,
+        "x_mm": 196,
+        "y_mm": 0,
+        "heading_mdeg": 279,
+        "pose_age_ms": 95
+      }
+    },
+    {
+      "wire": "@W1,1661264060,3,1638588,1,0,3200952904,1,44603,446126,183,-526,176824,140*D36D",
+      "event": {
+        "session": 1661264060,
+        "seq": 3,
+        "pressed_ms": 1638588,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 44603,
+        "pose_ms": 446126,
+        "x_mm": 183,
+        "y_mm": -526,
+        "heading_mdeg": 176824,
+        "pose_age_ms": 140
+      }
+    },
+    {
+      "wire": "@W1,1661264060,4,1641013,1,0,3200952904,1,44845,448546,67,-520,176713,135*D4ED",
+      "event": {
+        "session": 1661264060,
+        "seq": 4,
+        "pressed_ms": 1641013,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 44845,
+        "pose_ms": 448546,
+        "x_mm": 67,
+        "y_mm": -520,
+        "heading_mdeg": 176713,
+        "pose_age_ms": 135
+      }
+    },
+    {
+      "wire": "@W1,1661264060,5,1648266,1,0,3200952904,1,45579,455886,68,-520,90365,98*0ABD",
+      "event": {
+        "session": 1661264060,
+        "seq": 5,
+        "pressed_ms": 1648266,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 45579,
+        "pose_ms": 455886,
+        "x_mm": 68,
+        "y_mm": -520,
+        "heading_mdeg": 90365,
+        "pose_age_ms": 98
+      }
+    },
+    {
+      "wire": "@W1,1661264060,6,1654844,1,0,3200952904,1,46243,462526,66,-317,90434,66*E31E",
+      "event": {
+        "session": 1661264060,
+        "seq": 6,
+        "pressed_ms": 1654844,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 46243,
+        "pose_ms": 462526,
+        "x_mm": 66,
+        "y_mm": -317,
+        "heading_mdeg": 90434,
+        "pose_age_ms": 66
+      }
+    },
+    {
+      "wire": "@W1,1661264060,7,1661325,1,0,3200952904,1,46896,469056,63,-56,90488,31*8B13",
+      "event": {
+        "session": 1661264060,
+        "seq": 7,
+        "pressed_ms": 1661325,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 46896,
+        "pose_ms": 469056,
+        "x_mm": 63,
+        "y_mm": -56,
+        "heading_mdeg": 90488,
+        "pose_age_ms": 31
+      }
+    },
+    {
+      "wire": "@W1,1661264060,8,1671135,1,0,3200952904,1,47870,478796,63,-56,90320,150*882A",
+      "event": {
+        "session": 1661264060,
+        "seq": 8,
+        "pressed_ms": 1671135,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 3200952904,
+        "frame_seq": 1,
+        "pose_seq": 47870,
+        "pose_ms": 478796,
+        "x_mm": 63,
+        "y_mm": -56,
+        "heading_mdeg": 90320,
+        "pose_age_ms": 150
+      }
+    }
+  ],
+  "missing_initial_point": {
+    "sequence": 1,
+    "accepted": 0,
+    "reason": 2,
+    "pose_age_ms": 154,
+    "explanation": "The intended initial X was rejected as stale. Its zero XY and zero heading are rejection placeholders, not measured coordinates. The intended start position and orientation cannot be reconstructed from this event."
+  },
+  "observations": [
+    {
+      "sequences": [
+        4,
+        5
+      ],
+      "distance_mm": 1,
+      "action": "Preserved both original positions; review this very short segment and the accompanying rotation before preparing a route."
+    },
+    {
+      "sequences": [
+        7,
+        8
+      ],
+      "distance_mm": 0,
+      "heading_delta_deg": -0.168,
+      "action": "Both captures are preserved in this evidence. Only sequence 8 was omitted from the importable route because consecutive equal XY violates the route schema."
+    }
+  ],
+  "draft": {
+    "file": "recovered_route_draft.json",
+    "point_count": 6,
+    "retained_sequences": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "removed_exact_consecutive_xy": [
+      {
+        "sequence": 8,
+        "retained_sequence": 7,
+        "reason": "Exact consecutive XY duplicate only; original heading and full W1 remain in recovery_evidence.json."
+      }
+    ],
+    "length_m": 1.1073427834171128,
+    "coordinate_transformation": "Integer millimetres divided by 1000 into metres. No translation, rotation, interpolation or invented origin point.",
+    "home_heading_deg_omitted": true
+  },
+  "limitations": [
+    "Partial route: intended initial capture sequence 1 has no usable pose.",
+    "Seven accepted original captures remain exact and unmodified in this evidence.",
+    "The importable draft contains six XY points after removal of one exact consecutive duplicate only; the 1 mm segment is retained.",
+    "pose_origin identifies the existing STM32 coordinate frame; it does not make the first recovered point the original home.",
+    "No home orientation was inferred from sequence 2, the latest live pose or the rejected event.",
+    "Review the geometry and explicitly choose or re-record the intended start/home and its orientation before preparing.",
+    "Draft JSON contains no start command and cannot pass Pure Pursuit preparation until home_heading_deg is explicitly provided.",
+    "Historical event pose_age_ms is the frozen age at the X press; the later snapshot delivery age is not substituted for it."
+  ]
+}
