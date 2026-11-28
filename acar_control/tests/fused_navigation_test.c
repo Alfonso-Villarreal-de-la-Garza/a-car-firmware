@@ -28,6 +28,11 @@ static void ConfigurationAndStart(void)
   ACarFusedNavigation nav; assert(ACarFusedNavigation_Init(&nav, NULL));
   assert(!ACarFusedNavigation_StartDistance(&nav, 100, 1000));
   const ACarFusedNavigationConfig good = ACarFusedNavigation_DefaultConfig();
+  assert(fabsf(good.heading_pid.tolerance_rad-(float)(.5*pi/180))<1e-8f);
+  assert(fabsf(good.heading_pid.release_tolerance_rad-(float)(pi/180))<1e-8f);
+  assert(good.heading_pid.kp==1.5f && good.heading_pid.ki==0 && good.heading_pid.kd==.15f);
+  assert(good.heading_kp==1.5f && good.heading_kd==.15f);
+  assert(good.lease_ms==300U && good.timeout_ms==20000U && good.stall_ms==1500U);
   ACarFusedNavigationConfig bad = good; bad.fusion_tau_s = NAN; assert(!ACarFusedNavigation_Init(&nav, &bad));
   OutputsZero(&nav); assert(nav.state == ACAR_FUSED_FAULT);
   bad = good; bad.encoder_sign[2] = 0; assert(!ACarFusedNavigation_Init(&nav, &bad));
@@ -295,7 +300,7 @@ static void HeadingSyntheticPlant(void)
     for(unsigned wheel=0;wheel<4;wheel++)assert(fabsf(nav.target_rpm[wheel])<=45);
     if(nav.heading_controller.holding)settled=true;
   }
-  assert(settled && fabs(nav.yaw_rad)<3*pi/180);
+  assert(settled && fabs(nav.yaw_rad)<pi/180);
   assert(hypot(nav.x_m-1,nav.y_m-2)<.001);
   assert(nav.heading_controller.holding);OutputsZero(&nav);
   printf("heading synthetic plant: %.2fdeg, hold active after15s (not physical validation)\n",nav.yaw_rad*180/pi);

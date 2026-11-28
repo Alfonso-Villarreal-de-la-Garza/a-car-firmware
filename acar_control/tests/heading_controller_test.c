@@ -7,7 +7,7 @@ static const float pi = 3.14159265358979323846f;
 static HeadingControllerConfig Config(void)
 {
   return (HeadingControllerConfig){.kp=1.5f,.ki=0,.kd=.15f,.max_rate_rad_s=.6f,
-    .max_accel_rad_s2=1.2f,.tolerance_rad=pi/90,.release_tolerance_rad=pi/60};
+    .max_accel_rad_s2=1.2f,.tolerance_rad=.5f*pi/180,.release_tolerance_rad=pi/180};
 }
 static void WrappedDirectionAndDerivative(void)
 {
@@ -47,16 +47,32 @@ static void SaturationSlewAndIntegral(void)
 }
 static void HoldingAndRelease(void)
 {
-  HeadingControllerConfig c=Config();HeadingControllerState s={.integral=.2f};float out;
-  assert(HeadingController_Step(&c,&s,0,pi/180,0,.01f,true,&out));
-  assert(s.holding && out==0 && s.integral==0);
-  assert(HeadingController_Step(&c,&s,0,2.5f*pi/180,0,.01f,true,&out));
-  assert(s.holding && out==0);
-  assert(HeadingController_Step(&c,&s,0,3.1f*pi/180,0,.01f,true,&out));
-  assert(!s.holding && out<0);
-  HeadingController_Reset(&s);
-  assert(HeadingController_Step(&c,&s,0,.5f*pi/180,.1f,.01f,true,&out));
-  assert(!s.holding); /* A moving platform does not claim settled. */
+  HeadingControllerConfig c=Config();c.ki=.1f;
+  for(unsigned side=0;side<2;side++){
+    const float sign=side?-1:1;
+    HeadingControllerState s={0};float out;
+    /* An unacquired target just outside 0.5 degrees must still correct. */
+    assert(HeadingController_Step(&c,&s,0,sign*.51f*pi/180,0,.01f,true,&out));
+    assert(!s.holding && out*sign<0);
+    s.integral=.2f;
+    assert(HeadingController_Step(&c,&s,0,sign*.49f*pi/180,0,.01f,true,&out));
+    assert(s.holding && out==0 && s.integral==0);
+    assert(HeadingController_Step(&c,&s,0,sign*.8f*pi/180,0,.01f,true,&out));
+    assert(s.holding && out==0 && s.integral==0);
+    /* Release is strictly beyond 1 degree, not at the configured boundary. */
+    assert(HeadingController_Step(&c,&s,0,sign*c.release_tolerance_rad,0,.01f,true,&out));
+    assert(s.holding && out==0);
+    assert(HeadingController_Step(&c,&s,0,sign*1.01f*pi/180,0,.01f,true,&out));
+    assert(!s.holding && out*sign<0);
+    assert(HeadingController_Step(&c,&s,0,sign*.8f*pi/180,0,.01f,true,&out));
+    assert(!s.holding && out*sign<0); /* Reacquisition still requires 0.5 degrees. */
+    HeadingController_Reset(&s);
+    assert(HeadingController_Step(&c,&s,0,sign*c.tolerance_rad,0,.01f,true,&out));
+    assert(s.holding && out==0); /* The acquisition boundary is inclusive. */
+    HeadingController_Reset(&s);
+    assert(HeadingController_Step(&c,&s,0,sign*.49f*pi/180,.1f,.01f,true,&out));
+    assert(!s.holding); /* A moving platform does not claim settled. */
+  }
 }
 static void InvalidInputsReset(void)
 {

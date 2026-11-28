@@ -25,7 +25,7 @@ ACarFusedNavigationConfig ACarFusedNavigation_DefaultConfig(void)
     .heading_kp = 1.5f, .heading_kd = 0.15f, .max_turn_rad_s = 0.6f,
     .heading_pid = {.kp = 1.5f, .ki = 0, .kd = .15f,
       .max_rate_rad_s = .6f, .max_accel_rad_s2 = 1.2f,
-      .tolerance_rad = .034906585f, .release_tolerance_rad = .05235988f},
+      .tolerance_rad = .00872664626f, .release_tolerance_rad = .01745329252f},
     .max_heading_error_rad = 0.523598776f, .max_lateral_error_m = 0.10f,
     .slowdown_distance_m = 0.20f, .stop_tolerance_m = 0.008f,
     .acceleration_mps2 = 0.25f, .max_measured_rpm = 450.0f,

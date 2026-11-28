@@ -70,7 +70,8 @@ de cada rueda reciben referencias opuestas para girar sobre el centro.
 
 Valores iniciales: Kp 1.5, Ki 0, Kd 0.15. Rangos: Kp 0.001–10, Ki/Kd 0–3,
 con radianes y segundos. Se limita el giro a 0.6 rad/s y la aceleración a
-1.2 rad/s². Entra en mantenimiento a 2° y vuelve a corregir al superar 3°.
+1.2 rad/s². Entra en mantenimiento dentro de ±0.5° y vuelve a corregir al
+superar 1°. Las ganancias permanecen en Kp 1.5, Ki 0 y Kd 0.15.
 La integral tiene anti-windup y se pausa con el actuador deshabilitado.
 
 Se conservan geometría de 68 mm de llanta, 200 mm de vía y 1132.1 cuentas por
@@ -115,11 +116,33 @@ el cero una vez; las seis ejecuciones siguientes lo conservaron.
 Las seis pruebas entraron en mantenimiento y terminaron sin fallos; el
 equipo confirmó visualmente el giro y regreso de la repetición. La lectura
 es el ángulo fusionado, sin una medición angular externa independiente.
-El error cercano a 2° corresponde a la banda de parada configurada; una
-vez adquirida, la histéresis permite mantenerse hasta 3°.
+El error cercano a 2° correspondía a la banda inicial de parada; en esas
+pruebas, una vez adquirida, la histéresis permitía mantenerse hasta 3°.
 
 STOP y una captura posterior confirmaron las cuatro velocidades y duty en
-cero, con actuadores deshabilitados. Solo se usó ST-LINK. La posible reducción
-de tolerancias a 0.5°/1° se comentó, pero todavía no se aplicó.
+cero, con actuadores deshabilitados. Solo se usó ST-LINK.
 Las 13 pruebas de la herramienta USB pasaron tras añadir la preparación STOP.
 [Resumen y CSV](../Tests/evidence/heading_bench_live_20261127/summary.json).
+
+## Actualización a 0.5°/1° y nueva prueba de 90°
+
+Se cambiaron únicamente las bandas de adquisición y reactivación. El
+firmware se compiló, cargó y verificó por ST-LINK. Se conservan las ganancias,
+límites, heartbeat y paradas. La imagen anterior de 2° está respaldada en
+`build/backups/heading-bench-2deg-20261127/`.
+
+Tras la recarga, un integrante alineó el carrito con el cero físico anterior.
+La IMU aceptó 200 muestras sin rechazos ni errores y se fijó el nuevo cero
+de sesión. La orden de +90°, limitada a 15 s, terminó con lectura fusionada
+de **89.506°**, error **0.494°**, salida angular cero y ningún fallo.
+Entró una vez en mantenimiento y no volvió a activarse antes de STOP.
+Una captura posterior confirmó salidas deshabilitadas y las cuatro RPM/duty
+en cero. El umbral de reactivación a más de 1° se verificó con pruebas de
+límites; no se aplicó una perturbación física en esta prueba.
+
+Pasaron las suites enfocadas del PID angular y navegación fusionada, incluidas
+adquisición a 0.49°, corrección a 0.51°, mantenimiento a 0.8°/1° y reactivación
+a 1.01°. La simulación angular terminó en 0.41° y la regresión de un metro
+conservó 0.995 m en 13.15 s. Estas simulaciones y la lectura fusionada no
+sustituyen la medición angular externa.
+[Evidencia de la banda nueva](../Tests/evidence/heading_half_degree_20261127/summary.json).

@@ -1,0 +1,88 @@
+{
+  "date_local": "2026-11-27",
+  "hardware_access": true,
+  "uploaded_verified": true,
+  "image": {
+    "target": "heading-bench",
+    "git_revision": "9846b1db023f4f13913b813999a272a047b25683",
+    "git_dirty": true,
+    "source_sha256": "5151d5dd2d899963cc64b440e7844d2a724afaed2d792e7d659cfb6d86bbe480",
+    "hex_sha256": "f3c6a6380986749e46e37b15f0dfc719b7902a6d034ef1d7dd5231c606df7e76"
+  },
+  "gains_unchanged": {
+    "kp": 1.5,
+    "ki": 0,
+    "kd": 0.15
+  },
+  "acquire_tolerance_deg": 0.5,
+  "release_threshold_deg": 1,
+  "release_condition": "strictly greater than1deg",
+  "physical_zero": "User realigned to prior physical zero before recalibration",
+  "calibration_samples": 200,
+  "calibration_rejected": 0,
+  "calibration_errors": 0,
+  "target_deg": 90,
+  "requested_run_s": 15,
+  "final_control": {
+    "t": 66555,
+    "target_deg": 90.0,
+    "yaw_deg": 89.506,
+    "error_deg": 0.494,
+    "rate_dps": -0.042,
+    "turn_rad_s": 0.0,
+    "integral_rad_s": 0.0,
+    "kp": 1.5,
+    "ki": 0.0,
+    "kd": 0.15,
+    "state": 1,
+    "reason": 0,
+    "holding": 1,
+    "valid": 1,
+    "enabled": 1,
+    "faults": 0,
+    "host_elapsed_s": 15.765
+  },
+  "first_hold_s_from_command": 12.578,
+  "holding_transitions": 1,
+  "max_yaw_active_deg": 89.521,
+  "final_stop": {
+    "t": 84715,
+    "target_deg": 90.0,
+    "yaw_deg": 89.735,
+    "error_deg": 0.265,
+    "rate_dps": -0.088,
+    "turn_rad_s": 0.0,
+    "integral_rad_s": 0.0,
+    "kp": 1.5,
+    "ki": 0.0,
+    "kd": 0.15,
+    "state": 3,
+    "reason": 0,
+    "holding": 0,
+    "valid": 1,
+    "enabled": 0,
+    "faults": 0,
+    "host_elapsed_s": 2.031
+  },
+  "final_motor_rpm": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "final_duty": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "native_tests": [
+    "heading-controller passed: acquisition/hysteresis boundaries and I reset",
+    "fused-navigation passed: default bands, same gains/times, heading synthetic residual0.41deg, 1m regression0.995m/13.15s"
+  ],
+  "physical_release_disturbance_tested": false,
+  "external_angle_measurement_performed": false,
+  "xbox_used": false,
+  "raw_capture": "captures/heading_bench/20261128_044545_614376Z",
+  "serial_sha256": "4a68f4378a7203449cede0108e71e7eed19e9bc6cf298eb094b844b0a4fd93d1"
+}

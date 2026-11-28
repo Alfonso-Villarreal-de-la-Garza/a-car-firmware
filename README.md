@@ -23,6 +23,8 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
   por ST-LINK de 15°→0°, repetición, 45° y 90° completadas sin fallos. Las
   lecturas adquirieron la banda de 2°; la precisión angular externa sigue
   pendiente de medir. El manejo manual anterior se conserva.
+  La revisión posterior aplica 0.5°/1° con las mismas ganancias: la nueva
+  prueba de +90° terminó en 89.506°, sin fallos y con STOP confirmado.
   [Comandos y metodología](docs/CONTROL_ANGULAR_PID.md).
 
 - Corrección de latencia UART LiDAR, 26 de noviembre: UART4 ahora puede
