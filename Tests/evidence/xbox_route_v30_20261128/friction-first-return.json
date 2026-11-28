@@ -1,0 +1,348 @@
+{
+  "schema": 1,
+  "test": "First physically completed Xbox direct closure with provisional static feedforward",
+  "status": "single_physical_completion_reported_by_user_and_observed_in_gui",
+  "boot_id": 2064243306,
+  "source_sha256": "e47654bf89daadab738c0cd2aa12b5019d08f76194389ccc41f79401f1cbaf27",
+  "sources": {
+    "metadata": {
+      "path": "build/xbox-route/friction-feedforward-verification/teach-and-return.json",
+      "sha256": "790b095a03fd2c87191abe15ac53b4bebe9253703350086daa278dbd98aa320e"
+    },
+    "raw_decoded": {
+      "path": "captures/bringup_20261120/passive_20261128_034643_906.log",
+      "sha256": "f28e9204ffb3be3c585eae0d14705a6a69a2d8174f8c80f845c1aeb34352cdd0"
+    },
+    "raw_binary_path": "captures/bringup_20261120/passive_20261128_034643_906.bin",
+    "raw_copied": false,
+    "gui_and_user": "Live observations and user confirmation relayed by the coordinating agent; no N1/Q1/R1 wire or final-stop serial record available."
+  },
+  "utc": {
+    "raw_capture_start": "2026-11-28T09:46:43.9157750Z",
+    "raw_capture_end": "2026-11-28T09:49:44.4634947Z",
+    "gui_completion_timestamp": "not supplied; occurred after the raw capture ended"
+  },
+  "host_capture": {
+    "commands_sent": [],
+    "reset_requested": false,
+    "debugger_used": false
+  },
+  "raw_validation": {
+    "all_control_records": 890,
+    "final_contiguous_segment_records": 885,
+    "metadata_segment_records": 885,
+    "prefix_bytes_excluded": 8694,
+    "segment_report_time_ms": [
+      78805,
+      259375
+    ],
+    "crc_valid": {
+      "P1": 1782,
+      "I1": 891,
+      "W1": 2,
+      "D1": 356
+    },
+    "unique_W1_events": 2,
+    "crc_invalid": 0,
+    "other_wire_tag_counts": {
+      "N1": 0,
+      "Q1": 0,
+      "R1": 0,
+      "V1": 0
+    },
+    "raw_records_include_buffered_prefix": true
+  },
+  "calibration_observation": {
+    "navigation_frames": [
+      1,
+      2
+    ],
+    "imu_transitions": [
+      {
+        "origin": 1,
+        "calibration": 0,
+        "flags": 7,
+        "fault": 0
+      },
+      {
+        "origin": 2,
+        "calibration": 1,
+        "flags": 7,
+        "fault": 0
+      },
+      {
+        "origin": 3,
+        "calibration": 2,
+        "flags": 31,
+        "fault": 0
+      }
+    ],
+    "explicit_reference_application_confirmed": true
+  },
+  "checkpoints": {
+    "source": "Two unique accepted W1 frames from the STM32; this is capture-event evidence, not a full R1 route-FNV record.",
+    "events": [
+      {
+        "session": 855425231,
+        "seq": 19950,
+        "pressed_ms": 200740,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 2064243306,
+        "frame_seq": 2,
+        "pose_seq": 20064,
+        "pose_ms": 200735,
+        "x_mm": 0,
+        "y_mm": 0,
+        "heading_mdeg": 53,
+        "pose_age_ms": 5
+      },
+      {
+        "session": 855425231,
+        "seq": 20457,
+        "pressed_ms": 243265,
+        "accepted": 1,
+        "reason": 0,
+        "boot_id": 2064243306,
+        "frame_seq": 2,
+        "pose_seq": 24317,
+        "pose_ms": 243265,
+        "x_mm": 762,
+        "y_mm": 13,
+        "heading_mdeg": 1700,
+        "pose_age_ms": 0
+      }
+    ],
+    "accepted": true,
+    "same_frame": true,
+    "first_home_heading_deg": 0.053,
+    "points_m": [
+      [
+        0,
+        0
+      ],
+      [
+        0.762,
+        0.013
+      ]
+    ],
+    "route_storage": "STM32 volatile RAM"
+  },
+  "raw_actuation": {
+    "manual_window": {
+      "active_samples": 45,
+      "sampled_time_ms": [
+        204765,
+        235035
+      ],
+      "max_abs_rpm": 58.287,
+      "max_duty_percent": 22,
+      "classification": "Control activation before the later GUI-started closing mission; manual state RUNNING/READY/WAITING_REVERSAL appears in this interval. It is not one continuous motion."
+    },
+    "manual_last_running_state_report": {
+      "time_ms": 235115,
+      "state": 2,
+      "faults": 0,
+      "reason": 0
+    },
+    "manual_disarmed_since_report_ms": 236349,
+    "autonomous_initial_turn": {
+      "active_samples": 46,
+      "sampled_time_ms": [
+        250155,
+        259375
+      ],
+      "max_abs_rpm": 26.55,
+      "max_duty_percent": 21.5,
+      "classification": "Late active control while manual is disarmed, aligned with the GUI-observed start of the Xbox closing mission.",
+      "first": {
+        "time_ms": 250155,
+        "state": 2,
+        "reference_rpm": [
+          -1.011,
+          1.011,
+          -1.011,
+          1.011
+        ],
+        "rpm": [
+          -10.599,
+          10.599,
+          -10.599,
+          10.599
+        ],
+        "duty_percent": [
+          12.3,
+          12.3,
+          12.3,
+          12.3
+        ]
+      },
+      "last": {
+        "time_ms": 259375,
+        "state": 2,
+        "reference_rpm": [
+          -16.851,
+          16.851,
+          -16.851,
+          16.851
+        ],
+        "rpm": [
+          -15.899,
+          21.199,
+          -15.899,
+          21.199
+        ],
+        "duty_percent": [
+          17.7,
+          11.4,
+          15.6,
+          15.8
+        ]
+      },
+      "raw_ends_while_controller_active": true
+    },
+    "final_raw_pose": {
+      "boot_id": 2064243306,
+      "frame_seq": 2,
+      "seq": 25933,
+      "time_ms": 259425,
+      "valid": 1,
+      "x_mm": 760,
+      "y_mm": 21,
+      "heading_mdeg": 140382,
+      "wheel_diameter_um": 68000,
+      "track_um": 200000
+    },
+    "final_stop_captured_in_raw": false,
+    "note": "The 180-second raw capture ends during initial alignment. Its final pose is not the mission endpoint and must not be used as final return error."
+  },
+  "raw_supervision": {
+    "motor_fault_masks": [
+      0
+    ],
+    "driver_fault_masks": [
+      0
+    ],
+    "feedback_valid_masks": [
+      15
+    ],
+    "d1_present_values": [
+      0
+    ],
+    "d1_fault_values": [
+      0
+    ],
+    "nominal_gains": {
+      "kp": 0.002,
+      "ki": 0.006,
+      "kd": 0
+    },
+    "all_active_gains_match": true
+  },
+  "gui_observed_phases": [
+    {
+      "label": "Alineando hacia el inicio",
+      "pose_m": [
+        0.759,
+        0.02
+      ],
+      "heading_deg": 177.9
+    },
+    {
+      "label": "Recuperando ángulo inicial",
+      "pose_m": [
+        0.014,
+        -0.002
+      ],
+      "heading_deg": -137.5,
+      "progress_m_approx": 0.76
+    },
+    {
+      "label": "Circuito completado",
+      "pose_m": [
+        0.016,
+        -0.001
+      ],
+      "heading_deg": -0.6,
+      "displayed_home_heading_deg": 0.1
+    }
+  ],
+  "completion_observation": {
+    "source": "Coordinating agent live GUI observation before subsequent hand movement.",
+    "estimated_final_pose_m": [
+      0.016,
+      -0.001
+    ],
+    "estimated_position_error_m": 0.0160312195418814,
+    "estimated_position_error_cm_approx": 1.6,
+    "final_heading_deg_rounded": -0.6,
+    "raw_home_heading_deg": 0.053,
+    "estimated_heading_error_deg_approx": 0.7,
+    "heading_error_note": "About 0.65 degrees using raw home +0.053 and rounded GUI final -0.6; about 0.7 using rounded GUI home +0.1. These are approximate estimates, not external metrology.",
+    "physical_ruler_measurement": false,
+    "statistical_accuracy_established": false
+  },
+  "final_stop_gui_observation": {
+    "source": "Live GUI PID table and header after completion; no valid post-return COM8 capture.",
+    "header": "Desarmado",
+    "all_four_reference_zero": true,
+    "all_four_ramped_reference_zero": true,
+    "all_four_rpm_zero": true,
+    "all_four_error_zero": true,
+    "all_four_duty_zero": true,
+    "all_four_readings_valid": true
+  },
+  "user_confirmation": {
+    "quote": "Regresó al inicio y recuperó la orientación",
+    "outcome": "Physical return and orientation recovery confirmed by user"
+  },
+  "excluded_post_completion_motion": {
+    "later_gui_pose_m": [
+      -0.036,
+      0.022
+    ],
+    "later_heading_deg": -19.4,
+    "user_confirmed_manual_hand_movement_after_completion": true,
+    "use_as_terminal_error": false
+  },
+  "settings": {
+    "xbox_closure_static_feedforward": 0.14,
+    "autonomous_duty_limit_percent": 25,
+    "runtime_gains_ram": {
+      "kp": 0.002,
+      "ki": 0.006,
+      "kd": 0
+    },
+    "persistent_default_ki": 0.003,
+    "manual_static_feedforward": 0,
+    "ram_route_and_gain_settings_lost_on_stm_reset": true
+  },
+  "acceptance": {
+    "single_completed_physical_trial": true,
+    "successful_series": false,
+    "measured_distance_accuracy": false,
+    "post_fault_R_navigation_recovery_tested": false
+  },
+  "limits": [
+    "User and GUI confirm one completed physical trial with the kS setting. This is not a controlled comparison proving kS alone caused the outcome.",
+    "Raw serial data validate calibration, two accepted checkpoints, manual operation and the start of autonomous alignment. They do not cover the final approach, completion or final stopped state.",
+    "No valid post-return serial capture exists; the final stop is supported by the observed GUI table/header only. The unavailable COM8 port cause is not established.",
+    "Terminal errors are encoder/IMU estimates from rounded GUI values, not measurements with a ruler or statistical precision.",
+    "The later hand-moved pose is explicitly excluded from final error.",
+    "The permanent 25 November functional baseline is unchanged; current route and Ki = 0.006 are volatile RAM settings."
+  ],
+  "case_comparison": {
+    "earlier_failed_second_point_estimated_m": [
+      -0.762,
+      0.033
+    ],
+    "earlier_heading_correction_deg_approx": 2.7,
+    "current_second_capture_m": [
+      0.762,
+      0.013
+    ],
+    "current_initial_alignment_deg_approx": 180,
+    "controlled_identical_case": false,
+    "causal_conclusion": "One closure completed with the current configuration including kS; its isolated effect and suitability for all routes are not established."
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "status": "clock_fix_loaded_menu_zero_confirmed_second_x_gui_observed_lb_failed_no_progress",
+  "target": "autonomous-imu",
+  "car_esp32_version": 30,
+  "receiver_version": 4,
+  "scope": "Read-only documentation and analysis of existing files; no hardware port, GUI operation, actuator command or test suite run.",
+  "source_sha256": "d0e4d0879e5f7c510acb58ed5d32800bec77df57fc07d9c5fe84d7bd8423f92f",
+  "hex": {
+    "path": "build/xbox-route/calibration-clock-verification/autonomous-imu/autonomous-imu.hex",
+    "sha256": "fb314b12fb3236641c62c5d4fa3b6ddb82d13d3277fee913ab5acf8210f052c6",
+    "matches_expected": true
+  },
+  "build_info": {
+    "path": "build/xbox-route/calibration-clock-verification/autonomous-imu/build_info.json",
+    "sha256": "61ce8a9ca088b49f552568597106b30f8d1c9ac5918e329341e53feb5ff93da0",
+    "identity": {
+      "target": "autonomous-imu",
+      "git_revision": "4977222f14e09ffdcc5507d3fb0161eb131a842e",
+      "git_dirty": true,
+      "source_sha256": "d0e4d0879e5f7c510acb58ed5d32800bec77df57fc07d9c5fe84d7bd8423f92f",
+      "hex_sha256": "fb314b12fb3236641c62c5d4fa3b6ddb82d13d3277fee913ab5acf8210f052c6"
+    }
+  },
+  "flash": {
+    "source": {
+      "path": "build/xbox-route/calibration-clock-verification/stm32-flash.log",
+      "sha256": "1256096b3dc468f35c7cbb99259d3d038b76478f2fba4261a6b71e26dd009ac6"
+    },
+    "verified_successfully": true
+  },
+  "build_verification": {
+    "path": "build/xbox-route/calibration-clock-verification/verification_results.json",
+    "sha256": "f263dc8df1c4b32f3f3ac96302ef5a720a1a6ab0cf872db57f981670acdeae24"
+  },
+  "startup": {
+    "source": {
+      "path": "build/xbox-route/calibration-clock-verification/stm-startup.json",
+      "sha256": "e04cf07509b55026c2fd52b1a0c78394e42c6736a6c0c5a2f23bbf2dc4091f28"
+    },
+    "identity": [
+      "identity t=22525 profile=4DRV8874_AUTONOMOUS_IMU target=autonomous-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=4977222f14e09ffdcc5507d3fb0161eb131a842e git_dirty=1 source_sha256=d0e4d0879e5f7c510acb58ed5d32800bec77df57fc07d9c5fe84d7bd8423f92f"
+    ],
+    "control_frames": 15,
+    "states": [
+      0
+    ],
+    "faults": [
+      0
+    ],
+    "driver_fault_masks": [
+      0
+    ],
+    "valid_masks": [
+      15
+    ],
+    "duty_milli_values": [
+      "0,0,0,0"
+    ],
+    "precalibration": {
+      "boot_id": 98361520,
+      "frame_seq": 1,
+      "imu_origin": 1,
+      "calibration": 0,
+      "x_mm": 0,
+      "y_mm": 0
+    }
+  },
+  "menu_result": {
+    "metadata": {
+      "path": "build/xbox-route/calibration-clock-verification/menu-and-first-x.json",
+      "sha256": "20761bdfe7831e20d47e24d4fa99d2c1bd6cd04656a5ba34874baa59f0ac70bb"
+    },
+    "raw_log": {
+      "path": "captures/bringup_20261120/passive_20261128_033029_449.log",
+      "sha256": "494cf328f4a34c978171414164348274df8315755bad7605bb82264cbfc8d7b0"
+    },
+    "raw_binary_path": "captures/bringup_20261120/passive_20261128_033029_449.bin",
+    "raw_copied": false,
+    "utc": {
+      "start": "2026-11-28T09:30:29.4566710Z",
+      "end": "2026-11-28T09:30:33.5096213Z"
+    },
+    "commands_sent": [],
+    "reset_requested": false,
+    "raw_crc": {
+      "P1_valid": 46,
+      "P1_observed": 46,
+      "I1_valid": 23,
+      "I1_observed": 23
+    },
+    "boot_ids": [
+      98361520
+    ],
+    "navigation_frames_observed": [
+      1,
+      2
+    ],
+    "imu_origins_observed": [
+      1,
+      3
+    ],
+    "last_pose": {
+      "boot_id": 98361520,
+      "frame_seq": 2,
+      "seq": 12596,
+      "time_ms": 126055,
+      "valid": 1,
+      "x_mm": 0,
+      "y_mm": 0,
+      "heading_mdeg": -560,
+      "wheel_diameter_um": 68000,
+      "track_um": 200000
+    },
+    "last_imu": {
+      "boot_id": 98361520,
+      "origin_seq": 3,
+      "seq": 2483,
+      "time_ms": 126009,
+      "age_ms": 9,
+      "flags": 31,
+      "calibration": 2,
+      "fault": 0,
+      "yaw_mdeg": 559,
+      "rate_mdps": 248
+    },
+    "result": "Calibration and explicit navigation reference application confirmed by frame1 to2 and IMU origin1 to3, with valid calibration afterward.",
+    "raw_report_scope": {
+      "all_control_records": 23,
+      "metadata_final_contiguous_control_records": 20,
+      "first_pose_time_ms": 22725,
+      "last_pose_time_ms": 126055,
+      "note": "The passive raw log includes older buffered baseline reports before the final contiguous segment. Its four-second host read interval does not establish a continuous or timed calibration transition."
+    },
+    "control": {
+      "states": [
+        0
+      ],
+      "faults": [
+        0
+      ],
+      "drivers": [
+        0
+      ],
+      "valid": [
+        15
+      ],
+      "max_abs_rpm": 0,
+      "max_duty_milli": 0
+    },
+    "route_capture_tags_in_raw": {
+      "W1": 0,
+      "R1": 0,
+      "V1": 0
+    }
+  },
+  "first_x": {
+    "status": "confirmed by coordinating agent live authoritative GUI snapshot observation",
+    "provenance": "GUI observation relayed by coordinating agent; no saved full-route or W1 wire record in this COM8 capture.",
+    "car_on_floor_and_quiet": true,
+    "point_count": 1,
+    "first_point_m": [
+      0,
+      0
+    ],
+    "home_heading_deg_approx": -0.2,
+    "raw_crc_or_fnv_claim": false
+  },
+  "runtime_gain_adjustment": {
+    "provenance": "Coordinating agent GUI operation with an accepted ACK and gain readback per wheel; not established by the earlier Menu serial capture.",
+    "kp": 0.002,
+    "ki": 0.006,
+    "kd": 0,
+    "wheels": [
+      "LF",
+      "RF",
+      "LB",
+      "RB"
+    ],
+    "applied_and_read_back_all_four": true,
+    "storage": "temporary RAM",
+    "applies_to_manual_control_also": true,
+    "persistent_firmware_defaults_changed": false
+  },
+  "next_test": {
+    "second_checkpoint": "GUI count2 at estimated (-0.762, +0.033) m; user says travel was not 30 cm",
+    "distance_value_measured": null,
+    "lb_return": "attempted, failed Sin avance; see clock-lb-return.json"
+  },
+  "physical_acceptance": {
+    "menu_calibration_and_navigation_zero": "confirmed for boot98361520",
+    "first_x": "GUI observation confirmed",
+    "explicit_R_navigation_fault_recovery": "pending physical test after this flash",
+    "autonomous_return": "failed: N1 reason10 Sin avance observed GUI; sampled motor fault0 and outputs stopped"
+  },
+  "historical_evidence": {
+    "previous_boot_receipt": "Tests/evidence/xbox_route_v30_20261128/deployed-recovery.json",
+    "previous_boot_id": 3997337201,
+    "preserved_unchanged": true,
+    "earlier_first_lb_failure_still_valid_history": true,
+    "functional_baseline_unchanged": "backup-functional-2026-11-25"
+  },
+  "limits": [
+    "The last fused heading is -0.560 degrees; application of an explicit reference does not imply zero long-term drift or independently measured heading accuracy.",
+    "The first X point and approximate saved heading are GUI observations. This COM8 log has no W1/R1/V1 frames, so no route-wire CRC or full-route FNV check is claimed for that point.",
+    "The Ki=0.006 change is a temporary RAM experiment and also changes manual speed-loop response. It is not a validated or permanently tuned gain set.",
+    "The later return attempt failed with Sin avance; no successful autonomous closure, externally measured distance or post-fault R navigation recovery is demonstrated."
+  ],
+  "latest_lb_attempt": {
+    "path": "Tests/evidence/xbox_route_v30_20261128/clock-lb-return.json",
+    "sha256": "bb8fec8a6ff766e4435c1dfe4ecdb5fd81fe0bec7abce560c2d46e8a296c0e04"
+  }
+}

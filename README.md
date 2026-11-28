@@ -22,19 +22,52 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
   La GUI solo observa y recupera la ruta íntegra al reconectar. Menu calibra
   y fija un origen explícito con ruta vacía; View + X borra puntos sin cambiar
   la pose. Están cargados `autonomous-imu`, carrito ESP32 v30 y receptor USB v4.
-  Menu completó calibración y cambio de origen/marco; dos checkpoints quedaron
-  confirmados en la ruta íntegra. El primer LB inició alineación y paró por
+  En la sesión anterior, Menu completó calibración y cambio de origen/marco;
+  dos checkpoints quedaron confirmados en la ruta íntegra. El primer LB inició alineación y paró por
   fallo 128: LB reportó 0 revoluciones por minuto con referencia 16.851 y duty
   14.2 %, sin fallo del driver. B mantenido unos dos segundos recuperó el
   supervisor de motores, pero N1 conservó FAULT/motivo 6. El retorno **no pasó**.
-  La corrección candidata del STM32 aplica recuperación explícita R en el
+  La corrección del STM32 ya cargada aplica recuperación explícita R en el
   siguiente muestreo válido dentro de 100 ms, sin armar ni borrar pose, marco
   o ruta. Conserva el límite autónomo del 25 %, supervisión de respuesta de
-  un segundo y ganancias de velocidad 0.002/0.003/0. Compilaron los cuatro
-  perfiles ARM sin advertencias; **todavía no está cargada ni validada físicamente**. La etiqueta
+  un segundo y ganancias iniciales de velocidad 0.002/0.003/0. Compilaron los cuatro
+  perfiles ARM sin advertencias. La carga anterior por ST-LINK añadió la corrección
+  del reloj de calibración: boot `98361520`, Menu confirmado con marco 1→2 e
+  IMU origen 1→3/calibrada. X/Y reportan cero y el giro final es −0.560°.
+  La GUI confirma dos X: `(0,0)` y `(−0.762,+0.033)` m estimados, con orientación
+  de casa aproximada de −0.2°. El usuario aclaró que el avance no fue de 30 cm;
+  no hay medición externa de distancia. Para el ensayo se ajustó Ki a
+  0.006 por GUI, con ACK y lectura posterior en las cuatro ruedas; Kp sigue
+  0.002 y Kd 0. Es temporal en RAM y también afecta al manejo manual.
+  El nuevo LB terminó en **Sin avance, motivo 10**, con fallo motor 0.
+  Se registraron 19 muestras activas: referencias cercanas a 2 revoluciones
+  por minuto, duty del 1.2 al 5.5 % y velocidades publicadas en cero; después,
+  todas las salidas quedaron en cero. El usuario lo vio prácticamente quieto.
+  La última carga, boot `2064243306`, añade un aporte estático provisional
+  kS de 0.14 solo al cierre Xbox, antes del PID y la saturación, con límite
+  del 25 %. No impone un duty mínimo; el PID puede reducirlo. Manual conserva
+  kS 0. Carga y arranque verificados, sin fallos ni salidas activas; IMU sin
+  calibrar, marco 1 y ruta vacía tras reiniciar. Ki 0.006 se reaplicó por GUI
+  a las cuatro ruedas con ACK y lectura posterior. **Con este conjunto,
+  incluido kS, se completó un primer cierre físico**: el usuario confirmó
+  regreso al inicio y recuperación de orientación, y la GUI mostró Circuito
+  completado y después Desarmado con referencias, velocidades y salidas cero.
+  El error final estimado por GUI fue de aproximadamente 1.6 cm y 0.65–0.7°;
+  no se midió con regla ni se repitió una serie. El raw confirma dos X
+  aceptados y el inicio autónomo, pero acaba antes de la llegada/parada final.
+  El movimiento a mano posterior no cuenta como error de retorno. Ruta y Ki
+  0.006 son volátiles; el valor inicial persistente de Ki sigue en 0.003.
+  La recuperación R ante fallo real sigue sin prueba física. El ensayo no
+  fue idéntico al fallido anterior y no demuestra eficacia aislada de kS.
+  La etiqueta
   GUI del motivo 6 ya indica supervisión de motores; pasaron 28 pruebas focales.
   LiDAR no participa en este control. [Menu verificado](Tests/evidence/xbox_menu_v30_20261128/README.md),
-  [ruta e intento LB](Tests/evidence/xbox_route_v30_20261128/README.md) y
+  [ruta e intento LB](Tests/evidence/xbox_route_v30_20261128/README.md),
+  [carga anterior de recuperación](Tests/evidence/xbox_route_v30_20261128/deployed-recovery.json),
+  [carga anterior y Menu/X](Tests/evidence/xbox_route_v30_20261128/clock-deployed.json),
+  [LB sin avance](Tests/evidence/xbox_route_v30_20261128/clock-lb-return.json),
+  [última carga con kS](Tests/evidence/xbox_route_v30_20261128/friction-deployed.json),
+  [primer cierre completado](Tests/evidence/xbox_route_v30_20261128/friction-first-return.json) y
   [uso y límites](docs/PURE_PURSUIT_TEACH_REPEAT.md).
 
 - Control angular, 27 de noviembre: prueba independiente `heading-bench`

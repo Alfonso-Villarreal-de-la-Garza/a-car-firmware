@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "test": "LB return attempt after calibration clock fix",
+  "status": "failed_no_progress",
+  "boot_id": 98361520,
+  "source_sha256": "d0e4d0879e5f7c510acb58ed5d32800bec77df57fc07d9c5fe84d7bd8423f92f",
+  "sources": {
+    "metadata": {
+      "path": "build/xbox-route/calibration-clock-verification/lb-return-attempt.json",
+      "sha256": "e5ae1fe7056a79e47ff29a2d26a66a7e1fe67b61b04bfe05115d1358579a09ef"
+    },
+    "raw_decoded": {
+      "path": "captures/bringup_20261120/passive_20261128_033451_426.log",
+      "sha256": "176c8a2a8bc1f92f977b6d124137db7265618848a3136c75ff8b4408b0b8d02f"
+    },
+    "raw_binary_path": "captures/bringup_20261120/passive_20261128_033451_426.bin",
+    "raw_copied": false
+  },
+  "utc": {
+    "start": "2026-11-28T09:34:51.4343308Z",
+    "end": "2026-11-28T09:36:51.6797069Z"
+  },
+  "host_capture": {
+    "commands_sent": [],
+    "reset_requested": false,
+    "debugger_used": false
+  },
+  "raw_validation": {
+    "total_control_records": 595,
+    "final_contiguous_segment_records": 590,
+    "metadata_segment_records": 590,
+    "prefix_bytes_excluded_from_metadata_summary": 7396,
+    "segment_report_time_ms": [
+      385325,
+      505625
+    ],
+    "crc_valid": {
+      "P1": 1189,
+      "I1": 595,
+      "D1": 238
+    },
+    "crc_invalid": 0,
+    "note": "CRC counts cover the full raw file including buffered prefix reports; active motion statistics use only the final contiguous segment.",
+    "extra_wire_tag_counts": {
+      "N1": 0,
+      "Q1": 0,
+      "R1": 0,
+      "V1": 0,
+      "W1": 0
+    }
+  },
+  "sampled_actuation": {
+    "active_state": 2,
+    "active_samples": 19,
+    "first_active_report_ms": 417785,
+    "last_active_report_ms": 421475,
+    "observed_active_span_s": 3.69,
+    "exact_actuation_duration_measured": false,
+    "reference_magnitude_rpm": [
+      1.962,
+      2.037
+    ],
+    "all_active_published_rpm_zero": true,
+    "duty_percent_range": [
+      1.2,
+      5.5
+    ],
+    "wheel_order": [
+      "LF",
+      "RF",
+      "LB",
+      "RB"
+    ],
+    "representative_samples": [
+      {
+        "time_ms": 417785,
+        "state": 2,
+        "reference_rpm": [
+          -2.022,
+          2.022,
+          -2.022,
+          2.022
+        ],
+        "ramped_reference_rpm": [
+          -2.022,
+          2.022,
+          -2.022,
+          2.022
+        ],
+        "rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_percent": [
+          1.2,
+          1.2,
+          1.2,
+          1.2
+        ]
+      },
+      {
+        "time_ms": 419625,
+        "state": 2,
+        "reference_rpm": [
+          -2.01,
+          2.01,
+          -2.01,
+          2.01
+        ],
+        "ramped_reference_rpm": [
+          -2.01,
+          2.01,
+          -2.01,
+          2.01
+        ],
+        "rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_percent": [
+          3.1,
+          3.3,
+          3.3,
+          3.3
+        ]
+      },
+      {
+        "time_ms": 421475,
+        "state": 2,
+        "reference_rpm": [
+          -1.975,
+          1.975,
+          -1.975,
+          1.975
+        ],
+        "ramped_reference_rpm": [
+          -1.975,
+          1.975,
+          -1.975,
+          1.975
+        ],
+        "rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_percent": [
+          5.2,
+          5.4,
+          5.2,
+          5.5
+        ]
+      },
+      {
+        "time_ms": 421675,
+        "state": 0,
+        "reference_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ramped_reference_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duty_percent": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "nominal_gains": {
+      "kp": 0.002,
+      "ki": 0.006,
+      "kd": 0
+    },
+    "gains_observed_all_four": true,
+    "float32_gains": {
+      "kp": 0.0020000000949949026,
+      "ki": 0.006000000052154064,
+      "kd": 0
+    }
+  },
+  "motor_supervision": {
+    "segment_fault_masks": [
+      0
+    ],
+    "segment_driver_masks": [
+      0
+    ],
+    "segment_feedback_valid_masks": [
+      15
+    ],
+    "d1_present_values": [
+      0
+    ],
+    "d1_fault_values": [
+      0
+    ],
+    "after_stop": {
+      "time_ms": 421675,
+      "state": 0,
+      "reference_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ramped_reference_rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rpm": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "duty_percent": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "all_later_sampled_outputs_zero": true
+  },
+  "gui_observation": {
+    "provenance": "Live GUI observation relayed by coordinating agent; no saved N1/Q1/R1 wire frame in this COM8 raw.",
+    "phase": "Falla",
+    "navigation_reason": 10,
+    "navigation_reason_label": "Sin avance",
+    "motor_fault_mask": 0,
+    "heading_error_deg_approx": 2.7,
+    "progress_m": 0,
+    "remaining_m_approx": 0.763,
+    "route_count": 2,
+    "points_m_estimated": [
+      [
+        0,
+        0
+      ],
+      [
+        -0.762,
+        0.033
+      ]
+    ],
+    "home_heading_deg_approx": -0.2,
+    "physical_distance_was_30cm": false,
+    "physical_distance_value_measured": null
+  },
+  "user_report": {
+    "provenance": "User statement relayed by coordinating agent.",
+    "description": "Se quedó prácticamente quieto.",
+    "has_physical_reference": true,
+    "advance_was_not_30cm": true,
+    "physical_displacement_value_measured": null
+  },
+  "last_pose": {
+    "boot_id": 98361520,
+    "frame_seq": 2,
+    "seq": 50558,
+    "time_ms": 505675,
+    "valid": 1,
+    "x_mm": -763,
+    "y_mm": 33,
+    "heading_mdeg": -6280,
+    "wheel_diameter_um": 68000,
+    "track_um": 200000
+  },
+  "limits": [
+    "The 3.690-second span is between sampled active reports, not a directly measured exact start-to-stop duration. The first stopped report follows at 421675 ms.",
+    "Published wheel RPM remained zero in all 19 active samples. This does not establish exact zero physical displacement; the user separately reported the car was practically still.",
+    "The GUI route point is an encoder/IMU estimate. No measured 30cm traversal or external distance-accuracy result is claimed.",
+    "N1 reason10 and mission progress/heading error are GUI observations; COM8 raw lacks their wire frames.",
+    "This failure is distinct from the previous LB motor response fault0x80. This capture has motor fault0 and no D1 incident.",
+    "No future change, successful return or post-fault R navigation recovery is validated by this test."
+  ]
+}

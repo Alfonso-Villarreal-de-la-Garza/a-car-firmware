@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "status": "loaded_verified_single_physical_return_completed_gui_and_user_confirmed",
+  "target": "autonomous-imu",
+  "boot_id": 2064243306,
+  "car_esp32_version": 30,
+  "usb_receiver_version": 4,
+  "source_sha256": "e47654bf89daadab738c0cd2aa12b5019d08f76194389ccc41f79401f1cbaf27",
+  "hex": {
+    "path": "build/xbox-route/friction-feedforward-verification/autonomous-imu/autonomous-imu.hex",
+    "sha256": "763a125bb5377e2087805f6a38ea8ce1a732abbb32d03eab3a33c7cc407c9289"
+  },
+  "build_info": {
+    "source": {
+      "path": "build/xbox-route/friction-feedforward-verification/autonomous-imu/build_info.json",
+      "sha256": "b8ea17212ea8a63dc6f4c41f1a13a40f9e8ababe164d028e02c7a34dab2c8d02"
+    },
+    "values": {
+      "target": "autonomous-imu",
+      "git_revision": "4977222f14e09ffdcc5507d3fb0161eb131a842e",
+      "git_dirty": true,
+      "source_sha256": "e47654bf89daadab738c0cd2aa12b5019d08f76194389ccc41f79401f1cbaf27",
+      "hex_sha256": "763a125bb5377e2087805f6a38ea8ce1a732abbb32d03eab3a33c7cc407c9289"
+    }
+  },
+  "build_verification": {
+    "source": {
+      "path": "build/xbox-route/friction-feedforward-verification/verification_results.json",
+      "sha256": "f3897ae16a7a7c6dcb554aabb8cb24e2395a8773422e71ecf87999d369b13c67"
+    },
+    "scope": "Offline build-stage receipt predates the upload; its not_loaded field is not the current deployment state.",
+    "reported_native_focal_tests": {
+      "basis": "PASS compile and execution with -Werror reported by core before source freeze; not rerun by build agent",
+      "speed_controller": "passed",
+      "motor_supervisor": "passed",
+      "rear_pair": "passed",
+      "pcb_diagnostic_guard": "passed"
+    },
+    "read_only_review": {
+      "nonzero_static_feedforward_assignment": "StartControllerHome only",
+      "static_feedforward_duty": 0.14,
+      "other_configurations": "zero-initialized",
+      "gains": "P/I/D and linear feedforward cloned from manual_configuration without override",
+      "autonomy_output_limit": "min(existing limit, 0.25)",
+      "motor_response_window_ms": 1000,
+      "xbox_path_stall_window_ms": 4000,
+      "distance_mode_stall_ms": 1500,
+      "watchdogs_relaxed": false
+    }
+  },
+  "flash": {
+    "source": {
+      "path": "build/xbox-route/friction-feedforward-verification/stm32-flash.log",
+      "sha256": "f79043259d44a00be160823aaeaccd18796ae24a7c06b5d3066c0f8ba4b14b92"
+    },
+    "verified_successfully": true
+  },
+  "startup": {
+    "metadata": {
+      "path": "build/xbox-route/friction-feedforward-verification/stm-startup.json",
+      "sha256": "ec19b060a2c4ad12981a1341d06f791bd4862b81282dc39bf90b422659117f1d"
+    },
+    "raw_decoded": {
+      "path": "captures/bringup_20261120/passive_20261128_034536_559.log",
+      "sha256": "c4475183079a26135c91d8c4ab6190a4ddbcfe1e2210572d7e38efa5f0075005"
+    },
+    "raw_binary_path": "captures/bringup_20261120/passive_20261128_034536_559.bin",
+    "raw_files_copied": false,
+    "utc": {
+      "start": "2026-11-28T09:45:36.5710981Z",
+      "end": "2026-11-28T09:45:39.6315924Z"
+    },
+    "commands_sent": [],
+    "reset_requested": false,
+    "control_frames": 15,
+    "metadata_contiguous_control_frames": 15,
+    "crc_valid": {
+      "P1": 30,
+      "I1": 15
+    },
+    "stm_boot_ids": [
+      2064243306
+    ],
+    "navigation_frames": [
+      1
+    ],
+    "pose_valid_values": [
+      0
+    ],
+    "imu_origins": [
+      1
+    ],
+    "imu_calibrations": [
+      0
+    ],
+    "imu_flags": [
+      7
+    ],
+    "imu_faults": [
+      0
+    ],
+    "motor_states": [
+      0
+    ],
+    "motor_fault_masks": [
+      0
+    ],
+    "driver_fault_masks": [
+      0
+    ],
+    "feedback_valid_masks": [
+      15
+    ],
+    "max_abs_rpm": 0,
+    "max_duty_milli": 0,
+    "route_empty_at_boot": {
+      "value": true,
+      "provenance": "Coordinating agent startup observation; no R1 full-route frame in this USB log."
+    },
+    "last_pose": {
+      "boot_id": 2064243306,
+      "frame_seq": 1,
+      "seq": 1385,
+      "time_ms": 13945,
+      "valid": 0,
+      "x_mm": 0,
+      "y_mm": 0,
+      "heading_mdeg": 0,
+      "wheel_diameter_um": 68000,
+      "track_um": 200000
+    },
+    "last_imu": {
+      "boot_id": 2064243306,
+      "origin_seq": 1,
+      "seq": 271,
+      "time_ms": 13887,
+      "age_ms": 9,
+      "flags": 7,
+      "calibration": 0,
+      "fault": 0,
+      "yaw_mdeg": 0,
+      "rate_mdps": -167
+    },
+    "raw_prefix_note": "The complete raw file includes buffered frames from the prior boot. Current startup state uses boot 2064243306 and the metadata final contiguous report segment only.",
+    "all_raw_crc_valid": {
+      "P1": 37,
+      "I1": 19
+    },
+    "metadata_prefix_bytes_excluded": 6237,
+    "metadata_segment_report_time_ms": [
+      11035,
+      13885
+    ]
+  },
+  "loaded_design": {
+    "purpose": "Provisional static-friction feedforward experiment, not a validated physical result.",
+    "xbox_closure_static_feedforward_duty": 0.14,
+    "actual_static_term_rule": "min(0.14, configured autonomy output limit)",
+    "manual_static_feedforward_duty": 0,
+    "nonzero_reference_only": true,
+    "combined_before_pid_and_output_saturation": true,
+    "hard_minimum_duty_floor": false,
+    "pid_can_reduce_or_cancel_static_term": true,
+    "autonomous_output_cap_percent": 25,
+    "motor_response_window_ms": 1000,
+    "path_stall_window_ms": 4000,
+    "watchdogs_relaxed": false,
+    "automatic_arm": false,
+    "calibration_clock_fix_retained": true,
+    "explicit_R_recovery_retained": true
+  },
+  "runtime_gains_after_gui_reapplication": {
+    "source": "Coordinating agent GUI observation after startup: accepted ACK and readback for each wheel.",
+    "wheels": [
+      "LF",
+      "RF",
+      "LB",
+      "RB"
+    ],
+    "kp": 0.002,
+    "ki": 0.006,
+    "kd": 0,
+    "temporary_ram": true,
+    "shared_manual_speed_gains": true,
+    "manual_static_feedforward_stays_zero": true
+  },
+  "physical_acceptance": {
+    "menu_calibration_and_reference_after_this_flash": "confirmed from P1/I1 reference transition",
+    "first_and_second_X_after_this_flash": "two accepted raw W1 events confirmed",
+    "lb_return_with_static_feedforward": "one completion observed in GUI and physically confirmed by user; final stop not in raw",
+    "post_fault_R_navigation_recovery": "not tested",
+    "successful_return": "single physical trial completed; no precision series"
+  },
+  "pending_capture": {
+    "path": "build/xbox-route/friction-feedforward-verification/teach-and-return.json",
+    "status": "completed; covers teaching and initial autonomous turn, ends before final approach and completion",
+    "host_capture_seconds_approx": 180
+  },
+  "historical_receipts_preserved": [
+    "Tests/evidence/xbox_route_v30_20261128/deployed-recovery.json",
+    "Tests/evidence/xbox_route_v30_20261128/clock-deployed.json",
+    "Tests/evidence/xbox_route_v30_20261128/clock-lb-return.json"
+  ],
+  "baseline_unchanged": "backup-functional-2026-11-25",
+  "limits": [
+    "One physical closure completed with the provisional kS setting, confirmed by user and GUI. Estimated terminal errors are not external measurements or a statistically validated tuning result.",
+    "The 14% term is added before the PID sum and output saturation, not enforced as a minimum duty. PID feedback may reduce the output below 14% or to zero.",
+    "The temporary Ki=0.006 setting is separate from static feedforward and also affects manual speed control, while manual kS remains zero.",
+    "No source change, hardware access, GUI operation, actuator command or new test-suite execution was performed for this documentation step.",
+    "The 180-second serial trace ends during the initial autonomous turn. Final completion and stop are GUI/user observations, not raw endpoint evidence."
+  ],
+  "first_completed_trial": {
+    "path": "Tests/evidence/xbox_route_v30_20261128/friction-first-return.json",
+    "sha256": "d385ba4d048e3925e0472cfc377442730146855cf771633131204517e3e67d6a"
+  }
+}

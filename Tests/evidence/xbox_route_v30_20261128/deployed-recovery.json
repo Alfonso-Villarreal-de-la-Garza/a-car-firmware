@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "status": "loaded_flash_verified_boot_verified_physical_recovery_pending",
+  "scope": "Deployment evidence only; no new hardware access, actuator command, UI operation or test suite performed by this documentation step.",
+  "target": "autonomous-imu",
+  "profile": "4DRV8874_AUTONOMOUS_IMU",
+  "stm32_source_sha256": "15ea736efab262e58d53aafb0d7825df2c67265307eb4d5bf68fbef17951a754",
+  "stm32_hex": {
+    "path": "build/backups/xbox-nav-recovery-candidate-20261128_092213Z/images/stm32/autonomous-imu/autonomous-imu.hex",
+    "sha256": "edb0b721f5e8c6aaa494a6d312fc70396eae83d6a12dc89101ce1dcc9a6fe43a",
+    "matches_supplied_fingerprint": true
+  },
+  "flash": {
+    "source": {
+      "path": "build/xbox-route/recovery-v31-verification/stm32-flash.log",
+      "sha256": "d2136f270024b3a816b13675fab0f3220da31eddf57aa5bcb4b07d2037f32a4b"
+    },
+    "verified_successfully": true,
+    "method": "ST-LINK SWD connect under reset; programmer performs MCU reset after verification"
+  },
+  "startup_sources": [
+    {
+      "path": "build/xbox-route/recovery-v31-verification/stm-startup.json",
+      "sha256": "8c984ff5f009aaa8c11a295f1d44f99e4b8a829c6e00e77b7c893036c1e44910"
+    },
+    {
+      "path": "build/xbox-route/recovery-v31-verification/receiver-startup.json",
+      "sha256": "486a6ceb670162578e6ffb42ac82bf2474df7d50d536069ad1637226aee0b318"
+    },
+    {
+      "path": "build/xbox-route/recovery-v31-verification/receiver-startup-analysis.json",
+      "sha256": "319375211d3166ec258228d73412a9bff253295978f97c78bfe359cb76d3c5a6"
+    }
+  ],
+  "startup_receiver_raw": {
+    "path": "captures/xbox_route_recovery_20261128/receiver_20261128_032107_153.log",
+    "sha256": "bf02b8de2c77c67734b9674e65c5f3ff105a52b9ef6c68c680b885a4e8322a74"
+  },
+  "startup_stlink_raw": {
+    "decoded_log": {
+      "path": "captures/bringup_20261120/passive_20261128_032107_601.log",
+      "sha256": "dc301cfd4a2b0560fc793cd04118c52c3249f57361a2c44b094790381cc28a9a"
+    },
+    "binary_path": "captures/bringup_20261120/passive_20261128_032107_601.bin",
+    "copied": false
+  },
+  "startup_observation": {
+    "receiver_utc": {
+      "start": "2026-11-28T09:21:07.1639168Z",
+      "end": "2026-11-28T09:21:12.2753171Z"
+    },
+    "stlink_utc": {
+      "start": "2026-11-28T09:21:07.6112120Z",
+      "end": "2026-11-28T09:21:12.7170946Z"
+    },
+    "stm_boot_ids": [
+      3997337201
+    ],
+    "car_sessions": [
+      855425231
+    ],
+    "receiver_sessions": [
+      294269316
+    ],
+    "navigation_frames": [
+      1
+    ],
+    "imu_origins": [
+      1
+    ],
+    "imu_calibrations": [
+      0
+    ],
+    "imu_flags": [
+      7
+    ],
+    "imu_faults": [
+      0
+    ],
+    "pose_valid_values": [
+      0
+    ],
+    "route_counts": [
+      0
+    ],
+    "route_revision": [
+      2
+    ],
+    "motor_control_states": [
+      0
+    ],
+    "motor_fault_masks": [
+      0
+    ],
+    "driver_fault_masks": [
+      0
+    ],
+    "feedback_valid_masks": [
+      15
+    ],
+    "max_abs_rpm": 0,
+    "max_duty_milli": 0,
+    "last_imu": {
+      "boot_id": 3997337201,
+      "origin_seq": 1,
+      "seq": 542,
+      "time_ms": 27584,
+      "age_ms": 11,
+      "flags": 7,
+      "calibration": 0,
+      "fault": 0,
+      "yaw_mdeg": 0,
+      "rate_mdps": -106
+    },
+    "last_pose": {
+      "boot_id": 3997337201,
+      "frame_seq": 1,
+      "seq": 2764,
+      "time_ms": 27736,
+      "valid": 0,
+      "x_mm": 0,
+      "y_mm": 0,
+      "heading_mdeg": 0,
+      "wheel_diameter_um": 68000,
+      "track_um": 200000
+    },
+    "last_route": {
+      "boot_id": 3997337201,
+      "frame_seq": 1,
+      "car_session": 855425231,
+      "revision": 2,
+      "seq": 2759,
+      "time_ms": 27686,
+      "count": 0,
+      "home_heading_mdeg": 0,
+      "flags": 0,
+      "checksum32": 1017333040,
+      "age_ms": 77,
+      "points_mm": []
+    }
+  },
+  "startup_validation": {
+    "receiver_complete_envelopes": 23,
+    "embedded_crc_valid": {
+      "P1": 23,
+      "N1": 23,
+      "Q1": 23,
+      "I1": 23
+    },
+    "full_route_fnv_valid": 23,
+    "excluded_incomplete_tail_bytes": 0,
+    "helper_report_issues": {},
+    "stlink_control_frames": 25,
+    "identity_lines": [
+      "identity t=28452 profile=4DRV8874_AUTONOMOUS_IMU target=autonomous-imu motor_mask=15 encoder_mask=15 output_enabled=0 driver_fault_mask=0 git_revision=043080b1755f329e0e223582347cf8041e0b2e81 git_dirty=1 source_sha256=15ea736efab262e58d53aafb0d7825df2c67265307eb4d5bf68fbef17951a754"
+    ],
+    "stlink_uart_counters": {
+      "error_values": [
+        1
+      ],
+      "isr_bits_values": [
+        2
+      ],
+      "rearm_failure_values": [
+        0
+      ]
+    }
+  },
+  "startup_capture_commands": {
+    "receiver": [],
+    "stlink": [],
+    "receiver_reset_requested": false,
+    "stlink_reset_requested": false
+  },
+  "software_change": {
+    "explicit_R_navigation_recovery_window_ms": 100,
+    "recovery_requires_fresh_valid_sensors": true,
+    "automatic_arm": false,
+    "pose_frame_route_reset_on_R": false,
+    "autonomous_duty_cap_percent": 25,
+    "motor_response_window_ms": 1000,
+    "speed_gains": {
+      "kp": 0.002,
+      "ki": 0.003,
+      "kd": 0
+    }
+  },
+  "versions": {
+    "car_esp32": 30,
+    "usb_receiver": 4
+  },
+  "backup": {
+    "path": "build/backups/xbox-nav-recovery-candidate-20261128_092213Z",
+    "manifest": {
+      "path": "build/backups/xbox-nav-recovery-candidate-20261128_092213Z/manifest.json",
+      "sha256": "268121fbdb9aeee4837b4d695a3cadda80abf66b8c23e99228fef2267470413b"
+    },
+    "previous_baseline_unchanged": "backup-functional-2026-11-25"
+  },
+  "published_source_commits": {
+    "firmware": "4977222f14e09ffdcc5507d3fb0161eb131a842e",
+    "gui": "1d37e54aaa76d4d14ee6e7f4514803e2350a8a64"
+  },
+  "physical_acceptance": {
+    "calibration_after_this_flash": "valid calibration confirmed; separate Menu navigation-zero application is not demonstrated",
+    "explicit_R_navigation_fault_recovery": "pending",
+    "autonomous_return": "not passed; further trial pending",
+    "motion_tested_after_this_flash": false,
+    "menu_navigation_zero_after_this_flash": "not demonstrated; under investigation"
+  },
+  "limits": [
+    "The verified upload and passive startup do not validate recovery of a real motor-supervisor fault or successful return.",
+    "Reprogramming reset the MCU. The new boot has frame1, uncalibrated IMU origin1 and an empty RAM route; the two earlier checkpoints remain historical evidence, not a route currently loaded in this new boot.",
+    "The R recovery patch preserves pose/frame/route by design; that statement does not mean RAM survives flashing or an MCU restart.",
+    "The observed UART error counter1 / ISR bits2 is retained in the source metadata with zero rearm failures; this appendix does not infer its cause or claim an error-free UART history.",
+    "Receiver JSON permits embedded P1/N1/Q1/I1 CRC checks and full-route FNV checks; original R1/V1 transport CRC is not directly exposed.",
+    "The post-load Menu result confirms calibration only. Navigation frame remains1; XY already read zero at startup, so XY=0 and a near-zero heading do not establish that the Menu zero operation executed."
+  ],
+  "post_load_menu_observation": {
+    "sources": [
+      {
+        "path": "build/xbox-route/recovery-v31-verification/menu-result.json",
+        "sha256": "829533fc9c071210e2b15521a9884d79d69761bb87d5883ca8a21086c3d7c0d4"
+      },
+      {
+        "path": "build/xbox-route/recovery-v31-verification/menu-result-analysis.json",
+        "sha256": "36b4f15e2903ea97e43221a8088aed474ab6df0864e13ebebdd91b5b147494bf"
+      },
+      {
+        "path": "captures/xbox_route_recovery_20261128/receiver_20261128_032324_777.log",
+        "sha256": "79650539bac76821b77689c16b6257e2421e18d82ddc48f3ff4f681e865330d5"
+      }
+    ],
+    "utc": {
+      "start": "2026-11-28T09:23:24.7853428Z",
+      "end": "2026-11-28T09:23:29.9341953Z"
+    },
+    "complete_envelopes": 23,
+    "excluded_tail_bytes": 160,
+    "helper_issues": {},
+    "imu_origin_before": 1,
+    "imu_origins_after": [
+      2
+    ],
+    "calibrations_after": [
+      2
+    ],
+    "imu_flags": [
+      31
+    ],
+    "imu_faults": [
+      0
+    ],
+    "navigation_frames": [
+      1
+    ],
+    "pose_x_mm": [
+      0,
+      0
+    ],
+    "pose_y_mm": [
+      0,
+      0
+    ],
+    "pose_heading_mdeg": [
+      -149,
+      -115
+    ],
+    "route_counts": [
+      0
+    ],
+    "route_revisions": [
+      2
+    ],
+    "all_motor_outputs_zero": true,
+    "calibration_result": "valid calibration confirmed after Menu; origin1 to2",
+    "menu_navigation_zero_result": "not demonstrated: navigation frame remains1 and IMU origin advances once, not twice",
+    "investigation": "in progress; no definitive cause attributed",
+    "host_commands_sent": [],
+    "host_reset_requested": false,
+    "last_p1_heading_mdeg": -144,
+    "last_n1_heading_mdeg": -146
+  }
+}
