@@ -1,6 +1,6 @@
 # Pure Pursuit: enseñar con Xbox y cerrar la ruta automáticamente
 
-> **Cambio preparado después de esta versión:** [circuito cerrado completo desde el Xbox](XBOX_CLOSED_CIRCUIT.md). El nuevo candidato primero se traslada del último punto al primero y después ejecuta todos los puntos en orden y el cierre. Todavía debe cargarse y validarse físicamente. La descripción y la evidencia de abajo corresponden al regreso directo anterior.
+> **Actualización cargada después de esta versión:** [circuito cerrado completo desde el Xbox](XBOX_CLOSED_CIRCUIT.md). Primero se traslada del último punto al primero y después ejecuta todos los puntos en orden y el cierre. Su arranque detenido está verificado; falta validar la figura físicamente. La descripción y la evidencia de abajo corresponden al regreso directo anterior.
 
 La operación actual se controla desde el **Xbox**. X guarda checkpoints en el STM32; LB inicia un regreso autónomo **directo desde el último punto hasta el primero** y recupera la orientación guardada en ese primer punto. El recorrido manual y ese segmento automático forman el circuito. No se vuelven a recorrer los checkpoints ni se invierte la trayectoria enseñada.
 

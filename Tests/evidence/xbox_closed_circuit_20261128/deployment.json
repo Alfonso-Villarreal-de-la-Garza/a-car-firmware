@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "status": "FLASH_AND_IDLE_STARTUP_VERIFIED_PHYSICAL_CIRCUIT_PENDING",
+  "loaded": true,
+  "stm_target": "autonomous-imu",
+  "stm_source_sha256": "753f7d3694078f5c58bdd5695022571251625a153186e5244d492a406c632c82",
+  "stm_hex_sha256": "10403d7af5ba29ddc62e1ae3211d4075a4b2863bae4f9171235e392d27973666",
+  "stm_readback_verified_by_programmer": true,
+  "esp_version": 33,
+  "esp_mac": "8c:8c:29:b2:a0:e8",
+  "esp_flash_mb": 8,
+  "esp_write_address": "0x10000",
+  "esp_app_sha256": "98d2f9e1cd451acf00c9bb275be4416faeb89067f792fd2c6a50686c01dccd98",
+  "esp_write_hash_verified": true,
+  "nvs_before_sha256": "8d40e38bb5896af0a190b7d6a6802c6a1fb08158eb508fa122c064b483ab9f4f",
+  "nvs_after_sha256": "8d40e38bb5896af0a190b7d6a6802c6a1fb08158eb508fa122c064b483ab9f4f",
+  "nvs_exact_match": true,
+  "esp_startup_session": 1849047502,
+  "espnow_ready": true,
+  "stm_boot_id": 1470385484,
+  "stm_idle_control_frames": 29,
+  "stm_identity_source_verified": true,
+  "stm_uart_error_counter_observed": [
+    1
+  ],
+  "stm_uart_counter_increased_in_passive_window": false,
+  "wireless_startup": {
+    "receiver_version": 4,
+    "receiver_session": 516364316,
+    "frames": 28,
+    "invalid_json_lines": 0,
+    "seconds": 6,
+    "nested_crc16_frames_verified": 112,
+    "esp_version_values": [
+      33
+    ],
+    "motor_states": [
+      0
+    ],
+    "motor_faults": [
+      0
+    ],
+    "driver_faults": [
+      0
+    ],
+    "valid_mask": [
+      15
+    ],
+    "duty_milli": [
+      "0,0,0,0"
+    ],
+    "imu_faults": [
+      0
+    ],
+    "imu_calibration": [
+      0
+    ],
+    "route_count": [
+      0
+    ]
+  },
+  "physical_circuit_tested": false,
+  "next_step": "Calibrate stationary IMU with Menu, teach new figure with X, LB from final point.",
+  "limitations": "Idle startup only; does not validate physical speed, checkpoint accuracy or closure. IMU responds but has not been calibrated after this load.",
+  "raw_artifacts_local_only": {
+    "esp_boot_log_sha256": "420231d1fa869f19a4d5e6947806a3f939745996b89fc7f656b0e091a620259c",
+    "stm_passive_log_sha256": "4cc6bbb4a7af687088baef4e9d628f116bdea37260c3d67b7c59f3cb870ffb78",
+    "receiver_log_sha256": "5a6c6030a80eb3b6fe51c94f842f4979e61ac713a210dcd9342388166d62a2fd",
+    "stm_flash_log_sha256": "5ee14d82367b408df2b3eb864639cd5ce8cae1dfb369788cc90bf592223ace75",
+    "esp_flash_log_sha256": "5c6bf3992ea3a80d244f0e23d335f36eee046c18ee48cb4e1276dd5a5ca41d51"
+  }
+}

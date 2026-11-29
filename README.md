@@ -22,13 +22,13 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
-- **Circuito cerrado completo Xbox en preparación:** LB desde el último punto
+- **Circuito cerrado completo Xbox cargado y con arranque verificado:** LB desde el último punto
   se traslada al primero y después recorre todos los checkpoints en orden,
-  cierra al primero y recupera su orientación. El candidato conserva límites
-  de actuación y guardas; todavía no está cargado ni validado físicamente.
+  cierra al primero y recupera su orientación. STM32 y ESP32 33 conservan límites
+  de actuación y guardas; la figura todavía no está validada físicamente.
   [Lógica y procedimiento](docs/XBOX_CLOSED_CIRCUIT.md).
 
-- Xbox de **0.25 m/s**, 28 de noviembre: **cargado y verificado, con arranque
+- Registro de la etapa anterior, antes del circuito completo: Xbox de **0.25 m/s**, 28 de noviembre, **cargado y verificado, con arranque
   confirmado; prueba física de velocidad pendiente**. Solo el regreso directo
   iniciado con LB usa la política explícita de hasta 90 revoluciones por minuto,
   salida del 45 % y kS provisional de 0.14. Conserva ganancias, rampas, giro

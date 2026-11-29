@@ -1,6 +1,6 @@
 # Xbox: traslado al inicio y seguimiento de una figura cerrada
 
-**Estado: candidato de software, todavía sin cargar ni probar físicamente.** Sustituye el comportamiento de LB que solo regresaba directamente a casa. La ruta puede tener cualquier forma definida por los checkpoints; no se genera un cuadrado ni se inventan esquinas.
+**Estado: cargado y arranque detenido verificado; prueba física de la figura pendiente.** STM32 y ESP32 33 sustituyen el comportamiento de LB que solo regresaba directamente a casa. La ruta puede tener cualquier forma definida por los checkpoints; no se genera un cuadrado ni se inventan esquinas.
 
 ## Secuencia solicitada
 
@@ -63,7 +63,7 @@ Se mantienen los permisos del Xbox, el reposo inicial, los cuatro encoders váli
 
 ## Telemetría y GUI
 
-El candidato requiere actualizar STM32 y ESP32 del carrito a **v33** como conjunto. El receptor USB **v4 se conserva**: reenvía las instantáneas sin interpretar N1/Q1 y sus comandos C1 no cambian. La GUI debe usar la revisión de circuito cerrado.
+El conjunto cargado usa el STM32 de circuito completo y el ESP32 del carrito **v33**. El receptor USB **v4 se conserva**: reenvía las instantáneas sin interpretar N1/Q1 y sus comandos C1 no cambian. La GUI debe usar la revisión de circuito cerrado.
 
 Se conservan las familias N1/Q1 y R1/V1, el formato y los checksums de ruta. El índice de segmento corresponde al tramo de la lista enseñada; el cierre usa el último índice. La fase distingue el traslado inicial del circuito ordenado. Durante una alineación se muestra el siguiente tramo de forma genérica.
 
@@ -84,4 +84,4 @@ Las fases publicadas son: `TURNAROUND=2` para alinear un tramo, `RETURN=3` para 
 
 Compilaron cuatro perfiles ARM sin advertencias y el ESP32 33. Pasaron 59 suites nativas, 313 pruebas Node de GUI y 14 comprobaciones visuales, con fuentes estables. Hay casos de triángulo, polígono irregular, cruces, ruta ya cerrada, 32 puntos, llegada, reposo y paradas por fallos. Son verificaciones de software, no precisión medida sobre el piso.
 
-La [evidencia e identidad de los binarios](../Tests/evidence/xbox_closed_circuit_20261128/README.md) registra el candidato. Hasta tener un recibo de carga, el carrito conserva su firmware anterior. La recarga borra los checkpoints de RAM y exige enseñar otra vez.
+La [evidencia e identidad de los binarios](../Tests/evidence/xbox_closed_circuit_20261128/README.md) conserva la validación previa y el [recibo de carga](../Tests/evidence/xbox_closed_circuit_20261128/deployment.json). La recarga borró los checkpoints de RAM y exige enseñar otra vez. Se verificaron 28 instantáneas inalámbricas, cuatro salidas en cero y encoders válidos; la IMU responde sin fallo, pero todavía necesita calibración antes de grabar.

@@ -1,6 +1,6 @@
 # Candidato Xbox: figura cerrada completa
 
-**SOFTWARE_VALIDATED_NOT_LOADED.** No se cargó firmware ni se movió el carrito durante esta preparación. El conjunto anterior queda preservado.
+**FLASH_AND_IDLE_STARTUP_VERIFIED_PHYSICAL_CIRCUIT_PENDING.** STM32 y ESP32 33 cargados y verificados; no se ordenó movimiento durante la carga. El [recibo de despliegue](deployment.json) registra arranque y recepción inalámbrica. `software-validation.json` conserva el estado histórico `NOT_LOADED` de la verificación previa.
 
 El usuario solicitó iniciar con LB desde el último checkpoint, ir automáticamente al primero y, desde ahí, recorrer toda la figura. El candidato STM32 ejecuta `Pn → P1` como traslado y después `P1 → P2 → ... → Pn → P1`, seguido de la orientación original de P1. No invierte la lista ni omite los puntos intermedios.
 
@@ -25,8 +25,16 @@ ESP32 33: aplicación `98d2f9e1cd451acf00c9bb275be4416faeb89067f792fd2c6a50686c0
 
 [Resumen y hashes de recibos](software-validation.json). Los logs y binarios locales están bajo `build/xbox-closed-circuit-20261128`; no se presentan como archivos alojados en GitHub.
 
+## Carga y arranque
+
+ST-LINK verificó la escritura del STM32. Esptool verificó el hash de la aplicación ESP32 escrita únicamente en `0x10000`; la memoria NVS antes/después tiene SHA-256 idéntico. No se borró toda la flash ni se reprogramó el receptor v4.
+
+El arranque confirmó ESP32 33/sesión 1849047502 y STM32 boot 1470385484. La captura USB del STM32 contiene 29 controles de la fuente esperada, con estado desarmado, fallos de motor/driver cero, máscara válida 15 y duty cero. El contador UART observado fue 1 y permaneció constante en esa ventana; no se afirma que nunca hubiera un error previo.
+
+Al restaurar el extra como receptor se recibieron 28 instantáneas en seis segundos, sin líneas JSON inválidas. Se verificaron independientemente 112 CRC16 de mensajes I1/P1/N1/Q1. Las cuatro salidas y velocidades permanecieron en cero; ruta vacía y mando apagado. La IMU reportó fallo cero y calibración cero: responde, pero todavía debe calibrarse antes de capturar otra figura.
+
 ## Pendiente
 
-Cargar STM32 y ESP32 33 como conjunto, preservar la memoria de emparejamiento, verificar arranque detenido, recalibrar y enseñar una figura nueva. La recarga borra los checkpoints en RAM. Después medir físicamente el paso por cada punto y el cierre. El error físico anterior de unos 50 cm longitudinales no se considera resuelto por esta corrección de secuencia.
+Recalibrar y enseñar una figura nueva; la recarga borró los checkpoints en RAM. Después medir físicamente el paso por cada punto y el cierre. El error físico anterior de unos 50 cm longitudinales no se considera resuelto por esta corrección de secuencia.
 
 [Lógica y operación](../../../docs/XBOX_CLOSED_CIRCUIT.md).

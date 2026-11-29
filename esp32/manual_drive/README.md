@@ -1,5 +1,14 @@
 # Mando Xbox: control manual de PCB1
 
+## Circuito completo — 28 de noviembre de 2026
+
+ESP32 **33** y STM32 de circuito completo cargados y verificados. LB se traslada
+del último checkpoint al primero, recorre todos en orden, cierra al primero
+y recupera su orientación. La prueba física de esta figura sigue pendiente.
+El receptor USB v4 se conserva y la memoria de emparejamiento quedó idéntica
+durante la carga. [Operación](../../docs/XBOX_CLOSED_CIRCUIT.md) y
+[evidencia de carga](../../Tests/evidence/xbox_closed_circuit_20261128/deployment.json).
+
 Firmware separado del receptor de diagnóstico en esp32/xbox_connection.
 Usa Bluepad32 4.1.0, ESP32 clásico con flash de 8 MB y LED2 en GPIO27.
 La consola USB-serie permanece en 115200 baudios. UART2 usa RX GPIO16
