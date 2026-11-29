@@ -22,6 +22,12 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- **Circuito cerrado completo Xbox en preparación:** LB desde el último punto
+  se traslada al primero y después recorre todos los checkpoints en orden,
+  cierra al primero y recupera su orientación. El candidato conserva límites
+  de actuación y guardas; todavía no está cargado ni validado físicamente.
+  [Lógica y procedimiento](docs/XBOX_CLOSED_CIRCUIT.md).
+
 - Xbox de **0.25 m/s**, 28 de noviembre: **cargado y verificado, con arranque
   confirmado; prueba física de velocidad pendiente**. Solo el regreso directo
   iniciado con LB usa la política explícita de hasta 90 revoluciones por minuto,

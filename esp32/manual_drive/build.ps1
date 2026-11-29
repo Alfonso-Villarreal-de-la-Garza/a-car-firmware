@@ -161,7 +161,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 32 } else { 19 }
+    firmware_version = if ($espNowProfile) { 33 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine
@@ -199,7 +199,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     waypoint_capture_history = if ($espNowProfile) { 1 } else { 8 }
     waypoint_capture_is_motion_command = $false
     waypoint_storage = if ($espNowProfile) { 'STM32 authoritative session RAM, 32 points' } else { 'legacy navigation capture' }
-    autonomous_route = if ($espNowProfile) { 'Xbox LB: direct last-to-first closure and first-point heading' } else { $null }
+    autonomous_route = if ($espNowProfile) { 'Xbox LB: last-to-first transfer, ordered complete circuit, first-point heading' } else { $null }
     autonomous_requires_rb = if ($espNowProfile) { $false } else { $true }
     manual_requires_rb = $true
     runtime_periodic_serial_logging = !$espNowProfile
@@ -211,6 +211,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     autonomous_xbox_cruise_mps = if ($espNowProfile) { 0.25 } else { $null }
     autonomous_xbox_wheel_reference_limit_rpm = if ($espNowProfile) { 90 } else { $null }
     navigation_telemetry_rpm_limit_milli = 90000
+    navigation_distance_telemetry_limit_mm = 400000
     legacy_path_config_speed_limit_mm_s = 120
     autonomous_runtime_limit_ms = 1800000
     legacy_path_runtime_limit_ms = 180000

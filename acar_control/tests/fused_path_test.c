@@ -252,9 +252,93 @@ static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,dou
   printf("fused path synthetic %s: home%.3fm, heading%.3fdeg, %.2fs; not physical validation\n",label,
     hypot(n.x_m-home.x_m,n.y_m-home.y_m),fabs(remainder(n.yaw_rad-final_heading,2*pi))*180/pi,step*.01);
 }
+static ACarFusedNavigation StartedCircuit(const PurePursuitPoint *points,unsigned count)
+{
+  ACarFusedNavigation n=Ready(100);
+  assert(ACarFusedNavigation_ResetPose(&n,points[count-1].x_m,points[count-1].y_m,.4));
+  ACarFusedNavigationInput in=Input(110);assert(ACarFusedNavigation_Step(&n,&in));
+  PurePursuitConfig c=ACarXboxCircuitConfig();
+  const double x=n.x_m,y=n.y_m,yaw=n.yaw_rad;
+  assert(ACarFusedNavigation_LoadClosedCircuit(&n,&c,points,count,.2f));
+  assert(ACarFusedNavigation_StartPath(&n,110));
+  assert(n.x_m==x&&n.y_m==y&&n.yaw_rad==yaw);Zero(&n);return n;
+}
+static void CircuitFusedGuards(void)
+{
+  const PurePursuitPoint points[]={{0,0},{.6f,0},{.2f,.4f}};
+  for(unsigned failure=0;failure<6;failure++){
+    ACarFusedNavigation n=StartedCircuit(points,3);ACarFusedNavigationInput in=Input(120);
+    if(failure==0)in.encoders_valid=false;
+    if(failure==1)in.gyro_calibrated=false;
+    if(failure==2)in.supervisor_ok=false;
+    if(failure==3)in.gyro_sample_ms=89;
+    if(failure==4)in.now_ms=in.gyro_sample_ms=150;
+    if(failure==5)in.raw_delta[0]=INT16_MIN;
+    (void)ACarFusedNavigation_Step(&n,&in);assert(n.state==ACAR_FUSED_FAULT);Zero(&n);
+    const ACarFusedNavigationReason reason=n.reason;
+    in=Input(in.now_ms+10);assert(ACarFusedNavigation_Step(&n,&in));
+    assert(n.state==ACAR_FUSED_FAULT&&n.reason==reason&&n.mission.count==3);Zero(&n);
+    assert(!ACarFusedNavigation_StartPath(&n,in.now_ms));
+  }
+  ACarFusedNavigation n=StartedCircuit(points,3);
+  for(unsigned i=1;i<=30;i++){ACarFusedNavigationInput in=Input(110+i*10);assert(ACarFusedNavigation_Step(&n,&in));}
+  assert(n.state==ACAR_FUSED_FAULT&&n.reason==ACAR_FUSED_REASON_LEASE);Zero(&n);
+  n=Ready(100);PurePursuitConfig c=ACarXboxCircuitConfig(),bad=c;bad.track_m=.21f;
+  assert(!ACarFusedNavigation_LoadClosedCircuit(&n,&bad,points,3,0));
+  assert(ACarFusedNavigation_LoadClosedCircuit(&n,&c,points,3,0));
+  assert(!ACarFusedNavigation_StartPath(&n,131)); /* Route loading does not manufacture a fresh pose. */
+}
+static void SyntheticFusedCircuit(const PurePursuitPoint *points,unsigned count,const char *label)
+{
+  ACarFusedNavigation n=StartedCircuit(points,count);
+  double rpm[4]={0},residual[4]={0},true_x=n.x_m,true_y=n.y_m,true_yaw=n.yaw_rad;
+  unsigned visited=0,leg=0,step;bool saw_entry=false,saw_loop=false;
+  for(step=1;step<n.mission.run_limit_ms/10;step++){
+    const uint32_t now=110+10*step;if(step%10==0)assert(ACarFusedNavigation_Heartbeat(&n,now));
+    ACarFusedNavigationInput in=Input(now);double wheel[4];
+    for(unsigned w=0;w<4;w++){
+      assert(isfinite(n.target_rpm[w])&&fabsf(n.target_rpm[w])<=90.00001f);
+      const double efficiency=w==0||w==2?.95:1;
+      rpm[w]+=(n.target_rpm[w]*efficiency-rpm[w])*(.01/.12);
+      wheel[w]=rpm[w]*(.01/60)*pi*.068;
+      residual[w]+=wheel[w]/(pi*.068)*n.config.counts_per_rev[w];
+      const int counts=(int)lround(residual[w]);residual[w]-=counts;
+      in.raw_delta[w]=(int16_t)(counts*n.config.encoder_sign[w]);
+    }
+    const double left=(wheel[0]+wheel[2])*.5,right=(wheel[1]+wheel[3])*.5;
+    const double ds=(left+right)*.5,turn=(right-left)/.2;
+    true_x+=ds*cos(true_yaw+turn*.5);true_y+=ds*sin(true_yaw+turn*.5);true_yaw=remainder(true_yaw+turn,2*pi);
+    in.gyro_ccw_rad_s=(float)(turn/.01);assert(ACarFusedNavigation_Step(&n,&in));
+    if(n.state==ACAR_FUSED_FAULT)printf("fused circuit failure %s reason%d mission%d/%d leg%u pose%.3f %.3f\n",label,n.reason,n.mission.phase,n.mission.reason,n.mission.circuit_leg,n.x_m,n.y_m);
+    assert(n.state!=ACAR_FUSED_FAULT);
+    assert(n.mission.circuit_leg==leg||n.mission.circuit_leg==leg+1);leg=n.mission.circuit_leg;
+    if(n.mission.circuit_visited!=visited){
+      assert(n.mission.circuit_visited==visited+1);visited=n.mission.circuit_visited;
+      assert(hypot(n.x_m-points[visited-1].x_m,n.y_m-points[visited-1].y_m)<=.03);
+    }
+    if(n.mission.phase==PATH_MISSION_RETURN){saw_entry=true;assert(leg==0);}
+    if(n.mission.phase==PATH_MISSION_OUTBOUND){saw_loop=true;assert(leg>=1);}
+    if(n.state==ACAR_FUSED_COMPLETE)break;
+  }
+  assert(n.state==ACAR_FUSED_COMPLETE&&visited==count&&leg==count&&saw_entry&&saw_loop);Zero(&n);
+  assert(hypot(n.x_m-points[0].x_m,n.y_m-points[0].y_m)<=.03);
+  assert(fabs(remainder(n.yaw_rad-.2,2*pi))<=pi/180);
+  assert(hypot(n.x_m-true_x,n.y_m-true_y)<.005);
+  assert(!ACarFusedNavigation_StartPath(&n,n.last_update_ms));
+  for(unsigned i=0;i<30;i++){
+    ACarFusedNavigationInput in=Input(n.last_update_ms+10);assert(ACarFusedNavigation_Step(&n,&in));
+    assert(n.state==ACAR_FUSED_COMPLETE);Zero(&n);
+  }
+  printf("fused ordered circuit synthetic %s: %u checkpoints, %.2fs; not physical validation\n",label,count,step*.01);
+}
 int main(void)
 {
   ConfigurationAndFreshPose();XboxPolicyIsExplicit();FailStopsAndLease();ExplicitLeaseRecovery();ExplicitSupervisorRecovery();PathUsesItsOwnRuntime();
+  CircuitFusedGuards();
+  const PurePursuitPoint circuit_triangle[]={{0,0},{.6f,0},{.35f,.45f}};
+  SyntheticFusedCircuit(circuit_triangle,3,"triangle from last checkpoint");
+  const PurePursuitPoint circuit_closed[]={{0,0},{.6f,.1f},{.4f,.55f},{0,0}};
+  SyntheticFusedCircuit(circuit_closed,4,"closed polygon still visits full loop");
   const PurePursuitConfig xbox=ACarXboxHomeConfig(),legacy=PurePursuitConfig_Default();
   assert(PurePursuitConfig_Valid(&xbox)&&xbox.cruise_speed_mps==.25f&&legacy.cruise_speed_mps==.08f);
   assert(xbox.max_wheel_rpm==90&&legacy.max_wheel_rpm==45&&xbox.max_turn_rad_s==legacy.max_turn_rad_s);

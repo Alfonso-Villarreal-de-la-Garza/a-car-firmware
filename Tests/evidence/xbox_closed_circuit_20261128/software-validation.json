@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "status": "SOFTWARE_VALIDATED_NOT_LOADED",
+  "date_local": "2026-11-28",
+  "hardware_accessed": false,
+  "physical_tested": false,
+  "mission": "Last taught point -> first transfer; first -> all taught points in order -> first closure -> original heading",
+  "receiver_version": 4,
+  "receiver_update_required": false,
+  "esp_version": 33,
+  "esp_application_sha256": "98d2f9e1cd451acf00c9bb275be4416faeb89067f792fd2c6a50686c01dccd98",
+  "esp_source_bundle_sha256": "f628dbf917b949bbad3788534b1452e42f416210a7cc5fe03ebac1b04f0ac6ce",
+  "arm_profiles": [
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "autonomous-imu",
+      "git_revision": "a96617035957b523beb03a7dc55573d542e42f24",
+      "git_dirty": true,
+      "source_sha256": "753f7d3694078f5c58bdd5695022571251625a153186e5244d492a406c632c82",
+      "hex_sha256": "10403d7af5ba29ddc62e1ae3211d4075a4b2863bae4f9171235e392d27973666",
+      "elf_sha256": "611939aa48441a7d8949317aa3ebdcd143413f2760cb1c29b546e2ac50f3d9d2",
+      "hex_bytes": 296670,
+      "elf_bytes": 2774592,
+      "memory_bytes": {
+        "text": 104396,
+        "data": 1044,
+        "bss": 15032
+      },
+      "memory_delta_from_speed250_bytes": {
+        "text": 1408,
+        "data": 0,
+        "bss": 24
+      },
+      "log": "build/xbox-closed-circuit-20261128/autonomous-imu-compile.log",
+      "log_sha256": "cee0253db1e7887a1f11f3438e59f6a1bd3631640a69b4726ee8c14f3de17094"
+    },
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "manual-imu",
+      "git_revision": "a96617035957b523beb03a7dc55573d542e42f24",
+      "git_dirty": true,
+      "source_sha256": "d4630d17a01a050c0a9c29c4d722d1119d4c94a60e80fc10fa4042ad1e5d0ceb",
+      "hex_sha256": "99037ad56504c94d24c07f56ed2edb7456d712b9f010123a71c9de97538c3c13",
+      "elf_sha256": "e642566ab9e56812159dfcbb2e2b9e87d395d03a6d1c513013a22df5bea74868",
+      "hex_bytes": 199637,
+      "elf_bytes": 2573080,
+      "memory_bytes": {
+        "text": 69908,
+        "data": 1036,
+        "bss": 12712
+      },
+      "memory_delta_from_speed250_bytes": {
+        "text": 0,
+        "data": 0,
+        "bss": 0
+      },
+      "log": "build/xbox-closed-circuit-20261128/manual-imu-compile.log",
+      "log_sha256": "42615a0548b5f929abbd5527e910fd7ed49f00f95243a98f6ed5015fdfc9929c"
+    },
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "heading-bench",
+      "git_revision": "a96617035957b523beb03a7dc55573d542e42f24",
+      "git_dirty": true,
+      "source_sha256": "c8ac21190bbe6fee7a5c91fab6f468dfaf816e7ffce215618d1ac1cea4da62ca",
+      "hex_sha256": "ed96f66694a566872f8436c4bccf3de9a1f62566daa18142cafed45a33ed2b9b",
+      "elf_sha256": "20535dd01f7ed0713266285496c549df6b7959c7c0bfbd733562d1609e3898a0",
+      "hex_bytes": 257107,
+      "elf_bytes": 2760164,
+      "memory_bytes": {
+        "text": 90328,
+        "data": 1044,
+        "bss": 14408
+      },
+      "memory_delta_from_speed250_bytes": {
+        "text": 1384,
+        "data": 0,
+        "bss": 24
+      },
+      "log": "build/xbox-closed-circuit-20261128/heading-bench-compile.log",
+      "log_sha256": "eef6d2a9450e81c62ca786a9523c2a6e3e911dc8431fa4e8ee4764b4978cbb55"
+    },
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "pure-pursuit-bench",
+      "git_revision": "a96617035957b523beb03a7dc55573d542e42f24",
+      "git_dirty": true,
+      "source_sha256": "69b883e3f45dfc27c14534c2265379aaaa1b70722a08e88703d4734f2e20d0ae",
+      "hex_sha256": "4e1601848aecc39933dc06b1827e5e8d0c6689077440a16a375b25787d8f6125",
+      "elf_sha256": "60876faf0a640bb77c4d1e3ac54c31ea4181915334c1175f9e3243692b5bce1f",
+      "hex_bytes": 269691,
+      "elf_bytes": 2778648,
+      "memory_bytes": {
+        "text": 94800,
+        "data": 1044,
+        "bss": 15176
+      },
+      "memory_delta_from_speed250_bytes": {
+        "text": 1384,
+        "data": 0,
+        "bss": 24
+      },
+      "log": "build/xbox-closed-circuit-20261128/pure-pursuit-bench-compile.log",
+      "log_sha256": "ebbed529f597952be7d15abdb1b00f3ce0d1f7eb16c384a4e7a7f40de6e19450"
+    }
+  ],
+  "portable_suites": 59,
+  "gui_node_tests": 313,
+  "visual_checks": 14,
+  "source_hash_count": 197,
+  "source_changed_during_host_tests": [],
+  "esp_sources_verified": 43,
+  "visual_sources_unchanged": true,
+  "local_receipts": {
+    "build/xbox-closed-circuit-20261128/host-tests/results.json": {
+      "sha256": "12bcdd296cbf8a9a233bcb8d348d6c11dcd6a2e0fb73935845f0bfab75a59bb7"
+    },
+    "build/xbox-closed-circuit-20261128/arm-verification.json": {
+      "sha256": "13a938a88c4c9bc021903f83478e6a432d7575823a5bd328bf6a8a51273c4fa0"
+    },
+    "build/xbox-closed-circuit-20261128/esp-preflight.json": {
+      "sha256": "3eac29ab47f4675cb5f02d8bd536860a5acd780dbf95a883517245c41a4ab68e"
+    },
+    "build/xbox-closed-circuit-20261128/gui-browser-final/results.json": {
+      "sha256": "867a9b6fecb4a5eeae1af44059f4c37825d6da1ba26250bf33304f8290b6dcdb"
+    }
+  },
+  "limits": {
+    "points": 32,
+    "coordinate_m": 100,
+    "taught_m": 200,
+    "closure_m": 100,
+    "observational_total_m": 400,
+    "runtime_ms": 1800000,
+    "cruise_mps": 0.25,
+    "max_wheel_rpm": 90,
+    "max_duty": 0.45
+  },
+  "nvs_scope": "Preflight verifies planned write layout only. No device/NVS was read or written for this candidate.",
+  "previous_loaded_pair_preserved": true
+}

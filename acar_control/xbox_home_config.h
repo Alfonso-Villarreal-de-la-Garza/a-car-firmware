@@ -3,7 +3,7 @@
 
 #include "pure_pursuit.h"
 
-/* Only the Xbox direct-home mission opts into this cruise and domain. */
+/* Explicit Xbox policy; legacy path and heading callers keep their limits. */
 static inline PurePursuitConfig ACarXboxHomeConfig(void)
 {
   PurePursuitConfig config=PurePursuitConfig_Default();
@@ -12,6 +12,15 @@ static inline PurePursuitConfig ACarXboxHomeConfig(void)
   config.max_wheel_rpm=90;
   config.coordinate_limit_m=AC_ROUTE_MAX_COORD_MM/1000.0f;
   config.path_length_limit_m=AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f;
+  return config;
+}
+
+/* The closed circuit reuses the taught geometry. Individual taught segments
+ * remain bounded by the 200m taught length; its closure stays <=100m. */
+static inline PurePursuitConfig ACarXboxCircuitConfig(void)
+{
+  PurePursuitConfig config=ACarXboxHomeConfig();
+  config.path_length_limit_m=AC_ROUTE_MAX_TAUGHT_LENGTH_MM/1000.0f;
   return config;
 }
 

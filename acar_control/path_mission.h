@@ -20,6 +20,10 @@ typedef enum {
   PATH_MISSION_REASON_DEVIATION, PATH_MISSION_REASON_STALLED,
   PATH_MISSION_REASON_TIMEOUT, PATH_MISSION_REASON_POSITION
 } PathMissionReason;
+typedef enum {
+  PATH_CIRCUIT_NONE=0, PATH_CIRCUIT_ENTRY=1, PATH_CIRCUIT_ORDERED=2,
+  PATH_CIRCUIT_CLOSURE=3, PATH_CIRCUIT_FINISHED=4
+} PathCircuitStage;
 typedef struct {
   uint32_t now_ms;
   float dt_s, x_m, y_m, yaw_rad, gyro_ccw_rad_s, measured_max_wheel_mps;
@@ -44,6 +48,10 @@ typedef struct {
   uint32_t run_limit_ms;
   float checkpoint_progress_m, checkpoint_angle_abs_rad;
   bool configured, input_seen, turn_permitted, tracking_stationary, return_required,direct_return;
+  bool circuit_mode,circuit_leg_arrived;
+  PathCircuitStage circuit_stage;
+  unsigned circuit_leg,circuit_target,circuit_visited;
+  float circuit_completed_m,circuit_goal_x_m,circuit_goal_y_m;
 } PathMission;
 
 bool PathMission_Load(PathMission *mission, const PurePursuitConfig *pursuit_config,
@@ -58,6 +66,12 @@ bool PathMission_LoadHomeReturn(PathMission *mission,const PurePursuitConfig *pu
 /* Zero means infeasible. The accepted Xbox closure budget retains at least
  * 180s and never exceeds the shared 1800s ceiling. */
 uint32_t PathMission_HomeReturnBudgetMs(float distance_m,float cruise_speed_mps);
+/* Start at the last taught point, transfer to the first, then visit every
+ * taught point in order, close last->first and restore the first heading.
+ * Each leg has a fresh two-point follower and explicit arrival/rest gate. */
+bool PathMission_LoadClosedCircuit(PathMission *mission,const PurePursuitConfig *pursuit_config,
+    const HeadingControllerConfig *heading_config,const PurePursuitPoint *points,
+    unsigned count,float home_heading_rad);
 /* START is accepted only after an explicit Load, not after STOP/COMPLETE/FAULT. */
 bool PathMission_Step(PathMission *mission, const PathMissionInput *input);
 void PathMission_Stop(PathMission *mission);

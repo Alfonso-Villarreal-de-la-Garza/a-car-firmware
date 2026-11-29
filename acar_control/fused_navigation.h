@@ -89,6 +89,8 @@ bool ACarFusedNavigation_LoadPath(ACarFusedNavigation *nav, const PurePursuitCon
 bool ACarFusedNavigation_StartPath(ACarFusedNavigation *nav, uint32_t now_ms);
 bool ACarFusedNavigation_LoadHomeReturn(ACarFusedNavigation *nav,const PurePursuitConfig *config,
     PurePursuitPoint last,PurePursuitPoint home,float home_heading_rad);
+bool ACarFusedNavigation_LoadClosedCircuit(ACarFusedNavigation *nav,const PurePursuitConfig *config,
+    const PurePursuitPoint *points,unsigned count,float home_heading_rad);
 /* Explicit new operator request only. Caller additionally verifies 500ms
  * standstill, driver-clear and that its stored route belongs to this frame. */
 bool ACarFusedNavigation_RecoverLease(ACarFusedNavigation *nav,uint32_t now_ms);

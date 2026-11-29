@@ -123,6 +123,10 @@ static void TestAuthoritativeStartFeedback() {
   feedback.Begin(8,9,2,99,2,80,UINT32_MAX,UINT32_MAX,UINT32_MAX-99U);
   nav.seq=nav.time_ms=path.seq=path.time_ms=1;
   assert(feedback.Confirm(8,nav,path));
+  feedback.Begin(8,9,2,99,4,81,10,1000,100);
+  nav=Nav(12,1120);nav.state=AC_CONTROL_NAV_RUNNING;nav.progress_mm=400000;
+  path=Path(12,1120);path.owner=2;path.count=4;path.segment=3;path.phase=1;path.progress_mm=400000;
+  assert(feedback.Confirm(8,nav,path)); // full circuit keeps the original four captures and correlated lease
 }
 
 static void TestLongRouteDistances() {

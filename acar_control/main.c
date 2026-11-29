@@ -429,17 +429,17 @@ static bool StartRoute(uint32_t now,uint32_t owner)
   memset(manual.requested,0,sizeof(manual.requested));
   return true;
 }
-static bool StartControllerHome(uint32_t now)
+static bool StartControllerCircuit(uint32_t now)
 {
   if(!AutonomyQuiet(now)||!ControllerAutoGuard(now)||controller_calibration_pending||
       !XboxRoute_Current(&taught_route,diagnostics.record.boot_id,fused_frame)||taught_route.count<2)
     return false;
   if(fused.state==ACAR_FUSED_FAULT&&!ACarFusedNavigation_RecoverLease(&fused,now))return false;
-  PurePursuitConfig config=ACarXboxHomeConfig();
+  PurePursuitConfig config=ACarXboxCircuitConfig();
   config.track_m=fused.config.track_mm*.001f;config.wheel_diameter_m=fused.config.wheel_diameter_mm*.001f;
   config.max_turn_rad_s=fused.config.max_turn_rad_s;
-  if(!ACarFusedNavigation_LoadHomeReturn(&fused,&config,taught_route.points[taught_route.count-1],
-      taught_route.points[0],taught_route.home_heading_mdeg*3.14159265358979323846f/180000)||
+  if(!ACarFusedNavigation_LoadClosedCircuit(&fused,&config,taught_route.points,taught_route.count,
+      taught_route.home_heading_mdeg*3.14159265358979323846f/180000)||
       !ACarFusedNavigation_StartPath(&fused,now))return false;
   RouteStore_Reset(&route);route.boot_id=diagnostics.record.boot_id;route.frame_seq=fused_frame;
   route.car_session=manual.session;route.token=taught_route.revision;
@@ -450,7 +450,7 @@ static bool StartControllerHome(uint32_t now)
   memcpy(route.points,taught_route.points,taught_route.count*sizeof(taught_route.points[0]));
   route.checksum=RouteStore_Checksum(&route);
   PrepareAutonomyConfiguration(ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT);
-  /* Xbox home has its own output policy; the normal manual cap remains
+  /* The Xbox circuit has its own output policy; the normal manual cap remains
    * unchanged. Keep the selected P/I/D gains and response/stall watchdogs. */
   for(unsigned w=0;w<4;w++){
     autonomy_configuration.speed[w].output_limit=ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT;
@@ -466,7 +466,7 @@ static void ControllerRouteProcess(uint32_t now)
     AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);manual.reason=AC_MANUAL_REASON_TIMEOUT;return;
   }
   if(AutonomyQuiet(now)){
-    if(!StartControllerHome(now)){
+    if(!StartControllerCircuit(now)){
       AutonomyHalt(ACAR_FUSED_REASON_REQUESTED);manual.reason=AC_MANUAL_REASON_INPUT;
     }
   }
@@ -525,7 +525,8 @@ static AcControlPath PathSnapshot(void)
   AcControlPath p={.boot_id=diagnostics.record.boot_id,.frame_seq=fused_frame,
     .seq=fused_sequence,.time_ms=fused.last_update_ms,.mode=(uint32_t)fused.mode,
     .route_token=ready?route.token:0,.count=ready?route.count:0,
-    .segment=following?mission->follower.segment:0,
+    .segment=following?(mission->circuit_mode?
+      (mission->circuit_leg?mission->circuit_leg-1U:mission->count-1U):mission->follower.segment):0,
     .target_x_mm=following?(int32_t)lroundf(mission->target_x_m*1000):0,
     .target_y_mm=following?(int32_t)lroundf(mission->target_y_m*1000):0,
     .curvature_milli=following?(int32_t)lroundf(mission->follower.curvature*1000):0,

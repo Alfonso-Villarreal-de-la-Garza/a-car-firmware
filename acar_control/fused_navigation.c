@@ -175,6 +175,17 @@ bool ACarFusedNavigation_LoadHomeReturn(ACarFusedNavigation *nav,const PurePursu
     return false;
   return PathMission_LoadHomeReturn(&nav->mission,config,&nav->config.heading_pid,last,home,home_heading);
 }
+bool ACarFusedNavigation_LoadClosedCircuit(ACarFusedNavigation *nav,const PurePursuitConfig *config,
+    const PurePursuitPoint *points,unsigned count,float home_heading)
+{
+  if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||
+      !PurePursuitConfig_Valid(config))return false;
+  const float max_rpm=config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?90.0f:nav->config.max_target_rpm;
+  if(fabsf(config->track_m-nav->config.track_mm*.001f)>.00001f||
+      fabsf(config->wheel_diameter_m-nav->config.wheel_diameter_mm*.001f)>.00001f||
+      config->max_wheel_rpm>max_rpm||config->max_turn_rad_s>nav->config.max_turn_rad_s)return false;
+  return PathMission_LoadClosedCircuit(&nav->mission,config,&nav->config.heading_pid,points,count,home_heading);
+}
 bool ACarFusedNavigation_RecoverLease(ACarFusedNavigation *nav,uint32_t now)
 {
   if(!nav||!nav->configured||nav->state!=ACAR_FUSED_FAULT||nav->reason!=ACAR_FUSED_REASON_LEASE||

@@ -4,6 +4,9 @@
 
 static const float pi=3.14159265358979323846f;
 static void BeginTurn(PathMission *m,const PathMissionInput *in,PathMissionPhase phase,float target);
+static bool CircuitBeginLeg(PathMission *m,const PathMissionInput *in,unsigned leg);
+static bool CircuitPrepareFollower(PathMission *m,const PathMissionInput *in);
+static bool CircuitFollow(PathMission *m,const PathMissionInput *in);
 static bool Range(float value,float lower,float upper)
 {return isfinite(value)&&value>=lower&&value<=upper;}
 static bool Active(PathMissionPhase phase)
@@ -109,6 +112,41 @@ bool PathMission_LoadHomeReturn(PathMission *m,const PurePursuitConfig *config,
   next.remaining_m=next.total_length_m;next.configured=true;next.phase=PATH_MISSION_IDLE;
   *m=next;return true;
 }
+bool PathMission_LoadClosedCircuit(PathMission *m,const PurePursuitConfig *config,
+    const HeadingControllerConfig *heading,const PurePursuitPoint *points,unsigned count,float home_heading)
+{
+  if(!m)return false;
+  if(!config||!heading||!PurePursuitConfig_Valid(config)||!HeadingController_ConfigValid(heading)||
+      config->start_tolerance_m<config->goal_tolerance_m||heading->tolerance_rad>.008726657f||
+      heading->release_tolerance_rad>.017453303f||!Range(home_heading,-pi,pi))
+    return LoadFail(m,PATH_MISSION_REASON_CONFIG);
+  if(!points||count<2||count>PURE_PURSUIT_MAX_POINTS)return LoadFail(m,PATH_MISSION_REASON_PATH);
+  PathMission next={0};next.pursuit_config=*config;next.heading_config=*heading;
+  next.home_heading_rad=home_heading;next.count=count;next.circuit_mode=true;
+  float taught_length=0;
+  for(unsigned i=0;i<count;i++){
+    const float limit=config->coordinate_limit_m;
+    if(!Range(points[i].x_m,-limit,limit)||!Range(points[i].y_m,-limit,limit))
+      return LoadFail(m,PATH_MISSION_REASON_PATH);
+    next.originalpoints[i]=points[i];
+    if(i){
+      const float distance=hypotf(points[i].x_m-points[i-1].x_m,points[i].y_m-points[i-1].y_m);
+      if(!isfinite(distance)||distance<.000999f)return LoadFail(m,PATH_MISSION_REASON_PATH);
+      taught_length+=distance;
+    }
+  }
+  if(!isfinite(taught_length)||taught_length>AC_ROUTE_MAX_TAUGHT_LENGTH_MM/1000.0f||
+      taught_length>config->path_length_limit_m)return LoadFail(m,PATH_MISSION_REASON_PATH);
+  const float closure=hypotf(points[count-1].x_m-points[0].x_m,points[count-1].y_m-points[0].y_m);
+  if(!Range(closure,0,AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f))return LoadFail(m,PATH_MISSION_REASON_PATH);
+  next.home_x_m=points[0].x_m;next.home_y_m=points[0].y_m;
+  next.total_length_m=taught_length+2*closure;
+  const double seconds=ceil((1.25*(double)next.total_length_m/config->cruise_speed_mps+40.0+8.0*count)*1000.0);
+  if(!isfinite(seconds)||seconds>AC_ROUTE_MAX_RUNTIME_MS)return LoadFail(m,PATH_MISSION_REASON_CONFIG);
+  next.run_limit_ms=seconds<AC_ROUTE_LEGACY_RUNTIME_MS?AC_ROUTE_LEGACY_RUNTIME_MS:(uint32_t)seconds;
+  next.remaining_m=next.total_length_m;next.configured=true;next.phase=PATH_MISSION_IDLE;
+  next.circuit_stage=PATH_CIRCUIT_ENTRY;*m=next;return true;
+}
 bool PathMission_Start(PathMission *m,const PathMissionInput *in)
 {
   if(!m||!m->configured||m->phase!=PATH_MISSION_IDLE||
@@ -117,6 +155,17 @@ bool PathMission_Start(PathMission *m,const PathMissionInput *in)
   if(!in||!Range(in->dt_s,.001f,.03f)){m->reason=PATH_MISSION_REASON_TIMING;return false;}
   if(!ValidInput(m,in)){m->reason=PATH_MISSION_REASON_POSE;return false;}
   if(!Stationary(in)){m->reason=PATH_MISSION_REASON_ALIGNMENT;return false;}
+  if(m->circuit_mode){
+    if(m->count<2||m->count>PURE_PURSUIT_MAX_POINTS){m->reason=PATH_MISSION_REASON_PATH;return false;}
+    const PurePursuitPoint last=m->originalpoints[m->count-1];
+    if(hypotf(in->x_m-last.x_m,in->y_m-last.y_m)>m->pursuit_config.start_tolerance_m){
+      m->reason=PATH_MISSION_REASON_ALIGNMENT;return false;
+    }
+    m->progress_m=m->circuit_completed_m=0;m->remaining_m=m->total_length_m;m->circuit_visited=0;
+    m->started_ms=m->last_update_ms=m->phase_started_ms=m->checkpoint_ms=in->now_ms;
+    m->input_seen=true;m->tracking_stationary=false;m->turn_permitted=false;
+    return CircuitBeginLeg(m,in,0);
+  }
   if(!m->direct_return&&!PurePursuit_Start(&m->follower,in->x_m,in->y_m,in->yaw_rad)){
     m->reason=PATH_MISSION_REASON_ALIGNMENT;return false;
   }
@@ -156,6 +205,90 @@ static void BeginTurn(PathMission *m,const PathMissionInput *in,PathMissionPhase
   m->phase_started_ms=m->checkpoint_ms=in->now_ms;
   m->checkpoint_angle_abs_rad=fabsf(m->heading_error_rad);
   m->turn_permitted=false;m->tracking_stationary=false;
+}
+static bool CircuitBeginLeg(PathMission *m,const PathMissionInput *in,unsigned leg)
+{
+  if(leg>m->count)return Fail(m,PATH_MISSION_REASON_CONFIG);
+  Zero(m);m->follower=(PurePursuit){0};
+  m->circuit_leg=leg;m->circuit_target=leg==0||leg==m->count?0:leg;
+  m->circuit_stage=leg==0?PATH_CIRCUIT_ENTRY:leg==m->count?PATH_CIRCUIT_CLOSURE:PATH_CIRCUIT_ORDERED;
+  const PurePursuitPoint goal=m->originalpoints[m->circuit_target];
+  const PurePursuitPoint from=m->originalpoints[leg==0?m->count-1:leg-1];
+  m->leg_length_m=hypotf(goal.x_m-from.x_m,goal.y_m-from.y_m);
+  m->circuit_goal_x_m=goal.x_m;m->circuit_goal_y_m=goal.y_m;
+  m->goal_distance_m=hypotf(in->x_m-goal.x_m,in->y_m-goal.y_m);
+  m->circuit_leg_arrived=m->goal_distance_m<=m->pursuit_config.goal_tolerance_m;
+  m->checkpoint_ms=m->phase_started_ms=in->now_ms;m->checkpoint_progress_m=0;
+  m->tracking_stationary=false;m->turn_permitted=false;
+  if(m->circuit_leg_arrived){
+    m->phase=leg==0?PATH_MISSION_RETURN:PATH_MISSION_OUTBOUND;
+    m->target_x_m=goal.x_m;m->target_y_m=goal.y_m;m->heading_error_rad=0;
+  }else{
+    /* Align at the observed current position; no distant vertex can become
+     * a lookahead target until the current checkpoint has been accepted. */
+    m->target_x_m=in->x_m;m->target_y_m=in->y_m;
+    BeginTurn(m,in,PATH_MISSION_TURNAROUND,atan2f(goal.y_m-in->y_m,goal.x_m-in->x_m));
+  }
+  return true;
+}
+static bool CircuitPrepareFollower(PathMission *m,const PathMissionInput *in)
+{
+  const float distance=hypotf(in->x_m-m->circuit_goal_x_m,in->y_m-m->circuit_goal_y_m);
+  if(distance<=m->pursuit_config.goal_tolerance_m){
+    m->circuit_leg_arrived=true;
+    m->target_x_m=m->circuit_goal_x_m;m->target_y_m=m->circuit_goal_y_m;
+  }else{
+    PurePursuitConfig leg_config=m->pursuit_config;
+    leg_config.goal_tolerance_m=fmaxf(.005f,leg_config.goal_tolerance_m*.5f);
+    const PurePursuitPoint leg[2]={{in->x_m,in->y_m},{m->circuit_goal_x_m,m->circuit_goal_y_m}};
+    if(!PurePursuit_Load(&m->follower,&leg_config,leg,2))return Fail(m,PATH_MISSION_REASON_POSITION);
+    if(!PurePursuit_Start(&m->follower,in->x_m,in->y_m,in->yaw_rad))return Fail(m,PATH_MISSION_REASON_ALIGNMENT);
+    m->circuit_leg_arrived=false;
+  }
+  Zero(m);HeadingController_Reset(&m->heading_controller);
+  m->phase=m->circuit_stage==PATH_CIRCUIT_ENTRY?PATH_MISSION_RETURN:PATH_MISSION_OUTBOUND;
+  m->tracking_stationary=false;m->phase_started_ms=m->checkpoint_ms=in->now_ms;m->checkpoint_progress_m=0;
+  return true;
+}
+static bool CircuitFollow(PathMission *m,const PathMissionInput *in)
+{
+  if(m->circuit_leg_arrived){
+    Zero(m);
+    m->goal_distance_m=hypotf(in->x_m-m->circuit_goal_x_m,in->y_m-m->circuit_goal_y_m);
+    if(m->goal_distance_m>m->pursuit_config.goal_tolerance_m)return Fail(m,PATH_MISSION_REASON_POSITION);
+    if(!StableStationary(m,in)){
+      if(in->now_ms-m->checkpoint_ms>=PATH_MISSION_STALL_MS)return Fail(m,PATH_MISSION_REASON_STALLED);
+      return true;
+    }
+    m->circuit_completed_m=fminf(m->total_length_m,m->circuit_completed_m+m->leg_length_m);
+    m->progress_m=m->circuit_completed_m;m->remaining_m=fmaxf(0,m->total_length_m-m->progress_m);
+    if(m->circuit_leg<m->count)m->circuit_visited=m->circuit_leg+1;
+    if(m->circuit_leg==m->count){
+      if(m->circuit_visited!=m->count)return Fail(m,PATH_MISSION_REASON_CONFIG);
+      m->circuit_stage=PATH_CIRCUIT_FINISHED;m->progress_m=m->total_length_m;m->remaining_m=0;
+      m->target_x_m=m->home_x_m;m->target_y_m=m->home_y_m;
+      BeginTurn(m,in,PATH_MISSION_FINAL_ALIGN,m->home_heading_rad);return true;
+    }
+    return CircuitBeginLeg(m,in,m->circuit_leg+1);
+  }
+  if(!PurePursuit_Step(&m->follower,in->x_m,in->y_m,in->yaw_rad,in->dt_s))
+    return Fail(m,m->follower.reason==PURE_PURSUIT_REASON_ALIGNMENT?PATH_MISSION_REASON_ALIGNMENT:PATH_MISSION_REASON_DEVIATION);
+  const float fraction=fminf(1,m->follower.progress_m/m->follower.total_length_m);
+  m->progress_m=fminf(m->total_length_m,m->circuit_completed_m+fraction*m->leg_length_m);
+  m->remaining_m=fmaxf(0,m->total_length_m-m->progress_m);
+  m->goal_distance_m=m->follower.goal_distance_m;m->target_x_m=m->follower.target_x_m;m->target_y_m=m->follower.target_y_m;
+  m->heading_error_rad=remainderf(atan2f(m->target_y_m-in->y_m,m->target_x_m-in->x_m)-in->yaw_rad,2*pi);
+  if(m->follower.state==PURE_PURSUIT_COMPLETE){
+    Zero(m);m->circuit_leg_arrived=true;m->tracking_stationary=false;m->checkpoint_ms=in->now_ms;
+    m->progress_m=fminf(m->total_length_m,m->circuit_completed_m+m->leg_length_m);
+    m->remaining_m=fmaxf(0,m->total_length_m-m->progress_m);return true;
+  }
+  if(m->follower.progress_m-m->checkpoint_progress_m>=.003f){
+    m->checkpoint_progress_m=m->follower.progress_m;m->checkpoint_ms=in->now_ms;
+  }else if(in->now_ms-m->checkpoint_ms>=PATH_MISSION_STALL_MS)return Fail(m,PATH_MISSION_REASON_STALLED);
+  m->command_speed_mps=m->follower.command_speed_mps;m->command_turn_rad_s=m->follower.command_turn_rad_s;
+  for(unsigned w=0;w<4;w++)m->target_rpm[w]=m->follower.target_rpm[w];
+  return true;
 }
 static bool Follow(PathMission *m,const PathMissionInput *in)
 {
@@ -197,7 +330,8 @@ static bool Turn(PathMission *m,const PathMissionInput *in)
   m->goal_distance_m=hypotf(in->x_m-m->target_x_m,in->y_m-m->target_y_m);
   /* Turning cannot intentionally correct a position error. Stop if a phase
    * wanders away instead of silently declaring the route completed. */
-  if(m->goal_distance_m>m->pursuit_config.start_tolerance_m)
+  const float turn_position_limit=m->circuit_mode?m->pursuit_config.goal_tolerance_m:m->pursuit_config.start_tolerance_m;
+  if(m->goal_distance_m>turn_position_limit)
     return Fail(m,PATH_MISSION_REASON_POSITION);
   m->heading_error_rad=remainderf(m->heading_target_rad-in->yaw_rad,2*pi);
   if(!m->turn_permitted){
@@ -234,6 +368,7 @@ static bool Turn(PathMission *m,const PathMissionInput *in)
         Zero(m);m->phase=PATH_MISSION_COMPLETE;m->reason=PATH_MISSION_REASON_NONE;
         return true;
       }
+      if(m->circuit_mode)return CircuitPrepareFollower(m,in);
       PurePursuitPoint reverse[PURE_PURSUIT_MAX_POINTS];
       for(unsigned i=0;i<m->count;i++)reverse[i]=m->originalpoints[m->direct_return?i:m->count-1-i];
       PurePursuitConfig returning=m->pursuit_config;
@@ -258,7 +393,9 @@ bool PathMission_Step(PathMission *m,const PathMissionInput *in)
   if(!m)return false;
   if(!Active(m->phase)){Zero(m);return false;}
   if(!m->configured||!PurePursuitConfig_Valid(&m->pursuit_config)||!HeadingController_ConfigValid(&m->heading_config)||
-      m->run_limit_ms<AC_ROUTE_LEGACY_RUNTIME_MS||m->run_limit_ms>AC_ROUTE_MAX_RUNTIME_MS)
+      m->run_limit_ms<AC_ROUTE_LEGACY_RUNTIME_MS||m->run_limit_ms>AC_ROUTE_MAX_RUNTIME_MS||
+      (m->circuit_mode&&(m->count<2||m->count>PURE_PURSUIT_MAX_POINTS||m->circuit_leg>m->count||
+        m->circuit_target>=m->count||m->circuit_visited>m->count)))
     return Fail(m,PATH_MISSION_REASON_CONFIG);
   if(!in||!Range(in->dt_s,.001f,.03f))return Fail(m,PATH_MISSION_REASON_TIMING);
   if(!ValidInput(m,in))return Fail(m,PATH_MISSION_REASON_POSE);
@@ -268,6 +405,7 @@ bool PathMission_Step(PathMission *m,const PathMissionInput *in)
   m->last_update_ms=in->now_ms;m->input_seen=true;
   if(in->now_ms-m->started_ms>=m->run_limit_ms)
     return Fail(m,PATH_MISSION_REASON_TIMEOUT);
-  if(m->phase==PATH_MISSION_OUTBOUND||m->phase==PATH_MISSION_RETURN)return Follow(m,in);
+  if(m->phase==PATH_MISSION_OUTBOUND||m->phase==PATH_MISSION_RETURN)
+    return m->circuit_mode?CircuitFollow(m,in):Follow(m,in);
   return Turn(m,in);
 }

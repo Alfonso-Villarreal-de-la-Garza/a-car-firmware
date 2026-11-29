@@ -281,9 +281,114 @@ static void XboxFastBudget(void)
   c=ACarXboxHomeConfig();assert(PathMission_LoadHomeReturn(&m,&c,&h,(PurePursuitPoint){10,0},home,0));
   assert(m.run_limit_ms==180000);Zero(&m);
 }
+static PathMission CircuitReady(const PurePursuitPoint *points,unsigned count,float home_heading)
+{
+  PathMission m;PurePursuitConfig c=ACarXboxCircuitConfig();HeadingControllerConfig h=Heading();
+  assert(PathMission_LoadClosedCircuit(&m,&c,&h,points,count,home_heading));return m;
+}
+static void CircuitAdmissionAndGates(void)
+{
+  const PurePursuitPoint triangle[]={{0,0},{.6f,0},{.3f,.4f}};
+  PathMission m=CircuitReady(triangle,3,.2f);PathMissionInput in=Input(100);
+  const float taught=.6f+.5f,closure=.5f;
+  assert(m.circuit_mode&&m.count==3&&fabsf(m.total_length_m-taught-2*closure)<.000001f);
+  assert(m.run_limit_ms==180000&&m.home_heading_rad==.2f);
+  assert(!PathMission_Start(&m,&in)); /* It starts at the last point, never an inferred nearest branch. */
+  in.x_m=.3f;in.y_m=.4f;in.yaw_rad=atan2f(-.4f,-.3f);
+  assert(PathMission_Start(&m,&in));assert(m.circuit_leg==0&&m.circuit_target==0&&m.circuit_visited==0);
+  while(m.phase==PATH_MISSION_TURNAROUND)Tick(&m,&in);
+  assert(m.phase==PATH_MISSION_RETURN&&m.follower.count==2);
+  in.x_m=in.y_m=0;Tick(&m,&in);assert(m.circuit_leg_arrived&&m.circuit_visited==0);
+  in.measured_max_wheel_mps=.1f;
+  for(unsigned i=0;i<60;i++){Tick(&m,&in);assert(m.circuit_leg==0&&m.circuit_visited==0);Zero(&m);}
+  in.measured_max_wheel_mps=0;
+  for(unsigned i=0;i<50;i++){Tick(&m,&in);assert(m.circuit_leg==0);}
+  Tick(&m,&in);assert(m.circuit_leg==1&&m.circuit_visited==1&&m.circuit_target==1);
+  assert(m.phase==PATH_MISSION_TURNAROUND&&m.circuit_stage==PATH_CIRCUIT_ORDERED);Zero(&m);
+  const PathMission saved=m;PathMission_Stop(&m);assert(m.phase==PATH_MISSION_STOPPED);
+  assert(m.count==saved.count&&memcmp(m.originalpoints,saved.originalpoints,sizeof(m.originalpoints))==0);
+  assert(!PathMission_Start(&m,&in)&&!PathMission_Step(&m,&in));Zero(&m);
+  m=CircuitReady(triangle,3,0);in=Input(100);in.x_m=.3f;in.y_m=.4f;
+  assert(PathMission_Start(&m,&in));
+  for(unsigned i=0;i<500&&m.phase!=PATH_MISSION_FAULT;i++){in.now_ms+=10;(void)PathMission_Step(&m,&in);}
+  assert(m.phase==PATH_MISSION_FAULT&&m.reason==PATH_MISSION_REASON_STALLED);Zero(&m);
+  m=CircuitReady(triangle,3,0);in=Input(100);in.x_m=.3f;in.y_m=.4f;
+  assert(PathMission_Start(&m,&in));in.now_ms+=40;
+  assert(!PathMission_Step(&m,&in)&&m.reason==PATH_MISSION_REASON_TIMING);Zero(&m);
+  const PurePursuitPoint collinear[]={{0,0},{.5f,0},{1,0}};
+  m=CircuitReady(collinear,3,0);in=Input(100);in.x_m=1;in.yaw_rad=pi;
+  assert(PathMission_Start(&m,&in));while(m.phase==PATH_MISSION_TURNAROUND)Tick(&m,&in);
+  in.x_m=-.1f;in.now_ms+=10;
+  assert(!PathMission_Step(&m,&in)&&m.phase==PATH_MISSION_FAULT&&m.circuit_visited==0);Zero(&m);
+  PurePursuitConfig c=ACarXboxCircuitConfig();HeadingControllerConfig h=Heading();
+  const PurePursuitPoint taught200[]={{0,0},{100,0},{0,0}};
+  assert(PathMission_LoadClosedCircuit(&m,&c,&h,taught200,3,0)&&m.total_length_m==200&&m.run_limit_ms==1064000);
+  const PurePursuitPoint segment120[]={{-60,0},{60,0},{0,0}};
+  assert(PathMission_LoadClosedCircuit(&m,&c,&h,segment120,3,0)&&m.total_length_m==300&&m.run_limit_ms==1564000);
+  const PurePursuitPoint too_long[]={{0,0},{100,0},{0,0},{.001f,0}};
+  assert(!PathMission_LoadClosedCircuit(&m,&c,&h,too_long,4,0)&&m.reason==PATH_MISSION_REASON_PATH);Zero(&m);
+  const PurePursuitPoint too_far[]={{-60,0},{60,0}};
+  assert(!PathMission_LoadClosedCircuit(&m,&c,&h,too_far,2,0)&&m.reason==PATH_MISSION_REASON_PATH);
+  const PurePursuitPoint too_slow[]={{-100,0},{50,0},{0,0}};
+  assert(!PathMission_LoadClosedCircuit(&m,&c,&h,too_slow,3,0)&&m.reason==PATH_MISSION_REASON_CONFIG);
+  const PurePursuitPoint duplicate[]={{0,0},{0,0}};
+  assert(!PathMission_LoadClosedCircuit(&m,&c,&h,duplicate,2,0));
+  const PurePursuitPoint outside[]={{0,0},{100.001f,0}};
+  assert(!PathMission_LoadClosedCircuit(&m,&c,&h,outside,2,0));
+  PurePursuitPoint points[32];for(unsigned i=0;i<32;i++)points[i]=(PurePursuitPoint){i*.001f,0};
+  assert(PathMission_LoadClosedCircuit(&m,&c,&h,points,32,0)&&m.count==32&&m.run_limit_ms>=296000);
+  assert(!PathMission_LoadClosedCircuit(&m,&c,&h,points,33,0));
+}
+static void SyntheticCircuit(const PurePursuitPoint *points,unsigned count,const char *label)
+{
+  PathMission m=CircuitReady(points,count,.2f);PathMissionInput in=Input(100);
+  in.x_m=points[count-1].x_m;in.y_m=points[count-1].y_m;in.yaw_rad=.4f;
+  assert(PathMission_Start(&m,&in));
+  float left=0,right=0;unsigned step,visited=0,leg=0;bool entry=false,ordered=false,closing=false;
+  for(step=0;step<m.run_limit_ms/10&&m.phase!=PATH_MISSION_COMPLETE;step++){
+    const float previous=m.progress_m;
+    in.now_ms+=10;in.gyro_ccw_rad_s=(right-left)/.2f;
+    in.measured_max_wheel_mps=fmaxf(fabsf(left),fabsf(right));
+    const bool ok=PathMission_Step(&m,&in);
+    if(!ok)printf("circuit failure %s phase%d reason%d leg%u visited%u at%.3f %.3f %.2fdeg\n",label,m.phase,m.reason,m.circuit_leg,m.circuit_visited,in.x_m,in.y_m,in.yaw_rad*180/pi);
+    assert(ok);Bounded(&m);assert(m.progress_m+.000001f>=previous);
+    assert(m.circuit_leg==leg||m.circuit_leg==leg+1);leg=m.circuit_leg;
+    if(m.circuit_visited!=visited){
+      assert(m.circuit_visited==visited+1);visited=m.circuit_visited;
+      assert(hypotf(in.x_m-points[visited-1].x_m,in.y_m-points[visited-1].y_m)<=.03f);
+    }
+    if(m.phase==PATH_MISSION_RETURN){entry=true;assert(m.circuit_leg==0);}
+    if(m.phase==PATH_MISSION_OUTBOUND){ordered=true;assert(m.circuit_leg>=1);}
+    if(m.circuit_stage==PATH_CIRCUIT_CLOSURE)closing=true;
+    if(m.phase==PATH_MISSION_FINAL_ALIGN||m.phase==PATH_MISSION_COMPLETE)assert(visited==count&&leg==count);
+    const float scale=pi*.068f/60;
+    left+=(m.target_rpm[0]*scale*.95f-left)*(.01f/.12f);
+    right+=(m.target_rpm[1]*scale-right)*(.01f/.12f);
+    const float speed=(left+right)*.5f,rate=(right-left)/.2f;
+    in.x_m+=speed*cosf(in.yaw_rad+rate*.005f)*.01f;in.y_m+=speed*sinf(in.yaw_rad+rate*.005f)*.01f;
+    in.yaw_rad=remainderf(in.yaw_rad+rate*.01f,2*pi);
+  }
+  assert(m.phase==PATH_MISSION_COMPLETE&&visited==count&&entry&&ordered&&closing);Zero(&m);
+  assert(m.circuit_stage==PATH_CIRCUIT_FINISHED&&m.circuit_leg==count);
+  assert(hypotf(in.x_m-points[0].x_m,in.y_m-points[0].y_m)<=.03f);
+  assert(fabsf(remainderf(in.yaw_rad-.2f,2*pi))<=pi/180);
+  assert(!PathMission_Start(&m,&in));
+  printf("ordered circuit synthetic %s: %u checkpoints in order, %.2fs; not physical validation\n",label,count,step*.01);
+}
 int main(void)
 {
   LoadStartAndStop();InvalidInputAndFaultLatch();FullPhaseBoundaries(false);FullPhaseBoundaries(true);StallsTimeoutAndClockWrap();DirectHomeReturn();LongReturnBudgetsAndAdmission();DefaultHomeReturnBudgetCompatibility();XboxFastBudget();
+  CircuitAdmissionAndGates();
+  const PurePursuitPoint triangle[]={{0,0},{.6f,0},{.35f,.45f}};
+  SyntheticCircuit(triangle,3,"triangle");
+  const PurePursuitPoint quadrilateral[]={{0,0},{.7f,.1f},{.5f,.65f},{-.1f,.4f}};
+  SyntheticCircuit(quadrilateral,4,"irregular quadrilateral");
+  const PurePursuitPoint already_closed[]={{0,0},{.4f,0},{.3f,.4f},{0,0}};
+  SyntheticCircuit(already_closed,4,"already closed, no early completion");
+  const PurePursuitPoint tiny[]={{0,0},{.001f,0},{.002f,0}};
+  SyntheticCircuit(tiny,3,"short points confirmed in tolerance");
+  const PurePursuitPoint crossing[]={{0,0},{.6f,.5f},{0,.5f},{.6f,0}};
+  SyntheticCircuit(crossing,4,"crossing route keeps checkpoint order");
   Synthetic(line,2,0,"straight out/back");
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){float a=i*pi/16;arc[i]=(PurePursuitPoint){.6f*sinf(a),.6f*(1-cosf(a))};}
   Synthetic(arc,9,0,"curve out/back");

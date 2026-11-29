@@ -4,6 +4,8 @@
 #include "AcControlProtocol.h"
 
 static void TestPathWire(void) {
+  assert(AC_ROUTE_TELEMETRY_DISTANCE_MM==400000U);
+  assert(AC_ROUTE_MAX_TAUGHT_LENGTH_MM==200000U && AC_ROUTE_MAX_DIRECT_RETURN_MM==100000U);
   char line[256]; AcControlCommand parsed;
   AcControlCommand c={1,2,3,4,5,AC_CONTROL_PATH_BEGIN,0,2,99,1};
   const uint32_t args[][4]={{7,2,99,1},{8,0,6000,31},{9,120,500,99},
