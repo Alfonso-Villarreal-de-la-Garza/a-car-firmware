@@ -39,6 +39,7 @@ TESTS = [
     ("xbox-route", "c", ["acar_control/xbox_route.c", "acar_control/tests/xbox_route_test.c"], []),
     ("fused-navigation", "c", ["acar_control/pure_pursuit.c", "acar_control/path_mission.c", "acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_navigation_test.c"], []),
     ("fused-path", "c", ["acar_control/pure_pursuit.c", "acar_control/path_mission.c", "acar_control/heading_controller.c", "acar_control/fused_navigation.c", "acar_control/tests/fused_path_test.c"], []),
+    ("fine-turn-integration", "c", CORE + ["acar_control/fused_navigation.c", "acar_control/path_mission.c", "acar_control/pure_pursuit.c", "acar_control/heading_controller.c", "acar_control/autonomy_motor.c", "acar_control/tests/fine_turn_integration_test.c"], []),
     ("autonomy-motor", "c", CORE + ["acar_control/autonomy_motor.c", "acar_control/tests/autonomy_motor_test.c"], []),
     ("remote-control", "c", ["acar_control/remote_control.c", "acar_control/tests/remote_control_test.c"], []),
     ("control-protocol-c", "c", ["shared/AcControlProtocol/tests/control_protocol_test.c"], ["-Ishared/AcControlProtocol/src"]),

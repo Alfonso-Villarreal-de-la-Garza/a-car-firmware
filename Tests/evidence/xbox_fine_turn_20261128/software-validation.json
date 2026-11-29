@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "status": "SOFTWARE_VALIDATED_NOT_LOADED",
+  "date_local": "2026-11-28",
+  "hardware_accessed": false,
+  "physical_trial_done": false,
+  "change": "Opt-in release of negative speed-controller integral after200ms observed low-speed rest; Xbox autonomous only",
+  "settings": {
+    "max_target_rpm": 5,
+    "quiet_rpm": 0.1,
+    "observation_s": 0.2,
+    "first_sample_accredits_preceding_time": false,
+    "max_observation_step_s": 0.03,
+    "requires_positive_error": true,
+    "requires_negative_integral": true
+  },
+  "gains_changed": false,
+  "static_feedforward_changed": false,
+  "angular_tolerance_changed": false,
+  "protections_changed": false,
+  "output_floor_added": false,
+  "protected_sources_unchanged": {
+    "unchanged_from_trial_01": {
+      "acar_control/heading_controller.c": true,
+      "acar_control/heading_controller.h": true,
+      "acar_control/path_mission.c": true,
+      "acar_control/path_mission.h": true,
+      "acar_control/fused_navigation.c": true,
+      "acar_control/fused_navigation.h": true,
+      "acar_control/motor_supervisor.c": true,
+      "acar_control/motor_supervisor.h": true,
+      "acar_control/motor_output_stm32.c": true,
+      "acar_control/driver_startup_guard.c": true,
+      "acar_control/driver_startup_guard.h": true,
+      "acar_control/autonomy_motor.c": true,
+      "acar_control/manual_drive.c": true
+    }
+  },
+  "arm_profiles": [
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "autonomous-imu",
+      "git_revision": "7a5f5c4c8118217f905241fc3818a43d536d33ab",
+      "git_dirty": true,
+      "source_sha256": "8e1916bde5e99880816c4cb1e707a15f875fcf212c1583e637e4a017ea6d2c72",
+      "hex_sha256": "2106e89888ff904019d74f0b6eb027f8828e543ba90afc01b282a66552766b58",
+      "elf_sha256": "09d4ca82ba54b23974f4416da45945e5065f1c0292b0cd722a58310be5449d9d",
+      "hex_bytes": 298409,
+      "elf_bytes": 2776336,
+      "memory_bytes": {
+        "text": 104964,
+        "data": 1092,
+        "bss": 15304
+      },
+      "memory_delta_from_closed_circuit_bytes": {
+        "text": 568,
+        "data": 48,
+        "bss": 272
+      },
+      "log": "build/xbox-fine-turn-20261128/autonomous-imu-compile.log",
+      "log_sha256": "4fd9596216ea6d0f7870b6ce91d07191e253118b5bea5432dc638d80ee49cbac"
+    },
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "manual-imu",
+      "git_revision": "7a5f5c4c8118217f905241fc3818a43d536d33ab",
+      "git_dirty": true,
+      "source_sha256": "4b5490a8d80eb72c82173d13b20aacf61b93a3b3c64b0b1674772fae5403fe08",
+      "hex_sha256": "ea6eefe0c457b6c2ecb6a6029388d701a92742e39d331e8b9ab3540c93c73d9d",
+      "elf_sha256": "2ca28c8d12a6bbc95f62d6454b32438e9409e4b1a911e5a21a0cf7ed5682665b",
+      "hex_bytes": 201151,
+      "elf_bytes": 2574760,
+      "memory_bytes": {
+        "text": 70396,
+        "data": 1084,
+        "bss": 12936
+      },
+      "memory_delta_from_closed_circuit_bytes": {
+        "text": 488,
+        "data": 48,
+        "bss": 224
+      },
+      "log": "build/xbox-fine-turn-20261128/manual-imu-compile.log",
+      "log_sha256": "4298a3e9185b43b22fcbacbf858e94259a9dbed3542da383d9bd3bd79e6ed5c8"
+    },
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "heading-bench",
+      "git_revision": "7a5f5c4c8118217f905241fc3818a43d536d33ab",
+      "git_dirty": true,
+      "source_sha256": "6a99001ca328629f95088f9e3108155fdeeaf3d3a333b6a4548cfa5cdc619462",
+      "hex_sha256": "d5b2a2c64c86a6eaec0423f2f2399daf354576d25ffdea5f105b41ac7ab61a11",
+      "elf_sha256": "e05f66b70bccafe8bb5204dc575778b1c6538cff4aa1922ed94cd6496d365bc8",
+      "hex_bytes": 258682,
+      "elf_bytes": 2761916,
+      "memory_bytes": {
+        "text": 90840,
+        "data": 1092,
+        "bss": 14680
+      },
+      "memory_delta_from_closed_circuit_bytes": {
+        "text": 512,
+        "data": 48,
+        "bss": 272
+      },
+      "log": "build/xbox-fine-turn-20261128/heading-bench-compile.log",
+      "log_sha256": "d57d77175b7f773b570901f48bc1bf83c25fa987bc265c70af7696c792392a47"
+    },
+    {
+      "build_pass": true,
+      "warnings": 0,
+      "loaded": false,
+      "target": "pure-pursuit-bench",
+      "git_revision": "7a5f5c4c8118217f905241fc3818a43d536d33ab",
+      "git_dirty": true,
+      "source_sha256": "dec7ecb9e0131287d05545a193b7ed70c607b0c3c03c7fec6f16074ab258bd5d",
+      "hex_sha256": "64a01442c9f3429a72b9392936e2df0b129aa8d21f9f636dfff105e8aa6154bd",
+      "elf_sha256": "9bc33aef357e29fba50cdda99ca2f58a59c1be5e2ed4cfd9a92a6e26f86529b1",
+      "hex_bytes": 271282,
+      "elf_bytes": 2780404,
+      "memory_bytes": {
+        "text": 95320,
+        "data": 1092,
+        "bss": 15448
+      },
+      "memory_delta_from_closed_circuit_bytes": {
+        "text": 520,
+        "data": 48,
+        "bss": 272
+      },
+      "log": "build/xbox-fine-turn-20261128/pure-pursuit-bench-compile.log",
+      "log_sha256": "70e8e27fa0698778369a77dd3870f2204573203cbdb2ae85662abd64b8d00b9f"
+    }
+  ],
+  "portable_suites": 60,
+  "gui_node_tests": 313,
+  "source_hash_count": 198,
+  "changed_during_run": [],
+  "esp_version": 33,
+  "receiver_version": 4,
+  "esp_reflash_required": false,
+  "receiver_reflash_required": false,
+  "esp_sources_unchanged": true,
+  "model_results": {
+    "baseline_without_recovery": "STALL",
+    "recovery_default_assumed_friction": {
+      "complete": true,
+      "visits": 4,
+      "seconds": 56.93,
+      "peak_duty": 0.3825
+    },
+    "running_bias_assumed_0_08": {
+      "complete": true,
+      "seconds": 44.09,
+      "peak_duty": 0.342
+    },
+    "running_bias_assumed_0_04": {
+      "complete": true,
+      "seconds": 39.49,
+      "peak_duty": 0.3167
+    },
+    "quantized_pid_assumed_0_14": {
+      "complete": true,
+      "seconds": 55.88,
+      "peak_duty": 0.3894
+    },
+    "quiet_window_1ms_steps": {
+      "recovery_sample": 201,
+      "duty_at_sample203": 0.144243
+    }
+  },
+  "model_limitations": "Friction, inertia and motor gain are assumptions, not measured parameters. Counterfactual radio replay assumes held measurements and cannot establish actual 10ms standstill or infer exact integral state. No physical success is claimed.",
+  "local_receipts": {
+    "build/xbox-fine-turn-20261128/arm-verification.json": {
+      "sha256": "b6ff9f76d0db16210689857e6b170542cf5bce34cb58fa04f61f57558a99d92a"
+    },
+    "build/xbox-fine-turn-20261128/host-tests-final/results.json": {
+      "sha256": "68eb9172ac2ca744fd11bd08d711d6d2f424b95f27d82108a3b9576223f19a49"
+    },
+    "build/xbox-fine-turn-20261128/passive-counterfactual.json": {
+      "sha256": "9da4849c6f36898c43fc4a586de444e27d53409c7cdffafccaaf88502b54cee8"
+    },
+    "build/xbox-fine-turn-20261128/protected-sources.json": {
+      "sha256": "91c8364a5e0a6d53807adaca3758ff283a0f8165015d98185e6e77ed5579f2d7"
+    },
+    "build/xbox-fine-turn-20261128/host-tests-final/fine-turn-integration.log": {
+      "sha256": "8d854e2e7cbc3aa7e536b5d713dc7cd1c77d8e137331b809914ac6294466f537"
+    }
+  }
+}

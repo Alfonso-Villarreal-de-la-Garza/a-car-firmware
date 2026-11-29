@@ -56,10 +56,115 @@ static void CheckStaticFeedforward(void)
   }
 }
 
+static SpeedControllerConfig RecoveryConfig(void)
+{
+  return (SpeedControllerConfig){.kp=.002f,.ki=.003f,.feedforward_gain=.003f,
+    .output_limit=.45f,.static_feedforward=.14f,.integral_recovery_max_target_rpm=5,
+    .integral_recovery_quiet_rpm=.1f,.integral_recovery_seconds=.2f};
+}
+static SpeedControllerState OverspeedIntegral(const SpeedControllerConfig *c)
+{
+  SpeedControllerState s={0};float out=0;
+  /* Reproduce the sign left by the observed faster-than-reference turn. */
+  for(unsigned i=0;i<120;i++)assert(SpeedController_Step(c,&s,16,30,.01f,&out));
+  assert(s.integral<-.05f&&!s.integral_recovery_tracking);return s;
+}
+static void CheckNegativeIntegralRecovery(void)
+{
+  SpeedControllerConfig c=RecoveryConfig();SpeedControllerState s=OverspeedIntegral(&c);float out=0;
+  assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(s.integral_recovery_tracking&&s.integral_recovery_elapsed_s==0&&out<.1f);
+  for(unsigned i=0;i<19;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(s.integral<0&&s.integral_recovery_elapsed_s<.2f); /* No early recovery from 190ms. */
+  for(unsigned i=0;i<2;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(s.integral>=0&&s.integral<.001f&&out>.144f&&out<c.output_limit);
+  assert(!s.integral_recovery_tracking&&s.integral_recovery_elapsed_s==0);
+  s=OverspeedIntegral(&c);
+  for(unsigned i=0;i<23;i++)assert(SpeedController_Step(&c,&s,.4f,0,.01f,&out));
+  assert(s.integral>=0); /* No 0.5RPM lower gate near angular acquisition. */
+  s=OverspeedIntegral(&c);
+  for(unsigned i=0;i<15;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(SpeedController_Step(&c,&s,.84f,0,1,&out));
+  assert(s.integral<0&&!s.integral_recovery_tracking&&s.integral_recovery_elapsed_s==0);
+  SpeedController_Reset(&s);
+  assert(!s.initialized&&!s.integral_recovery_tracking&&s.integral_recovery_elapsed_s==0&&s.integral==0);
+}
+static void CheckRecoveryObservationContinuity(void)
+{
+  SpeedControllerConfig c=RecoveryConfig();SpeedControllerState s=OverspeedIntegral(&c);float out=0;
+  for(unsigned cycle=0;cycle<10;cycle++){
+    for(unsigned i=0;i<19;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+    assert(s.integral<0); /* Zero readings between encoder pulses are not standstill. */
+    assert(SpeedController_Step(&c,&s,.84f,5.293f,.01f,&out));
+    assert(s.integral<0&&!s.integral_recovery_tracking&&s.integral_recovery_elapsed_s==0);
+  }
+  assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out)&&s.integral_recovery_elapsed_s==0);
+  assert(SpeedController_Step(&c,&s,.84f,-5.293f,.01f,&out));
+  assert(!s.integral_recovery_tracking&&s.integral<0); /* Opposite motion is not quiet. */
+  for(unsigned i=0;i<50;i++)assert(SpeedController_Step(&c,&s,.05f,.1f,.01f,&out));
+  assert(s.integral<0&&!s.integral_recovery_tracking); /* Quiet-band overspeed still cannot raise output. */
+  assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out)&&s.integral_recovery_tracking);
+  assert(SpeedController_Step(&c,&s,0,0,.01f,&out)&&!s.integral_recovery_tracking&&out==0);
+  assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out)&&s.integral_recovery_elapsed_s==0);
+  assert(SpeedController_Step(&c,&s,5.01f,0,.01f,&out)&&!s.integral_recovery_tracking&&s.integral<0);
+}
+static void CheckRecoveryOptInAndSaturation(void)
+{
+  SpeedControllerConfig c=RecoveryConfig();SpeedControllerState s=OverspeedIntegral(&c);float out=0;
+  c.integral_recovery_max_target_rpm=c.integral_recovery_quiet_rpm=c.integral_recovery_seconds=0;
+  for(unsigned i=0;i<100;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(s.integral<0&&out<.14f&&!s.integral_recovery_tracking); /* Legacy behavior unchanged. */
+  c=RecoveryConfig();s=OverspeedIntegral(&c);c.static_feedforward=0;
+  for(unsigned i=0;i<100;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(s.integral<0&&!s.integral_recovery_tracking);
+  c=RecoveryConfig();s=OverspeedIntegral(&c);c.ki=0;
+  assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out)&&s.integral==0&&!s.integral_recovery_tracking);
+  c=RecoveryConfig();c.output_limit=.14f;s=OverspeedIntegral(&c);
+  for(unsigned i=0;i<23;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(out==.14f&&s.integral==0); /* Recovery still passes through saturation and antiwindup. */
+  c=RecoveryConfig();s=(SpeedControllerState){.integral=.05f};
+  for(unsigned i=0;i<50;i++)assert(SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+  assert(s.integral>.05f&&!s.integral_recovery_tracking); /* Positive state is retained. */
+  assert(SpeedController_Step(&c,&s,.84f,100,.01f,&out)&&out==0); /* No kS output floor. */
+}
+static void CheckRecoveryValidation(void)
+{
+  const SpeedControllerConfig good=RecoveryConfig();
+  for(unsigned bad=0;bad<11;bad++){
+    SpeedControllerConfig c=good;SpeedControllerState s=OverspeedIntegral(&good);float out=1;
+    if(bad==0)c.integral_recovery_max_target_rpm=NAN;
+    if(bad==1)c.integral_recovery_quiet_rpm=INFINITY;
+    if(bad==2)c.integral_recovery_seconds=NAN;
+    if(bad==3)c.integral_recovery_max_target_rpm=-1;
+    if(bad==4)c.integral_recovery_max_target_rpm=5.01f;
+    if(bad==5)c.integral_recovery_quiet_rpm=-.001f;
+    if(bad==6)c.integral_recovery_quiet_rpm=1.01f;
+    if(bad==7)c.integral_recovery_seconds=.199f;
+    if(bad==8)c.integral_recovery_seconds=2.001f;
+    if(bad==9)c.integral_recovery_seconds=0;
+    if(bad==10)c.integral_recovery_max_target_rpm=0;
+    assert(!SpeedController_Step(&c,&s,.84f,0,.01f,&out));
+    assert(out==0&&!s.initialized&&!s.integral_recovery_tracking&&s.integral_recovery_elapsed_s==0);
+  }
+  for(unsigned bad=0;bad<5;bad++){
+    SpeedControllerState s=OverspeedIntegral(&good);float out=1;
+    assert(SpeedController_Step(&good,&s,.84f,0,.01f,&out)&&s.integral_recovery_tracking);
+    float measured=0,dt=.01f;
+    if(bad==0)measured=NAN;
+    if(bad==1)dt=NAN;
+    if(bad==2)dt=0;
+    if(bad==3)s.integral_recovery_elapsed_s=INFINITY;
+    if(bad==4)s.integral_recovery_elapsed_s=-.01f;
+    assert(!SpeedController_Step(&good,&s,.84f,measured,dt,&out));
+    assert(out==0&&!s.initialized&&!s.integral_recovery_tracking&&s.integral_recovery_elapsed_s==0);
+  }
+}
 int main(void)
 {
   CheckAllPidTerms();
   CheckStaticFeedforward();
+  CheckNegativeIntegralRecovery();CheckRecoveryObservationContinuity();
+  CheckRecoveryOptInAndSaturation();CheckRecoveryValidation();
   SpeedControllerConfig config = {
     .kp = 0.002f, .ki = 0.0f, .kd = 0.0001f,
     .feedforward_gain = 0.0f, .output_limit = 0.6f,

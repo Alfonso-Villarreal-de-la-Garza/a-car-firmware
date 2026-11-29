@@ -455,6 +455,11 @@ static bool StartControllerCircuit(uint32_t now)
   for(unsigned w=0;w<4;w++){
     autonomy_configuration.speed[w].output_limit=ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT;
     autonomy_configuration.speed[w].static_feedforward=.14f;
+    /* Restore a cancelled static offset only after continuous low-speed rest.
+     * Manual/bench configurations remain disabled (all three fields zero). */
+    autonomy_configuration.speed[w].integral_recovery_max_target_rpm=5.0f;
+    autonomy_configuration.speed[w].integral_recovery_quiet_rpm=.1f;
+    autonomy_configuration.speed[w].integral_recovery_seconds=.2f;
   }
   path_owner=2;controller_route_active=true;controller_route_pending=false;
   return true;

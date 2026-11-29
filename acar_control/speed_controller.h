@@ -12,6 +12,11 @@ typedef struct
   float output_limit;
   float derivative_filter_seconds;
   float static_feedforward; /* Duty offset for nonzero target; default zero. */
+  /* All zero disables recovery. Otherwise: target (0,5], quiet speed [0,1]
+   * RPM and observation [0.2,2] seconds. Only releases negative integral. */
+  float integral_recovery_max_target_rpm;
+  float integral_recovery_quiet_rpm;
+  float integral_recovery_seconds;
 } SpeedControllerConfig;
 
 typedef struct
@@ -20,6 +25,8 @@ typedef struct
   float previous_measurement;
   float derivative;
   bool initialized;
+  float integral_recovery_elapsed_s;
+  bool integral_recovery_tracking;
 } SpeedControllerState;
 
 void SpeedController_Reset(SpeedControllerState *state);

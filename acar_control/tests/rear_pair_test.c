@@ -81,6 +81,12 @@ static void CheckGainComparison(void)
   assert(!RearPair_GainsEqual(&first, &same));
   same=first;same.static_feedforward=.14f;
   assert(!RearPair_GainsEqual(&first,&same));
+  same=first;same.integral_recovery_max_target_rpm=5;
+  assert(!RearPair_GainsEqual(&first,&same));
+  same=first;same.integral_recovery_quiet_rpm=.1f;
+  assert(!RearPair_GainsEqual(&first,&same));
+  same=first;same.integral_recovery_seconds=.2f;
+  assert(!RearPair_GainsEqual(&first,&same));
 }
 
 static void CheckThreeControllersAndRearFault(void)

@@ -22,6 +22,12 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- **Corrección del giro fino preparada:** recuperación de integral negativa tras
+  reposo continuo a baja referencia, habilitada solo en autónomo Xbox.
+  Conserva tolerancias, ganancias, límites y protecciones. Solo requiere actualizar
+  STM32; cuatro perfiles ARM y 60 suites nativas verificados, carga física pendiente.
+  [Detalle y evidencia](docs/LOW_RPM_TURN_RECOVERY.md).
+
 - **Circuito cerrado completo Xbox cargado y con arranque verificado:** LB desde el último punto
   se traslada al primero y después recorre todos los checkpoints en orden,
   cierra al primero y recupera su orientación. STM32 y ESP32 33 conservan límites
