@@ -22,16 +22,18 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
-- **Corrección del giro fino cargada y con reposo verificado:** recuperación de integral negativa tras
+- **Corrección del giro fino probada en una figura completa:** recuperación de integral negativa tras
   reposo continuo a baja referencia, habilitada solo en autónomo Xbox.
   Conserva tolerancias, ganancias, límites y protecciones. STM32 actualizado;
-  cuatro perfiles ARM y 60 suites nativas verificados. Repetición física pendiente.
+  cuatro perfiles ARM y 60 suites nativas verificados. Cinco puntos recorridos,
+  cierre y orientación confirmados; desplazamiento físico aproximado de una pulgada.
   [Detalle y evidencia](docs/LOW_RPM_TURN_RECOVERY.md).
 
-- **Circuito cerrado completo Xbox cargado y con arranque verificado:** LB desde el último punto
+- **Circuito cerrado completo Xbox probado con cinco puntos:** LB desde el último punto
   se traslada al primero y después recorre todos los checkpoints en orden,
   cierra al primero y recupera su orientación. STM32 y ESP32 33 conservan límites
-  de actuación y guardas; la figura todavía no está validada físicamente.
+  de actuación y guardas. El [ensayo completado y sus datos](Tests/evidence/xbox_fine_turn_20261128/physical_trial_01/README.md)
+  confirma el orden 1→2→3→4→5→1 y salidas finales en cero.
   [Lógica y procedimiento](docs/XBOX_CLOSED_CIRCUIT.md).
   El [primer ensayo con datos](Tests/evidence/xbox_closed_circuit_20261128/physical_trial_01/README.md)
   se detuvo en la alineación inicial, cerca de 1.15° del objetivo, antes del traslado.

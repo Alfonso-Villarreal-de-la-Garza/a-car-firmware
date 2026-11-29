@@ -1,6 +1,6 @@
 # Corrección del giro fino — validación de software
 
-**FLASH_AND_IDLE_STARTUP_VERIFIED_PHYSICAL_CIRCUIT_PENDING.** El STM32 ya se cargó por ST-LINK y pasó la verificación de lectura. Su identidad de fuentes coincide con el candidato, los cuatro encoders están válidos y las salidas permanecen en cero sin fallos de motores o drivers. ESP32 33 y receptor USB 4 permanecen sin cambios. Falta calibrar y repetir la figura física.
+**CIRCUIT_COMPLETED_USER_CONFIRMED.** El STM32 se cargó y verificó por ST-LINK. Después de calibrar, completó una figura de cinco puntos en orden 1→2→3→4→5→1, recuperó el ángulo inicial y terminó con las cuatro salidas en cero, sin fallos reportados. El equipo confirmó el resultado, con desplazamiento aproximado de una pulgada. [Ensayo físico, datos y gráfica](physical_trial_01/README.md). ESP32 33 y receptor USB 4 permanecen sin cambios.
 
 La corrección permite que el PID de rueda libere una integral negativa que estaba cancelando la compensación estática: requiere referencia positiva de hasta 5 revoluciones por minuto, error positivo, Ki/kS activos y al menos 200 ms de observación continua con velocidad medida de magnitud ≤0.1. La primera muestra no acredita el tiempo anterior; huecos mayores de 30 ms y lecturas fuera de condiciones reinician la observación. Se recorta únicamente la integral negativa y se mantienen PID, saturación y antiwindup.
 

@@ -1,0 +1,451 @@
+{
+  "scope": "Supplemental passive checkpoint evidence from coherent exact N1 pose and explicit Q1 transitions. No P1 interpolation, no physical accuracy claim.",
+  "hardware_access": false,
+  "commands_sent": [],
+  "p1_required": false,
+  "cross_epoch_comparisons": false,
+  "quiet_observation": "The500ms checkpoint-rest gate is inferred from the audited PathMission transition contract. It was not independently measured over radio. N1 quiet bits refer to AutonomyQuiet/disarmed state and are not required at intermediate vertices.",
+  "checksums": "Canonical route R1/V1 FNV and runtime Q1 FNV have different word layouts; each is validated separately.",
+  "lines": 2200,
+  "valid_envelopes": 1990,
+  "invalid_envelopes": 0,
+  "missing_n1_q1_publications": 1,
+  "crc_rejections": 0,
+  "canonical_route_rejections": 0,
+  "coherence_rejections": 101,
+  "runtime_checksum_rejections": 0,
+  "partial_tail_ignored": false,
+  "missions": [
+    {
+      "boot_id": 2845699346,
+      "frame_seq": 2,
+      "car_session": 3736619001,
+      "route_revision": 8,
+      "point_count": 5,
+      "route_points_mm": [
+        [
+          0,
+          0
+        ],
+        [
+          351,
+          -161
+        ],
+        [
+          836,
+          -184
+        ],
+        [
+          705,
+          447
+        ],
+        [
+          72,
+          436
+        ]
+      ],
+      "home_heading_mdeg": 50,
+      "canonical_route_checksum32": 554106910,
+      "runtime_q1_checksum32": 4147746324,
+      "first_running_stm_ms": 336366,
+      "last_observed_stm_ms": 405026,
+      "observed_elapsed_s": 68.66,
+      "transitions": [
+        {
+          "line": 1586,
+          "stm_ms": 336366,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "segment": 4,
+          "owner": 2,
+          "x_mm": 72,
+          "y_mm": 436,
+          "yaw_mdeg": -178675,
+          "flags": 63
+        },
+        {
+          "line": 1621,
+          "stm_ms": 343226,
+          "state": 1,
+          "reason": 0,
+          "phase": 3,
+          "segment": 4,
+          "owner": 2,
+          "x_mm": 75,
+          "y_mm": 443,
+          "yaw_mdeg": -99909,
+          "flags": 23
+        },
+        {
+          "line": 1638,
+          "stm_ms": 346446,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "segment": 0,
+          "owner": 2,
+          "x_mm": 1,
+          "y_mm": 15,
+          "yaw_mdeg": -98477,
+          "flags": 23
+        },
+        {
+          "line": 1671,
+          "stm_ms": 352736,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "segment": 0,
+          "owner": 2,
+          "x_mm": 1,
+          "y_mm": 18,
+          "yaw_mdeg": -27177,
+          "flags": 23
+        },
+        {
+          "line": 1686,
+          "stm_ms": 355796,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "segment": 1,
+          "owner": 2,
+          "x_mm": 338,
+          "y_mm": -155,
+          "yaw_mdeg": -26894,
+          "flags": 23
+        },
+        {
+          "line": 1705,
+          "stm_ms": 359606,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "segment": 1,
+          "owner": 2,
+          "x_mm": 351,
+          "y_mm": -156,
+          "yaw_mdeg": -3837,
+          "flags": 23
+        },
+        {
+          "line": 1722,
+          "stm_ms": 362856,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "segment": 2,
+          "owner": 2,
+          "x_mm": 822,
+          "y_mm": -185,
+          "yaw_mdeg": -2345,
+          "flags": 23
+        },
+        {
+          "line": 1765,
+          "stm_ms": 370966,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "segment": 2,
+          "owner": 2,
+          "x_mm": 818,
+          "y_mm": -183,
+          "yaw_mdeg": 100078,
+          "flags": 23
+        },
+        {
+          "line": 1785,
+          "stm_ms": 375006,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "segment": 3,
+          "owner": 2,
+          "x_mm": 708,
+          "y_mm": 433,
+          "yaw_mdeg": 100355,
+          "flags": 23
+        },
+        {
+          "line": 1823,
+          "stm_ms": 382446,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "segment": 3,
+          "owner": 2,
+          "x_mm": 692,
+          "y_mm": 430,
+          "yaw_mdeg": 179374,
+          "flags": 23
+        },
+        {
+          "line": 1845,
+          "stm_ms": 386666,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "segment": 4,
+          "owner": 2,
+          "x_mm": 87,
+          "y_mm": 433,
+          "yaw_mdeg": 176806,
+          "flags": 23
+        },
+        {
+          "line": 1880,
+          "stm_ms": 393516,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "segment": 4,
+          "owner": 2,
+          "x_mm": 89,
+          "y_mm": 438,
+          "yaw_mdeg": -101844,
+          "flags": 23
+        },
+        {
+          "line": 1895,
+          "stm_ms": 396786,
+          "state": 1,
+          "reason": 0,
+          "phase": 4,
+          "segment": 4,
+          "owner": 2,
+          "x_mm": 2,
+          "y_mm": 15,
+          "yaw_mdeg": -100798,
+          "flags": 23
+        },
+        {
+          "line": 1937,
+          "stm_ms": 405026,
+          "state": 2,
+          "reason": 0,
+          "phase": 5,
+          "segment": 4,
+          "owner": 0,
+          "x_mm": 1,
+          "y_mm": 17,
+          "yaw_mdeg": -339,
+          "flags": 47
+        }
+      ],
+      "checkpoint_witnesses": [
+        {
+          "checkpoint": 1,
+          "line": 1638,
+          "stm_ms": 346446,
+          "from_phase": 3,
+          "to_phase": 2,
+          "from_segment": 4,
+          "to_segment": 0,
+          "canonical_point_mm": [
+            0,
+            0
+          ],
+          "n1_exact_pose_mm": [
+            1,
+            15
+          ],
+          "n1_yaw_mdeg": -98477,
+          "estimated_distance_mm": 15.03329637837291,
+          "within31mm_including_quantization": true,
+          "n1_q1_sequence": 34635,
+          "n1_flags": 23,
+          "evidence": "Distinct permitted phase/segment transition plus exact coherent N1 estimated XY; no visit inferred merely from segment number. Internal500ms rest is source-contract evidence, not independent physical measurement."
+        },
+        {
+          "checkpoint": 2,
+          "line": 1686,
+          "stm_ms": 355796,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 0,
+          "to_segment": 1,
+          "canonical_point_mm": [
+            351,
+            -161
+          ],
+          "n1_exact_pose_mm": [
+            338,
+            -155
+          ],
+          "n1_yaw_mdeg": -26894,
+          "estimated_distance_mm": 14.317821063276352,
+          "within31mm_including_quantization": true,
+          "n1_q1_sequence": 35570,
+          "n1_flags": 23,
+          "evidence": "Distinct permitted phase/segment transition plus exact coherent N1 estimated XY; no visit inferred merely from segment number. Internal500ms rest is source-contract evidence, not independent physical measurement."
+        },
+        {
+          "checkpoint": 3,
+          "line": 1722,
+          "stm_ms": 362856,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 1,
+          "to_segment": 2,
+          "canonical_point_mm": [
+            836,
+            -184
+          ],
+          "n1_exact_pose_mm": [
+            822,
+            -185
+          ],
+          "n1_yaw_mdeg": -2345,
+          "estimated_distance_mm": 14.0356688476182,
+          "within31mm_including_quantization": true,
+          "n1_q1_sequence": 36276,
+          "n1_flags": 23,
+          "evidence": "Distinct permitted phase/segment transition plus exact coherent N1 estimated XY; no visit inferred merely from segment number. Internal500ms rest is source-contract evidence, not independent physical measurement."
+        },
+        {
+          "checkpoint": 4,
+          "line": 1785,
+          "stm_ms": 375006,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 2,
+          "to_segment": 3,
+          "canonical_point_mm": [
+            705,
+            447
+          ],
+          "n1_exact_pose_mm": [
+            708,
+            433
+          ],
+          "n1_yaw_mdeg": 100355,
+          "estimated_distance_mm": 14.317821063276352,
+          "within31mm_including_quantization": true,
+          "n1_q1_sequence": 37491,
+          "n1_flags": 23,
+          "evidence": "Distinct permitted phase/segment transition plus exact coherent N1 estimated XY; no visit inferred merely from segment number. Internal500ms rest is source-contract evidence, not independent physical measurement."
+        },
+        {
+          "checkpoint": 5,
+          "line": 1845,
+          "stm_ms": 386666,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 3,
+          "to_segment": 4,
+          "canonical_point_mm": [
+            72,
+            436
+          ],
+          "n1_exact_pose_mm": [
+            87,
+            433
+          ],
+          "n1_yaw_mdeg": 176806,
+          "estimated_distance_mm": 15.297058540778355,
+          "within31mm_including_quantization": true,
+          "n1_q1_sequence": 38657,
+          "n1_flags": 23,
+          "evidence": "Distinct permitted phase/segment transition plus exact coherent N1 estimated XY; no visit inferred merely from segment number. Internal500ms rest is source-contract evidence, not independent physical measurement."
+        },
+        {
+          "checkpoint": 1,
+          "line": 1895,
+          "stm_ms": 396786,
+          "from_phase": 1,
+          "to_phase": 4,
+          "from_segment": 4,
+          "to_segment": 4,
+          "canonical_point_mm": [
+            0,
+            0
+          ],
+          "n1_exact_pose_mm": [
+            2,
+            15
+          ],
+          "n1_yaw_mdeg": -100798,
+          "estimated_distance_mm": 15.132745950421555,
+          "within31mm_including_quantization": true,
+          "n1_q1_sequence": 39669,
+          "n1_flags": 23,
+          "evidence": "Distinct permitted phase/segment transition plus exact coherent N1 estimated XY; no visit inferred merely from segment number. Internal500ms rest is source-contract evidence, not independent physical measurement."
+        }
+      ],
+      "expected_checkpoint_order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1
+      ],
+      "observed_checkpoint_order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1
+      ],
+      "all_expected_checkpoint_transitions_within_estimated_tolerance": true,
+      "completion": {
+        "line": 1937,
+        "stm_ms": 405026,
+        "state": 2,
+        "phase": 5,
+        "owner": 0,
+        "n1_exact_x_m": 0.001,
+        "n1_exact_y_m": 0.017,
+        "n1_exact_yaw_deg": -0.339,
+        "estimated_position_error_m": 0.017029386365926404,
+        "estimated_heading_error_deg": -0.38900000000001,
+        "n1_disarmed_quiet_bits_observed": true,
+        "zero_outputs_observed_after_completion": true,
+        "zero_outputs": {
+          "line": 1940,
+          "control_stm_ms": 405126,
+          "state": 0,
+          "faults": 0,
+          "drivers": 0,
+          "valid": 15,
+          "rpm": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "duty_milli": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "fault": null,
+      "limitation": "Functional firmware checkpoint/COMPLETE evidence with fused estimates only; no external precision, physical distance, current, or repeated-run accuracy is inferred."
+    }
+  ],
+  "input": {
+    "path": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_fine_turn_20261128\\live_20261128_214031_436.log",
+    "bytes": 4381690,
+    "sha256": "00550ec2349d4effa539c8596c5198e614c62b72d95c08b46d6eb17bbbedd5c1",
+    "analyzed_utc": "2026-11-29T03:51:48.232Z"
+  },
+  "examined_source_hashes": {
+    "acar_control/path_mission.c": "858f5ce59afd972422c5c4be289d7691553e6b7d960b04435a57e10d014fc641",
+    "acar_control/main.c": "550c053c2785b35d79eb5f1a654fea0654c8e6600448b632762d9308aa65f042",
+    "shared/AcControlProtocol/src/AcControlProtocol.h": "d670fcdbe02d91ac34f03213d7aa40e4e7ce2a3f6d5ce9ed624962ba279c3f33",
+    "shared/AcRouteProtocol/src/AcRouteProtocol.h": "76311fd635e6a75c6114a478be16e155375edb897af44f9d278fa82acd23b449",
+    "telemetry_hub/public/espnow.js": "a3cdc4bb42761eb421a79fbd423f4d2e5a110c948f01cb3981767f3347529085",
+    "telemetry_hub/public/autonomy-ui.js": "79d01569750e7f4b4bd9adc1b1175b4459941730d13c900b9f2ecebdc5838987",
+    "telemetry_hub/public/pursuit-ui.js": "5d289e3e6c74371f4e89c832466d4c2cec7cadc3cfb87e9bf215d41c55238fac",
+    "telemetry_hub/public/route-viewer.js": "7f8adf4fcecaf715434b559ebce53a5ffa416c99e8f384438d308bf8a5b03fd6",
+    "docs/PURE_PURSUIT_TEACH_REPEAT.md": "65a72ad7e29b507de8f7d99b56e139802eee14575da1d06b2c1c946c447ec184",
+    "docs/CONTROL_ANGULAR_PID.md": "8185f2cc703002baf71dca9ab651e9936e14dbb9c0520367c96ea437ecc41efd"
+  },
+  "analyzer_sha256": "ccac10a201bae0210139ad5dd3c719cad7889cd146ed2213fd85c9539a4a8f60"
+}

@@ -1,0 +1,1265 @@
+{
+  "scope": "Passive file analysis through production GUI CRC/field parsers. Poses and distances are estimates, not external accuracy measurements.",
+  "hardware_access": false,
+  "commands_sent": [],
+  "comparisons_between_epochs_performed": false,
+  "runtime_checksum_parameters": {
+    "speed_mm_s": 250,
+    "lookahead_mm": 200,
+    "source": "Explicit analysis parameters; defaults match the Xbox circuit image"
+  },
+  "lines": 2201,
+  "complete_lines": 2200,
+  "partial_tail_ignored": false,
+  "envelopes_valid": 1990,
+  "other_lines": 210,
+  "envelopes_invalid": 0,
+  "envelope_duplicates": 0,
+  "envelope_replays": 0,
+  "receiver_sessions": [
+    704710253
+  ],
+  "car_versions": [
+    33
+  ],
+  "family_stats": {
+    "I1": {
+      "present": 1989,
+      "valid_crc_and_fields": 1989,
+      "invalid": 0
+    },
+    "P1": {
+      "present": 1989,
+      "valid_crc_and_fields": 1989,
+      "invalid": 0
+    },
+    "N1": {
+      "present": 1989,
+      "valid_crc_and_fields": 1989,
+      "invalid": 0
+    },
+    "Q1": {
+      "present": 1989,
+      "valid_crc_and_fields": 1989,
+      "invalid": 0
+    },
+    "W1": {
+      "present": 760,
+      "valid_crc_and_fields": 760,
+      "invalid": 0
+    }
+  },
+  "route_snapshots": {
+    "present": 1989,
+    "valid_fnv_and_fields": 1989,
+    "invalid": 0
+  },
+  "issues": [
+    {
+      "kind": "Multiple boot/frame/car sessions: cross-origin comparisons blocked; read each epoch separately."
+    }
+  ],
+  "epochs": [
+    {
+      "boot_id": 2845699346,
+      "frame_seq": 1,
+      "car_session": 1849047502,
+      "first_line": 2,
+      "last_line": 725,
+      "valid_unique_p1": 650,
+      "valid_unique_n1_q1_pairs": 625,
+      "unmatched_n1_q1_publications": 30,
+      "replay_or_duplicate_frames": {
+        "P1": 5,
+        "N1Q1": 0
+      },
+      "max_p1_sample_gap_ms": 610,
+      "max_n1_q1_sample_gap_ms": 1430,
+      "imu_last": {
+        "line": 725,
+        "boot_id": 2845699346,
+        "origin_seq": 1,
+        "seq": 3343,
+        "time_ms": 170539,
+        "age_ms": 8,
+        "flags": 7,
+        "calibration": 0,
+        "fault": 0,
+        "yaw_mdeg": 0,
+        "rate_mdps": -259,
+        "delivery_age_ms": 610
+      },
+      "route_versions": [
+        {
+          "line": 2,
+          "boot_id": 2845699346,
+          "frame_seq": 1,
+          "car_session": 1849047502,
+          "revision": 2,
+          "seq": 3052,
+          "time_ms": 30616,
+          "count": 0,
+          "home_heading_mdeg": 0,
+          "flags": 0,
+          "checksum32": 2288098220,
+          "age_ms": 71,
+          "points_mm": []
+        }
+      ],
+      "unique_capture_results": [],
+      "runtime_checksum_checks": [],
+      "state_windows": [
+        {
+          "start_stm_ms": 30566,
+          "end_stm_ms": 170596,
+          "first_line": 2,
+          "last_line": 725,
+          "frames": 625,
+          "state": 0,
+          "reason": 5,
+          "phase": 0,
+          "phase_name": "idle",
+          "segment": 0,
+          "observed_duration_s": 140.03
+        }
+      ],
+      "phase_segment_transitions": [],
+      "checkpoint_visit_observations": [],
+      "active_observation": {
+        "frames": 0,
+        "first_stm_ms": null,
+        "last_stm_ms": null,
+        "observed_duration_s": 0,
+        "phases": [],
+        "estimated_xy_extent_m": null
+      },
+      "first_fault": null,
+      "mission_execution_observed": {
+        "entry_transfer": false,
+        "ordered_circuit": false,
+        "initial_alignment_only": false,
+        "checkpoint_visits_observed": 0
+      },
+      "post_fault_zero_outputs_observed": false,
+      "post_fault_zero_outputs_line": null,
+      "last_control": {
+        "line": 725,
+        "source_age_ms": 654,
+        "state": 0,
+        "faults": 0,
+        "drivers": 0,
+        "valid": 15,
+        "readings": {
+          "lf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          },
+          "rf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          },
+          "lb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          },
+          "rb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          }
+        }
+      },
+      "expected_checkpoint_order": [
+        1
+      ],
+      "observed_checkpoint_order": [],
+      "all_checkpoint_transitions_and_proximity_observed": false,
+      "completion": null,
+      "assessment": "COMPLETE not observed in the captured coherent stream; no success inferred",
+      "limitations": [
+        "Route points come only from canonical FNV-valid full snapshots, never W1 reconstruction.",
+        "Radio publications may omit transitions; missing observations do not prove skipped motion.",
+        "Each boot/frame/car session is analyzed separately; no pose comparison across reset/reconnection.",
+        "Control text has format/range validation but no independent wire CRC; it is inside the radio JSON already assembled by the receiver."
+      ]
+    },
+    {
+      "boot_id": 2845699346,
+      "frame_seq": 1,
+      "car_session": 3736619001,
+      "first_line": 728,
+      "last_line": 1273,
+      "valid_unique_p1": 488,
+      "valid_unique_n1_q1_pairs": 452,
+      "unmatched_n1_q1_publications": 41,
+      "replay_or_duplicate_frames": {
+        "P1": 6,
+        "N1Q1": 0
+      },
+      "max_p1_sample_gap_ms": 410,
+      "max_n1_q1_sample_gap_ms": 3270,
+      "imu_last": {
+        "line": 1273,
+        "boot_id": 2845699346,
+        "origin_seq": 3,
+        "seq": 5425,
+        "time_ms": 276803,
+        "age_ms": 4,
+        "flags": 31,
+        "calibration": 2,
+        "fault": 0,
+        "yaw_mdeg": -2,
+        "rate_mdps": -19,
+        "delivery_age_ms": 543
+      },
+      "route_versions": [
+        {
+          "line": 728,
+          "boot_id": 2845699346,
+          "frame_seq": 1,
+          "car_session": 3736619001,
+          "revision": 2,
+          "seq": 17218,
+          "time_ms": 172276,
+          "count": 0,
+          "home_heading_mdeg": 0,
+          "flags": 0,
+          "checksum32": 2323069783,
+          "age_ms": 8,
+          "points_mm": []
+        }
+      ],
+      "unique_capture_results": [],
+      "runtime_checksum_checks": [],
+      "state_windows": [
+        {
+          "start_stm_ms": 172226,
+          "end_stm_ms": 276656,
+          "first_line": 728,
+          "last_line": 1272,
+          "frames": 452,
+          "state": 0,
+          "reason": 5,
+          "phase": 0,
+          "phase_name": "idle",
+          "segment": 0,
+          "observed_duration_s": 104.43
+        }
+      ],
+      "phase_segment_transitions": [],
+      "checkpoint_visit_observations": [],
+      "active_observation": {
+        "frames": 0,
+        "first_stm_ms": null,
+        "last_stm_ms": null,
+        "observed_duration_s": 0,
+        "phases": [],
+        "estimated_xy_extent_m": null
+      },
+      "first_fault": null,
+      "mission_execution_observed": {
+        "entry_transfer": false,
+        "ordered_circuit": false,
+        "initial_alignment_only": false,
+        "checkpoint_visits_observed": 0
+      },
+      "post_fault_zero_outputs_observed": false,
+      "post_fault_zero_outputs_line": null,
+      "last_control": {
+        "line": 1273,
+        "source_age_ms": 622,
+        "state": 0,
+        "faults": 0,
+        "drivers": 0,
+        "valid": 15,
+        "readings": {
+          "lf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": -1,
+            "dutyMilli": 0
+          },
+          "rf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          },
+          "lb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": -1,
+            "dutyMilli": 0
+          },
+          "rb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          }
+        }
+      },
+      "expected_checkpoint_order": [
+        1
+      ],
+      "observed_checkpoint_order": [],
+      "all_checkpoint_transitions_and_proximity_observed": false,
+      "completion": null,
+      "assessment": "COMPLETE not observed in the captured coherent stream; no success inferred",
+      "limitations": [
+        "Route points come only from canonical FNV-valid full snapshots, never W1 reconstruction.",
+        "Radio publications may omit transitions; missing observations do not prove skipped motion.",
+        "Each boot/frame/car session is analyzed separately; no pose comparison across reset/reconnection.",
+        "Control text has format/range validation but no independent wire CRC; it is inside the radio JSON already assembled by the receiver."
+      ]
+    },
+    {
+      "boot_id": 2845699346,
+      "frame_seq": 2,
+      "car_session": 3736619001,
+      "first_line": 1274,
+      "last_line": 2200,
+      "valid_unique_p1": 830,
+      "valid_unique_n1_q1_pairs": 807,
+      "unmatched_n1_q1_publications": 30,
+      "replay_or_duplicate_frames": {
+        "P1": 10,
+        "N1Q1": 3
+      },
+      "max_p1_sample_gap_ms": 620,
+      "max_n1_q1_sample_gap_ms": 1440,
+      "imu_last": {
+        "line": 2200,
+        "boot_id": 2845699346,
+        "origin_seq": 3,
+        "seq": 8935,
+        "time_ms": 455455,
+        "age_ms": 7,
+        "flags": 31,
+        "calibration": 2,
+        "fault": 0,
+        "yaw_mdeg": 5771,
+        "rate_mdps": 178,
+        "delivery_age_ms": 480
+      },
+      "route_versions": [
+        {
+          "line": 1274,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "car_session": 3736619001,
+          "revision": 3,
+          "seq": 27701,
+          "time_ms": 277106,
+          "count": 0,
+          "home_heading_mdeg": 0,
+          "flags": 0,
+          "checksum32": 2827036797,
+          "age_ms": 76,
+          "points_mm": []
+        },
+        {
+          "line": 1362,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "car_session": 3736619001,
+          "revision": 4,
+          "seq": 29382,
+          "time_ms": 293916,
+          "count": 1,
+          "home_heading_mdeg": 50,
+          "flags": 1,
+          "checksum32": 2817752008,
+          "age_ms": 16,
+          "points_mm": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "line": 1428,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "car_session": 3736619001,
+          "revision": 5,
+          "seq": 30626,
+          "time_ms": 306356,
+          "count": 2,
+          "home_heading_mdeg": 50,
+          "flags": 1,
+          "checksum32": 3846516838,
+          "age_ms": 146,
+          "points_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              351,
+              -161
+            ]
+          ]
+        },
+        {
+          "line": 1479,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "car_session": 3736619001,
+          "revision": 6,
+          "seq": 31584,
+          "time_ms": 315936,
+          "count": 3,
+          "home_heading_mdeg": 50,
+          "flags": 1,
+          "checksum32": 167328582,
+          "age_ms": 160,
+          "points_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              351,
+              -161
+            ],
+            [
+              836,
+              -184
+            ]
+          ]
+        },
+        {
+          "line": 1514,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "car_session": 3736619001,
+          "revision": 7,
+          "seq": 32256,
+          "time_ms": 322656,
+          "count": 4,
+          "home_heading_mdeg": 50,
+          "flags": 1,
+          "checksum32": 2514213575,
+          "age_ms": 138,
+          "points_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              351,
+              -161
+            ],
+            [
+              836,
+              -184
+            ],
+            [
+              705,
+              447
+            ]
+          ]
+        },
+        {
+          "line": 1559,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "car_session": 3736619001,
+          "revision": 8,
+          "seq": 33126,
+          "time_ms": 331356,
+          "count": 5,
+          "home_heading_mdeg": 50,
+          "flags": 1,
+          "checksum32": 554106910,
+          "age_ms": 67,
+          "points_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              351,
+              -161
+            ],
+            [
+              836,
+              -184
+            ],
+            [
+              705,
+              447
+            ],
+            [
+              72,
+              436
+            ]
+          ]
+        }
+      ],
+      "unique_capture_results": [
+        {
+          "line": 1362,
+          "session": 3736619001,
+          "seq": 838,
+          "pressed_ms": 293733,
+          "accepted": 1,
+          "reason": 0,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "pose_seq": 29363,
+          "pose_ms": 293726,
+          "x_mm": 0,
+          "y_mm": 0,
+          "heading_mdeg": 50,
+          "pose_age_ms": 7
+        },
+        {
+          "line": 1427,
+          "session": 3736619001,
+          "seq": 1061,
+          "pressed_ms": 306174,
+          "accepted": 1,
+          "reason": 0,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "pose_seq": 30607,
+          "pose_ms": 306166,
+          "x_mm": 351,
+          "y_mm": -161,
+          "heading_mdeg": -41201,
+          "pose_age_ms": 8
+        },
+        {
+          "line": 1478,
+          "session": 3736619001,
+          "seq": 1237,
+          "pressed_ms": 315815,
+          "accepted": 1,
+          "reason": 0,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "pose_seq": 31571,
+          "pose_ms": 315806,
+          "x_mm": 836,
+          "y_mm": -184,
+          "heading_mdeg": 5404,
+          "pose_age_ms": 9
+        },
+        {
+          "line": 1514,
+          "session": 3736619001,
+          "seq": 1352,
+          "pressed_ms": 322594,
+          "accepted": 1,
+          "reason": 0,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "pose_seq": 32249,
+          "pose_ms": 322586,
+          "x_mm": 705,
+          "y_mm": 447,
+          "heading_mdeg": 103749,
+          "pose_age_ms": 8
+        },
+        {
+          "line": 1558,
+          "session": 3736619001,
+          "seq": 1477,
+          "pressed_ms": 331179,
+          "accepted": 1,
+          "reason": 0,
+          "boot_id": 2845699346,
+          "frame_seq": 2,
+          "pose_seq": 33108,
+          "pose_ms": 331176,
+          "x_mm": 72,
+          "y_mm": 436,
+          "heading_mdeg": -178683,
+          "pose_age_ms": 3
+        }
+      ],
+      "runtime_checksum_checks": [
+        {
+          "line": 1586,
+          "token": 8,
+          "expected": 4147746324,
+          "observed": 4147746324,
+          "valid": true,
+          "note": "Runtime Q1 checksum has a different word layout from canonical full-route R1 FNV; equality between those checksums is not required."
+        }
+      ],
+      "state_windows": [
+        {
+          "start_stm_ms": 277056,
+          "end_stm_ms": 335566,
+          "first_line": 1274,
+          "last_line": 1581,
+          "frames": 259,
+          "state": 0,
+          "reason": 0,
+          "phase": 0,
+          "phase_name": "idle",
+          "segment": 0,
+          "observed_duration_s": 58.51
+        },
+        {
+          "start_stm_ms": 335766,
+          "end_stm_ms": 336166,
+          "first_line": 1582,
+          "last_line": 1585,
+          "frames": 3,
+          "state": 3,
+          "reason": 0,
+          "phase": 0,
+          "phase_name": "idle",
+          "segment": 0,
+          "observed_duration_s": 0.4
+        },
+        {
+          "start_stm_ms": 336366,
+          "end_stm_ms": 343016,
+          "first_line": 1586,
+          "last_line": 1620,
+          "frames": 32,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 4,
+          "observed_duration_s": 6.65
+        },
+        {
+          "start_stm_ms": 343226,
+          "end_stm_ms": 346246,
+          "first_line": 1621,
+          "last_line": 1637,
+          "frames": 15,
+          "state": 1,
+          "reason": 0,
+          "phase": 3,
+          "phase_name": "entry_transfer",
+          "segment": 4,
+          "observed_duration_s": 3.02
+        },
+        {
+          "start_stm_ms": 346446,
+          "end_stm_ms": 352526,
+          "first_line": 1638,
+          "last_line": 1670,
+          "frames": 30,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 0,
+          "observed_duration_s": 6.08
+        },
+        {
+          "start_stm_ms": 352736,
+          "end_stm_ms": 355596,
+          "first_line": 1671,
+          "last_line": 1685,
+          "frames": 14,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 0,
+          "observed_duration_s": 2.86
+        },
+        {
+          "start_stm_ms": 355796,
+          "end_stm_ms": 359406,
+          "first_line": 1686,
+          "last_line": 1704,
+          "frames": 17,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 1,
+          "observed_duration_s": 3.61
+        },
+        {
+          "start_stm_ms": 359606,
+          "end_stm_ms": 362446,
+          "first_line": 1705,
+          "last_line": 1721,
+          "frames": 15,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 1,
+          "observed_duration_s": 2.84
+        },
+        {
+          "start_stm_ms": 362856,
+          "end_stm_ms": 370766,
+          "first_line": 1722,
+          "last_line": 1764,
+          "frames": 39,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 2,
+          "observed_duration_s": 7.91
+        },
+        {
+          "start_stm_ms": 370966,
+          "end_stm_ms": 374606,
+          "first_line": 1765,
+          "last_line": 1784,
+          "frames": 18,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 2,
+          "observed_duration_s": 3.64
+        },
+        {
+          "start_stm_ms": 375006,
+          "end_stm_ms": 382046,
+          "first_line": 1785,
+          "last_line": 1822,
+          "frames": 35,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 3,
+          "observed_duration_s": 7.04
+        },
+        {
+          "start_stm_ms": 382446,
+          "end_stm_ms": 386266,
+          "first_line": 1823,
+          "last_line": 1844,
+          "frames": 20,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 3,
+          "observed_duration_s": 3.82
+        },
+        {
+          "start_stm_ms": 386666,
+          "end_stm_ms": 393316,
+          "first_line": 1845,
+          "last_line": 1879,
+          "frames": 31,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 4,
+          "observed_duration_s": 6.65
+        },
+        {
+          "start_stm_ms": 393516,
+          "end_stm_ms": 396576,
+          "first_line": 1880,
+          "last_line": 1894,
+          "frames": 14,
+          "state": 1,
+          "reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 4,
+          "observed_duration_s": 3.06
+        },
+        {
+          "start_stm_ms": 396786,
+          "end_stm_ms": 404026,
+          "first_line": 1895,
+          "last_line": 1934,
+          "frames": 36,
+          "state": 1,
+          "reason": 0,
+          "phase": 4,
+          "phase_name": "home_heading",
+          "segment": 4,
+          "observed_duration_s": 7.24
+        },
+        {
+          "start_stm_ms": 405026,
+          "end_stm_ms": 455506,
+          "first_line": 1937,
+          "last_line": 2200,
+          "frames": 229,
+          "state": 2,
+          "reason": 0,
+          "phase": 5,
+          "phase_name": "complete",
+          "segment": 4,
+          "observed_duration_s": 50.48
+        }
+      ],
+      "phase_segment_transitions": [
+        {
+          "line": 1586,
+          "stm_ms": 336366,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 4,
+          "owner": 2,
+          "progress_m": 0,
+          "remaining_m": 3.033,
+          "pose": {
+            "line": 1586,
+            "x_m": 0.072,
+            "y_m": 0.436,
+            "yaw_deg": -178.67,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1621,
+          "stm_ms": 343226,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 3,
+          "phase_name": "entry_transfer",
+          "segment": 4,
+          "owner": 2,
+          "progress_m": 0,
+          "remaining_m": 3.033,
+          "pose": {
+            "line": 1621,
+            "x_m": 0.075,
+            "y_m": 0.443,
+            "yaw_deg": -99.919,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1638,
+          "stm_ms": 346446,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 0,
+          "owner": 2,
+          "progress_m": 0.442,
+          "remaining_m": 2.591,
+          "pose": null
+        },
+        {
+          "line": 1671,
+          "stm_ms": 352736,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 0,
+          "owner": 2,
+          "progress_m": 0.442,
+          "remaining_m": 2.591,
+          "pose": {
+            "line": 1671,
+            "x_m": 0.001,
+            "y_m": 0.018,
+            "yaw_deg": -27.178,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1686,
+          "stm_ms": 355796,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 1,
+          "owner": 2,
+          "progress_m": 0.828,
+          "remaining_m": 2.205,
+          "pose": null
+        },
+        {
+          "line": 1705,
+          "stm_ms": 359606,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 1,
+          "owner": 2,
+          "progress_m": 0.842,
+          "remaining_m": 2.191,
+          "pose": null
+        },
+        {
+          "line": 1722,
+          "stm_ms": 362856,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 2,
+          "owner": 2,
+          "progress_m": 1.314,
+          "remaining_m": 1.719,
+          "pose": {
+            "line": 1722,
+            "x_m": 0.822,
+            "y_m": -0.185,
+            "yaw_deg": -2.344,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1765,
+          "stm_ms": 370966,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 2,
+          "owner": 2,
+          "progress_m": 1.315,
+          "remaining_m": 1.719,
+          "pose": {
+            "line": 1764,
+            "x_m": 0.818,
+            "y_m": -0.184,
+            "yaw_deg": 100.075,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1785,
+          "stm_ms": 375006,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 3,
+          "owner": 2,
+          "progress_m": 1.958,
+          "remaining_m": 1.075,
+          "pose": null
+        },
+        {
+          "line": 1823,
+          "stm_ms": 382446,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 3,
+          "owner": 2,
+          "progress_m": 1.973,
+          "remaining_m": 1.061,
+          "pose": {
+            "line": 1823,
+            "x_m": 0.703,
+            "y_m": 0.43,
+            "yaw_deg": 179.539,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1845,
+          "stm_ms": 386666,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 4,
+          "owner": 2,
+          "progress_m": 2.591,
+          "remaining_m": 0.442,
+          "pose": {
+            "line": 1845,
+            "x_m": 0.087,
+            "y_m": 0.433,
+            "yaw_deg": 176.796,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1880,
+          "stm_ms": 393516,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 1,
+          "phase_name": "ordered_circuit",
+          "segment": 4,
+          "owner": 2,
+          "progress_m": 2.592,
+          "remaining_m": 0.441,
+          "pose": {
+            "line": 1879,
+            "x_m": 0.09,
+            "y_m": 0.439,
+            "yaw_deg": -101.843,
+            "delta_ms": 100
+          }
+        },
+        {
+          "line": 1895,
+          "stm_ms": 396786,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 4,
+          "phase_name": "home_heading",
+          "segment": 4,
+          "owner": 2,
+          "progress_m": 3.033,
+          "remaining_m": 0,
+          "pose": null
+        },
+        {
+          "line": 1937,
+          "stm_ms": 405026,
+          "n1_state": 2,
+          "n1_reason": 0,
+          "phase": 5,
+          "phase_name": "complete",
+          "segment": 4,
+          "owner": 0,
+          "progress_m": 3.033,
+          "remaining_m": 0,
+          "pose": {
+            "line": 1937,
+            "x_m": 0.001,
+            "y_m": 0.017,
+            "yaw_deg": -0.338,
+            "delta_ms": 100
+          }
+        }
+      ],
+      "checkpoint_visit_observations": [
+        {
+          "line": 1638,
+          "point_index": 0,
+          "checkpoint": 1,
+          "from_phase": 3,
+          "to_phase": 2,
+          "from_segment": 4,
+          "to_segment": 0,
+          "estimated_distance_m": null,
+          "pose_delta_ms": null,
+          "transition_and_proximity_observed": false,
+          "evidence": "Observed phase/segment transition plus nearest fresh P1 within250ms;31mm includes1mm integer quantization. A segment number alone never counts as a visit."
+        },
+        {
+          "line": 1686,
+          "point_index": 1,
+          "checkpoint": 2,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 0,
+          "to_segment": 1,
+          "estimated_distance_m": null,
+          "pose_delta_ms": null,
+          "transition_and_proximity_observed": false,
+          "evidence": "Observed phase/segment transition plus nearest fresh P1 within250ms;31mm includes1mm integer quantization. A segment number alone never counts as a visit."
+        },
+        {
+          "line": 1722,
+          "point_index": 2,
+          "checkpoint": 3,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 1,
+          "to_segment": 2,
+          "estimated_distance_m": 0.0140356688476182,
+          "pose_delta_ms": 100,
+          "transition_and_proximity_observed": true,
+          "evidence": "Observed phase/segment transition plus nearest fresh P1 within250ms;31mm includes1mm integer quantization. A segment number alone never counts as a visit."
+        },
+        {
+          "line": 1785,
+          "point_index": 3,
+          "checkpoint": 4,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 2,
+          "to_segment": 3,
+          "estimated_distance_m": null,
+          "pose_delta_ms": null,
+          "transition_and_proximity_observed": false,
+          "evidence": "Observed phase/segment transition plus nearest fresh P1 within250ms;31mm includes1mm integer quantization. A segment number alone never counts as a visit."
+        },
+        {
+          "line": 1845,
+          "point_index": 4,
+          "checkpoint": 5,
+          "from_phase": 1,
+          "to_phase": 2,
+          "from_segment": 3,
+          "to_segment": 4,
+          "estimated_distance_m": 0.015297058540778355,
+          "pose_delta_ms": 100,
+          "transition_and_proximity_observed": true,
+          "evidence": "Observed phase/segment transition plus nearest fresh P1 within250ms;31mm includes1mm integer quantization. A segment number alone never counts as a visit."
+        },
+        {
+          "line": 1895,
+          "point_index": 0,
+          "checkpoint": 1,
+          "from_phase": 1,
+          "to_phase": 4,
+          "from_segment": 4,
+          "to_segment": 4,
+          "estimated_distance_m": null,
+          "pose_delta_ms": null,
+          "transition_and_proximity_observed": false,
+          "evidence": "Observed phase/segment transition plus nearest fresh P1 within250ms;31mm includes1mm integer quantization. A segment number alone never counts as a visit."
+        }
+      ],
+      "active_observation": {
+        "frames": 316,
+        "first_stm_ms": 336366,
+        "last_stm_ms": 404026,
+        "observed_duration_s": 67.66,
+        "phases": [
+          2,
+          3,
+          1,
+          4
+        ],
+        "estimated_xy_extent_m": {
+          "x_min": -0.002,
+          "x_max": 0.822,
+          "y_min": -0.187,
+          "y_max": 0.443
+        }
+      },
+      "first_fault": null,
+      "mission_execution_observed": {
+        "entry_transfer": true,
+        "ordered_circuit": true,
+        "initial_alignment_only": false,
+        "checkpoint_visits_observed": 2
+      },
+      "post_fault_zero_outputs_observed": false,
+      "post_fault_zero_outputs_line": null,
+      "last_control": {
+        "line": 2200,
+        "source_age_ms": 501,
+        "state": 0,
+        "faults": 0,
+        "drivers": 0,
+        "valid": 15,
+        "readings": {
+          "lf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": -1,
+            "dutyMilli": 0
+          },
+          "rf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          },
+          "lb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": -1,
+            "dutyMilli": 0
+          },
+          "rb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          }
+        }
+      },
+      "expected_checkpoint_order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1
+      ],
+      "observed_checkpoint_order": [
+        3,
+        5
+      ],
+      "all_checkpoint_transitions_and_proximity_observed": false,
+      "completion": {
+        "line": 1937,
+        "stm_ms": 405026,
+        "phase": 5,
+        "n1_state": 2,
+        "route_token": 8,
+        "estimated_terminal_pose": {
+          "line": 1937,
+          "x_m": 0.001,
+          "y_m": 0.017,
+          "yaw_deg": -0.338,
+          "delta_ms": 100
+        },
+        "estimated_position_error_m": 0.017029386365926404,
+        "estimated_heading_error_deg": -0.38800000000003365,
+        "home_heading_deg": 0.05,
+        "zero_outputs_observed_near_completion": true,
+        "zero_outputs_line": 1937,
+        "stop_control": {
+          "state": 0,
+          "faults": 0,
+          "drivers": 0,
+          "valid": 15,
+          "rpm": {
+            "lf": 0,
+            "rf": 0,
+            "lb": 0,
+            "rb": 0
+          },
+          "duty_milli": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "limitation": "Firmware completion and estimated pose only. No external distance/angle accuracy or physical motion is inferred."
+      },
+      "assessment": "COMPLETE observed in a coherent CRC-valid N1/Q1 pair; physical precision remains unmeasured",
+      "limitations": [
+        "Route points come only from canonical FNV-valid full snapshots, never W1 reconstruction.",
+        "Radio publications may omit transitions; missing observations do not prove skipped motion.",
+        "Each boot/frame/car session is analyzed separately; no pose comparison across reset/reconnection.",
+        "Control text has format/range validation but no independent wire CRC; it is inside the radio JSON already assembled by the receiver."
+      ]
+    }
+  ],
+  "homogeneous_origin_and_car_session": false,
+  "input": {
+    "path": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_fine_turn_20261128\\live_20261128_214031_436.log",
+    "bytes_read": 4381690,
+    "sha256": "00550ec2349d4effa539c8596c5198e614c62b72d95c08b46d6eb17bbbedd5c1",
+    "analyzed_utc": "2026-11-29T03:47:51.348Z",
+    "note": "File may still be growing; only complete newline-terminated records from this read are analyzed."
+  },
+  "analyzer_sha256": "bc67f751432db173e8c42de6b7a0f569bee0826b19880799288a8413ff6330b8",
+  "csv_time_semantics": {
+    "stm_ms": "Exact coherent N1/Q1 sample timestamp",
+    "n1_x_m": "Exact N1 position at stm_ms",
+    "x_m": "Nearest fresh P1 sample; see pose_stm_ms and pose_delta_ms",
+    "control_stm_ms": "Timestamp parsed from the wheel counts line in the same receiver snapshot as the selected control line; null if unavailable"
+  }
+}

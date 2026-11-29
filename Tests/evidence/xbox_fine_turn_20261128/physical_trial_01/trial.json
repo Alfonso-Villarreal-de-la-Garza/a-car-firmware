@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "status": "CIRCUIT_COMPLETED_USER_CONFIRMED",
+  "date_local": "2026-11-28",
+  "code_commit": "9f6b0c8cc61001e620910a3ed192dd4053586e99",
+  "stm_source_sha256": "8e1916bde5e99880816c4cb1e707a15f875fcf212c1583e637e4a017ea6d2c72",
+  "stm_hex_sha256": "2106e89888ff904019d74f0b6eb027f8828e543ba90afc01b282a66552766b58",
+  "esp_version": 33,
+  "receiver_version": 4,
+  "gui_commit": "c3ef4fb154d480d3ce5c019c618ff269a3a6baf4",
+  "boot_id": 2845699346,
+  "navigation_frame": 2,
+  "car_session": 3736619001,
+  "receiver_sessions": [
+    704710253
+  ],
+  "route": {
+    "line": 1559,
+    "boot_id": 2845699346,
+    "frame_seq": 2,
+    "car_session": 3736619001,
+    "revision": 8,
+    "seq": 33126,
+    "time_ms": 331356,
+    "count": 5,
+    "home_heading_mdeg": 50,
+    "flags": 1,
+    "checksum32": 554106910,
+    "age_ms": 67,
+    "points_mm": [
+      [
+        0,
+        0
+      ],
+      [
+        351,
+        -161
+      ],
+      [
+        836,
+        -184
+      ],
+      [
+        705,
+        447
+      ],
+      [
+        72,
+        436
+      ]
+    ]
+  },
+  "duration": {
+    "first_running_sample_ms": "336366",
+    "first_complete_sample_ms": 405026,
+    "observed_start_to_complete_s": 68.66,
+    "not_exact_actuation_duration": true
+  },
+  "sequence_observed": [
+    "initial_alignment",
+    "last_to_first_transfer",
+    "ordered_circuit_segments_0_to_4",
+    "home_heading",
+    "complete"
+  ],
+  "terminal": {
+    "source": "CRC-valid N1, coherent with Q1 at the same boot/frame/sequence/time",
+    "time_ms": 405026,
+    "x_m": 0.001,
+    "y_m": 0.017,
+    "heading_deg": -0.339,
+    "home_heading_deg": 0.05,
+    "estimated_position_error_m": 0.0170293863659264,
+    "estimated_heading_delta_deg": -0.38900000000001,
+    "controller_reference_minus_heading_error_deg": 0.389,
+    "all_outputs_zero": true,
+    "all_four_rpm_zero": true
+  },
+  "integrity": {
+    "valid_json_envelopes": 1990,
+    "invalid_json_envelopes": 0,
+    "partial_tail_ignored": false,
+    "frame_validators": {
+      "I1": {
+        "present": 1989,
+        "valid_crc_and_fields": 1989,
+        "invalid": 0
+      },
+      "P1": {
+        "present": 1989,
+        "valid_crc_and_fields": 1989,
+        "invalid": 0
+      },
+      "N1": {
+        "present": 1989,
+        "valid_crc_and_fields": 1989,
+        "invalid": 0
+      },
+      "Q1": {
+        "present": 1989,
+        "valid_crc_and_fields": 1989,
+        "invalid": 0
+      },
+      "W1": {
+        "present": 760,
+        "valid_crc_and_fields": 760,
+        "invalid": 0
+      }
+    },
+    "route_snapshots": {
+      "present": 1989,
+      "valid_fnv_and_fields": 1989,
+      "invalid": 0
+    },
+    "runtime_checksum_checks": [
+      {
+        "line": 1586,
+        "token": 8,
+        "expected": 4147746324,
+        "observed": 4147746324,
+        "valid": true,
+        "note": "Runtime Q1 checksum has a different word layout from canonical full-route R1 FNV; equality between those checksums is not required."
+      }
+    ],
+    "epochs_separated": 3,
+    "cross_epoch_comparisons_performed": false
+  },
+  "safety": {
+    "fault_during_mission": null,
+    "motor_faults_values": [
+      0
+    ],
+    "driver_faults_values": [
+      0
+    ],
+    "encoder_valid_mask_values": [
+      15
+    ],
+    "peak_published_duty": 0.302,
+    "published_duty_is_not_every_control_cycle": true,
+    "angular_tolerances_unchanged": true,
+    "gains_unchanged": true,
+    "protections_unchanged": true
+  },
+  "user_observation": {
+    "quote": "Aproximadamente una pulgada desplazado, todo lo dem\u00e1s perfecto",
+    "all_points_return_and_orientation_confirmed": true,
+    "approximate_displacement_inches": 1,
+    "approximate_displacement_m": 0.0254,
+    "external_precision_measurement": false,
+    "external_heading_measurement_deg": null
+  },
+  "capture": {
+    "metadata": "captures\\xbox_fine_turn_20261128\\live_20261128_214031_436.json",
+    "bytes": 4381690,
+    "seconds": 423.3418883,
+    "started_utc": "2026-11-29T03:40:31.4470562Z",
+    "ended_utc": "2026-11-29T03:47:34.8572599Z",
+    "raw_binary": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_fine_turn_20261128\\live_20261128_214031_436.bin",
+    "decoded_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_fine_turn_20261128\\live_20261128_214031_436.log",
+    "raw_sha256": "00550ec2349d4effa539c8596c5198e614c62b72d95c08b46d6eb17bbbedd5c1",
+    "metadata_sha256": "73436093a806164bd14e066e30ca65ba096d86b18b19db950e308ffc2930c616",
+    "commands_sent": [],
+    "reset_requested": false,
+    "closed": true,
+    "port_freed": "COM10"
+  },
+  "files": {
+    "analysis": "analysis.json",
+    "csv": "analysis.csv",
+    "plot": "trial.png",
+    "checkpoint_proof": "checkpoint-witness.json"
+  },
+  "limitations": [
+    "Estimated encoders/IMU pose is not an external precision measurement.",
+    "User displacement is approximate, not a ruler measurement.",
+    "Radio sampling does not expose every control cycle or independently measure the internal 500ms arrival quiet guard.",
+    "Base analyzer P1 proximity checks may miss arrivals when asynchronous P1 publications do not cover a transition; the coherent N1/Q1 witness is separate."
+  ],
+  "checkpoint_order_verified": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    1
+  ],
+  "all_checkpoint_transitions_with_exact_n1_verified": true,
+  "checkpoint_witness_sha256": "74c316da37b4e55d24672a33163d86190674ef08e110aa846dd7246b793778ce",
+  "analyzer_tests_passed": 3
+}

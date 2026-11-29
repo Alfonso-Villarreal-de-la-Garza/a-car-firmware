@@ -1,6 +1,6 @@
 # Recuperación del giro fino a bajas revoluciones
 
-**Estado: firmware cargado y arranque en reposo verificado; repetición física pendiente.** Parte del [primer ensayo de circuito](../Tests/evidence/xbox_closed_circuit_20261128/physical_trial_01/README.md), que se detuvo en la alineación inicial cerca de 1.15° de error. Se conservan la adquisición de ±0.5°, la liberación de ±1° y todas las protecciones.
+**Estado: circuito de cinco puntos completado y confirmado por el equipo.** Parte del [primer ensayo de circuito](../Tests/evidence/xbox_closed_circuit_20261128/physical_trial_01/README.md), que se detuvo en la alineación inicial cerca de 1.15° de error. Se conservan la adquisición de ±0.5°, la liberación de ±1° y todas las protecciones.
 
 ## Problema observado
 
@@ -52,3 +52,9 @@ Solo hace falta actualizar el **STM32**. El protocolo no cambia; ESP32 del carri
 La recarga reinicia el STM32 y pierde calibración y checkpoints en RAM. Después hay que calibrar con Menu y enseñar de nuevo una figura con X antes de repetir LB. La repetición se registrará sin órdenes de movimiento desde la computadora y distinguirá traslado, visita de cada punto, cierre y ángulo final.
 
 La [carga real](../Tests/evidence/xbox_fine_turn_20261128/deployment.json) verificó la imagen y la identidad `8e1916bd…` en la NUCLEO-H753ZI. Durante seis segundos de lectura pasiva se observaron 29 reportes, máscara de encoders 15, fallos de motor y driver en cero y cuatro salidas en cero. La IMU responde sin fallo, pero todavía requiere calibración tras el reinicio. El contador UART se mantuvo en un error de arranque, sin incremento en esa ventana. Este resultado acredita carga y reposo, no el recorrido físico.
+
+## Resultado físico
+
+Después de calibrar con Menu y guardar cinco puntos con X, el [nuevo ensayo con LB](../Tests/evidence/xbox_fine_turn_20261128/physical_trial_01/README.md) completó el traslado al inicio, la figura 1→2→3→4→5→1 y el ángulo de casa. Se verificaron seis llegadas mediante transiciones y N1/Q1 coherentes. No hubo fallos reportados y las cuatro salidas terminaron en cero.
+
+La ejecución observada duró 68.66 s. La estimación final fue X=0.001 m, Y=0.017 m y una diferencia angular de −0.389°. El equipo confirmó el recorrido y la orientación con un desplazamiento físico aproximado de una pulgada, unos 2.5 cm. La observación física y la pose interna se documentan separadamente; este único ensayo no caracteriza repetibilidad ni precisión absoluta.
