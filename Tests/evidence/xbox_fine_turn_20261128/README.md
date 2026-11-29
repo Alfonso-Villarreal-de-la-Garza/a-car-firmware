@@ -1,6 +1,6 @@
 # Corrección del giro fino — validación de software
 
-**SOFTWARE_VALIDATED_NOT_LOADED.** Se prepara únicamente una imagen STM32. ESP32 33 y receptor USB 4 permanecen sin cambios. El despliegue y el nuevo ensayo físico se registran aparte.
+**FLASH_AND_IDLE_STARTUP_VERIFIED_PHYSICAL_CIRCUIT_PENDING.** El STM32 ya se cargó por ST-LINK y pasó la verificación de lectura. Su identidad de fuentes coincide con el candidato, los cuatro encoders están válidos y las salidas permanecen en cero sin fallos de motores o drivers. ESP32 33 y receptor USB 4 permanecen sin cambios. Falta calibrar y repetir la figura física.
 
 La corrección permite que el PID de rueda libere una integral negativa que estaba cancelando la compensación estática: requiere referencia positiva de hasta 5 revoluciones por minuto, error positivo, Ki/kS activos y al menos 200 ms de observación continua con velocidad medida de magnitud ≤0.1. La primera muestra no acredita el tiempo anterior; huecos mayores de 30 ms y lecturas fuera de condiciones reinician la observación. Se recorta únicamente la integral negativa y se mantienen PID, saturación y antiwindup.
 
@@ -22,6 +22,6 @@ La fricción estática 0.142, pérdidas de marcha, ganancia de motor 300 y respu
 
 Fuente autónoma: `8e1916bde5e99880816c4cb1e707a15f875fcf212c1583e637e4a017ea6d2c72`. HEX: `2106e89888ff904019d74f0b6eb027f8828e543ba90afc01b282a66552766b58`. ELF: `09d4ca82ba54b23974f4416da45945e5065f1c0292b0cd722a58310be5449d9d`. Memoria: texto 104964, datos 1092 y BSS 15304 bytes; no se midieron pila máxima ni tiempo de ejecución máximo en el procesador.
 
-[Resumen y hashes](software-validation.json) · [Lógica y alcance](../../../docs/LOW_RPM_TURN_RECOVERY.md) · [Prueba integrada](../../../acar_control/tests/fine_turn_integration_test.c).
+[Validación previa de software y hashes](software-validation.json) · [Carga y arranque real](deployment.json) · [Lógica y alcance](../../../docs/LOW_RPM_TURN_RECOVERY.md) · [Prueba integrada](../../../acar_control/tests/fine_turn_integration_test.c).
 
 Los logs completos se conservan localmente en `build/xbox-fine-turn-20261128`. El firmware anterior y los datos de su primer ensayo permanecen respaldados.

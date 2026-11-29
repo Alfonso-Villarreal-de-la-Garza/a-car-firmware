@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "FLASH_AND_IDLE_STARTUP_VERIFIED_PHYSICAL_CIRCUIT_PENDING",
+  "date_local": "2026-11-28",
+  "loaded": true,
+  "stm_target": "autonomous-imu",
+  "stm_source_sha256": "8e1916bde5e99880816c4cb1e707a15f875fcf212c1583e637e4a017ea6d2c72",
+  "stm_hex_sha256": "2106e89888ff904019d74f0b6eb027f8828e543ba90afc01b282a66552766b58",
+  "stm_readback_verified_by_programmer": true,
+  "stlink_serial": "002400233335510635383531",
+  "stm_boot_id": 2845699346,
+  "stm_idle_control_frames": 29,
+  "stm_identity_source_verified": true,
+  "motor_faults": 0,
+  "driver_faults": 0,
+  "encoder_valid_mask": 15,
+  "all_outputs_zero": true,
+  "imu_calibration": 0,
+  "imu_fault": 0,
+  "esp_version": 33,
+  "esp_written_this_deployment": false,
+  "receiver_version": 4,
+  "receiver_written_this_deployment": false,
+  "esp_session": 1849047502,
+  "receiver_session": 704710253,
+  "firmware_commit": "9f6b0c8cc61001e620910a3ed192dd4053586e99",
+  "gui_commit": "c3ef4fb154d480d3ce5c019c618ff269a3a6baf4",
+  "stm_uart_error_counter_observed": [
+    1
+  ],
+  "stm_uart_counter_increased_in_passive_window": false,
+  "protections_tolerances_gains_unchanged": true,
+  "physical_circuit_tested": false,
+  "raw_artifacts_local_only": {
+    "stm_passive_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\bringup_20261120\\passive_20261128_214008_582.log",
+    "stm_passive_log_sha256": "139dbf6cb5bf3b46ebf6308be8e4fa64ff972dee99fd4c9f52e5cf7493bcf792",
+    "stm_flash_log": "build\\xbox-fine-turn-20261128\\flash_stm32_20261128_213956_613.log",
+    "stm_flash_log_sha256": "5dcf7ef25a7154bfdc921a3e9a8ae8d53e7df400854ea45d55fc4dde9d8bac9b"
+  },
+  "next_step": "User Menu calibration while still; teach fresh figure with X; capture LB full circuit."
+}
