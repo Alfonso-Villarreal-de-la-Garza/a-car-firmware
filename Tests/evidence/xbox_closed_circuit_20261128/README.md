@@ -35,6 +35,8 @@ Al restaurar el extra como receptor se recibieron 28 instantáneas en seis segun
 
 ## Pendiente
 
-Recalibrar y enseñar una figura nueva; la recarga borró los checkpoints en RAM. Después medir físicamente el paso por cada punto y el cierre. El error físico anterior de unos 50 cm longitudinales no se considera resuelto por esta corrección de secuencia.
+El [primer ensayo físico](physical_trial_01/README.md) ya se capturó: se detuvo durante el giro inicial por falta de mejora angular, cerca de 1.15° de error. No llegó a recorrer la figura. Se conservan datos, gráfica y confirmación del usuario; el seguimiento completo sigue pendiente de corregir y repetir.
+
+La calibración y los cuatro puntos de este ensayo siguen conservados. Una futura recarga de la corrección exigirá recalibrar y enseñar de nuevo, porque los checkpoints viven en RAM. Después habrá que medir físicamente el paso por cada punto y el cierre. El error físico anterior de unos 50 cm longitudinales tampoco se considera resuelto.
 
 [Lógica y operación](../../../docs/XBOX_CLOSED_CIRCUIT.md).

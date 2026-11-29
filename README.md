@@ -27,6 +27,8 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
   cierra al primero y recupera su orientación. STM32 y ESP32 33 conservan límites
   de actuación y guardas; la figura todavía no está validada físicamente.
   [Lógica y procedimiento](docs/XBOX_CLOSED_CIRCUIT.md).
+  El [primer ensayo con datos](Tests/evidence/xbox_closed_circuit_20261128/physical_trial_01/README.md)
+  se detuvo en la alineación inicial, cerca de 1.15° del objetivo, antes del traslado.
 
 - Registro de la etapa anterior, antes del circuito completo: Xbox de **0.25 m/s**, 28 de noviembre, **cargado y verificado, con arranque
   confirmado; prueba física de velocidad pendiente**. Solo el regreso directo

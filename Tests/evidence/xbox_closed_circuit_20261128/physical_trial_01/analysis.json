@@ -1,0 +1,332 @@
+{
+  "scope": "Passive file analysis through production GUI CRC/field parsers. Poses and distances are estimates, not external accuracy measurements.",
+  "hardware_access": false,
+  "commands_sent": [],
+  "comparisons_between_epochs_performed": false,
+  "runtime_checksum_parameters": {
+    "speed_mm_s": 250,
+    "lookahead_mm": 200,
+    "source": "Explicit analysis parameters; defaults match the Xbox circuit image"
+  },
+  "lines": 693,
+  "complete_lines": 692,
+  "partial_tail_ignored": true,
+  "envelopes_valid": 625,
+  "other_lines": 67,
+  "envelopes_invalid": 0,
+  "envelope_duplicates": 0,
+  "envelope_replays": 0,
+  "receiver_sessions": [
+    704710253
+  ],
+  "car_versions": [
+    33
+  ],
+  "family_stats": {
+    "I1": {
+      "present": 625,
+      "valid_crc_and_fields": 625,
+      "invalid": 0
+    },
+    "P1": {
+      "present": 625,
+      "valid_crc_and_fields": 625,
+      "invalid": 0
+    },
+    "N1": {
+      "present": 625,
+      "valid_crc_and_fields": 625,
+      "invalid": 0
+    },
+    "Q1": {
+      "present": 625,
+      "valid_crc_and_fields": 625,
+      "invalid": 0
+    },
+    "W1": {
+      "present": 625,
+      "valid_crc_and_fields": 625,
+      "invalid": 0
+    }
+  },
+  "route_snapshots": {
+    "present": 625,
+    "valid_fnv_and_fields": 625,
+    "invalid": 0
+  },
+  "issues": [],
+  "epochs": [
+    {
+      "boot_id": 1470385484,
+      "frame_seq": 2,
+      "car_session": 1849047502,
+      "first_line": 2,
+      "last_line": 692,
+      "valid_unique_p1": 625,
+      "valid_unique_n1_q1_pairs": 615,
+      "unmatched_n1_q1_publications": 10,
+      "replay_or_duplicate_frames": {
+        "P1": 0,
+        "N1Q1": 0
+      },
+      "max_p1_sample_gap_ms": 410,
+      "max_n1_q1_sample_gap_ms": 820,
+      "imu_last": {
+        "line": 692,
+        "boot_id": 1470385484,
+        "origin_seq": 3,
+        "seq": 24805,
+        "time_ms": 1358994,
+        "age_ms": 3,
+        "flags": 31,
+        "calibration": 2,
+        "fault": 0,
+        "yaw_mdeg": 124795,
+        "rate_mdps": -75,
+        "delivery_age_ms": 554
+      },
+      "route_versions": [
+        {
+          "line": 2,
+          "boot_id": 1470385484,
+          "frame_seq": 2,
+          "car_session": 1849047502,
+          "revision": 7,
+          "seq": 122412,
+          "time_ms": 1224215,
+          "count": 4,
+          "home_heading_mdeg": 6,
+          "flags": 1,
+          "checksum32": 868766592,
+          "age_ms": 196,
+          "points_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              720,
+              -112
+            ],
+            [
+              804,
+              432
+            ],
+            [
+              350,
+              540
+            ]
+          ]
+        }
+      ],
+      "unique_capture_results": [
+        {
+          "line": 2,
+          "session": 1849047502,
+          "seq": 6146,
+          "pressed_ms": 1042323,
+          "accepted": 1,
+          "reason": 0,
+          "boot_id": 1470385484,
+          "frame_seq": 2,
+          "pose_seq": 104222,
+          "pose_ms": 1042315,
+          "x_mm": 350,
+          "y_mm": 540,
+          "heading_mdeg": 177606,
+          "pose_age_ms": 8
+        }
+      ],
+      "runtime_checksum_checks": [
+        {
+          "line": 341,
+          "token": 7,
+          "expected": 1408529728,
+          "observed": 1408529728,
+          "valid": true,
+          "note": "Runtime Q1 checksum has a different word layout from canonical full-route R1 FNV; equality between those checksums is not required."
+        }
+      ],
+      "state_windows": [
+        {
+          "start_stm_ms": 1224365,
+          "end_stm_ms": 1288885,
+          "first_line": 2,
+          "last_line": 336,
+          "frames": 294,
+          "state": 0,
+          "reason": 0,
+          "phase": 0,
+          "phase_name": "idle",
+          "segment": 0,
+          "observed_duration_s": 64.52
+        },
+        {
+          "start_stm_ms": 1289085,
+          "end_stm_ms": 1289485,
+          "first_line": 337,
+          "last_line": 340,
+          "frames": 3,
+          "state": 3,
+          "reason": 0,
+          "phase": 0,
+          "phase_name": "idle",
+          "segment": 0,
+          "observed_duration_s": 0.4
+        },
+        {
+          "start_stm_ms": 1289695,
+          "end_stm_ms": 1298985,
+          "first_line": 341,
+          "last_line": 388,
+          "frames": 44,
+          "state": 1,
+          "reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 3,
+          "observed_duration_s": 9.29
+        },
+        {
+          "start_stm_ms": 1299185,
+          "end_stm_ms": 1359045,
+          "first_line": 389,
+          "last_line": 692,
+          "frames": 274,
+          "state": 4,
+          "reason": 10,
+          "phase": 6,
+          "phase_name": "fault",
+          "segment": 3,
+          "observed_duration_s": 59.86
+        }
+      ],
+      "phase_segment_transitions": [
+        {
+          "line": 341,
+          "stm_ms": 1289695,
+          "n1_state": 1,
+          "n1_reason": 0,
+          "phase": 2,
+          "phase_name": "align_next_leg",
+          "segment": 3,
+          "owner": 2,
+          "progress_m": 0,
+          "remaining_m": 3.033,
+          "pose": null
+        },
+        {
+          "line": 389,
+          "stm_ms": 1299185,
+          "n1_state": 4,
+          "n1_reason": 10,
+          "phase": 6,
+          "phase_name": "fault",
+          "segment": 3,
+          "owner": 0,
+          "progress_m": 0,
+          "remaining_m": 3.033,
+          "pose": null
+        }
+      ],
+      "checkpoint_visit_observations": [],
+      "active_observation": {
+        "frames": 44,
+        "first_stm_ms": 1289695,
+        "last_stm_ms": 1298985,
+        "observed_duration_s": 9.29,
+        "phases": [
+          2
+        ],
+        "estimated_xy_extent_m": {
+          "x_min": 0.349,
+          "x_max": 0.351,
+          "y_min": 0.537,
+          "y_max": 0.54
+        }
+      },
+      "first_fault": {
+        "line": 389,
+        "stm_ms": 1299185,
+        "reason": 10,
+        "phase": 6,
+        "segment": 3,
+        "last_active_phase": 2
+      },
+      "mission_execution_observed": {
+        "entry_transfer": false,
+        "ordered_circuit": false,
+        "initial_alignment_only": true,
+        "checkpoint_visits_observed": 0
+      },
+      "post_fault_zero_outputs_observed": true,
+      "post_fault_zero_outputs_line": 390,
+      "last_control": {
+        "line": 692,
+        "source_age_ms": 673,
+        "state": 0,
+        "faults": 0,
+        "drivers": 0,
+        "valid": 15,
+        "readings": {
+          "lf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": -1,
+            "dutyMilli": 0
+          },
+          "rf": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          },
+          "lb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": -1,
+            "dutyMilli": 0
+          },
+          "rb": {
+            "rpm": 0,
+            "countsPerTurn": 1132.1,
+            "sign": 1,
+            "dutyMilli": 0
+          }
+        }
+      },
+      "expected_checkpoint_order": [
+        1,
+        2,
+        3,
+        4,
+        1
+      ],
+      "observed_checkpoint_order": [],
+      "all_checkpoint_transitions_and_proximity_observed": false,
+      "completion": null,
+      "assessment": "FAULT observed during initial alignment; no entry transfer, ordered circuit or checkpoint arrival observed",
+      "limitations": [
+        "Route points come only from canonical FNV-valid full snapshots, never W1 reconstruction.",
+        "Radio publications may omit transitions; missing observations do not prove skipped motion.",
+        "Each boot/frame/car session is analyzed separately; no pose comparison across reset/reconnection.",
+        "Control text has format/range validation but no independent wire CRC; it is inside the radio JSON already assembled by the receiver."
+      ]
+    }
+  ],
+  "homogeneous_origin_and_car_session": true,
+  "input": {
+    "path": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_closed_circuit_20261128\\live_20261128_195742_427.log",
+    "bytes_read": 1446328,
+    "sha256": "d1f886893c22ad3bbe3a6b4fae9d2a9cc47770737e7fb8a633cf2a7bab5d2495",
+    "analyzed_utc": "2026-11-29T02:03:59.986Z",
+    "note": "File may still be growing; only complete newline-terminated records from this read are analyzed."
+  },
+  "analyzer_sha256": "bc67f751432db173e8c42de6b7a0f569bee0826b19880799288a8413ff6330b8",
+  "csv_time_semantics": {
+    "stm_ms": "Exact coherent N1/Q1 sample timestamp",
+    "n1_x_m": "Exact N1 position at stm_ms",
+    "x_m": "Nearest fresh P1 sample; see pose_stm_ms and pose_delta_ms",
+    "control_stm_ms": "Timestamp parsed from the wheel counts line in the same receiver snapshot as the selected control line; null if unavailable"
+  }
+}

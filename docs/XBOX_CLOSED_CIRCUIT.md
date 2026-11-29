@@ -1,6 +1,6 @@
 # Xbox: traslado al inicio y seguimiento de una figura cerrada
 
-**Estado: cargado y arranque detenido verificado; prueba física de la figura pendiente.** STM32 y ESP32 33 sustituyen el comportamiento de LB que solo regresaba directamente a casa. La ruta puede tener cualquier forma definida por los checkpoints; no se genera un cuadrado ni se inventan esquinas.
+**Estado: cargado y arranque detenido verificado; primer ensayo físico interrumpido en la alineación inicial.** El circuito completo todavía no está validado físicamente. STM32 y ESP32 33 sustituyen el comportamiento de LB que solo regresaba directamente a casa. La ruta puede tener cualquier forma definida por los checkpoints; no se genera un cuadrado ni se inventan esquinas.
 
 ## Secuencia solicitada
 
@@ -84,4 +84,6 @@ Las fases publicadas son: `TURNAROUND=2` para alinear un tramo, `RETURN=3` para 
 
 Compilaron cuatro perfiles ARM sin advertencias y el ESP32 33. Pasaron 59 suites nativas, 313 pruebas Node de GUI y 14 comprobaciones visuales, con fuentes estables. Hay casos de triángulo, polígono irregular, cruces, ruta ya cerrada, 32 puntos, llegada, reposo y paradas por fallos. Son verificaciones de software, no precisión medida sobre el piso.
 
-La [evidencia e identidad de los binarios](../Tests/evidence/xbox_closed_circuit_20261128/README.md) conserva la validación previa y el [recibo de carga](../Tests/evidence/xbox_closed_circuit_20261128/deployment.json). La recarga borró los checkpoints de RAM y exige enseñar otra vez. Se verificaron 28 instantáneas inalámbricas, cuatro salidas en cero y encoders válidos; la IMU responde sin fallo, pero todavía necesita calibración antes de grabar.
+La [evidencia e identidad de los binarios](../Tests/evidence/xbox_closed_circuit_20261128/README.md) conserva la validación previa y el [recibo de carga](../Tests/evidence/xbox_closed_circuit_20261128/deployment.json). La recarga borró los checkpoints de RAM. En ese arranque se verificaron 28 instantáneas inalámbricas, cuatro salidas en cero, encoders válidos e IMU sin fallo, todavía sin calibrar.
+
+Después se confirmó calibración y una figura de cuatro puntos. El [primer intento real con LB](../Tests/evidence/xbox_closed_circuit_20261128/physical_trial_01/README.md) solo ejecutó el giro inicial: quedó alrededor de 1.15° del objetivo y detuvo por falta de mejora angular. No comenzó el traslado ni recorrió los checkpoints. La captura terminó con motores desarmados y salidas cero; no se modificó firmware durante ese ensayo.

@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "date_local": "2026-11-28",
+  "status": "INITIAL_ALIGNMENT_STALLED_CIRCUIT_NOT_EXECUTED",
+  "firmware_changed": false,
+  "hardware_commands_sent": [],
+  "capture_metadata": {
+    "status": "finished",
+    "port": "COM10",
+    "baud": 230400,
+    "commands_sent": [],
+    "reset_requested": false,
+    "dtr_enable": false,
+    "rts_enable": false,
+    "started_utc": "2026-11-29T01:57:42.4379163Z",
+    "raw_binary": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_closed_circuit_20261128\\live_20261128_195742_427.bin",
+    "decoded_log": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_closed_circuit_20261128\\live_20261128_195742_427.log",
+    "stop_file": "D:\\Documents\\DC_Motor_Encoder\\captures\\xbox_closed_circuit_20261128\\live_20261128_195742_427.stop",
+    "bytes": 1446328,
+    "failure": null,
+    "seconds": 135.1606873,
+    "ended_utc": "2026-11-29T01:59:57.6852415Z"
+  },
+  "raw_log_sha256": "d1f886893c22ad3bbe3a6b4fae9d2a9cc47770737e7fb8a633cf2a7bab5d2495",
+  "raw_bin_sha256": "d1f886893c22ad3bbe3a6b4fae9d2a9cc47770737e7fb8a633cf2a7bab5d2495",
+  "raw_retained_locally": true,
+  "valid_json_envelopes": 625,
+  "crc16_frames_verified": 3125,
+  "valid_route_snapshots": 625,
+  "partial_tail_excluded": true,
+  "boot_id": 1470385484,
+  "frame_seq": 2,
+  "car_session": 1849047502,
+  "route_revision": 7,
+  "points_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      720,
+      -112
+    ],
+    [
+      804,
+      432
+    ],
+    [
+      350,
+      540
+    ]
+  ],
+  "home_heading_deg": 0.006,
+  "nominal_mission_distance_m": 3.032787,
+  "start_first_observed_running_ms": 1289695,
+  "first_observed_fault_ms": 1299185,
+  "elapsed_observed_running_to_fault_s": 9.49,
+  "active_unique_samples": 44,
+  "observed_phases_active": [
+    2
+  ],
+  "fault_reason": 10,
+  "checkpoint_arrivals_observed": 0,
+  "entry_transfer_observed": false,
+  "ordered_circuit_observed": false,
+  "complete_observed": false,
+  "terminal_sample_heading_deg": -124.114,
+  "terminal_heading_error_deg": 1.156,
+  "minimum_active_abs_error_deg": 1.142,
+  "minimum_band_required_deg": 0.5,
+  "active_remaining_mm": 3033,
+  "last_four_second_error_first_deg": 1.279,
+  "last_four_second_error_last_deg": 1.148,
+  "last_four_second_observed_improvement_deg": 0.131,
+  "motor_faults": [
+    0
+  ],
+  "driver_faults": [
+    0
+  ],
+  "encoder_valid_mask": [
+    15
+  ],
+  "post_fault_outputs_zero": true,
+  "user_confirmation": "S\u00ed, gir\u00f3 y se detuvo antes de avanzar",
+  "driver_current_measured": false,
+  "integral_state_directly_logged": false,
+  "inference": "Low-speed correction remained requested with zero published wheel speeds. Sub-14-percent duties are compatible with negative integral partly cancelling the 0.14 static feedforward; the integral state is inferred, not directly measured. Static friction/start threshold have not been measured.",
+  "data_time_semantics": {
+    "stm_ms": "Exact coherent N1/Q1 sample timestamp",
+    "n1_x_m": "Exact N1 position at stm_ms",
+    "x_m": "Nearest fresh P1 sample; see pose_stm_ms and pose_delta_ms",
+    "control_stm_ms": "Timestamp parsed from the wheel counts line in the same receiver snapshot as the selected control line; null if unavailable"
+  },
+  "artifacts": {
+    "telemetry.csv": {
+      "bytes": 102084,
+      "sha256": "8890c4d17a252f03c9783a1f17e1b96e0ee7f386d1d58fc5ec952b7d68c6e634"
+    },
+    "analysis.json": {
+      "bytes": 8948,
+      "sha256": "ac7293d82daea80fad7c32b34458aa66a50d8ca1967956149744e42dc7422ad5"
+    },
+    "trial.png": {
+      "bytes": 266249,
+      "sha256": "1608a4f85043e5bdfd1278d948e7a18a32909bc2791eb40028a6ec5be7a4a633"
+    }
+  },
+  "analysis_tool_sha256": "bc67f751432db173e8c42de6b7a0f569bee0826b19880799288a8413ff6330b8",
+  "plot_script_sha256": "8a98e8d514591a1510338c33b71815fa82dfd3e924ffab21052a3860b8fd342d",
+  "next_step": "Investigate low-speed angular actuation while retaining angle tolerances, motor supervision and progress watchdog. No firmware adjustment was applied during this passive trial."
+}
