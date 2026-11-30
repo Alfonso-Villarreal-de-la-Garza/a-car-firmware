@@ -16,6 +16,9 @@ typedef struct __UART_HandleTypeDef UART_HandleTypeDef;
 #ifndef ACAR_LIDAR_C1
 #define ACAR_LIDAR_C1
 #endif
+#ifndef ACAR_LIDAR_TIMED_STREAM
+#define ACAR_LIDAR_DIAGNOSTIC
+#endif
 
 #define COMMAND_STOP 0x25U
 #define COMMAND_INFO 0x50U
@@ -96,7 +99,7 @@ static void Drain(void)
     assert(length < sizeof(line));
     assert(line[length] == '\0');
     assert(length >= 2U && line[length - 1U] == '\n');
-    assert(strncmp(line, "@L1,", 4U) == 0 || line[length - 2U] == '\r');
+    assert(strncmp(line, "@L1,", 4U) == 0 || strncmp(line, "@L2,", 4U) == 0 || line[length - 2U] == '\r');
     assert(transcript_length + length < sizeof(transcript));
     memcpy(transcript + transcript_length, line, length);
     transcript_length += length;

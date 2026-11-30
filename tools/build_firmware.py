@@ -8,6 +8,40 @@ import shutil
 import subprocess
 
 
+TARGETS = ["encoder-bench", "motor-control", "manual-control", "manual-imu",
+           "autonomous-imu", "autonomous-lidar", "heading-bench", "pure-pursuit-bench",
+           "lidar-diagnostic", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"]
+
+
+def target_defines(target):
+    """Explicit feature/policy selection; old driving targets do not gain LiDAR."""
+    if target not in TARGETS:
+        raise ValueError(f"Unknown firmware target: {target}")
+    flags = []
+    if target in {"manual-control", "manual-imu", "autonomous-imu", "autonomous-lidar",
+                  "heading-bench", "pure-pursuit-bench", "lidar-diagnostic"}:
+        flags.append("-DACAR_MANUAL_DRIVE")
+        if target != "manual-control":
+            flags.append("-DACAR_BMI088")
+        if target in {"autonomous-imu", "autonomous-lidar", "heading-bench", "pure-pursuit-bench"}:
+            flags.append("-DACAR_AUTONOMY")
+        if target in {"heading-bench", "pure-pursuit-bench"}:
+            flags.extend(["-DACAR_HEADING_BENCH", "-u", "_printf_float"])
+        if target == "pure-pursuit-bench":
+            flags.append("-DACAR_PATH_BENCH")
+        if target == "lidar-diagnostic":
+            flags.extend(["-DACAR_LIDAR_C1", "-DACAR_LIDAR_DIAGNOSTIC"])
+        if target == "autonomous-lidar":
+            flags.extend(["-DACAR_LIDAR_C1", "-DACAR_LIDAR_TIMED_STREAM"])
+    elif target == "drv8871-bench":
+        flags.append("-DACAR_DRV8871_BENCH")
+    elif target == "drv8871-three":
+        flags.append("-DACAR_DRV8871_THREE")
+    elif target == "drv8871-rear-pair":
+        flags.append("-DACAR_DRV8871_REAR_PAIR")
+    return flags
+
+
 def git_metadata(root):
     try:
         revision = subprocess.run(
@@ -37,7 +71,7 @@ def source_fingerprint(root, target, paths):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", choices=["encoder-bench", "motor-control", "manual-control", "manual-imu", "autonomous-imu", "heading-bench", "pure-pursuit-bench", "lidar-diagnostic", "drv8871-bench", "drv8871-three", "drv8871-rear-pair"],
+    parser.add_argument("--target", choices=TARGETS,
                         default="encoder-bench")
     parser.add_argument("--toolchain-bin", type=Path)
     parser.add_argument("--output-dir", type=Path, help="Separate build directory, useful for regression profiles")
@@ -53,7 +87,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     hal = root / "Drivers/STM32H7xx_HAL_Driver"
     hal_sources = sorted((hal / "Src").glob("*.c"))
-    if args.target not in {"manual-imu", "autonomous-imu", "heading-bench", "pure-pursuit-bench", "lidar-diagnostic"}:
+    if "-DACAR_BMI088" not in target_defines(args.target):
         hal_sources = [path for path in hal_sources
                        if path.name not in {"stm32h7xx_hal_i2c.c", "stm32h7xx_hal_i2c_ex.c"}]
     sources = [
@@ -72,6 +106,7 @@ def main():
             "manual-control": "motor_output_stm32.c",
             "manual-imu": "motor_output_stm32.c",
             "autonomous-imu": "motor_output_stm32.c",
+            "autonomous-lidar": "motor_output_stm32.c",
             "heading-bench": "motor_output_stm32.c",
             "pure-pursuit-bench": "motor_output_stm32.c",
             "lidar-diagnostic": "motor_output_stm32.c",
@@ -88,24 +123,7 @@ def main():
         "--specs=nano.specs", "--specs=nosys.specs",
         f"-T{root / 'STM32H753ZITX_FLASH.ld'}", "-Wl,--gc-sections", "-static",
     ]
-    if args.target in {"manual-control", "manual-imu", "autonomous-imu", "heading-bench", "pure-pursuit-bench", "lidar-diagnostic"}:
-        flags.append("-DACAR_MANUAL_DRIVE")
-        if args.target in {"manual-imu", "autonomous-imu", "heading-bench", "pure-pursuit-bench", "lidar-diagnostic"}:
-            flags.append("-DACAR_BMI088")
-        if args.target in {"autonomous-imu", "heading-bench", "pure-pursuit-bench"}:
-            flags.append("-DACAR_AUTONOMY")
-        if args.target in {"heading-bench", "pure-pursuit-bench"}:
-            flags.extend(["-DACAR_HEADING_BENCH", "-u", "_printf_float"])
-        if args.target == "pure-pursuit-bench":
-            flags.append("-DACAR_PATH_BENCH")
-        if args.target == "lidar-diagnostic":
-            flags.append("-DACAR_LIDAR_C1")
-    elif args.target == "drv8871-bench":
-        flags.append("-DACAR_DRV8871_BENCH")
-    elif args.target == "drv8871-three":
-        flags.append("-DACAR_DRV8871_THREE")
-    elif args.target == "drv8871-rear-pair":
-        flags.append("-DACAR_DRV8871_REAR_PAIR")
+    flags.extend(target_defines(args.target))
     includes = [
         root / "Core/Inc", hal / "Inc", hal / "Inc/Legacy",
         root / "Drivers/CMSIS/Device/ST/STM32H7xx/Include",

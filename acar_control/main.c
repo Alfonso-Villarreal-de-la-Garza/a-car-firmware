@@ -1,5 +1,9 @@
 #include "main.h"
 #include "control_lock.h"
+#include "lidar_profile.h"
+#if defined(ACAR_LIDAR_C1) && !defined(ACAR_LIDAR_DIAGNOSTIC) && !defined(ACAR_LIDAR_TIMED_STREAM)
+#error "LiDAR capability needs an explicit supported firmware profile"
+#endif
 #include "encoder_format.h"
 #include "encoders_stm32.h"
 #include "motor_output_stm32.h"
@@ -56,9 +60,9 @@
 #define FIRMWARE_PROFILE "4DRV8874_HEADING_BENCH"
 #define FIRMWARE_TARGET "heading-bench"
 #define ACAR_PCB4_PROFILE 1
-#elif defined(ACAR_LIDAR_C1)
-#define FIRMWARE_PROFILE "LIDAR_C1_DIAGNOSTIC"
-#define FIRMWARE_TARGET "lidar-diagnostic"
+#elif defined(ACAR_LIDAR_DIAGNOSTIC) || defined(ACAR_LIDAR_TIMED_STREAM)
+#define FIRMWARE_PROFILE ACAR_LIDAR_FIRMWARE_PROFILE
+#define FIRMWARE_TARGET ACAR_LIDAR_FIRMWARE_TARGET
 #define ACAR_PCB4_PROFILE 1
 #elif defined(ACAR_AUTONOMY)
 #define FIRMWARE_PROFILE "4DRV8874_AUTONOMOUS_IMU"
@@ -605,7 +609,7 @@ static bool CheckOutputDriverFaults(void)
 
 static void ApplyOutputs(void)
 {
-#ifdef ACAR_LIDAR_C1
+#if ACAR_LIDAR_MOTOR_LOCKED
   /* This sensor-test profile never enables a vehicle motor, even if an
      unrelated USB or Xbox arming request arrives during the measurement. */
   MotorOutput_Sleep();
@@ -1285,7 +1289,7 @@ static bool Command(const ParsedCommand *command)
   }
   if (command->type == COMMAND_ARM)
   {
-#ifdef ACAR_LIDAR_C1
+#if ACAR_LIDAR_MOTOR_LOCKED
     return false;
 #endif
 #ifdef ACAR_PCB4_PROFILE
@@ -1738,7 +1742,7 @@ static void ProcessManual(void)
        * frame reset invalidates their storage. A later LB closes last->home. */
 #endif
       bool allow_manual_arm = DIRECTION_CALIBRATED != 0;
-#ifdef ACAR_LIDAR_C1
+#if ACAR_LIDAR_MOTOR_LOCKED
       allow_manual_arm = false;
 #endif
       bool accepted = ManualDrive_Command(&manual, &supervisor, &manual_configuration,

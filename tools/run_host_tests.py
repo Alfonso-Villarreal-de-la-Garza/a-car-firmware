@@ -66,6 +66,10 @@ TESTS = [
     ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
     ("lidar-protocol", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_protocol_test.c"], []),
     ("lidar-probe", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
+    ("lidar-probe-timed", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_timed_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
+    ("lidar-profile-normal", "c", ["acar_control/tests/lidar_profile_test.c"], []),
+    ("lidar-profile-diagnostic", "c", ["acar_control/tests/lidar_profile_test.c"], ["-DACAR_LIDAR_C1", "-DACAR_LIDAR_DIAGNOSTIC"]),
+    ("lidar-profile-timed", "c", ["acar_control/tests/lidar_profile_test.c"], ["-DACAR_LIDAR_C1", "-DACAR_LIDAR_TIMED_STREAM", "-DACAR_AUTONOMY", "-DACAR_MANUAL_DRIVE", "-DACAR_BMI088"]),
     ("lidar-uart", "c", ["acar_control/tests/lidar_uart_test.c"], ["-Iacar_control/tests/fake_lidar_hal", "-Iacar_control/tests/fake_cmsis"]),
     ("control-lock-normal", "c", ["acar_control/tests/control_lock_test.c"], ["-Iacar_control/tests/fake_cmsis"]),
     ("control-lock-lidar", "c", ["acar_control/tests/control_lock_test.c"], ["-DACAR_LIDAR_C1", "-Iacar_control/tests/fake_cmsis"]),
@@ -169,13 +173,14 @@ def main():
         "ImuSnapshot.h",
         "PathSnapshot.h", "PathStartRequest.h", "RouteSnapshot.h", "ControllerHoldRequest.h",
         "ControllerGestureDiagnostics.h",
-        "ControllerGuardPolicy.h", "FirmwareInfo.h",
+        "ControllerGuardPolicy.h", "FirmwareInfo.h", "EspNowFamilies.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",
         "acar_control/tests/motor_response_replay.c", "acar_control/manual_uart_stm32.c",
         "acar_control/lidar_probe.c", "acar_control/lidar_uart_stm32.c",
         "tools/verify_esp32_build.py", "Tests/test_verify_esp32_build.py",
+        "tools/build_firmware.py", "Tests/test_build_lidar_profile.py",
         "tools/check_output_startup_integration.py", "acar_control/main.c",
         "tools/pure_pursuit_bench.py", "Tests/test_pure_pursuit_bench.py",
     )))
@@ -214,6 +219,8 @@ def main():
         "--compiler", str(cc), "--output-dir", str(output / "output-startup-integration")], environment=environment)
     run("firmware-preflight-tests", [sys.executable, "-m", "unittest", "discover",
         "-s", "Tests", "-p", "test_verify_esp32_build.py", "-v"], environment=environment)
+    run("lidar-build-profile-tests", [sys.executable, "-m", "unittest", "discover",
+        "-s", "Tests", "-p", "test_build_lidar_profile.py", "-v"], environment=environment)
     run("pure-pursuit-client-tests", [sys.executable, "-m", "unittest", "discover",
         "-s", "Tests", "-p", "test_pure_pursuit_bench.py", "-v"], environment=environment)
     replay = [sys.executable, str(ROOT / "tools/replay_motor_response.py"), "--compiler", str(cc),

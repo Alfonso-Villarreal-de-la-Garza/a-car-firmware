@@ -2,6 +2,7 @@
 #ifdef ACAR_LIDAR_C1
 #include "lidar_protocol.h"
 #include "lidar_uart_stm32.h"
+#include "lidar_profile.h"
 #include "../shared/AcTelemetryProtocol/src/AcTelemetryProtocol.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -18,6 +19,10 @@
 #define STREAM_PART_BINS 60U
 #define STREAM_PERIOD_MS 200U
 #define STREAM_PENDING_MS 400U
+#ifdef ACAR_LIDAR_TIMED_STREAM
+#define STREAM_TIMING_MAX_GAP_MS 20U
+#define STREAM_TIMING_MAX_BACKLOG_BYTES 512U
+#endif
 
 typedef enum {
   IDLE, INITIAL_STOP, INFO_DESCRIPTOR, INFO_DATA, HEALTH_DESCRIPTOR,
@@ -40,6 +45,12 @@ static LidarNode samples[POINT_COUNT];
 static char lines[LINE_COUNT][LINE_BYTES], reason[32];
 static unsigned line_head, line_tail, line_used, peek_kind;
 static uint32_t stream_boot, stream_sequence, stream_time, stream_last_published, process_time;
+static uint32_t stream_published_ms;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+static uint32_t revolution_started_ms, stream_duration_ms;
+static uint32_t timing_last_process_ms, timing_invalidations;
+static bool timing_have_process, timing_blocked;
+#endif
 static uint32_t stream_frames, stream_dropped;
 static uint16_t revolution_bins[STREAM_BINS], stream_bins[STREAM_BINS];
 static bool revolution_started, stream_pending, stream_have_publication;
@@ -50,6 +61,10 @@ static void ClearStream(void)
   memset(revolution_bins, 0, sizeof(revolution_bins));
   memset(stream_bins, 0, sizeof(stream_bins));
   revolution_started = stream_pending = stream_have_publication = false;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  revolution_started_ms = stream_duration_ms = 0U;
+  timing_blocked = false;
+#endif
   stream_part = 0U;
   peek_ready = false;
 }
@@ -118,10 +133,14 @@ void LidarProbe_Init(void)
   sample_count = 0;
   stream_boot = stream_sequence = stream_frames = stream_dropped = 0U;
   process_time = 0U;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  timing_last_process_ms = timing_invalidations = 0U;
+  timing_have_process = false;
+#endif
   ClearStream();
   stop_sent = initialized && Send(0x25U);
-  Emit("lidar event=init ready=%u uart=4 tx=PC10 rx=PC11 baud=460800 motor_outputs=locked startup_stop_sent=%u\r\n",
-       (unsigned)initialized, (unsigned)stop_sent);
+  Emit("lidar event=init ready=%u uart=4 tx=PC10 rx=PC11 baud=460800 motor_outputs=%s startup_stop_sent=%u\r\n",
+       (unsigned)initialized, ACAR_LIDAR_OUTPUT_POLICY, (unsigned)stop_sent);
 }
 
 static bool Begin(uint32_t now, bool only_check, bool live)
@@ -133,6 +152,9 @@ static bool Begin(uint32_t now, bool only_check, bool live)
   live_mode = live;
   ClearStream();
   stream_sequence = stream_frames = stream_dropped = 0U;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  timing_invalidations = 0U;
+#endif
   nodes = ranges = starts = sync_bytes = discarded = 0;
   coverage = 0;
   min_range = UINT16_MAX; max_range = 0;
@@ -168,8 +190,21 @@ void LidarProbe_Stop(uint32_t now)
 static void StreamNode(const LidarNode *node, uint32_t now)
 {
   if (!live_mode || stream_boot == 0U) { return; }
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  /* Buffered boundaries cannot be presented as current acquisition timing.
+   * The consumer re-enables timing only after draining the suspect backlog;
+   * a subsequent fresh S=1 must then begin a whole new revolution. */
+  if (timing_blocked) { return; }
+#endif
   if (node->start) {
-    if (revolution_started && (!stream_have_publication || now - stream_last_published >= STREAM_PERIOD_MS)) {
+#ifdef ACAR_LIDAR_TIMED_STREAM
+    const uint32_t duration_ms = now - revolution_started_ms;
+    const bool complete_timing = revolution_started && duration_ms >= 1U && duration_ms <= 1000U;
+    if (revolution_started && !complete_timing) { ++stream_dropped; }
+#else
+    const bool complete_timing = revolution_started;
+#endif
+    if (complete_timing && (!stream_have_publication || now - stream_last_published >= STREAM_PERIOD_MS)) {
       /* Once part zero has been accepted by UART, this snapshot is immutable.
        * Drop a whole newer revolution rather than mix parts in one frame. */
       if (stream_pending && stream_part != 0U) { ++stream_dropped; }
@@ -178,7 +213,15 @@ static void StreamNode(const LidarNode *node, uint32_t now)
         memcpy(stream_bins, revolution_bins, sizeof(stream_bins));
         ++stream_sequence;
         if (stream_sequence == 0U) { ++stream_sequence; }
-        stream_time = stream_last_published = now;
+        stream_published_ms = stream_last_published = now;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+        /* Foreground-observed revolution boundaries, not per-ray hardware
+         * acquisition timestamps. Unsigned addition preserves clock wrap. */
+        stream_duration_ms = duration_ms;
+        stream_time = revolution_started_ms + duration_ms / 2U;
+#else
+        stream_time = now;
+#endif
         stream_have_publication = stream_pending = true;
         stream_part = 0U;
         ++stream_frames;
@@ -186,6 +229,9 @@ static void StreamNode(const LidarNode *node, uint32_t now)
     }
     memset(revolution_bins, 0, sizeof(revolution_bins));
     revolution_started = true;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+    revolution_started_ms = now;
+#endif
   }
   if (!revolution_started || node->distance_q2 == 0U) { return; }
   unsigned bin = node->angle_q6 / 128U;
@@ -261,7 +307,14 @@ static void Byte(uint8_t value, uint32_t now)
   } else if (state == SCAN_DATA && packet_used == 5U) {
     LidarNode node;
     if (Lidar_ParseNode(packet, &node)) { Node(&node, now); packet_used = 0; }
-    else { memmove(packet, packet + 1, 4); packet_used = 4; ++sync_bytes; }
+    else {
+#ifdef ACAR_LIDAR_TIMED_STREAM
+      /* A damaged/shifted record cannot leave the current timed revolution
+       * qualified. Resume only at a subsequent valid start marker. */
+      if (revolution_started) { ++stream_dropped; revolution_started = false; }
+#endif
+      memmove(packet, packet + 1, 4); packet_used = 4; ++sync_bytes;
+    }
   }
 }
 
@@ -274,12 +327,26 @@ static unsigned CoverageBins(void)
 
 void LidarProbe_Process(uint32_t now)
 {
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  const bool processing_gap = timing_have_process &&
+      now - timing_last_process_ms > STREAM_TIMING_MAX_GAP_MS;
+  timing_have_process = true;
+  timing_last_process_ms = now;
+#endif
   process_time = now;
-  if (stream_pending && now - stream_time >= STREAM_PENDING_MS) {
+  if (stream_pending && now - stream_published_ms >= STREAM_PENDING_MS) {
     stream_pending = false; ++stream_dropped; peek_ready = false;
   }
   LidarUart_Poll();
   LidarUartStats current = LidarUart_GetStats();
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  if (live_mode && (state == SCAN_DESCRIPTOR || state == SCAN_DATA) &&
+      (processing_gap || current.rx_level > STREAM_TIMING_MAX_BACKLOG_BYTES)) {
+    if (!timing_blocked) { ++timing_invalidations; ++stream_dropped; }
+    timing_blocked = true;
+    revolution_started = false;
+  }
+#endif
   if (LidarProbe_Busy() && state != FINAL_STOP &&
       (current.overruns != baseline.overruns || current.error_count != baseline.error_count ||
        current.rearm_failures != baseline.rearm_failures)) { Finish("uart_rx_error", now); }
@@ -291,6 +358,14 @@ void LidarProbe_Process(uint32_t now)
   uint8_t received[512];
   size_t count = LidarUart_Read(received, sizeof(received));
   for (size_t i = 0; i < count; ++i) { Byte(received[i], now); }
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  /* All bytes already present at the pre-read snapshot have now been
+   * consumed. Ignore any S markers in that batch and wait for a new one. */
+  if (timing_blocked && current.rx_level <= count) {
+    timing_blocked = false;
+    revolution_started = false;
+  }
+#endif
   if (state == INITIAL_STOP && now - state_since >= STOP_SETTLE_MS) { (void)Query(0x50U, INFO_DESCRIPTOR, now); }
   if (state == FINAL_STOP && now - state_since >= STOP_SETTLE_MS) {
     bool quiet = now - last_rx_ms >= 30U;
@@ -324,6 +399,11 @@ void LidarProbe_RequestStatus(void)
   Emit("lidar event=stream_status live=%u boot=%lu frames=%lu dropped=%lu bins=180 period_ms=200 pending_ms=400 uart_irqs=%lu irq_max_bytes=%lu\r\n",
        (unsigned)live_mode, (unsigned long)stream_boot, (unsigned long)stream_frames, (unsigned long)stream_dropped,
        (unsigned long)current.irq_count, (unsigned long)current.irq_max_bytes);
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  Emit("lidar event=timing_status invalidated=%lu gap_limit_ms=%u backlog_limit_bytes=%u blocked=%u\r\n",
+       (unsigned long)timing_invalidations, STREAM_TIMING_MAX_GAP_MS,
+       STREAM_TIMING_MAX_BACKLOG_BYTES, (unsigned)timing_blocked);
+#endif
 }
 
 bool LidarProbe_RequestDump(void)
@@ -356,10 +436,17 @@ size_t LidarProbe_PeekLine(char *destination, size_t capacity)
       length = snprintf(destination, capacity, "lidar event=dump_end probe=%lu points=%u\r\n",
                         (unsigned long)probe_sequence, (unsigned)sample_count); peek_kind = 4;
     }
-  } else if (stream_pending && stream_boot != 0U && process_time - stream_time < STREAM_PENDING_MS) {
+  } else if (stream_pending && stream_boot != 0U && process_time - stream_published_ms < STREAM_PENDING_MS) {
+#ifdef ACAR_LIDAR_TIMED_STREAM
+    length = snprintf(destination, capacity, "@L2,%lu,%lu,%lu,%lu,%lu,%u,3,%u,60,",
+        (unsigned long)stream_boot, (unsigned long)probe_sequence, (unsigned long)stream_sequence,
+        (unsigned long)stream_time, (unsigned long)stream_duration_ms, stream_part,
+        stream_part * STREAM_PART_BINS);
+#else
     length = snprintf(destination, capacity, "@L1,%lu,%lu,%lu,%lu,%u,3,%u,60,",
         (unsigned long)stream_boot, (unsigned long)probe_sequence, (unsigned long)stream_sequence,
         (unsigned long)stream_time, stream_part, stream_part * STREAM_PART_BINS);
+#endif
     if (length < 0 || (size_t)length >= capacity) { return 0; }
     size_t used = (size_t)length;
     static const char hex[] = "0123456789ABCDEF";

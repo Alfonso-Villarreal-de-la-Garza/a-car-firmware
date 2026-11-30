@@ -26,8 +26,10 @@ typedef struct {
  * Receive storage is CPU-only; no DMA or cache maintenance is involved. */
 bool LidarUart_Init(void);
 
-/* Foreground only. Caller must keep drive disarmed. At most eight bytes and
- * a five-millisecond HAL transmit timeout; no scan data uses this path. */
+/* Foreground only. The command caller gates a new scan on standstill; STOP
+ * remains available while driving in the timed mapping candidate. At most
+ * eight bytes and a five-millisecond HAL transmit timeout; no scan data uses
+ * this path. */
 bool LidarUart_Send(const uint8_t *bytes, size_t length);
 
 /* One foreground consumer; UART4 IRQ is the sole producer. It drains a

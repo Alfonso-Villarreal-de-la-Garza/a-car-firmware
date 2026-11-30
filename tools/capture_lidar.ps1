@@ -3,6 +3,7 @@ param(
   [ValidateRange(1,90)][int]$Seconds=15,
   [ValidateSet('Status','Check','Test','Live','Stop','Dump')][string]$Command='Status',
   [Parameter(Mandatory=$true)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$ExpectedSource,
+  [ValidateSet('lidar-diagnostic','autonomous-lidar')][string]$ExpectedTarget='lidar-diagnostic',
   [string]$OutputDirectory='captures/lidar_20261125'
 )
 $ErrorActionPreference='Stop'
@@ -28,15 +29,19 @@ try {
   $timer=[Diagnostics.Stopwatch]::StartNew()
   while($timer.Elapsed.TotalSeconds -lt 2){Read-Available;Start-Sleep -Milliseconds 5}
   $lines=@(Complete-Lines ([Text.Encoding]::ASCII.GetString($bytes.ToArray())))
-  $identity=$lines | Where-Object {$_ -match '^identity .*\btarget=lidar-diagnostic(?:\s|$)'} | Select-Object -Last 1
+  $expectedProfile=if($ExpectedTarget -eq 'autonomous-lidar'){'4DRV8874_AUTONOMOUS_LIDAR'}else{'LIDAR_C1_DIAGNOSTIC'}
+  $identity=$lines | Where-Object {$_ -match ('^identity .*\btarget='+[regex]::Escape($ExpectedTarget)+'(?:\s|$)')} | Select-Object -Last 1
   if(!$identity -or $identity -notmatch ('\bsource_sha256='+[regex]::Escape($ExpectedSource)+'(?:\s|$)')){
-    throw 'No matching fresh lidar-diagnostic source identity; no command sent.'
+    throw 'No matching fresh expected LiDAR target/source identity; no command sent.'
+  }
+  if($identity -notmatch ('\bprofile='+[regex]::Escape($expectedProfile)+'(?:\s|$)')){
+    throw 'LiDAR target/profile mismatch; no command sent.'
   }
   if($Command -in @('Test','Live')){
     $control=$lines | Where-Object {$_ -match '^control '} | Select-Object -Last 1
     $manual=$lines | Where-Object {$_ -match '^manual '} | Select-Object -Last 1
     if($identity -notmatch '\boutput_enabled=0\b' -or $control -notmatch '^control state=0 faults=0 drivers=0 ' -or $manual -notmatch '\bstate=0\b'){
-      throw 'Diagnostic drive must be disarmed with zero enabled outputs; no test command sent.'
+      throw 'Drive must be disarmed with zero enabled outputs; no test command sent.'
     }
   }
   $mapping=@{Status='LIDAR STATUS';Check='LIDAR CHECK';Test='LIDAR TEST';Live='LIDAR LIVE';Stop='LIDAR STOP';Dump='LIDAR DUMP'}
@@ -82,12 +87,12 @@ $raw=$bytes.ToArray(); $bytes.Dispose(); $log=[Text.Encoding]::ASCII.GetString($
 $complete=@(Complete-Lines $log)
 $result=[ordered]@{
   started_utc=$started;ended_utc=[DateTime]::UtcNow.ToString('o');port=$Port;baud=230400
-  expected_source=$ExpectedSource;commands_sent=$commandsSent;reset_requested=$false;dtr_enable=$false;rts_enable=$false
+  expected_source=$ExpectedSource;expected_target=$ExpectedTarget;commands_sent=$commandsSent;reset_requested=$false;dtr_enable=$false;rts_enable=$false
   bytes=$raw.Length;log=$stem+'.log';failure=$failure
   identity_last=@($complete | Where-Object {$_ -match '^identity '} | Select-Object -Last 1)
   lidar_events=@($complete | Where-Object {$_ -match '^lidar '})
   point_lines=@($complete | Where-Object {$_ -match '^lidar_point '}).Count
-  live_chunk_lines=@($complete | Where-Object {$_ -match '^@L1,'}).Count
+  live_chunk_lines=@($complete | Where-Object {$_ -match '^@L[12],'}).Count
   control_tail=@($complete | Where-Object {$_ -match '^control '} | Select-Object -Last 2)
   acknowledgements=@($complete | Where-Object {$_ -match '^ack '})
 }

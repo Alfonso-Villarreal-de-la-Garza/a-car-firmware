@@ -6,8 +6,9 @@
 
 void LidarProbe_Init(void);
 bool LidarProbe_Start(uint32_t now_ms);
-/* Diagnostic-only live session, bounded to sixty seconds from SCAN. A
- * nonzero session must be supplied before it can start. */
+/* Live session, bounded to sixty seconds from SCAN. A nonzero session is
+ * required. The command caller checks standstill before starting; the
+ * diagnostic profile independently locks all vehicle motor outputs. */
 bool LidarProbe_Live(uint32_t now_ms);
 void LidarProbe_SetSession(uint32_t boot_id);
 bool LidarProbe_Check(uint32_t now_ms);
