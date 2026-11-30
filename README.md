@@ -22,6 +22,15 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
+- **Perfil Xbox al 80 % cargado, pendiente de repetir la prueba larga:** referencias
+  de hasta 264 revoluciones por minuto en rectas largas, frenado anticipado y
+  giro limitado a 0.30 rad/s. La corrección r3 separa el circuito autorizado
+  del límite de diagnóstico USB que detuvo los primeros intentos antes de
+  moverse. Pasaron 62 suites portables y 325 pruebas GUI; la carga y el arranque
+  detenido están verificados. La GUI conserva una captura USB descargable para
+  comparar el cierre estimado con la marca física del primer punto.
+  [Implementación, evidencia y límites](docs/XBOX_ADAPTIVE_SPEED_80.md).
+
 - **Corrección del giro fino probada en una figura completa:** recuperación de integral negativa tras
   reposo continuo a baja referencia, habilitada solo en autónomo Xbox.
   Conserva tolerancias, ganancias, límites y protecciones. STM32 actualizado;

@@ -275,11 +275,11 @@ static void XboxFastBudget(void)
   const PurePursuitPoint last={100,0},home={0,0};
   assert(PathMission_HomeReturnBudgetMs(100,.25f)==0); /* Public legacy helper stays bounded. */
   assert(PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));
-  assert(m.run_limit_ms==540000&&m.pursuit_config.max_wheel_rpm==90);Zero(&m);
+  assert(m.run_limit_ms>=547000&&m.run_limit_ms<=548000&&m.pursuit_config.max_wheel_rpm==ACAR_XBOX_MAX_WHEEL_RPM);Zero(&m);
   c.limit_policy=PURE_PURSUIT_POLICY_LEGACY;
   assert(!PathMission_LoadHomeReturn(&m,&c,&h,last,home,0));Zero(&m);
   c=ACarXboxHomeConfig();assert(PathMission_LoadHomeReturn(&m,&c,&h,(PurePursuitPoint){10,0},home,0));
-  assert(m.run_limit_ms==180000);Zero(&m);
+  assert(m.run_limit_ms>=187000&&m.run_limit_ms<=188000);Zero(&m);
 }
 static PathMission CircuitReady(const PurePursuitPoint *points,unsigned count,float home_heading)
 {
@@ -292,7 +292,7 @@ static void CircuitAdmissionAndGates(void)
   PathMission m=CircuitReady(triangle,3,.2f);PathMissionInput in=Input(100);
   const float taught=.6f+.5f,closure=.5f;
   assert(m.circuit_mode&&m.count==3&&fabsf(m.total_length_m-taught-2*closure)<.000001f);
-  assert(m.run_limit_ms==180000&&m.home_heading_rad==.2f);
+  assert(m.run_limit_ms>=190000&&m.run_limit_ms<=200000&&m.home_heading_rad==.2f);
   assert(!PathMission_Start(&m,&in)); /* It starts at the last point, never an inferred nearest branch. */
   in.x_m=.3f;in.y_m=.4f;in.yaw_rad=atan2f(-.4f,-.3f);
   assert(PathMission_Start(&m,&in));assert(m.circuit_leg==0&&m.circuit_target==0&&m.circuit_visited==0);
@@ -322,9 +322,9 @@ static void CircuitAdmissionAndGates(void)
   assert(!PathMission_Step(&m,&in)&&m.phase==PATH_MISSION_FAULT&&m.circuit_visited==0);Zero(&m);
   PurePursuitConfig c=ACarXboxCircuitConfig();HeadingControllerConfig h=Heading();
   const PurePursuitPoint taught200[]={{0,0},{100,0},{0,0}};
-  assert(PathMission_LoadClosedCircuit(&m,&c,&h,taught200,3,0)&&m.total_length_m==200&&m.run_limit_ms==1064000);
+  assert(PathMission_LoadClosedCircuit(&m,&c,&h,taught200,3,0)&&m.total_length_m==200&&m.run_limit_ms>1064000&&m.run_limit_ms<=AC_ROUTE_MAX_RUNTIME_MS);
   const PurePursuitPoint segment120[]={{-60,0},{60,0},{0,0}};
-  assert(PathMission_LoadClosedCircuit(&m,&c,&h,segment120,3,0)&&m.total_length_m==300&&m.run_limit_ms==1564000);
+  assert(PathMission_LoadClosedCircuit(&m,&c,&h,segment120,3,0)&&m.total_length_m==300&&m.run_limit_ms>1564000&&m.run_limit_ms<=AC_ROUTE_MAX_RUNTIME_MS);
   const PurePursuitPoint too_long[]={{0,0},{100,0},{0,0},{.001f,0}};
   assert(!PathMission_LoadClosedCircuit(&m,&c,&h,too_long,4,0)&&m.reason==PATH_MISSION_REASON_PATH);Zero(&m);
   const PurePursuitPoint too_far[]={{-60,0},{60,0}};

@@ -1,4 +1,5 @@
 #include "path_mission.h"
+#include "xbox_motion_policy.h"
 #include <math.h>
 #include <stddef.h>
 
@@ -100,8 +101,17 @@ bool PathMission_LoadHomeReturn(PathMission *m,const PurePursuitConfig *config,
     if(next.total_length_m/config->cruise_speed_mps+20>(float)PATH_MISSION_MAX_RUN_MS*.001f)
       return LoadFail(m,PATH_MISSION_REASON_CONFIG);
     next.run_limit_ms=PATH_MISSION_MAX_RUN_MS;
-  }else next.run_limit_ms=HomeReturnBudgetMs(next.total_length_m,config->cruise_speed_mps,
-      config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?.25f:.12f);
+  }else{
+    const float budget_speed=config->adaptive_speed?
+        fminf(config->cruise_speed_mps,ACAR_XBOX_APPROACH_SPEED_MPS):config->cruise_speed_mps;
+    next.run_limit_ms=HomeReturnBudgetMs(next.total_length_m,budget_speed,
+        config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?ACAR_XBOX_CRUISE_SPEED_MPS:.12f);
+    if(next.run_limit_ms&&config->adaptive_speed){
+      const double with_ramps=next.run_limit_ms+
+          ceil(2000.0*config->cruise_speed_mps/config->linear_accel_mps2);
+      next.run_limit_ms=with_ramps<=AC_ROUTE_MAX_RUNTIME_MS?(uint32_t)with_ramps:0;
+    }
+  }
   if(next.total_length_m>config->path_length_limit_m||!next.run_limit_ms)
     return LoadFail(m,PATH_MISSION_REASON_CONFIG);
   if(next.total_length_m>config->goal_tolerance_m){
@@ -141,7 +151,16 @@ bool PathMission_LoadClosedCircuit(PathMission *m,const PurePursuitConfig *confi
   if(!Range(closure,0,AC_ROUTE_MAX_DIRECT_RETURN_MM/1000.0f))return LoadFail(m,PATH_MISSION_REASON_PATH);
   next.home_x_m=points[0].x_m;next.home_y_m=points[0].y_m;
   next.total_length_m=taught_length+2*closure;
-  const double seconds=ceil((1.25*(double)next.total_length_m/config->cruise_speed_mps+40.0+8.0*count)*1000.0);
+  double budget_speed=config->cruise_speed_mps;
+  double settling_seconds=8.0*count;
+  if(config->adaptive_speed){
+    /* Do not shorten the permission budget when only the straight-line ceiling
+     * increases. Account for separate acceleration/braking and stopped turns
+     * at every leg; individual 20-s turn/progress guards remain unchanged. */
+    budget_speed=fmin(budget_speed,(double)ACAR_XBOX_APPROACH_SPEED_MPS);
+    settling_seconds=(21.0+2.0*config->cruise_speed_mps/config->linear_accel_mps2)*(count+2);
+  }
+  const double seconds=ceil((1.25*(double)next.total_length_m/budget_speed+40.0+settling_seconds)*1000.0);
   if(!isfinite(seconds)||seconds>AC_ROUTE_MAX_RUNTIME_MS)return LoadFail(m,PATH_MISSION_REASON_CONFIG);
   next.run_limit_ms=seconds<AC_ROUTE_LEGACY_RUNTIME_MS?AC_ROUTE_LEGACY_RUNTIME_MS:(uint32_t)seconds;
   next.remaining_m=next.total_length_m;next.configured=true;next.phase=PATH_MISSION_IDLE;
@@ -344,6 +363,8 @@ static bool Turn(PathMission *m,const PathMissionInput *in)
     return true;
   }
   HeadingControllerConfig heading=m->heading_config;
+  if(m->pursuit_config.adaptive_speed&&m->pursuit_config.limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST)
+    heading.max_accel_rad_s2=fminf(heading.max_accel_rad_s2,ACAR_XBOX_TURN_ACCEL_RAD_S2);
   const float rpm_per_mps=60/(pi*m->pursuit_config.wheel_diameter_m);
   const float half_track=m->pursuit_config.track_m*.5f;
   heading.max_rate_rad_s=fminf(heading.max_rate_rad_s,m->pursuit_config.max_turn_rad_s);

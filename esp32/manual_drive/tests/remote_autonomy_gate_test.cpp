@@ -27,11 +27,12 @@ static void TestPathSnapshot() {
   nav=Nav(12,1100);path=Path(12,1100);assert(snapshot.ObserveOrigin(nav,200));
   assert(snapshot.Accept(path,201));
   // Fast Xbox N1 references must anchor Q1 without weakening epoch/age checks.
-  nav=Nav(13,1120);nav.left_rpm_milli=-90000;nav.right_rpm_milli=90000;
+  nav=Nav(13,1120);nav.left_rpm_milli=-264000;nav.right_rpm_milli=264000;
   path=Path(13,1120);path.owner=2;
   assert(snapshot.ObserveOrigin(nav,220));assert(snapshot.Accept(path,221));
-  auto too_fast=Nav(14,1140);too_fast.left_rpm_milli=90001;
+  auto too_fast=Nav(14,1140);too_fast.left_rpm_milli=264001;
   assert(!snapshot.ObserveOrigin(too_fast,222));
+  too_fast.left_rpm_milli=-264001;assert(!snapshot.ObserveOrigin(too_fast,222));
   nav.frame_seq=3;nav.seq=1;nav.time_ms=1150;
   assert(snapshot.ObserveOrigin(nav,250));assert(!snapshot.Have());
   path.frame_seq=3;path.seq=1;path.time_ms=1150;assert(snapshot.Accept(path,251));
@@ -96,6 +97,28 @@ static void TestPathOwnership() {
   gate.Revoke();assert(gate.Owner()==0 && !gate.PathActive());
 }
 
+static void TestHighReferenceIsOnlyObservation() {
+  RemoteAutonomyGate gate;auto nav=Nav();auto path=Path();
+  nav.state=AC_CONTROL_NAV_RUNNING;nav.left_rpm_milli=264000;nav.right_rpm_milli=-264000;
+  char wire[AC_CONTROL_NAVIGATION_BYTES];AcControlNavigation parsed;
+  size_t length=AcControl_FormatNavigation(wire,sizeof(wire),&nav);
+  assert(length && AcControl_ParseNavigation(wire,length,&parsed));
+  AcControlCommand beat={7,21,8,9,10,AC_CONTROL_HEARTBEAT,0,0,0,0};
+  assert(gate.ObserveNavigation(parsed)); // unsolicited RUNNING requests STOP
+  assert(gate.State()==RemoteAutonomyGate::IDLE && gate.Owner()==0);
+  assert(!gate.HeartbeatAllowed(beat,100,true,true,100));
+  gate.BeginController(8,9,2,99,100);
+  assert(!gate.ObserveNavigation(parsed));path.owner=2;
+  assert(!gate.ObservePath(path,101));
+  assert(!gate.MustStop(600,true,true,600));
+  assert(gate.MustStop(601,true,true,601)); // path freshness stays bounded
+  assert(!gate.HeartbeatAllowed(beat,101,true,true,101)); // GUI cannot own Xbox lease
+  path.owner=1;assert(gate.ObservePath(path,102));path.owner=2;
+  path.route_token++;assert(gate.ObservePath(path,102));path.route_token--;
+  assert(gate.MustStop(102,false,true,102));
+  gate.Revoke();assert(!gate.HeartbeatAllowed(beat,103,true,true,103));
+}
+
 static void TestAuthoritativeStartFeedback() {
   PathStartFeedback feedback;auto nav=Nav(11,1050);auto path=Path(11,1050);
   nav.state=AC_CONTROL_NAV_RUNNING;path.owner=2;
@@ -145,7 +168,7 @@ static void TestLongRouteDistances() {
 }
 
 int main() {
-  TestPathSnapshot();TestPathRequest();TestPathOwnership();TestAuthoritativeStartFeedback();TestLongRouteDistances();
+  TestPathSnapshot();TestPathRequest();TestPathOwnership();TestHighReferenceIsOnlyObservation();TestAuthoritativeStartFeedback();TestLongRouteDistances();
   RemoteAutonomyGate gate;
   AcControlCommand start = {7,20,8,9,5,AC_CONTROL_NAV_START,0,1000,100,0};
   AcControlCommand beat = start; beat.request = 21; beat.op = AC_CONTROL_HEARTBEAT;

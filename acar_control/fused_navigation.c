@@ -1,4 +1,5 @@
 #include "fused_navigation.h"
+#include "xbox_motion_policy.h"
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
@@ -168,7 +169,7 @@ bool ACarFusedNavigation_LoadHomeReturn(ACarFusedNavigation *nav,const PurePursu
       !PurePursuitConfig_Valid(config))
     return false;
   const float max_wheel_rpm=config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?
-      90.0f:nav->config.max_target_rpm;
+      ACAR_XBOX_MAX_WHEEL_RPM:nav->config.max_target_rpm;
   if(fabsf(config->track_m-nav->config.track_mm*.001f)>.00001f||
       fabsf(config->wheel_diameter_m-nav->config.wheel_diameter_mm*.001f)>.00001f||
       config->max_wheel_rpm>max_wheel_rpm||config->max_turn_rad_s>nav->config.max_turn_rad_s)
@@ -180,7 +181,7 @@ bool ACarFusedNavigation_LoadClosedCircuit(ACarFusedNavigation *nav,const PurePu
 {
   if(!nav||!nav->configured||nav->state==ACAR_FUSED_RUNNING||nav->state==ACAR_FUSED_FAULT||
       !PurePursuitConfig_Valid(config))return false;
-  const float max_rpm=config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?90.0f:nav->config.max_target_rpm;
+  const float max_rpm=config->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST?ACAR_XBOX_MAX_WHEEL_RPM:nav->config.max_target_rpm;
   if(fabsf(config->track_m-nav->config.track_mm*.001f)>.00001f||
       fabsf(config->wheel_diameter_m-nav->config.wheel_diameter_mm*.001f)>.00001f||
       config->max_wheel_rpm>max_rpm||config->max_turn_rad_s>nav->config.max_turn_rad_s)return false;

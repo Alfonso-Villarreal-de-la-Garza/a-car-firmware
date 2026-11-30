@@ -14,6 +14,7 @@
 #include "xbox_home_config.h"
 #include "../shared/AcRouteProtocol/src/AcRouteProtocol.h"
 #include "autonomy_motor.h"
+#include "pcb_autonomy_guard.h"
 #endif
 #ifdef ACAR_HEADING_BENCH
 #include "autonomy_motor.h"
@@ -437,7 +438,7 @@ static bool StartControllerCircuit(uint32_t now)
   if(fused.state==ACAR_FUSED_FAULT&&!ACarFusedNavigation_RecoverLease(&fused,now))return false;
   PurePursuitConfig config=ACarXboxCircuitConfig();
   config.track_m=fused.config.track_mm*.001f;config.wheel_diameter_m=fused.config.wheel_diameter_mm*.001f;
-  config.max_turn_rad_s=fused.config.max_turn_rad_s;
+  config.max_turn_rad_s=fminf(fused.config.max_turn_rad_s,ACAR_XBOX_TURN_RATE_RAD_S);
   if(!ACarFusedNavigation_LoadClosedCircuit(&fused,&config,taught_route.points,taught_route.count,
       taught_route.home_heading_mdeg*3.14159265358979323846f/180000)||
       !ACarFusedNavigation_StartPath(&fused,now))return false;
@@ -678,7 +679,11 @@ void SysTick_Handler(void)
   /* Full-duty PCB diagnostics are single-wheel, feedforward-only, and have
    * an ARM-anchored deadline that SET zero/resume and heartbeats cannot extend. */
   bool diagnostic_stop_due;
-#ifdef ACAR_MANUAL_DRIVE
+#ifdef ACAR_AUTONOMY
+  diagnostic_stop_due = PcbDiagnostic_StopDueForAutonomy(&supervisor, &fused, now,
+      manual.authorized, manual.full_power, manual.usb_owner,
+      controller_route_active, path_owner, ControllerAutoGuard(now));
+#elif defined(ACAR_MANUAL_DRIVE)
   diagnostic_stop_due = PcbDiagnostic_StopDueForOwner(supervisor.config.speed,
       supervisor.armed_ms, now, manual.authorized, manual.full_power, manual.usb_owner);
 #else

@@ -89,7 +89,7 @@ int main(void) {
   assert(!AcControl_ParseAck("@A1,1,2,3,0,4,0*0000\n", 24U, &got));
   AcControlNavigation nav = {UINT32_MAX,UINT32_MAX,UINT32_MAX,UINT32_MAX,
       AC_CONTROL_NAV_RUNNING,10,63,-1000000000,1000000000,-180000,AC_ROUTE_TELEMETRY_DISTANCE_MM,
-      -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,180000,-90000,90000,
+      -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM,180000,-264000,264000,
       -(int32_t)AC_ROUTE_TELEMETRY_DISTANCE_MM}, nav_got;
   char navigation[AC_CONTROL_NAVIGATION_BYTES];
   n = AcControl_FormatNavigation(navigation,sizeof(navigation),&nav);
@@ -103,11 +103,28 @@ int main(void) {
   navigation[8] ^= 1;
   assert(!AcControl_ParseNavigation(navigation,n,&nav_got));
   nav.flags = 64; assert(!AcControl_ValidNavigation(&nav)); nav.flags = 63;
-  nav.left_rpm_milli = 90001; assert(!AcControl_ValidNavigation(&nav));
-  nav.left_rpm_milli = -90001; assert(!AcControl_ValidNavigation(&nav));
-  nav.left_rpm_milli = 90000; nav.right_rpm_milli = -90000;
+  assert(AC_CONTROL_NAV_RPM_MILLI_MAX == 264000);
+  nav.left_rpm_milli = 264001; assert(!AcControl_ValidNavigation(&nav));
+  nav.left_rpm_milli = -264001; assert(!AcControl_ValidNavigation(&nav));
+  nav.left_rpm_milli = 264000; nav.right_rpm_milli = -264000;
   assert(AcControl_ValidNavigation(&nav));
-  nav.right_rpm_milli = 90001; assert(!AcControl_ValidNavigation(&nav));
+  n = AcControl_FormatNavigation(navigation,sizeof(navigation),&nav);
+  assert(n && AcControl_ParseNavigation(navigation,n,&nav_got));
+  assert(nav_got.left_rpm_milli == 264000 && nav_got.right_rpm_milli == -264000);
+  for (const char *reference = strstr(navigation,"264000"); reference;
+       reference = strstr(reference + 6,"264000")) {
+    char out_of_range[AC_CONTROL_NAVIGATION_BYTES];
+    memcpy(out_of_range,navigation,n + 1U);
+    out_of_range[(size_t)(reference - navigation) + 5U] = '1';
+    assert(AcControl_Finish(out_of_range,sizeof(out_of_range),(int)n - 6) == n);
+    assert(!AcControl_ParseNavigation(out_of_range,n,&nav_got));
+  }
+  /* The N1 observation ceiling must not change the legacy C1 PATH_CFG ceiling. */
+  c.op = AC_CONTROL_PATH_CONFIG; c.a = 264; c.b = 200; c.c = 99;
+  assert(!AcControl_ValidCommand(&c));
+  nav.right_rpm_milli = 264001; assert(!AcControl_ValidNavigation(&nav));
+  assert(!AcControl_FormatNavigation(navigation,sizeof(navigation),&nav));
+  nav.right_rpm_milli = -264001; assert(!AcControl_ValidNavigation(&nav));
   nav.right_rpm_milli = INT32_MIN; assert(!AcControl_ValidNavigation(&nav));
   nav.right_rpm_milli = INT32_MAX; assert(!AcControl_ValidNavigation(&nav));
   ack=(AcControlAck){UINT32_MAX,UINT32_MAX,13,255,UINT32_MAX,UINT32_MAX};

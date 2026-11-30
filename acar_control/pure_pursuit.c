@@ -1,4 +1,5 @@
 #include "pure_pursuit.h"
+#include "xbox_motion_policy.h"
 #include <math.h>
 #include <stddef.h>
 
@@ -37,9 +38,16 @@ bool PurePursuitConfig_Valid(const PurePursuitConfig *c)
 {
   if(!c||(c->limit_policy!=PURE_PURSUIT_POLICY_LEGACY&&c->limit_policy!=PURE_PURSUIT_POLICY_XBOX_FAST))return false;
   const bool xbox=c->limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST;
-  return Range(c->cruise_speed_mps,.02f,xbox?.25f:.12f)&&Range(c->lookahead_m,.10f,.50f)&&
+  if(c->adaptive_speed){
+    if(!xbox||!Range(c->lookahead_time_s,.2f,2)||!Range(c->max_lookahead_m,c->lookahead_m,1)||
+        !Range(c->approach_distance_m,.2f,1)||!Range(c->approach_speed_mps,.02f,ACAR_XBOX_APPROACH_SPEED_MPS)||
+        !Range(c->brake_margin_m,.01f,.1f))return false;
+  }else if(c->lookahead_time_s!=0||c->max_lookahead_m!=0||c->approach_distance_m!=0||
+      c->approach_speed_mps!=0||c->brake_margin_m!=0||
+      (xbox&&c->cruise_speed_mps>ACAR_XBOX_APPROACH_SPEED_MPS))return false;
+  return Range(c->cruise_speed_mps,.02f,xbox?ACAR_XBOX_CRUISE_SPEED_MPS:.12f)&&Range(c->lookahead_m,.10f,.50f)&&
     Range(c->track_m,.05f,.5f)&&Range(c->wheel_diameter_m,.02f,.2f)&&
-    Range(c->max_wheel_rpm,1,xbox?90:45)&&Range(c->max_turn_rad_s,.05f,.6f)&&
+    Range(c->max_wheel_rpm,1,xbox?ACAR_XBOX_MAX_WHEEL_RPM:45)&&Range(c->max_turn_rad_s,.05f,.6f)&&
     Range(c->linear_accel_mps2,.02f,.5f)&&Range(c->angular_accel_rad_s2,.1f,2)&&
     Range(c->goal_tolerance_m,.005f,.05f)&&Range(c->max_cross_track_m,.03f,.3f)&&
     Range(c->start_tolerance_m,.01f,.15f)&&Range(c->max_start_heading_rad,.1f,pi/3)&&
@@ -115,9 +123,9 @@ static PurePursuitPoint PointAt(const PurePursuit *p,float distance)
   return (PurePursuitPoint){p->points[segment].x_m+fraction*(p->points[segment+1].x_m-p->points[segment].x_m),
     p->points[segment].y_m+fraction*(p->points[segment+1].y_m-p->points[segment].y_m)};
 }
-static PurePursuitPoint Lookahead(const PurePursuit *p,float x,float y)
+static PurePursuitPoint Lookahead(const PurePursuit *p,float x,float y,float radius)
 {
-  const double radius2=(double)p->config.lookahead_m*p->config.lookahead_m;
+  const double radius2=(double)radius*radius;
   for(unsigned segment=p->segment;segment+1<p->count;segment++){
     const PurePursuitPoint a=p->points[segment],b=p->points[segment+1];
     /* Preserve the small lookahead circle when a segment spans 100m: float
@@ -138,7 +146,29 @@ static PurePursuitPoint Lookahead(const PurePursuit *p,float x,float y)
   }
   /* Near the end there is no circle exit: chase the endpoint. If a tiny
    * loop stays wholly inside the circle, retain path order via arc distance. */
-  return PointAt(p,fminf(p->total_length_m,p->progress_m+p->config.lookahead_m));
+  return PointAt(p,fminf(p->total_length_m,p->progress_m+radius));
+}
+/* v^2 + 2*a*reaction*v <= exit^2 + 2*a*d, with distance reserved for
+ * one control step, actuator response and the configured geometric margin.
+ * Solve for the candidate velocity directly: using the preceding command in
+ * the reserve oscillates near zero. This is a command envelope, not a claim
+ * about available tyre friction or measured braking. */
+static float BrakingLimit(const PurePursuit *p,float remaining,float boundary,float exit_speed,float dt)
+{
+  const PurePursuitConfig *c=&p->config;
+  const float available=fmaxf(0,remaining-boundary-c->brake_margin_m);
+  const float reaction_accel=c->linear_accel_mps2*(.2f+dt);
+  return fmaxf(exit_speed,sqrtf(reaction_accel*reaction_accel+exit_speed*exit_speed+
+    2*c->linear_accel_mps2*available)-reaction_accel);
+}
+static float AdaptiveLookahead(const PurePursuit *p,float remaining,float heading_error)
+{
+  const PurePursuitConfig *c=&p->config;
+  const float nominal=Clamp(c->lookahead_m+c->lookahead_time_s*p->command_speed_mps,
+    c->lookahead_m,c->max_lookahead_m);
+  const float approach=Clamp((remaining-c->approach_distance_m)/c->max_lookahead_m,0,1);
+  const float alignment=Clamp((.35f-fabsf(heading_error))/.25f,0,1);
+  return c->lookahead_m+(nominal-c->lookahead_m)*fminf(approach,alignment);
 }
 bool PurePursuit_Step(PurePursuit *p,float x,float y,float yaw,float dt)
 {
@@ -167,7 +197,11 @@ bool PurePursuit_Step(PurePursuit *p,float x,float y,float yaw,float dt)
   }
   if(p->segment+2==p->count && fraction>=1 && p->goal_distance_m>p->config.goal_tolerance_m)
     return Fail(p,PURE_PURSUIT_REASON_OVERSHOOT);
-  const PurePursuitPoint target=Lookahead(p,x,y);
+  const bool adaptive=p->config.adaptive_speed;
+  const float leg_remaining=fmaxf(0,p->cumulative_m[p->segment+1]-p->progress_m);
+  const float heading_error=remainderf(atan2f(dy,dx)-yaw,2*pi);
+  const float lookahead=adaptive?AdaptiveLookahead(p,leg_remaining,heading_error):p->config.lookahead_m;
+  const PurePursuitPoint target=Lookahead(p,x,y,lookahead);
   p->target_x_m=target.x_m;p->target_y_m=target.y_m;
   const float tx=target.x_m-x,ty=target.y_m-y,cosine=cosf(yaw),sine=sinf(yaw);
   const float forward=cosine*tx+sine*ty,lateral=-sine*tx+cosine*ty,distance2=tx*tx+ty*ty;
@@ -175,6 +209,19 @@ bool PurePursuit_Step(PurePursuit *p,float x,float y,float yaw,float dt)
   p->curvature=2*lateral/distance2;
   float speed=p->config.cruise_speed_mps*Clamp(p->remaining_m/p->config.lookahead_m,0,1);
   speed=fmaxf(fminf(.02f,p->config.cruise_speed_mps),speed);
+  if(adaptive){
+    speed=fminf(p->config.cruise_speed_mps,
+      BrakingLimit(p,leg_remaining,p->config.approach_distance_m,p->config.approach_speed_mps,dt));
+    const float stop_limit=BrakingLimit(p,leg_remaining,p->config.goal_tolerance_m,0,dt);
+    speed=fminf(speed,fmaxf(.02f,stop_limit));
+    /* Return to the slow regime for steering corrections and sharp bends.
+     * The heading gate also prevents a large lookahead hiding yaw error. */
+    const float aligned=Clamp((.35f-fabsf(heading_error))/.25f,0,1);
+    speed=fminf(speed,p->config.approach_speed_mps+
+      (p->config.cruise_speed_mps-p->config.approach_speed_mps)*aligned);
+    if(fabsf(p->curvature)>.000001f)
+      speed=fminf(speed,sqrtf(.15f/fabsf(p->curvature)));
+  }
   /* First constrain the desired pair to the forward-only feasible region. */
   float turn=Clamp(speed*p->curvature,-2*speed/p->config.track_m,2*speed/p->config.track_m);
   const float rpm_per_mps=60/(pi*p->config.wheel_diameter_m),half_track=p->config.track_m*.5f;
@@ -189,6 +236,15 @@ bool PurePursuit_Step(PurePursuit *p,float x,float y,float yaw,float dt)
   if(fabsf(dv)>0)alpha=fminf(alpha,p->config.linear_accel_mps2*dt/fabsf(dv));
   if(fabsf(dw)>0)alpha=fminf(alpha,p->config.angular_accel_rad_s2*dt/fabsf(dw));
   p->command_speed_mps+=alpha*dv;p->command_turn_rad_s+=alpha*dw;
+  if(adaptive){
+    /* Angular slew must never postpone the already anticipated braking
+     * envelope. Normal straight braking follows the configured acceleration;
+     * an abrupt pose correction may demand a lower command immediately. */
+    if(p->command_speed_mps>speed){
+      const float ratio=speed/p->command_speed_mps;
+      p->command_speed_mps=speed;p->command_turn_rad_s*=ratio;
+    }
+  }
   p->target_rpm[0]=p->target_rpm[2]=Clamp((p->command_speed_mps-half_track*p->command_turn_rad_s)*rpm_per_mps,0,p->config.max_wheel_rpm);
   p->target_rpm[1]=p->target_rpm[3]=Clamp((p->command_speed_mps+half_track*p->command_turn_rad_s)*rpm_per_mps,0,p->config.max_wheel_rpm);
   return true;

@@ -177,31 +177,106 @@ static void XboxFastPolicy(void)
 {
   const PurePursuitConfig legacy=PurePursuitConfig_Default();PurePursuitConfig fast=ACarXboxHomeConfig();
   assert(legacy.limit_policy==PURE_PURSUIT_POLICY_LEGACY&&legacy.cruise_speed_mps==.08f&&legacy.max_wheel_rpm==45);
-  assert(fast.limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST&&fast.cruise_speed_mps==.25f&&fast.max_wheel_rpm==90);
+  assert(!legacy.adaptive_speed&&legacy.lookahead_time_s==0&&legacy.max_lookahead_m==0&&
+    legacy.approach_distance_m==0&&legacy.approach_speed_mps==0&&legacy.brake_margin_m==0);
+  assert(fast.limit_policy==PURE_PURSUIT_POLICY_XBOX_FAST&&fast.adaptive_speed&&
+    fast.cruise_speed_mps==ACAR_XBOX_CRUISE_SPEED_MPS&&fast.max_wheel_rpm==264);
+  assert(fast.cruise_speed_mps>.93f&&fast.cruise_speed_mps<.95f);
   assert(PurePursuitConfig_Valid(&fast));
   PurePursuitConfig bad=fast;bad.limit_policy=PURE_PURSUIT_POLICY_LEGACY;assert(!PurePursuitConfig_Valid(&bad));
   bad=legacy;bad.max_wheel_rpm=46;assert(!PurePursuitConfig_Valid(&bad));
   bad=legacy;bad.cruise_speed_mps=.121f;assert(!PurePursuitConfig_Valid(&bad));
-  bad=fast;bad.cruise_speed_mps=.2501f;assert(!PurePursuitConfig_Valid(&bad));
-  bad=fast;bad.max_wheel_rpm=90.001f;assert(!PurePursuitConfig_Valid(&bad));
+  bad=fast;bad.cruise_speed_mps=ACAR_XBOX_CRUISE_SPEED_MPS+.0001f;assert(!PurePursuitConfig_Valid(&bad));
+  bad=fast;bad.max_wheel_rpm=264.001f;assert(!PurePursuitConfig_Valid(&bad));
   bad=fast;bad.limit_policy=(PurePursuitLimitPolicy)2;assert(!PurePursuitConfig_Valid(&bad));
-  assert(fast.max_turn_rad_s==legacy.max_turn_rad_s&&fast.linear_accel_mps2==legacy.linear_accel_mps2);
-  assert(fast.angular_accel_rad_s2==legacy.angular_accel_rad_s2&&fast.goal_tolerance_m==legacy.goal_tolerance_m);
-  const PurePursuitPoint route[]={{0,0},{10,0}};PurePursuit p;
-  assert(PurePursuit_Load(&p,&fast,route,2)&&PurePursuit_Start(&p,0,0,0));
-  for(unsigned i=0;i<250;i++){
-    const float previous_speed=p.command_speed_mps,previous_turn=p.command_turn_rad_s;
-    assert(PurePursuit_Step(&p,0,.048f,0,.01f));Limits(&p);
-    assert(fabsf(p.command_speed_mps-previous_speed)<=fast.linear_accel_mps2*.01f+.000001f);
-    assert(fabsf(p.command_turn_rad_s-previous_turn)<=fast.angular_accel_rad_s2*.01f+.000001f);
+  for(unsigned invalid=0;invalid<8;invalid++){
+    bad=fast;
+    if(invalid==0)bad.lookahead_time_s=NAN;
+    if(invalid==1)bad.max_lookahead_m=INFINITY;
+    if(invalid==2)bad.max_lookahead_m=.19f;
+    if(invalid==3)bad.approach_distance_m=.19f;
+    if(invalid==4)bad.approach_speed_mps=.2501f;
+    if(invalid==5)bad.brake_margin_m=0;
+    if(invalid==6)bad.adaptive_speed=false;
+    if(invalid==7)bad.lookahead_time_s=2.001f;
+    assert(!PurePursuitConfig_Valid(&bad));
   }
-  assert(fabsf(p.command_speed_mps-.25f)<.000001f&&fabsf(p.command_turn_rad_s+.6f)<.000001f);
-  assert(p.target_rpm[0]>87&&p.target_rpm[0]<88&&p.target_rpm[1]>53); /* .31/.19m/s at .6rad/s. */
-  PurePursuit_Stop(&p);Zero(&p);
+  bad=legacy;bad.lookahead_time_s=NAN;assert(!PurePursuitConfig_Valid(&bad));
+  bad=fast;bad.adaptive_speed=false;bad.lookahead_time_s=bad.max_lookahead_m=0;
+  bad.approach_distance_m=bad.approach_speed_mps=bad.brake_margin_m=0;
+  bad.cruise_speed_mps=.25f;assert(PurePursuitConfig_Valid(&bad));
+  assert(fast.max_turn_rad_s==.3f&&fast.linear_accel_mps2==legacy.linear_accel_mps2);
+  assert(fast.angular_accel_rad_s2==.6f&&fast.goal_tolerance_m==legacy.goal_tolerance_m);
+}
+static void XboxLongAndShortBraking(void)
+{
+  const PurePursuitConfig c=ACarXboxHomeConfig();
+  const float lengths[]={10,.3f};
+  for(unsigned route=0;route<2;route++){
+    const PurePursuitPoint points[]={{0,0},{lengths[route],0}};PurePursuit p;
+    assert(PurePursuit_Load(&p,&c,points,2)&&PurePursuit_Start(&p,0,0,0));
+    float x=0,peak_rpm=0,largest_lookahead=0,braking_remaining=0;
+    for(unsigned tick=0;tick<6000&&p.state==PURE_PURSUIT_RUNNING;tick++){
+      const float previous=p.command_speed_mps;
+      assert(PurePursuit_Step(&p,x,0,0,.01f));Limits(&p);
+      if(p.state==PURE_PURSUIT_COMPLETE)break;
+      if(fabsf(p.command_speed_mps-previous)>c.linear_accel_mps2*.01f+.00002f)
+        fprintf(stderr,"Xbox slew: route=%u remaining=%g previous=%g command=%g\n",route,
+          (double)p.remaining_m,(double)previous,(double)p.command_speed_mps);
+      assert(fabsf(p.command_speed_mps-previous)<=c.linear_accel_mps2*.01f+.00002f);
+      const float lookahead=hypotf(p.target_x_m-x,p.target_y_m);
+      largest_lookahead=fmaxf(largest_lookahead,lookahead);
+      assert(lookahead<=c.max_lookahead_m+.00001f);
+      peak_rpm=fmaxf(peak_rpm,p.target_rpm[0]);
+      if(previous>.9f&&p.command_speed_mps<previous-.00001f&&braking_remaining==0)
+        braking_remaining=p.remaining_m;
+      if(p.remaining_m<=.4f){
+        assert(p.command_speed_mps<=.250001f);
+        assert(lookahead<=.200001f);
+      }
+      if(p.remaining_m<.06f)assert(p.command_speed_mps<=.020001f);
+      x+=p.command_speed_mps*.01f;
+    }
+    assert(p.state==PURE_PURSUIT_COMPLETE&&fabsf(x-lengths[route])<=c.goal_tolerance_m);Zero(&p);
+    if(route==0){
+      assert(peak_rpm>250&&peak_rpm<=264);
+      assert(largest_lookahead>.79f);
+      assert(braking_remaining>2&&braking_remaining<2.5f);
+    }else{
+      assert(peak_rpm<.25f*60/(pi*c.wheel_diameter_m));
+      assert(largest_lookahead<=.200001f);
+    }
+  }
+}
+static void XboxCornerAndHeadingLimits(void)
+{
+  const PurePursuitConfig c=ACarXboxCircuitConfig();
+  /* Total remaining distance must not hide the end of the current leg. */
+  const PurePursuitPoint corner[]={{0,0},{5,0},{5,5}};PurePursuit p;
+  assert(PurePursuit_Load(&p,&c,corner,3)&&PurePursuit_Start(&p,0,0,0));
+  float x=0;bool slowed=false;
+  for(unsigned tick=0;tick<2500&&x<4.7f;tick++){
+    assert(PurePursuit_Step(&p,x,0,0,.01f));Limits(&p);
+    if(x>=4.6f){assert(p.remaining_m>5);assert(p.command_speed_mps<=.250001f);slowed=true;}
+    x+=p.command_speed_mps*.01f;
+  }
+  assert(slowed);
+  const PurePursuitPoint long_line[]={{0,0},{10,0}};
+  assert(PurePursuit_Load(&p,&c,long_line,2)&&PurePursuit_Start(&p,0,0,0));
+  for(unsigned tick=0;tick<500;tick++)assert(PurePursuit_Step(&p,1,0,0,.01f));
+  assert(p.command_speed_mps>.93f);
+  /* An unexpected large heading correction cannot retain a fast reference
+   * while angular acceleration waits to catch up. Feedback guards remain the
+   * caller's responsibility; this tests the commanded geometric envelope. */
+  assert(PurePursuit_Step(&p,1,0,.4f,.01f));Limits(&p);
+  assert(p.command_speed_mps<=.250001f);
+  assert(hypotf(p.target_x_m-1,p.target_y_m)<=.200001f);
+  assert(p.command_speed_mps*p.command_speed_mps*fabsf(p.curvature)<=.150001f);
 }
 int main(void)
 {
   ConfigAndPathValidation();StartStopAndInvalidInput();GeometrySignAndAcceleration();FinishAndPathOrder();LongSegmentPrecisionAndBounds();XboxFastPolicy();
+  XboxLongAndShortBraking();XboxCornerAndHeadingLimits();
   Synthetic(line,2,"straight");
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){float a=i*pi/16;arc[i]=(PurePursuitPoint){.6f*sinf(a),.6f*(1-cosf(a))};}
   Synthetic(arc,9,"quarter circle");

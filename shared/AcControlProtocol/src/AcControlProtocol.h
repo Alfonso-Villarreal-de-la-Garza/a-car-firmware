@@ -17,7 +17,7 @@
 #define AC_CONTROL_LEASE_MS 300U
 /* Observational N1 ceiling only. N1 has no owner/profile field; actuator
  * authorization and legacy command limits remain on their separate paths. */
-#define AC_CONTROL_NAV_RPM_MILLI_MAX 90000
+#define AC_CONTROL_NAV_RPM_MILLI_MAX 264000
 
 typedef enum {
   AC_CONTROL_PID = 1, AC_CONTROL_NAV_START = 2, AC_CONTROL_STOP = 3,

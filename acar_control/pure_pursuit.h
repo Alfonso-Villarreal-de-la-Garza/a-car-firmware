@@ -18,6 +18,10 @@ typedef struct {
   float max_start_heading_rad;
   float coordinate_limit_m,path_length_limit_m; /* Legacy defaults: 3m/5m. */
   PurePursuitLimitPolicy limit_policy; /* Zero preserves legacy speed/RPM limits. */
+  /* Opt-in Xbox planner. A zeroed extension preserves the legacy follower. */
+  bool adaptive_speed;
+  float lookahead_time_s, max_lookahead_m;
+  float approach_distance_m, approach_speed_mps, brake_margin_m;
 } PurePursuitConfig;
 typedef enum {
   PURE_PURSUIT_EMPTY=0, PURE_PURSUIT_READY, PURE_PURSUIT_RUNNING,

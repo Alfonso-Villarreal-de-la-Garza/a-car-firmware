@@ -1,0 +1,131 @@
+{
+  "schema": "acar-speed80-diagnostic-stop-evidence-v1",
+  "status": "Failure characterized; corrected candidate pending reload and physical retest",
+  "user_facing_date": "2026-11-28",
+  "scope": "Passive file and source review only. No hardware access or commands. Raw logs and precise taught route coordinates are excluded.",
+  "capture": {
+    "local_path": "captures/xbox_speed80_gui_20261128/lb_attempt_01.log",
+    "sha256": "971c2bd548b31cf301f96d51115a0ae7f0fe752cc297bb6c0b9758d06149ae64",
+    "format": "GUI decoded logical serial-line export, LF-normalized; not raw byte-exact UART data",
+    "limitation": "Capture began midstream. Leading partial JSON fragment ignored. Radio can omit intermediate records; source ages remain relevant.",
+    "bytes": 3008078
+  },
+  "failed_loaded_software": {
+    "stm32_source_sha256": "f175e6ec69becc20d6cdd7bf0cbf7d883856018fdb0737d6eb9aae4bc11d445c",
+    "esp32_version": 34,
+    "receiver_version": 4,
+    "runtime_speed_mm_s": 940,
+    "runtime_lookahead_mm": 200
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "start_request_seq": 5201,
+      "running_first_observed_stm_ms": 810505,
+      "stopped_first_observed_stm_ms": 811325,
+      "observed_running_to_stopped_s": 0.82,
+      "phase_before_stop": "align_next_leg",
+      "outcome": "STOPPED; no COMPLETE",
+      "pad_start_confirmed_result": 28
+    },
+    {
+      "attempt": 2,
+      "start_request_seq": 5377,
+      "running_first_observed_stm_ms": 842705,
+      "stopped_first_observed_stm_ms": 843305,
+      "observed_running_to_stopped_s": 0.6,
+      "phase_before_stop": "align_next_leg",
+      "outcome": "STOPPED; no COMPLETE",
+      "pad_start_confirmed_result": 28
+    }
+  ],
+  "decisive_diagnostic": {
+    "first_capture_line": 1305,
+    "stm_event_ms": 810976,
+    "event_seq": 1,
+    "source": 5,
+    "source_name": "AC_DIAG_SOURCE_DIAGNOSTIC_LIMIT",
+    "faults": 0,
+    "driver_faults": 0,
+    "no_response_mask": 0,
+    "bad_feedback_mask": 0,
+    "wheel_reference_millirpm": [
+      -168,
+      168,
+      -168,
+      168
+    ],
+    "wheel_measured_millirpm": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "duty_milli": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "latching": "First abnormal event is retained within an episode. The second attempt need not create a new event record."
+  },
+  "causal_conclusion": {
+    "confidence": "Confirmed source-policy conflict and matching on-target event",
+    "mechanism": [
+      "Xbox autonomous configuration permits four-wheel PID output limits of 0.85.",
+      "The compiled ACAR_PCB4_PROFILE SysTick dispatch invokes the USB diagnostic guard without recognizing the autonomous owner.",
+      "PcbDiagnostic_ConfigAllowed rejects output_limit above 0.5 when PID gains are nonzero; high-duty USB diagnostics also reserve exactly one wheel.",
+      "Autonomous control has manual.authorized=false, so the existing full-power manual exemption does not apply.",
+      "The first supervisor arm triggers DIAGNOSTIC_LIMIT and Stop clears autonomous ownership; ESP32 observes STOPPED and resumes HELLO traffic."
+    ],
+    "source_locations_in_failed_candidate": [
+      "acar_control/main.c:677 (SysTick PCB diagnostic dispatch)",
+      "acar_control/main.c:682 (PcbDiagnostic_StopDueForOwner call)",
+      "acar_control/main.c:689 (DIAGNOSTIC_LIMIT capture and Stop)",
+      "acar_control/pcb_diagnostic_guard.h:17 (configuration validation)",
+      "acar_control/pcb_diagnostic_guard.h:64 (invalid configuration stops immediately)",
+      "acar_control/pcb_diagnostic_guard.h:75 (manual-only owner exemption)",
+      "shared/AcDiagnosticProtocol/src/AcDiagnosticProtocol.h:24 (source 5 definition)"
+    ],
+    "not_demonstrated": [
+      "No measured overcurrent; the vehicle has no current telemetry for this test.",
+      "No captured motor or electrical driver fault.",
+      "No captured second-LB STOP gesture explains the stop. Radio sampling cannot rule out every transient input, but source 5 identifies the firmware conflict.",
+      "No evidence that physical high speed caused this stop; it occurred before observed encoder movement."
+    ]
+  },
+  "correction_requirements": [
+    "Recognize only the authoritative active autonomous owner with fresh permission and validated current Xbox configuration.",
+    "Retain USB diagnostic single-wheel restrictions and ARM-anchored deadline.",
+    "Retain manual authorization and all link, encoder, IMU, driver, response, timing, STOP and mission protections.",
+    "Add regression at the actual SysTick owner-dispatch boundary.",
+    "Reload and physically retest before calling the speed80 candidate functional."
+  ],
+  "accuracy_conclusion": "No autonomous circuit or physical-position accuracy was demonstrated in these attempts. The accepted earlier short-circuit backup remains the physical success baseline.",
+  "offline_analyzer_validation": {
+    "synthetic_protocol_tests_passed": 8,
+    "synthetic_protocol_tests_total": 8,
+    "historical_real_capture_regression": "Original five-point 0.25 m/s capture reproduces COMPLETE and ordered checkpoint witnesses when explicit 250 mm/s is supplied. This does not qualify speed80."
+  },
+  "telemetry_observations": {
+    "control_records_examined": 13,
+    "all_observed_wheel_rpm_zero": true,
+    "all_observed_duty_zero": true,
+    "all_observed_encoder_valid_masks15": true,
+    "all_observed_motor_fault_masks_zero": true,
+    "all_observed_driver_fault_masks_zero": true,
+    "available_imu_records": 13,
+    "available_imu_all_calibrated_without_fault": true,
+    "imu_limitation": "Missing or stale radio records do not prove continuous on-target sampling.",
+    "available_xbox_snapshots": 13,
+    "all_available_xbox_connected_and_guard_valid": true,
+    "remote_ack": "null in these snapshots. Xbox P/G starts use local controller commands; acceptance is established by RUNNING/owner2 and START_CONFIRMED, not a GUI C1 acknowledgement."
+  },
+  "analyzer_fingerprints_sha256": {
+    "build/xbox-speed80-20261128/analyze_gui_trial.mjs": "7a2b4ea942710283bfe4a90ba0cf9bed62ad9a545c2fda9e777fac7d5da32de4",
+    "build/xbox-speed80-20261128/checkpoint_witness_80.mjs": "aef6d23415512c7b4800b60f51b29213901425e5aae74dd2c35ada5fff0d54fd",
+    "build/xbox-closed-circuit-20261128/analyze_physical_capture.mjs": "bc67f751432db173e8c42de6b7a0f569bee0826b19880799288a8413ff6330b8",
+    "build/xbox-speed80-20261128/analyze_gui_trial.test.mjs": "9326d1a5e8cff392a92c58099721cb4fd66fd7ff913a3bc82a4b59b2c6aec6af",
+    "build/xbox-speed80-20261128/analyze_gui_trial_tests.log": "0ffb4b8fdcd5ffa48b11f0395c2372ba2bad17dbbe043179af449605cd259a3f"
+  }
+}

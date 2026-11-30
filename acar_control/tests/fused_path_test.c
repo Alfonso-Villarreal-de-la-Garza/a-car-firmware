@@ -67,8 +67,8 @@ static void XboxPolicyIsExplicit(void)
   PurePursuitConfig fast=ACarXboxHomeConfig();
   assert(!ACarFusedNavigation_LoadPath(&n,&fast,line,2,0));
   assert(ACarFusedNavigation_LoadHomeReturn(&n,&fast,line[1],line[0],0));
-  assert(n.config.max_target_rpm==45 && n.mission.pursuit_config.max_wheel_rpm==90);
-  assert(n.mission.pursuit_config.cruise_speed_mps==.25f);
+  assert(n.config.max_target_rpm==45 && n.mission.pursuit_config.max_wheel_rpm==ACAR_XBOX_MAX_WHEEL_RPM);
+  assert(n.mission.pursuit_config.cruise_speed_mps==ACAR_XBOX_CRUISE_SPEED_MPS);
   fast.limit_policy=PURE_PURSUIT_POLICY_LEGACY;
   assert(!ACarFusedNavigation_LoadHomeReturn(&n,&fast,line[1],line[0],0));
   Zero(&n);
@@ -236,7 +236,7 @@ static void SyntheticRoundTrip(const PurePursuitPoint *points,unsigned count,dou
   }
   if(n.state!=ACAR_FUSED_COMPLETE)printf("fused path failed state%d reason%d mission%d/%d at%.3f %.3f %.2fdeg step%u\n",n.state,n.reason,n.mission.phase,n.mission.reason,n.x_m,n.y_m,n.yaw_rad*180/pi,step);
   assert(n.state==ACAR_FUSED_COMPLETE&&n.mission.phase==PATH_MISSION_COMPLETE);Zero(&n);
-  if(direct_config){assert(n.mission.pursuit_config.cruise_speed_mps==.25f&&peak_speed>.24f);}
+  if(direct_config){assert(n.mission.pursuit_config.cruise_speed_mps==ACAR_XBOX_CRUISE_SPEED_MPS&&peak_speed>.24f);}
   const PurePursuitPoint home=points[direct?1:0];
   assert((direct||phases[PATH_MISSION_OUTBOUND])&&phases[PATH_MISSION_FINAL_ALIGN]);
   assert(phases[PATH_MISSION_RETURN]==(direct||n.mission.return_required));
@@ -297,7 +297,7 @@ static void SyntheticFusedCircuit(const PurePursuitPoint *points,unsigned count,
     const uint32_t now=110+10*step;if(step%10==0)assert(ACarFusedNavigation_Heartbeat(&n,now));
     ACarFusedNavigationInput in=Input(now);double wheel[4];
     for(unsigned w=0;w<4;w++){
-      assert(isfinite(n.target_rpm[w])&&fabsf(n.target_rpm[w])<=90.00001f);
+      assert(isfinite(n.target_rpm[w])&&fabsf(n.target_rpm[w])<=ACAR_XBOX_MAX_WHEEL_RPM+.00001f);
       const double efficiency=w==0||w==2?.95:1;
       rpm[w]+=(n.target_rpm[w]*efficiency-rpm[w])*(.01/.12);
       wheel[w]=rpm[w]*(.01/60)*pi*.068;
@@ -340,9 +340,9 @@ int main(void)
   const PurePursuitPoint circuit_closed[]={{0,0},{.6f,.1f},{.4f,.55f},{0,0}};
   SyntheticFusedCircuit(circuit_closed,4,"closed polygon still visits full loop");
   const PurePursuitConfig xbox=ACarXboxHomeConfig(),legacy=PurePursuitConfig_Default();
-  assert(PurePursuitConfig_Valid(&xbox)&&xbox.cruise_speed_mps==.25f&&legacy.cruise_speed_mps==.08f);
-  assert(xbox.max_wheel_rpm==90&&legacy.max_wheel_rpm==45&&xbox.max_turn_rad_s==legacy.max_turn_rad_s);
-  assert(xbox.linear_accel_mps2==legacy.linear_accel_mps2&&xbox.angular_accel_rad_s2==legacy.angular_accel_rad_s2);
+  assert(PurePursuitConfig_Valid(&xbox)&&xbox.cruise_speed_mps==ACAR_XBOX_CRUISE_SPEED_MPS&&legacy.cruise_speed_mps==.08f);
+  assert(xbox.max_wheel_rpm==ACAR_XBOX_MAX_WHEEL_RPM&&legacy.max_wheel_rpm==45&&xbox.max_turn_rad_s==ACAR_XBOX_TURN_RATE_RAD_S&&legacy.max_turn_rad_s==.6f);
+  assert(xbox.linear_accel_mps2==legacy.linear_accel_mps2&&xbox.angular_accel_rad_s2==ACAR_XBOX_TURN_ACCEL_RAD_S2&&legacy.angular_accel_rad_s2==1.2f);
   assert(xbox.goal_tolerance_m==legacy.goal_tolerance_m&&xbox.lookahead_m==legacy.lookahead_m);
   SyntheticRoundTrip(line,2,0,"straight",false,NULL);
   PurePursuitPoint arc[9];for(unsigned i=0;i<9;i++){double a=i*pi/16;arc[i]=(PurePursuitPoint){(float)(.6*sin(a)),(float)(.6*(1-cos(a)))};}
@@ -354,6 +354,6 @@ int main(void)
   const PurePursuitPoint long_return[]={{50,0},{0,0}};
   SyntheticRoundTrip(long_return,2,pi,"50m Xbox direct return",true,NULL);
   const PurePursuitPoint fast_return[]={{10,0},{0,0}};
-  SyntheticRoundTrip(fast_return,2,pi,"10m Xbox return at 0.25m/s",true,&xbox);
+  SyntheticRoundTrip(fast_return,2,pi,"10m Xbox return with adaptive 80-percent profile",true,&xbox);
   puts("fused path guards, fresh pose, lease, fault latch, runtime and full mission tests passed");return 0;
 }

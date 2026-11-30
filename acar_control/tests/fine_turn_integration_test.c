@@ -110,7 +110,13 @@ static Simulation ReadyWithBias(bool recovery,float bias){
   assert(ACarFusedNavigation_Init(&s.nav,NULL));MotorSupervisor_Init(&s.motor);
   assert(ACarFusedNavigation_ResetPose(&s.nav,s.x,s.y,s.yaw));
   for(unsigned i=0;i<60;i++)Tick(&s,true,true,0);
-  PurePursuitConfig config=ACarXboxCircuitConfig();
+  /* Retain the previous low-speed policy as an independent regression fixture.
+   * The speed80 suite exercises the newly selected production Xbox policy. */
+  PurePursuitConfig config=PurePursuitConfig_Default();
+  config.limit_policy=PURE_PURSUIT_POLICY_XBOX_FAST;
+  config.cruise_speed_mps=.25f;config.max_wheel_rpm=90;
+  config.coordinate_limit_m=AC_ROUTE_MAX_COORD_MM/1000.0f;
+  config.path_length_limit_m=AC_ROUTE_MAX_TAUGHT_LENGTH_MM/1000.0f;
   assert(ACarFusedNavigation_LoadClosedCircuit(&s.nav,&config,route,4,.006f*(float)pi/180));
   assert(ACarFusedNavigation_StartPath(&s.nav,s.now));
   return s;

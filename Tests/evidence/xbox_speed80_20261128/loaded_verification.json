@@ -1,0 +1,90 @@
+{
+  "status": "R3_LOADED_IDLE_VERIFIED_PHYSICAL_RETEST_PENDING",
+  "client_date": "2026-11-28",
+  "created_utc": "20261129_054714_789573Z",
+  "hardware_accessed_by_backup_task": false,
+  "firmware_base_commit": "4a2e22f4c72adfe0dee01ddddcbee9bf8a0a6f0a",
+  "gui_base_commit": "c3ef4fb154d480d3ce5c019c618ff269a3a6baf4",
+  "working_tree_changes_included": true,
+  "autonomous_stm32": {
+    "build_pass": true,
+    "warnings": 0,
+    "loaded": true,
+    "target": "autonomous-imu",
+    "git_revision": "4a2e22f4c72adfe0dee01ddddcbee9bf8a0a6f0a",
+    "git_dirty": true,
+    "source_sha256": "c4d6fb3bbaf9a41d32d6b2a10c78e850aecf07b7d2acdbd5ebfb9f02bb19df37",
+    "hex_sha256": "5494e5455cdc0b5217b02066ff9aa1b2441f1d9eee57458d3d6970303964bd75",
+    "elf_sha256": "e1af2dcdc657175a75ece093ec94943e08be953aca1b7cedb71c5d6db036ae24",
+    "hex_bytes": 303060,
+    "elf_bytes": 2786692,
+    "memory_bytes": {
+      "text": 106620,
+      "data": 1092,
+      "bss": 15344
+    },
+    "hex_path": "build/xbox-speed80-20261128/arm-guard-fix-r3/autonomous-imu/autonomous-imu.hex",
+    "elf_path": "build/xbox-speed80-20261128/arm-guard-fix-r3/autonomous-imu/autonomous-imu.elf",
+    "log_path": "build/xbox-speed80-20261128/arm-guard-fix-r3/autonomous-imu-compile.log",
+    "log_sha256": "8b0fc11b67e5b75e031d92b61b0323252ef5c849000ebe67e872085a68f866e8",
+    "build_receipt_metadata": {
+      "receipt": "build/xbox-speed80-20261128/arm-guard-fix-r3-verification.json",
+      "loaded_at_compilation_time": false,
+      "note": "Historical compile-only metadata; later flash and runtime source identity establish loaded=true."
+    }
+  },
+  "deployment": {
+    "schema": "acar-stm32-speed80-r3-deployment-v1",
+    "status": "FLASH_AND_IDLE_VERIFIED",
+    "user_facing_date": "2026-11-28",
+    "source_sha256": "c4d6fb3bbaf9a41d32d6b2a10c78e850aecf07b7d2acdbd5ebfb9f02bb19df37",
+    "hex_path": "build/xbox-speed80-20261128/arm-guard-fix-r3/autonomous-imu/autonomous-imu.hex",
+    "hex_sha256": "5494e5455cdc0b5217b02066ff9aa1b2441f1d9eee57458d3d6970303964bd75",
+    "arm_receipt": "build/xbox-speed80-20261128/arm-guard-fix-r3-verification.json",
+    "host_gui_receipt": "build/xbox-speed80-20261128/host-tests-guard-r3/results.json",
+    "portable_suites": 62,
+    "gui_tests": 325,
+    "flash_log": "build/xbox-speed80-20261128/stm32-guard-r3-flash.log",
+    "flash_verified": true,
+    "idle_verification": "build/xbox-speed80-20261128/stm32-guard-r3-idle.json",
+    "idle": {
+      "control_frames": 29,
+      "motor_state": 0,
+      "faults": 0,
+      "driver_faults": 0,
+      "valid_mask": 15,
+      "duty": "0,0,0,0",
+      "uart_errors_stable_value": 1,
+      "uart_rearm_failures": 0
+    },
+    "esp32_version": 34,
+    "receiver_version": 4,
+    "physical_trial": "Pending recalibration, reteaching and retest. Prior two r2 attempts stopped at DIAGNOSTIC_LIMIT before motion."
+  },
+  "deployment_receipt_sha256": "c8a90ded15b293fd59f3f9d9d7f19fec812ffece7847d45459d57a13c95c8f4b",
+  "software_checks": {
+    "portable_suites": 62,
+    "recorded_response_replay": true,
+    "gui_tests_passed": 325,
+    "arm_profiles": 4,
+    "arm_warnings": 0
+  },
+  "esp32_version": 34,
+  "receiver_version": 4,
+  "esp_and_receiver_unchanged_from_r2": true,
+  "esp_app_sha256": "b3a51513723988c5b99b40c3f5c0272b814281689d693c40f0cb110b2b768e5e",
+  "physical_speed_and_long_route_accuracy_verified": false,
+  "supersedes": {
+    "receipt": "Tests/evidence/xbox_speed80_20261128/loaded_verification_r2.json",
+    "receipt_sha256": "b65c0d1617ba7f191bde80284650e3b23d627f50881615029877e4cd48d2f7bf",
+    "backup": "build/backups/xbox-speed80-loaded-20261129_053438_371258Z",
+    "backup_manifest_sha256": "a051c50cbaa8971011c5c2650a46ed5ec3c7903a4ed5cf6954cc57e3c118b3d4",
+    "status": "R2_PHYSICAL_QUALIFICATION_FAILED_DIAGNOSTIC_LIMIT",
+    "evidence": "Tests/evidence/xbox_speed80_20261128/diagnostic_stop_01/README.md",
+    "immutable_backup_unchanged": true
+  },
+  "backup": "build/backups/xbox-speed80-guard-r3-loaded-20261129_054714_789573Z",
+  "previous_physically_validated_baseline": "build/backups/xbox-fine-turn-validated-20261129_035647_103412Z",
+  "private_header_and_nvs_contents_excluded": true,
+  "external_document_deletion_preserved": true
+}

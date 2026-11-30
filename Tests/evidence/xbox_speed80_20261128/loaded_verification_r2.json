@@ -1,0 +1,67 @@
+{
+  "status": "LOADED_IDLE_VERIFIED_PHYSICAL_LONG_TRIAL_PENDING",
+  "client_date": "2026-11-28",
+  "created_utc": "20261129_053438_371258Z",
+  "hardware_accessed_by_backup_task": false,
+  "firmware_base_commit": "4a2e22f4c72adfe0dee01ddddcbee9bf8a0a6f0a",
+  "gui_base_commit": "c3ef4fb154d480d3ce5c019c618ff269a3a6baf4",
+  "working_tree_changes_included": true,
+  "autonomous_stm32": {
+    "build_pass": true,
+    "warnings": 0,
+    "loaded": false,
+    "target": "autonomous-imu",
+    "git_revision": "4a2e22f4c72adfe0dee01ddddcbee9bf8a0a6f0a",
+    "git_dirty": true,
+    "source_sha256": "f175e6ec69becc20d6cdd7bf0cbf7d883856018fdb0737d6eb9aae4bc11d445c",
+    "hex_sha256": "33e8b4aac0ef1bc608e073587f6e446804edf0082bf782473564af324e8d2a9a",
+    "elf_sha256": "4641211c775f472f2c1cf24c8ead116be8223e85ef4aeaf9b22811934eae4024",
+    "hex_bytes": 300855,
+    "elf_bytes": 2781096,
+    "memory_bytes": {
+      "text": 105836,
+      "data": 1092,
+      "bss": 15344
+    },
+    "hex_path": "build/xbox-speed80-20261128/arm-final-r2/autonomous-imu/autonomous-imu.hex",
+    "elf_path": "build/xbox-speed80-20261128/arm-final-r2/autonomous-imu/autonomous-imu.elf",
+    "log_path": "build/xbox-speed80-20261128/arm-final-r2/autonomous-imu-compile.log",
+    "log_sha256": "6ca54202d14ec8e5ea79471db02e151ab2b9712079c8d85eabc7e718a60abf92"
+  },
+  "esp32": {
+    "firmware_version": 34,
+    "source_bundle_sha256": "9c59826d1126c97b203732212813d17d7d34029f0df9540d9ea0b7ca92c01abb",
+    "app_sha256": "b3a51513723988c5b99b40c3f5c0272b814281689d693c40f0cb110b2b768e5e",
+    "nvs_preserved": true,
+    "nvs_sha256_only": "1f95a1df001173f23f909a12e2edcb7a6ab97bb8ac1b88fbab32dc8a6d7ea1ae"
+  },
+  "receiver_version": 4,
+  "software_checks": {
+    "portable_suites": 61,
+    "recorded_response_replay": true,
+    "gui_initial_cohort_passed": 315,
+    "gui_after_capture_feature_passed": 325,
+    "arm_profiles": 4,
+    "arm_warnings": 0,
+    "esp_warnings": 0
+  },
+  "gui_recorder": {
+    "enabled_on_usb_connection": true,
+    "line_endings": "logical source lines normalized to LF, not raw byte-exact capture",
+    "max_bytes": 33554432,
+    "max_lines": 250000,
+    "new_successful_connection_replaces_prior_capture": true,
+    "save_button": "Guardar captura de prueba"
+  },
+  "idle_evidence": {
+    "stm32": "build/xbox-speed80-20261128/stm-startup-passive.json",
+    "wireless": "build/xbox-speed80-20261128/wireless-startup.json"
+  },
+  "source_receipt": "build/xbox-speed80-20261128/arm-final-verification.json",
+  "compile_receipts_remain_historical_not_loaded": true,
+  "physical_speed_and_long_route_accuracy_verified": false,
+  "backup": "build/backups/xbox-speed80-loaded-20261129_053438_371258Z",
+  "previous_physically_validated_baseline": "build/backups/xbox-fine-turn-validated-20261129_035647_103412Z",
+  "private_header_and_nvs_contents_excluded": true,
+  "external_document_deletion_preserved": true
+}

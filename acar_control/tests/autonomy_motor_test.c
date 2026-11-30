@@ -24,14 +24,14 @@ static void Feedback(uint32_t now, float rpm)
 static void XboxPolicy(void)
 {
   MotorSupervisorConfig legacy=Config(),fast=legacy;
-  for(unsigned w=0;w<4;w++)fast.speed[w].output_limit=.45f;
-  const float high[4]={70.2f,87.1f,70.2f,87.1f},zero[4]={0};
+  for(unsigned w=0;w<4;w++)fast.speed[w].output_limit=ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT;
+  const float high[4]={264.0f,240.0f,264.0f,240.0f},zero[4]={0};
   MotorSupervisor_Init(&motor);sleeps=0;
   assert(!AutonomyMotor_Apply(&motor,&legacy,high,0,Sleep));
   assert(!AutonomyMotor_Apply(&motor,&fast,zero,0,Sleep));
   for(uint32_t t=10;t<=510;t+=10)Feedback(t,0);
   assert(AutonomyMotor_ApplyXboxHome(&motor,&fast,high,510,Sleep)&&motor.enabled);
-  for(unsigned w=0;w<4;w++)assert(motor.config.speed[w].output_limit==.45f);
+  for(unsigned w=0;w<4;w++)assert(motor.config.speed[w].output_limit==ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT);
   /* A new legacy config cannot reuse an armed fast controller or its ramp. */
   assert(!AutonomyMotor_Apply(&motor,&legacy,zero,520,Sleep));
   MotorSupervisor saved=motor;
@@ -46,15 +46,15 @@ static void XboxPolicy(void)
   MotorSupervisor_Stop(&motor);
   for(uint32_t t=530;t<=1030;t+=10)Feedback(t,0);
   assert(AutonomyMotor_Apply(&motor,&legacy,zero,1030,Sleep)&&!motor.enabled);
-  float invalid[4]={90.001f,0,0,0};
+  float invalid[4]={264.001f,0,0,0};
   assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,invalid,1040,Sleep));
   invalid[0]=NAN;assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,invalid,1040,Sleep));
-  fast.speed[0].output_limit=.45001f;
+  fast.speed[0].output_limit=.85001f;
   assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,zero,1040,Sleep));
   fast.speed[0].output_limit=NAN;
   assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,zero,1040,Sleep));
   fast=legacy;
-  for(unsigned w=0;w<4;w++)fast.speed[w].output_limit=.45f;
+  for(unsigned w=0;w<4;w++)fast.speed[w].output_limit=ACAR_AUTONOMY_XBOX_OUTPUT_LIMIT;
   motor.faults=MOTOR_FAULT_DRIVER;motor.status=MOTOR_FAULT;
   assert(!AutonomyMotor_ApplyXboxHome(&motor,&fast,high,1040,Sleep));
   assert(motor.faults==MOTOR_FAULT_DRIVER&&motor.status==MOTOR_FAULT);
