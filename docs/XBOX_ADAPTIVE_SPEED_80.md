@@ -1,18 +1,28 @@
 # Perfil autónomo Xbox al 80 %
 
-Estado: la corrección r3 de despacho y límite de giro ya fue cargada y verificada en reposo; falta repetir la prueba física. El primer candidato (`arm-final-r2`) se detuvo por un conflicto de política diagnóstica antes de observar movimiento. El respaldo anterior del circuito de cinco puntos sigue siendo el último funcional aceptado. El porcentaje significa referencia de velocidad: 264 revoluciones por minuto, el 80 % de 330; no es una orden fija de PWM ni una velocidad física garantizada.
+Estado al 29 de noviembre: el equipo confirmó que r3 completó una figura corta nueva de cuatro puntos, con desplazamiento físico final aproximado de 1–2 pulgadas (2.54–5.08 cm). La telemetría disponible es parcial; no acredita cada checkpoint, el ángulo físico final ni operación a 264 revoluciones por minuto. La prueba larga al 80 % y la captura continua fiable en la GUI siguen pendientes. El porcentaje significa referencia de velocidad: 264 revoluciones por minuto, el 80 % de 330; no es una orden fija de PWM ni una velocidad física garantizada. El respaldo aceptado de la figura anterior se conserva aparte.
+
+## Seguimiento físico corto del 29 de noviembre
+
+El primer intento del día fue cancelado con B antes de un obstáculo. No hubo captura GUI: el panel seguía desconectado desde la noche anterior. Ese intento no se mezcla con la figura nueva que el equipo enseñó después y confirmó terminada.
+
+La figura nueva tiene cuatro puntos y lados cercanos a 0.6 m. Los registros pasivos del receptor contienen una ventana `RUNNING` de 10 cuadros y otra `COMPLETE` de 11, sin fallas observadas y con salidas finales cero. Hay intervalos sin publicaciones de hasta 8.937 segundos dentro de la primera ventana y 62.989 segundos entre el cierre de una grabación y el inicio de la siguiente; el salto entre muestras del STM32 alcanza 63.77 segundos. Solo un checkpoint tiene testigo telemétrico suficiente: no se reconstruye un recorrido continuo ni se demuestra el paso por los cuatro a partir del registro. La confirmación de finalización y el desfase de 1–2 pulgadas proceden del equipo; no se proporcionó una medición física del ángulo final.
+
+El primer cuadro `COMPLETE` recibido sitúa la estimación fusionada a 16.03 mm del origen guardado y −0.212° del ángulo inicial. Son errores internos de encoder/IMU, distintos del desfase físico reportado por el equipo; no equivalen a una medición externa de precisión. Las muestras capturadas de giro alcanzaron 15.903 revoluciones por minuto y duty del 13.8 %, sin cubrir el posible crucero del resto de la misión.
+
+La [evidencia y sus límites](../Tests/evidence/xbox_speed80_20261128/physical_short_20261129/README.md) separan el testimonio del equipo, los cuadros observados y los intervalos sin captura. Este resultado demuestra una finalización funcional corta del candidato r3, pero no valida la referencia máxima de 264 revoluciones por minuto, 0.94 m/s físicos, precisión de rutas largas ni continuidad de la GUI. No se modificaron los recibos históricos de compilación o carga para convertirlos en validación física.
 
 ## Hallazgo de la primera prueba física
 
 Dos órdenes LB llegaron a alineación inicial y se detuvieron aproximadamente 0.82 y 0.60 segundos después. El incidente decisivo fue origen 5, `DIAGNOSTIC_LIMIT`: el despacho SysTick aplicó al propietario autónomo Xbox la política USB de diagnóstico, que rechaza esa configuración PID de cuatro ruedas con límite 0.85. Las muestras disponibles mostraron cuatro encoders válidos, velocidades y salidas cero, sin falla de motor o driver. No demuestra sobrecorriente ni una segunda pulsación LB.
 
-La corrección reconoce al propietario autónomo autorizado y conserva las restricciones del diagnóstico USB, permisos recientes, STOP y supervisión de encoders, IMU y drivers. También aplica el límite real de 0.30 rad/s en la salida de giro; el primer candidato no lo acotaba en todo el trayecto de ejecución. Ambas fronteras tienen regresión nueva; falta su repetición física. La [evidencia del bloqueo inicial](../Tests/evidence/xbox_speed80_20261128/diagnostic_stop_01/README.md) conserva los resultados y limitaciones. Hasta repetir la prueba, no se acredita operación física al 80 % ni precisión de ruta larga.
+La corrección reconoce al propietario autónomo autorizado y conserva las restricciones del diagnóstico USB, permisos recientes, STOP y supervisión de encoders, IMU y drivers. También aplica el límite real de 0.30 rad/s en la salida de giro; el primer candidato no lo acotaba en todo el trayecto de ejecución. Ambas fronteras tienen regresión nueva. La [evidencia del bloqueo inicial](../Tests/evidence/xbox_speed80_20261128/diagnostic_stop_01/README.md) conserva los resultados de r2; el seguimiento corto de r3 se documenta por separado. Sigue sin acreditarse operación física al 80 % ni precisión de ruta larga.
 
 ## Corrección r3 cargada
 
 El lote corregido pasó 62 suites portables, replay de respuesta y 325 pruebas GUI con fuentes estables; los cuatro perfiles ARM compilaron sin advertencias. Se cargó únicamente `arm-guard-fix-r3/autonomous-imu`, con verificación de escritura y fuente `c4d6fb3bbaf9a41d32d6b2a10c78e850aecf07b7d2acdbd5ebfb9f02bb19df37`. ESP34 y receptor 4 se conservan.
 
-El arranque posterior registró 29 cuadros de control: desarmado, fallas cero, cuatro encoders válidos y salidas cero. El contador acumulado UART permaneció en 1 durante esa captura, sin fallos de rearmado; no se informa como cero ni se interpreta como un error creciente. El recibo de despliegue es `build/xbox-speed80-20261128/stm32-guard-r3-deployment.json`. La descarga reinició el STM32: antes de repetir hay que recalibrar y volver a enseñar los puntos.
+El arranque posterior registró 29 cuadros de control: desarmado, fallas cero, cuatro encoders válidos y salidas cero. El contador acumulado UART permaneció en 1 durante esa captura, sin fallos de rearmado; no se informa como cero ni se interpreta como un error creciente. El recibo de despliegue es `build/xbox-speed80-20261128/stm32-guard-r3-deployment.json`. La descarga reinició el STM32 y exigió recalibrar y volver a enseñar los puntos; el seguimiento físico posterior no altera el alcance de ese recibo de reposo.
 
 ## Política de movimiento
 
@@ -69,4 +79,4 @@ Respaldo local inmutable histórico: `build/backups/xbox-speed80-loaded-20261129
 
 ## Respaldo corregido r3
 
-Carga corregida y reposo verificados, repetición física pendiente: `build/backups/xbox-speed80-guard-r3-loaded-20261129_054714_789573Z`. Conserva cuatro perfiles ARM r3, ESP34 y receptor 4 sin cambios, 173 entradas exactas ARM, GUI actual y resultados del lote de 62 suites y 325 pruebas GUI. El paquete r2 anterior y su recibo se conservan como historia de la parada diagnóstica; no se promueven a respaldo funcional.
+Respaldo creado después de verificar carga y reposo, antes del seguimiento físico: `build/backups/xbox-speed80-guard-r3-loaded-20261129_054714_789573Z`. Conserva cuatro perfiles ARM r3, ESP34 y receptor 4 sin cambios, 173 entradas exactas ARM, GUI actual y resultados del lote de 62 suites y 325 pruebas GUI. Su estado «prueba física pendiente» es histórico y permanece intacto. La evidencia corta del 29 de noviembre se respalda aparte, enlazada a ese manifiesto. El paquete r2 anterior se conserva como historia de la parada diagnóstica; no se promueve a respaldo funcional.

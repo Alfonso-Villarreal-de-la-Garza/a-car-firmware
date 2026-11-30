@@ -1,0 +1,5 @@
+checkpoint,relative_x_m,relative_y_m,coordinate_source
+1,0.0,0.0,Stored encoder/IMU map frame relative to firstX; not surveyed world coordinates
+2,0.576,0.003,Stored encoder/IMU map frame relative to firstX; not surveyed world coordinates
+3,0.616,-0.587,Stored encoder/IMU map frame relative to firstX; not surveyed world coordinates
+4,0.052,-0.619,Stored encoder/IMU map frame relative to firstX; not surveyed world coordinates

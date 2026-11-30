@@ -22,13 +22,20 @@ inventariados en [el manifiesto](docs/baselines/functional-2026-11-25.json).
 
 ## Estado
 
-- **Perfil Xbox al 80 % cargado, pendiente de repetir la prueba larga:** referencias
+- **Perfil Xbox al 80 % cargado; figura corta nueva completada el 29 de noviembre:** referencias
   de hasta 264 revoluciones por minuto en rectas largas, frenado anticipado y
   giro limitado a 0.30 rad/s. La corrección r3 separa el circuito autorizado
   del límite de diagnóstico USB que detuvo los primeros intentos antes de
   moverse. Pasaron 62 suites portables y 325 pruebas GUI; la carga y el arranque
-  detenido están verificados. La GUI conserva una captura USB descargable para
-  comparar el cierre estimado con la marca física del primer punto.
+  detenido están verificados. El equipo confirmó la finalización de una figura
+  nueva de cuatro puntos con aproximadamente 1–2 pulgadas (2.54–5.08 cm) de
+  desplazamiento final; el ángulo físico no se especificó. La captura pasiva
+  solo cubre ventanas de ejecución y finalización, con intervalos sin datos:
+  no acredita todos los puntos ni la velocidad máxima. La prueba larga al 80 %
+  y la captura continua fiable en la GUI siguen pendientes. El primer intento
+  del día fue cancelado con B antes de un obstáculo y no tuvo captura GUI;
+  se mantiene separado de la figura completada.
+  [Seguimiento corto y alcance de los datos](Tests/evidence/xbox_speed80_20261128/physical_short_20261129/README.md).
   [Implementación, evidencia y límites](docs/XBOX_ADAPTIVE_SPEED_80.md).
 
 - **Corrección del giro fino probada en una figura completa:** recuperación de integral negativa tras

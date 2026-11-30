@@ -1,0 +1,223 @@
+{
+  "schema": "acar-speed80-short-physical-partial-evidence-v1",
+  "user_facing_date": "2026-11-29",
+  "status": "NEW_SHORT_FIGURE_COMPLETE_REPORTED_BY_FIRMWARE_AND_USER; PARTIAL_CAPTURE_ONLY",
+  "scope": "Read-only offline review of two independent passive USB receiver reads. No commands, resets, port access or source edits by this analysis.",
+  "inputs": [
+    {
+      "raw_binary_local_path": "captures/xbox_speed80_cancel_20261129/receiver_20261129_215830_586.bin",
+      "raw_bytes": 26492,
+      "raw_sha256": "5e33b6316ed099f06b3c4cbe70d8d0a0445513b3e775356fb48e5c8ae2f4d967",
+      "decoded_log_local_path": "captures/xbox_speed80_cancel_20261129/receiver_20261129_215830_586.log",
+      "log_bytes": 26492,
+      "log_sha256": "5e33b6316ed099f06b3c4cbe70d8d0a0445513b3e775356fb48e5c8ae2f4d967",
+      "raw_and_log_bytes_identical": true,
+      "utf8_replacement_literal_present": false,
+      "decode_limitation": "Files may start midstream. Only complete valid receiver JSON envelopes are analyzed; fragments and gateway stats are not navigation evidence.",
+      "host_started_utc": "2026-11-30T03:58:30.5972453Z",
+      "host_ended_utc": "2026-11-30T03:58:50.7690530Z",
+      "host_scope": "Monotonic host Serial.Read completion buckets for complete JSON envelopes accepted by the existing bridge/receiver-session filter. Not RF arrival time or end-to-end latency; lines in one read share a timestamp.",
+      "valid_envelopes": 10,
+      "host_arrival_gaps_ms": {
+        "Count": 9,
+        "Minimum": 200.6826000000001,
+        "Maximum": 8937.398299999999,
+        "Average": 1935.8236111111114
+      },
+      "gateway_tail": [
+        "gateway_stats t=56073 ready=1 packets=1811 wrong_sender=0 queue_drops=0 rejected=1 snapshots=30 usb_drops=0 commands_sent=0 commands_rejected=0 command_tx_failed=0",
+        "gateway_stats t=58073 ready=1 packets=1871 wrong_sender=0 queue_drops=0 rejected=1 snapshots=30 usb_drops=0 commands_sent=0 commands_rejected=0 command_tx_failed=0",
+        "gateway_stats t=60073 ready=1 packets=1933 wrong_sender=0 queue_drops=0 rejected=1 snapshots=30 usb_drops=0 commands_sent=0 commands_rejected=0 command_tx_failed=0",
+        "gateway_stats t=62073 ready=1 packets=2021 wrong_sender=0 queue_drops=0 rejected=1 snapshots=33 usb_drops=0 commands_sent=0 commands_rejected=0 command_tx_failed=0"
+      ]
+    },
+    {
+      "raw_binary_local_path": "captures/xbox_speed80_cancel_20261129/receiver_20261129_215953_746.bin",
+      "raw_bytes": 25906,
+      "raw_sha256": "6e86f625f0e8e5923b0a33b36823e3e5088004d22b66c699b184ae6fe9f0c186",
+      "decoded_log_local_path": "captures/xbox_speed80_cancel_20261129/receiver_20261129_215953_746.log",
+      "log_bytes": 25906,
+      "log_sha256": "6e86f625f0e8e5923b0a33b36823e3e5088004d22b66c699b184ae6fe9f0c186",
+      "raw_and_log_bytes_identical": true,
+      "utf8_replacement_literal_present": false,
+      "decode_limitation": "Files may start midstream. Only complete valid receiver JSON envelopes are analyzed; fragments and gateway stats are not navigation evidence.",
+      "host_started_utc": "2026-11-30T03:59:53.7580860Z",
+      "host_ended_utc": "2026-11-30T03:59:58.8916367Z",
+      "host_scope": "Monotonic host Serial.Read completion buckets for complete JSON envelopes accepted by the existing bridge/receiver-session filter. Not RF arrival time or end-to-end latency; lines in one read share a timestamp.",
+      "valid_envelopes": 11,
+      "host_arrival_gaps_ms": {
+        "Count": 10,
+        "Minimum": 201.83559999999989,
+        "Maximum": 838.3221,
+        "Average": 463.84438
+      },
+      "gateway_tail": [
+        "gateway_stats t=128162 ready=1 packets=4437 wrong_sender=0 queue_drops=0 rejected=2 snapshots=117 usb_drops=0 commands_sent=0 commands_rejected=0 command_tx_failed=0",
+        "gateway_stats t=130175 ready=1 packets=4524 wrong_sender=0 queue_drops=0 rejected=2 snapshots=121 usb_drops=0 commands_sent=0 commands_rejected=0 command_tx_failed=0"
+      ]
+    }
+  ],
+  "analysis_identity": {
+    "boot_id": 4266293061,
+    "frame_seq": 3,
+    "car_session": 3398251406,
+    "receiver_session": 2507368248,
+    "route_revision": 13,
+    "route_point_count": 4,
+    "canonical_route_checksum32": 175284613,
+    "runtime_q1_checksum32": 1381134485,
+    "runtime_speed_mm_s": 940,
+    "runtime_lookahead_mm": 200,
+    "route_checksum_validated": true,
+    "precise_route_coordinates_excluded": true
+  },
+  "coverage": {
+    "valid_envelopes": 21,
+    "invalid_receiver_envelopes": 1,
+    "coherent_n1_q1_pairs": 21,
+    "host_recording_gap_s": 62.989033,
+    "maximum_mcu_sample_gap_ms": 63770,
+    "first_running_observed_stm_ms": 290197,
+    "first_complete_observed_stm_ms": 371467,
+    "observed_timestamp_span_s": 81.27,
+    "span_is_not_continuously_observed_duration": true,
+    "first_window_observed_phases": [
+      "align_next_leg segment0",
+      "ordered_circuit segment0",
+      "align_next_leg segment1"
+    ],
+    "second_window_observed_phase": "COMPLETE",
+    "checkpoint_order_fully_witnessed": false,
+    "observed_checkpoint_witnesses": [
+      2
+    ],
+    "omitted_transitions_limitation": "The entry arrival, checkpoints3/4 and closure transitions are not captured. COMPLETE is a firmware state report, not independent evidence of every physical visit.",
+    "no_gap_interpolation_performed": true,
+    "initial_lb_start_not_captured": true
+  },
+  "first_observed_complete": {
+    "stm_ms": 371467,
+    "n1_state": 2,
+    "q1_phase": 5,
+    "owner": 0,
+    "estimated_distance_to_route_home_m": 0.0160312195418814,
+    "estimated_heading_error_vs_route_home_deg": -0.21199999999998909,
+    "quiet_disarmed_flags_observed": true,
+    "later_zero_outputs_observed": true,
+    "later_zero_outputs_control_stm_ms": 371727,
+    "external_distance_error_m": {
+      "approximate_range": [
+        0.0254,
+        0.0508
+      ],
+      "source": "User approximate report; Exact inch conversion does not add measurement precision"
+    },
+    "external_heading_error_deg": null,
+    "precision_limitation": "The 16.03 mm internal fused estimate and\u22120.212degree relativeheading are at the first received COMPLETE sample. User reportsapproximately1\u20132inches finaloffset. Neither value demonstrates general accuracy, repeatability or long route precision."
+  },
+  "observed_control_ranges": {
+    "measured_rpm": {
+      "maximum_absolute": 15.903,
+      "signed_value": 15.903,
+      "wheel": "lf",
+      "control_stm_ms": 304467
+    },
+    "duty_milli": {
+      "maximum_absolute": 138.0,
+      "signed_value": 138.0,
+      "wheel": "lb",
+      "control_stm_ms": 290447
+    },
+    "reference_rpm": {
+      "maximum_absolute": 8.425,
+      "signed_value": 8.425,
+      "wheel": "lf",
+      "control_stm_ms": 289997
+    },
+    "ramped_rpm": {
+      "maximum_absolute": 8.425,
+      "signed_value": 8.425,
+      "wheel": "lf",
+      "control_stm_ms": 289997
+    }
+  },
+  "observed_navigation_reference_peak_rpm": 16.683,
+  "safety_observations": {
+    "all_observed_motor_fault_masks_zero": true,
+    "all_observed_driver_fault_masks_zero": true,
+    "all_observed_encoder_valid_masks15": true,
+    "second_window_all_measured_rpm_and_duty_zero": true,
+    "wheel_source_age_ms_range": [
+      550.0,
+      769.0
+    ],
+    "observational_only": "These delayed snapshots cannot authorize movement or establish current safety; no current measurement exists."
+  },
+  "run_attribution": {
+    "status": "User confirmed the observed COMPLETE belongs to the NEW figure after the earlier canceled near-obstacle attempt",
+    "earlier_cancelled_attempt": "User reported pressing B before an obstacle. That encounter is not covered by these files; no causal trajectory diagnosis is inferred.",
+    "start_confirmed_request_seq3733_persists_in_both_windows": true,
+    "external_observation": {
+      "reported_by": "team member",
+      "quote": "a una pulgada o dos pulgadas aprox",
+      "approximate_final_offset_inches": [
+        1,
+        2
+      ],
+      "converted_approximate_final_offset_m": [
+        0.0254,
+        0.0508
+      ],
+      "measurement_method": "Approximate user report; not a surveyed measurement, bound or repeatability statistic",
+      "physical_heading_error_deg": null,
+      "physical_heading_note": "Not specified in this user observation"
+    }
+  },
+  "interpretation": [
+    "Actual autonomous control is observed in the first window, unlike the old source5 stops.",
+    "The later snapshot reports COMPLETE with zero outputs and no reported motor or driver faults.",
+    "The route is short, approximately0.6m sides; these sparse low-speed samples do not qualify264RPM,0.94m/s or a long80%route.",
+    "Do not combine this current boot with the old stoppedGUIsession or infer the earlier obstacle encounter from it."
+  ],
+  "analyzer_sources_sha256": {
+    "build/xbox-speed80-20261128/analyze_gui_trial.mjs": "7a2b4ea942710283bfe4a90ba0cf9bed62ad9a545c2fda9e777fac7d5da32de4",
+    "build/xbox-speed80-20261128/checkpoint_witness_80.mjs": "aef6d23415512c7b4800b60f51b29213901425e5aae74dd2c35ada5fff0d54fd",
+    "build/xbox-speed80-20261128/current_partial_20261129_analysis.json": "cf6662d706cefd6cb4b8662f71555e205c76f5039f8f952f6c3875b1eee882cd"
+  },
+  "firmware_identity": {
+    "source_sha256_from_radio": null,
+    "deployment_source_sha256": "c4d6fb3bbaf9a41d32d6b2a10c78e850aecf07b7d2acdbd5ebfb9f02bb19df37",
+    "attribution": "R3 source inferred from the previously verified deployment record; the current radio frames identify boot/sessions but do not attest compiled source SHA.",
+    "source_receipt": "build/xbox-speed80-20261128/stm32-guard-r3-deployment.json",
+    "source_receipt_sha256": "c8a90ded15b293fd59f3f9d9d7f19fec812ffece7847d45459d57a13c95c8f4b"
+  },
+  "route_geometry_summary": {
+    "stored_point_count": 4,
+    "taught_adjacent_segment_lengths_m": [
+      0.5760078124470188,
+      0.5913543776789008,
+      0.5649070720038828
+    ],
+    "direct_return_m": 0.6211803280851704,
+    "closed_figure_length_m": 2.353449590214973,
+    "entry_plus_closed_figure_length_m": 2.9746299183001432,
+    "scope": "Internal route geometry, approximately 0.6 m sides,not external distance qualification"
+  },
+  "curated_relative_data": {
+    "navigation_samples": "navigation_samples.csv",
+    "wheel_samples": "wheel_samples.csv",
+    "planned_route": "planned_route_relative.csv",
+    "scope": "Coordinates are derived relative to the first storedX in the encoder/IMU frame, not geographic or absolute physical positions.",
+    "plotting_rules": [
+      "Draw samples discretely or join only within continuous_group.",
+      "Neverjoin across the 62.989 s host capture gap or source gaps above 500 ms.",
+      "Show 21 sampled snapshots as partial coverage, not a dense completed trajectory.",
+      "Label planned polyline as internal stored route and end distance as internal estimate."
+    ]
+  },
+  "files_sha256": {
+    "navigation_samples.csv": "48a734fea156e2c72bf1676851737e1e60f8c2460e3a983df1108ad704d73326",
+    "planned_route_relative.csv": "ec6e3a6bf57787ee18a3277719bd9503575e752c5911b159cc0c14defe08dabe",
+    "wheel_samples.csv": "c9de6dc90cfa2dd324709bb305e99b62ca62a5edf0052f220a1f84d83bc177c3"
+  }
+}
