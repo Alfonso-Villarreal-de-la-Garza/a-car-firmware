@@ -1,0 +1,342 @@
+{
+  "schema": "acar-off-on-idle-acceptance-v1",
+  "hardware_access": false,
+  "commands_sent": [],
+  "conditions": [
+    {
+      "condition": "Xbox OFF stationary",
+      "metadata": "build/espnow-stability-20261129/xbox-off-60s-20261130.json",
+      "metadata_sha256": "07943dd51d78d3a3f4a600b1113690419eaf38a15dc51e7eb4a61067b6b55720",
+      "raw_sha256": "418e269e3c863585321315a2e63810a626ff6eb55ab62a797087da8a48f26041",
+      "analysis": "build/espnow-stability-20261129/xbox-off-60s-20261130-analysis.json",
+      "analysis_sha256": "3d5060f58344956f2dd9b0e83a41ddc5068bfe3f5f8b7104226dd853c26fc104",
+      "independent_recompute_mismatches": [],
+      "window_ms": 60007.3027,
+      "publications": 544,
+      "invalid": 0,
+      "publication_gap_ms": {
+        "count": 543,
+        "minimum": 0,
+        "p50": 108.33949999999993,
+        "p95": 152.70380000000222,
+        "p99": 156.6853199999998,
+        "maximum": 833.888300000006,
+        "mean": 110.27600220994469
+      },
+      "core_gap_ms": {
+        "count": 271,
+        "minimum": 0,
+        "p50": 217.62289999999848,
+        "p95": 247.8773000000001,
+        "p99": 262.45582,
+        "maximum": 924.9866000000038,
+        "mean": 220.49769077490774
+      },
+      "new_core_records": 250,
+      "core_repeated_source_records": 22,
+      "radio_family_counts": {
+        "navigation": 190,
+        "core": 272,
+        "route": 55,
+        "status": 27
+      },
+      "epoch_count": 1,
+      "coverage": {
+        "wheel_display": {
+          "after_first_publication": 0.9835201549359487,
+          "after_first_available": 0.9855768617388757,
+          "full_read": 0.9817251425966859,
+          "uncovered_after_first_publication_ms": 987.1062000000093
+        },
+        "core_transport": {
+          "after_first_publication": 0.9835201549359487,
+          "after_first_available": 0.9855768617388757,
+          "full_read": 0.9817251425966859,
+          "uncovered_after_first_publication_ms": 987.1062000000093
+        },
+        "configuration_disarmed": {
+          "after_first_publication": 0.33543734272372916,
+          "after_first_available": 0.3361387988771931,
+          "full_read": 0.3348251395408896,
+          "uncovered_after_first_publication_ms": 39805.8305000001
+        },
+        "PID_display": {
+          "after_first_publication": 0.9979131949188638,
+          "after_first_available": 1,
+          "full_read": 0.9960919139929947,
+          "uncovered_after_first_publication_ms": 124.99500000000262
+        },
+        "P1_observer": {
+          "after_first_publication": 0,
+          "after_first_available": null,
+          "full_read": 0,
+          "uncovered_after_first_publication_ms": 59897.784
+        },
+        "I1_observer": {
+          "after_first_publication": 0,
+          "after_first_available": null,
+          "full_read": 0,
+          "uncovered_after_first_publication_ms": 59897.784
+        }
+      },
+      "controls": {
+        "scope": "New core snapshots accepted by the production GUI fresh-data callback; stale/replayed core records do not qualify as current control observations.",
+        "samples": 250,
+        "states": [
+          0
+        ],
+        "motor_fault_masks": [
+          0
+        ],
+        "driver_fault_masks": [
+          0
+        ],
+        "valid_masks": [
+          15
+        ],
+        "all_observed_outputs_zero": true,
+        "all_observed_measured_rpm_zero": true,
+        "xbox_connected_values": [
+          false
+        ],
+        "ble_guard_values": [
+          false
+        ]
+      },
+      "car_radio_counter_deltas": {
+        "packets_sent": 1809,
+        "packets_failed": 0,
+        "callback_timeouts": 0,
+        "family_sent": [
+          260,
+          182,
+          52,
+          26
+        ],
+        "family_aborted": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "rx_transport_counter_deltas": {
+        "ready": 0,
+        "packets": 1834,
+        "wrong_sender": 0,
+        "queue_drops": 0,
+        "rejected": 0,
+        "snapshots": 527,
+        "usb_drops": 0,
+        "commands_sent": 0,
+        "commands_rejected": 0,
+        "command_tx_failed": 0,
+        "partial_superseded": 0,
+        "assembly_expired": 0,
+        "queue_expired": 0,
+        "packet_span_last_ms": null,
+        "packet_span_max_ms": 0
+      },
+      "checks": {
+        "analyzer_recomputed_identical": true,
+        "raw_and_decoded_log_identical": true,
+        "raw_bytes_match_metadata": true,
+        "all_publication_sequences_consecutive": true,
+        "sufficient_observed_span": true,
+        "trusted_arrival_metadata": true,
+        "no_production_invalid_json": true,
+        "no_observed_replay": true,
+        "maximum_host_publication_gap": true,
+        "no_wheel_display_expiry": false,
+        "no_core_transport_expiry": false,
+        "idle_outputs_zero": true,
+        "measured_rpm_zero": true,
+        "all_disarmed": true,
+        "no_motor_faults": true,
+        "no_driver_faults": true,
+        "all_encoder_valid15": true,
+        "expected_xbox_state": true,
+        "expected_ble_guard": true,
+        "no_new_car_radio_abort": true,
+        "no_new_rx_transport_drop": true
+      },
+      "accepted_for_condition": false,
+      "acceptance_scope": "Observed idle radio/USB telemetry condition only, including unchanged sessions and trusted host arrivals. Does not qualify navigation/calibration or authorize motion."
+    },
+    {
+      "condition": "Xbox ON stationary",
+      "metadata": "build/espnow-stability-20261129/xbox-on-60s-20261130.json",
+      "metadata_sha256": "0fa795ad58791d09b747d5275aee55f2f13cc82011b5b18b2910f27685493e84",
+      "raw_sha256": "e9396f6747a27f631b4c9f179a0e4b048f93697ba822767a3986b8e6774b034f",
+      "analysis": "build/espnow-stability-20261129/xbox-on-60s-20261130-analysis.json",
+      "analysis_sha256": "99004b132f396cb94db9eb846e2c7f0a27eba488226bac16bf1e01467830e10d",
+      "independent_recompute_mismatches": [],
+      "window_ms": 60012.072,
+      "publications": 544,
+      "invalid": 0,
+      "publication_gap_ms": {
+        "count": 543,
+        "minimum": 45.84750000000349,
+        "p50": 109.29919999999402,
+        "p95": 141.91764000000128,
+        "p99": 156.23424400000053,
+        "maximum": 172.4797000000035,
+        "mean": 110.26293296500914
+      },
+      "core_gap_ms": {
+        "count": 271,
+        "minimum": 182.3698000000004,
+        "p50": 217.85609999999724,
+        "p95": 246.1585500000001,
+        "p99": 248.94457999999977,
+        "maximum": 252.4913000000015,
+        "mean": 220.5951870848709
+      },
+      "new_core_records": 259,
+      "core_repeated_source_records": 13,
+      "radio_family_counts": {
+        "core": 272,
+        "navigation": 191,
+        "route": 54,
+        "status": 27
+      },
+      "epoch_count": 1,
+      "coverage": {
+        "wheel_display": {
+          "after_first_publication": 1,
+          "after_first_available": 1,
+          "full_read": 0.9987226103441321,
+          "uncovered_after_first_publication_ms": 0
+        },
+        "core_transport": {
+          "after_first_publication": 1,
+          "after_first_available": 1,
+          "full_read": 0.9987226103441321,
+          "uncovered_after_first_publication_ms": 0
+        },
+        "configuration_disarmed": {
+          "after_first_publication": 0.4002828414637511,
+          "after_first_available": 0.4002828414637511,
+          "full_read": 0.3997715243026439,
+          "uncovered_after_first_publication_ms": 35944.29569999999
+        },
+        "PID_display": {
+          "after_first_publication": 1,
+          "after_first_available": 1,
+          "full_read": 0.9987226103441321,
+          "uncovered_after_first_publication_ms": 0
+        },
+        "P1_observer": {
+          "after_first_publication": 0,
+          "after_first_available": null,
+          "full_read": 0,
+          "uncovered_after_first_publication_ms": 59935.4132
+        },
+        "I1_observer": {
+          "after_first_publication": 0,
+          "after_first_available": null,
+          "full_read": 0,
+          "uncovered_after_first_publication_ms": 59935.4132
+        }
+      },
+      "controls": {
+        "scope": "New core snapshots accepted by the production GUI fresh-data callback; stale/replayed core records do not qualify as current control observations.",
+        "samples": 259,
+        "states": [
+          0
+        ],
+        "motor_fault_masks": [
+          0
+        ],
+        "driver_fault_masks": [
+          0
+        ],
+        "valid_masks": [
+          15
+        ],
+        "all_observed_outputs_zero": true,
+        "all_observed_measured_rpm_zero": true,
+        "xbox_connected_values": [
+          true
+        ],
+        "ble_guard_values": [
+          true
+        ]
+      },
+      "car_radio_counter_deltas": {
+        "packets_sent": 1809,
+        "packets_failed": 0,
+        "callback_timeouts": 0,
+        "family_sent": [
+          260,
+          182,
+          52,
+          26
+        ],
+        "family_aborted": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "rx_transport_counter_deltas": {
+        "ready": 0,
+        "packets": 1833,
+        "wrong_sender": 0,
+        "queue_drops": 0,
+        "rejected": 0,
+        "snapshots": 527,
+        "usb_drops": 0,
+        "commands_sent": 0,
+        "commands_rejected": 0,
+        "command_tx_failed": 0,
+        "partial_superseded": 0,
+        "assembly_expired": 0,
+        "queue_expired": 0,
+        "packet_span_last_ms": 14,
+        "packet_span_max_ms": 0
+      },
+      "checks": {
+        "analyzer_recomputed_identical": true,
+        "raw_and_decoded_log_identical": true,
+        "raw_bytes_match_metadata": true,
+        "all_publication_sequences_consecutive": true,
+        "sufficient_observed_span": true,
+        "trusted_arrival_metadata": true,
+        "no_production_invalid_json": true,
+        "no_observed_replay": true,
+        "maximum_host_publication_gap": true,
+        "no_wheel_display_expiry": true,
+        "no_core_transport_expiry": true,
+        "idle_outputs_zero": true,
+        "measured_rpm_zero": true,
+        "all_disarmed": true,
+        "no_motor_faults": true,
+        "no_driver_faults": true,
+        "all_encoder_valid15": true,
+        "expected_xbox_state": true,
+        "expected_ble_guard": true,
+        "no_new_car_radio_abort": true,
+        "no_new_rx_transport_drop": true
+      },
+      "accepted_for_condition": true,
+      "acceptance_scope": "Observed idle radio/USB telemetry condition only, including unchanged sessions and trusted host arrivals. Does not qualify navigation/calibration or authorize motion."
+    }
+  ],
+  "overall_status": "CONDITIONAL_IDLE_ACCEPTANCE",
+  "conclusion": "Xbox ON idle meets every measured acceptance check. Xbox OFF retains two host delivery stalls and fails no-expiry checks. Both observations remain recorded; no blanket stability PASS.",
+  "off_stalls_receipt": "build/espnow-stability-20261129/xbox-off-60s-20261130-gap-diagnosis.json",
+  "pending": [
+    "Xbox input coexistence observation",
+    "Rendered GUI check over receiver COM10; COM9 is not currently assigned to this device",
+    "IMU calibration after fixed mounting and navigation qualification",
+    "Any long straight/motion test remains separate"
+  ],
+  "limitations": [
+    "Host LF-completion timing is not RF arrival or end-to-end latency.",
+    "600ms configuration availability is reported separately from 1000ms wheel/core and 5000ms presentation retention.",
+    "Serialized source and transport ages do not bound later host queue residence.",
+    "Single one-minute condition is evidence for that window, not a guarantee of future delivery."
+  ]
+}

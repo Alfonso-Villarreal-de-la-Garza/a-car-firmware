@@ -1,0 +1,263 @@
+{
+  "schema": "acar-gui-smoke-input-audit-v1",
+  "hardware_access": false,
+  "commands_sent_by_auditor": [],
+  "input_30s": {
+    "metadata": "build/espnow-stability-20261129/xbox-input-30s-20261130.json",
+    "metadata_sha256": "cc4372fd49950c93aeebc50c2abb20835c96238e2004e31ebf601561d1693b24",
+    "raw_sha256": "67263cfab321887d18456564bd3c906b163e4917c743e6d374798c9fae7a5e07",
+    "independent_recompute_mismatches": [],
+    "capture_elapsed_ms": 30007.5612,
+    "envelopes": {
+      "json_prefix": 271,
+      "production_valid": 271,
+      "production_invalid": 0,
+      "unmatched_timing": 0
+    },
+    "publication_gap_ms": {
+      "count": 270,
+      "minimum": 45.516999999999825,
+      "p50": 108.79734999999982,
+      "p95": 141.24108999999908,
+      "p99": 154.6522649999999,
+      "maximum": 169.77520000000004,
+      "mean": 110.55755370370372
+    },
+    "core_gap_ms": {
+      "count": 134,
+      "minimum": 185.40730000000258,
+      "p50": 217.5281500000001,
+      "p95": 247.57622500000053,
+      "p99": 248.2387100000007,
+      "maximum": 250.96909999999843,
+      "mean": 221.01667611940306
+    },
+    "new_core_records": 124,
+    "core_source_duplicates": 11,
+    "all_publications_consecutive": true,
+    "wheel_core_freshness_after_first_core_fraction": 1,
+    "controls": {
+      "scope": "New core snapshots accepted by the production GUI fresh-data callback; stale/replayed core records do not qualify as current control observations.",
+      "samples": 124,
+      "states": [
+        0
+      ],
+      "motor_fault_masks": [
+        0
+      ],
+      "driver_fault_masks": [
+        0
+      ],
+      "valid_masks": [
+        15
+      ],
+      "all_observed_outputs_zero": true,
+      "all_observed_measured_rpm_zero": true,
+      "xbox_connected_values": [
+        true
+      ],
+      "ble_guard_values": [
+        true
+      ]
+    },
+    "original_generic_acceptance": {
+      "thresholds": {
+        "max_gap_ms": 1000,
+        "min_observed_ms": 45000
+      },
+      "warmup_ends_at_first_valid_core_ms": 171.1368,
+      "checks": {
+        "sufficient_observed_span": false,
+        "trusted_arrival_metadata": true,
+        "no_production_invalid_json": true,
+        "no_observed_replay": true,
+        "maximum_host_publication_gap": true,
+        "no_wheel_display_expiry": true,
+        "no_core_transport_expiry": true
+      },
+      "passed": false,
+      "scope": "Radio observation only. This does not authorize motion, qualify every sensor, or guarantee future delivery. Configuration coverage is an observation of 600-ms identity/control predicates, not command or motor permission."
+    },
+    "intended_30s_assessment": {
+      "all_non_duration_generic_checks_pass": true,
+      "status": "30S_INPUT_OBSERVATION_PASSED_WITH_ONE_RX_REJECTION",
+      "note": "Original generic 45-second minimum remains false; no threshold was changed. This was an intentional approximately 30-second input coexistence observation."
+    },
+    "controller_diagnostics": {
+      "samples": 135,
+      "unique_button_masks": [
+        0,
+        32
+      ],
+      "unique_hold_flags": [
+        224,
+        245
+      ],
+      "input_age_min_ms": 1,
+      "input_age_max_ms": 145,
+      "recent_hid_flag_set": 135,
+      "ack_healthy_flag_set": 135,
+      "ble_guard_flag_set": 135,
+      "centered_samples": 53,
+      "noncentered_samples": 82,
+      "interpretation": "Recent HID reports and centered/noncentered flag changes demonstrate input activity. Raw stick/trigger axis values are not present; individual analog axes cannot be independently quantified."
+    },
+    "rx_counter_deltas": {
+      "ready": 0,
+      "packets": 886,
+      "wrong_sender": 0,
+      "queue_drops": 0,
+      "rejected": 1,
+      "snapshots": 254,
+      "usb_drops": 0,
+      "commands_sent": 0,
+      "commands_rejected": 0,
+      "command_tx_failed": 0,
+      "partial_superseded": 0,
+      "assembly_expired": 0,
+      "queue_expired": 0,
+      "packet_span_last_ms": 15,
+      "packet_span_max_ms": 0
+    },
+    "car_radio_error_deltas": {
+      "packets_failed": 0,
+      "callback_timeouts": 0,
+      "family_aborted": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "incidence": "Receiver rejected counter increased by one. All delivered production envelopes/family CRC fields remained valid, publication numbers consecutive, no expiry, queue/USB/assembly drops zero. Packet-level cause is not identified by this log."
+  },
+  "gui_export": {
+    "path": "captures/espnow_stability_20261130/gui_connected_20261130.log",
+    "sha256": "8e1a6702dd572bd04757b96bc34007ea2a6df814e527db7c08d32cd4a79ef35a",
+    "logical_capture_metadata": {
+      "schema": "A-CAR-serial-capture-v1",
+      "source": {
+        "transport": "webserial",
+        "baudRate": 230400,
+        "framingMaxLineBytes": 4608
+      },
+      "normalization": "Decoded logical serial lines; LF endings; not raw byte-exact UART. Existing serial framing omits overlong or unfinished lines.",
+      "state": "recording",
+      "bytes": 346145,
+      "lines": 450,
+      "truncated": false,
+      "startedAt": "2026-11-30T22:05:54.613Z",
+      "stoppedAt": null,
+      "lastLineAt": "2026-11-30T22:06:41.614Z",
+      "stopReason": null,
+      "maxBytes": 33554432,
+      "maxLines": 250000,
+      "exportedAt": "2026-11-30T22:06:41.634Z"
+    },
+    "nominal_log_span_ms": 47001,
+    "per_line_host_arrivals": false,
+    "temporal_acceptance_eligible": false,
+    "production_envelopes": 426,
+    "families": {
+      "core": 213,
+      "navigation": 149,
+      "status": 22,
+      "route": 42
+    },
+    "invalid_sources": {
+      "envelope": 0,
+      "wireless_core": 0,
+      "pose": 0,
+      "imu": 0,
+      "route": 0,
+      "ack": 0
+    },
+    "receiver_sessions": [
+      2855683768
+    ],
+    "car_sessions": [
+      3710385885
+    ],
+    "esp_versions": [
+      35
+    ],
+    "stm_boot_ids": [
+      1225787030
+    ],
+    "note_receiver_restart": "Receiver session differs from earlier native captures after WebSerial connection reset; CAR/STM sessions remained unchanged. This file does not independently establish the physical reset cause.",
+    "all_core_safe_idle": true,
+    "rx_stats_deltas": {
+      "ready": 0,
+      "packets": 1467,
+      "wrong_sender": 0,
+      "queue_drops": 0,
+      "rejected": 0,
+      "snapshots": 403,
+      "usb_drops": 0,
+      "commands_sent": 1,
+      "commands_rejected": 0,
+      "command_tx_failed": 0,
+      "partial_superseded": 0,
+      "assembly_expired": 0,
+      "queue_expired": 0,
+      "packet_span_last_ms": null,
+      "packet_span_max_ms": 16
+    },
+    "gain_smoke": {
+      "reported_action": "Parent operated GUI Apply for unchanged LF gains Kp0.002 Ki0.003 Kd0 and observed confirmation in DOM.",
+      "accepted_pid_ack": {
+        "publication": 6212,
+        "source": 3039,
+        "ack_age_ms": 214,
+        "transport_age_ms": 216,
+        "parsed": {
+          "clientSession": 239397479,
+          "request": 1,
+          "op": 1,
+          "status": 0,
+          "bootId": 1225787030,
+          "detail": 5
+        }
+      },
+      "all_ack_crc_valid": true,
+      "unique_ack_requests": [
+        {
+          "clientSession": 239397479,
+          "request": 1,
+          "op": 1,
+          "status": 0,
+          "bootId": 1225787030,
+          "detail": 5
+        }
+      ],
+      "following_lf_core_echo": {
+        "publication": 6213,
+        "source": 3040,
+        "gains": {
+          "reference": 0,
+          "ramped": 0,
+          "kp": 0.0020000000949949026,
+          "ki": 0.003000000026077032,
+          "kd": 0
+        }
+      },
+      "exact_float32_expected_bits": [
+        990057071,
+        994352038,
+        0
+      ],
+      "interpretation": "A1 CRC-valid PID status0 for current STM boot plus a later coherent core echo exactly matching expected float32 gains confirms accepted same-value configuration roundtrip. Because values were unchanged, this is not evidence of a tuning change or persistence through reboot."
+    }
+  },
+  "overall_status": "INPUT_AND_GUI_ROUNDTRIP_OBSERVED; NO_NEW_MOTION_ACCEPTANCE",
+  "pending": [
+    "IMU calibration and P1/I1 navigation readiness",
+    "Physical motion acceptance and long-straight80percent test",
+    "Any extended reliability claim beyond measured conditions"
+  ],
+  "limitations": [
+    "GUI export has aggregate wall-clock metadata only; no per-line timing acceptance is inferred.",
+    "A single RX rejected packet event is preserved as an unresolved packet-level incidence.",
+    "A1 acceptance and telemetry echo do not imply gains persist beyond RAM or qualify controller tuning."
+  ]
+}

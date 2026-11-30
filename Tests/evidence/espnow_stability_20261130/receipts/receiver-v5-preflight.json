@@ -1,0 +1,17 @@
+{
+  "status": "ARTIFACTS_AND_LAYOUT_VERIFIED",
+  "firmware_version": 5,
+  "hardware_flash_performed": false,
+  "source_pre_post_verified": true,
+  "source_files": 6,
+  "actual_chip": "ESP32-D0WD-V3",
+  "actual_flash_mb": 4,
+  "receiver_mac": "08:d1:f9:a3:95:98",
+  "partition_layout_unchanged": true,
+  "selected_ota_application": "app0",
+  "app_address": "0x10000",
+  "app_bytes": 899056,
+  "app_sha256": "afffd036349c8fca5ac1b0ca8c4c62e058c45219f42060252e04f06d2afb1364",
+  "load_policy": "Application only; preserve bootloader, partitions, otadata and NVS. Do not flash merged image.",
+  "frozen_path": "build/espnow-stability-20261129/receiver-v5"
+}

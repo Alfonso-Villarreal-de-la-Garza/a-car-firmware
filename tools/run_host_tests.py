@@ -77,6 +77,7 @@ TESTS = [
     ("diagnostic-protocol-cpp", "cpp", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], ["-x", "c++"]),
     ("network-policy", "cpp", ["esp32/manual_drive/tests/network_policy_test.cpp"], []),
     ("espnow-protocol", "cpp", ["shared/AcEspNowProtocol/tests/esp_now_protocol_test.cpp"], ["-Ishared/AcEspNowProtocol/src"]),
+    ("espnow-families", "cpp", ["esp32/manual_drive/tests/espnow_families_test.cpp"], ["-Ishared/AcControlProtocol/src", "-Ishared/AcTelemetryProtocol/src", "-Ishared/AcRouteProtocol/src"]),
     ("odometry", "c", ["acar_control/odometry.c", "acar_control/tests/odometry_test.c"], []),
     ("navigation-protocol-c", "c", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], []),
     ("navigation-protocol-cpp", "cpp", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], ["-x", "c++"]),

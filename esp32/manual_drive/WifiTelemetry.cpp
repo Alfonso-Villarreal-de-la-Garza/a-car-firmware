@@ -3,6 +3,7 @@
 #include "SnapshotReadClock.h"
 #include "PathSnapshot.h"
 #include "RouteSnapshot.h"
+#include "EspNowFamilies.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_idf_version.h>
@@ -49,6 +50,7 @@ struct Snapshot {
   uint32_t session, sequence, received_ms, manual_ms, diagnostic_ms;
   uint32_t navigation_ms;
   bool have_telemetry, have_manual, have_diagnostic;
+  uint32_t route_generation;
 };
 Snapshot shared = {};
 portMUX_TYPE snapshot_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -86,7 +88,6 @@ uint32_t espnow_last_abort_stage = 0, espnow_last_fragment_index = UINT32_MAX;
 #if ACAR_ESPNOW_TELEMETRY
 static constexpr uint8_t kEspNowChannel = 6;
 static constexpr uint32_t kEspNowTransferBudgetMs = 100;
-static constexpr uint8_t kBroadcastAddress[6] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
 static constexpr uint8_t kControlReceiverAddress[6] = {0x08,0xd1,0xf9,0xa3,0x95,0x98};
 struct ControlPacket { uint32_t received_ms; size_t length; char data[AC_CONTROL_FRAME_BYTES]; };
 ControlPacket control_packet = {};
@@ -96,6 +97,8 @@ struct ControlEcho { uint32_t sequence, boot_id, published_ms, source_ms; };
 ControlEcho control_echoes[8] = {};
 unsigned control_echo_next = 0;
 uint32_t formatted_sequence = 0, formatted_boot = 0, formatted_source_ms = 0;
+char family_buffer[4096];
+uint32_t family_sent[4] = {}, family_aborted[4] = {};
 enum EspNowSendState : uint32_t { kSendIdle, kSendPending, kSendSucceeded, kSendFailed };
 uint32_t espnow_send_state = kSendIdle;
 uint32_t espnow_session = 0;
@@ -239,7 +242,7 @@ bool Append(char *destination, size_t capacity, size_t &used, const char *format
   used += (size_t)length;
   return true;
 }
-bool FormatPayload(size_t &used, bool &ready) {
+bool FormatPayload(size_t &used, bool &ready, bool coherent_navigation_only = false) {
   Snapshot snapshot;
   const uint32_t now = AcarSnapshotReadClock::CopyThenSample(snapshot,
       [](Snapshot &destination) {
@@ -247,6 +250,14 @@ bool FormatPayload(size_t &used, bool &ready) {
         destination = shared;
         portEXIT_CRITICAL(&snapshot_mux);
       }, []() { return millis(); });
+  if (coherent_navigation_only && !AcarEspNowFamilies::Coherent(
+      snapshot.have_autonomy ? &snapshot.autonomy : nullptr,
+      snapshot.path.Have() ? &snapshot.path.Value() : nullptr)) {
+    // UART updates N1 and Q1 separately. Wait for the next genuine pair;
+    // never relabel an older path or renew either source timestamp.
+    snapshot.have_autonomy = false;
+    snapshot.path.Invalidate();
+  }
   used = 0;
   __atomic_store_n(&last_source_age_ms,
       snapshot.have_telemetry ? now - snapshot.received_ms : UINT32_MAX,
@@ -567,7 +578,7 @@ bool InitializeEspNow() {
   if (error == ESP_OK) error = esp_now_register_recv_cb(EspNowControlReceived);
   if (error == ESP_OK) {
     esp_now_peer_info_t peer = {};
-    memcpy(peer.peer_addr, kBroadcastAddress, sizeof(kBroadcastAddress));
+    memcpy(peer.peer_addr, kControlReceiverAddress, sizeof(kControlReceiverAddress));
     peer.channel = kEspNowChannel;
     peer.ifidx = WIFI_IF_STA;
     peer.encrypt = false;
@@ -624,26 +635,26 @@ bool EspNowBudgetExpired(uint32_t started) {
   return (uint32_t)(millis() - started) >= kEspNowTransferBudgetMs;
 }
 
-bool SendEspNowSnapshot(size_t length, uint32_t sequence, uint32_t started) {
+bool SendEspNowSnapshot(const char *payload, size_t length, uint32_t sequence, uint32_t started) {
   // A timed-out packet cannot be cancelled or distinguished from another
   // packet in the SDK callback. Quarantine transmission until it completes.
   if (__atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) != kSendIdle)
     return AbortEspNowSnapshot(kAbortPendingPrevious);
   const uint8_t count = AcEspNow::FragmentCount(length);
   if (!count) return AbortEspNowSnapshot(kAbortEncode);
-  const uint32_t crc = AcEspNow::Crc32(json_buffer, length);
+  const uint32_t crc = AcEspNow::Crc32(payload, length);
   uint8_t packet[AcEspNow::kMaxPacketBytes];
   for (uint8_t index = 0; index < count; ++index) {
     espnow_active_fragment = index;
     if (EspNowBudgetExpired(started)) return AbortEspNowSnapshot(kAbortBudgetBeforeSend);
     const size_t packet_length = AcEspNow::Encode(packet, sizeof(packet),
-        espnow_session, sequence, json_buffer, length, crc, index);
+        espnow_session, sequence, payload, length, crc, index);
     if (!packet_length) return AbortEspNowSnapshot(kAbortEncode);
     if (EspNowBudgetExpired(started)) return AbortEspNowSnapshot(kAbortBudgetBeforeSend);
     espnow_submitted_ms = millis();
     __atomic_store_n(&espnow_send_state, (uint32_t)kSendPending, __ATOMIC_RELEASE);
     const uint32_t send_call_started = millis();
-    const esp_err_t error = esp_now_send(kBroadcastAddress, packet, packet_length);
+    const esp_err_t error = esp_now_send(kControlReceiverAddress, packet, packet_length);
     ObserveEspNowDuration(espnow_send_call_last_ms, espnow_send_call_max_ms,
                          (uint32_t)(millis() - send_call_started));
     if (error != ESP_OK) {
@@ -678,31 +689,64 @@ void NetworkTask(void *) {
     vTaskDelete(nullptr); return;
   }
   __atomic_store_n(&network_state, 1, __ATOMIC_RELEASE);
-  uint32_t last_publish = millis() - AcarNetwork::kPublishPeriodMs;
+  AcarEspNowFamilies::Schedule schedule;
   uint32_t sequence = 0;
   for (;;) {
     ConsumeEspNowCompletion();
     const uint32_t now = millis();
     __atomic_store_n(&publisher_stack_hwm_bytes,
         (uint32_t)uxTaskGetStackHighWaterMark(nullptr), __ATOMIC_RELAXED);
-    if ((uint32_t)(now - last_publish) >= AcarNetwork::kPublishPeriodMs) {
-      last_publish = now;
+    uint32_t route_generation;
+    portENTER_CRITICAL(&snapshot_mux); route_generation = shared.route_generation; portEXIT_CRITICAL(&snapshot_mux);
+    AcarEspNowFamilies::Family family;
+    if (schedule.Take(now, route_generation, &family)) {
       ++sequence;
       size_t length = 0;
       bool ready = false;
       if (__atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) == kSendIdle)
         espnow_active_fragment = UINT32_MAX;
       // Format exactly one current copy; there is no queued/history payload.
-      const bool formatted = FormatPayload(length, ready);
+      size_t full_length = 0;
+      bool formatted = FormatPayload(full_length, ready, true) &&
+          AcarEspNowFamilies::Select(json_buffer, full_length, family,
+              family_buffer, sizeof(family_buffer), &length);
+      if (formatted && family == AcarEspNowFamilies::Family::Status) {
+        // Counters are observations, outside the coherent wheel snapshot.
+        --length;
+        formatted = Append(family_buffer, sizeof(family_buffer), length,
+            ",\"radio\":{\"family_sent\":[%lu,%lu,%lu,%lu],\"family_aborted\":[%lu,%lu,%lu,%lu],"
+            "\"packets_sent\":%lu,\"packets_failed\":%lu,\"callback_timeouts\":%lu,"
+            "\"frame_last_ms\":%lu,\"frame_max_ms\":%lu,\"callback_max_ms\":%lu,"
+            "\"abort_stage\":%lu,\"last_fragment\":%lu}}",
+            (unsigned long)__atomic_load_n(&family_sent[0], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&family_sent[1], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&family_sent[2], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&family_sent[3], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&family_aborted[0], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&family_aborted[1], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&family_aborted[2], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&family_aborted[3], __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_packets_sent, __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_packets_failed, __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_callback_timeouts, __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_frame_duration_last_ms, __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_frame_duration_max_ms, __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_packet_callback_max_ms, __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_last_abort_stage, __ATOMIC_RELAXED),
+            (unsigned long)__atomic_load_n(&espnow_last_fragment_index, __ATOMIC_RELAXED));
+      }
       if (!formatted) AbortEspNowSnapshot(kAbortFormat);
-      const bool sent = formatted && SendEspNowSnapshot(length, sequence, now);
-      if (sent && ready) RememberControlEcho(millis());
+      const bool sent = formatted && SendEspNowSnapshot(family_buffer, length, sequence, now);
+      if (sent && ready && family == AcarEspNowFamilies::Family::Core) RememberControlEcho(millis());
       ObserveEspNowDuration(espnow_frame_duration_last_ms, espnow_frame_duration_max_ms,
                            (uint32_t)(millis() - now));
-      if (sent)
+      if (sent) {
         Count(espnow_snapshots_sent);
-      else
+        Count(family_sent[(unsigned)family]);
+      } else {
         Count(espnow_snapshots_aborted);
+        Count(family_aborted[(unsigned)family]);
+      }
     }
     vTaskDelay(pdMS_TO_TICKS(20));
   }
@@ -833,6 +877,7 @@ void Invalidate() {
   shared.have_remote_ack = false;
   shared.path.Invalidate();
   shared.route.Invalidate();
+  ++shared.route_generation;
   portEXIT_CRITICAL(&snapshot_mux);
 #if ACAR_ESPNOW_TELEMETRY
   portENTER_CRITICAL(&control_mux);
@@ -930,6 +975,13 @@ void UpdatePath(const char *wire, size_t length, uint32_t now) {
 }
 void UpdateRoute(const RouteSnapshot &route) {
   portENTER_CRITICAL(&snapshot_mux);
+  bool changed = shared.route.Have() != route.Have();
+  if (shared.route.Have() && route.Have()) {
+    const AcRouteMeta &a = shared.route.Meta(), &b = route.Meta();
+    changed = a.boot_id != b.boot_id || a.frame_seq != b.frame_seq ||
+        a.revision != b.revision || a.count != b.count || a.checksum32 != b.checksum32;
+  }
+  if (changed) ++shared.route_generation;
   shared.route=route;
   portEXIT_CRITICAL(&snapshot_mux);
 }

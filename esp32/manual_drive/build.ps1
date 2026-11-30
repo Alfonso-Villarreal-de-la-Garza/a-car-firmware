@@ -161,13 +161,15 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 34 } else { 19 }
+    firmware_version = if ($espNowProfile) { 35 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine
     telemetry_radio_channel = if ($espNowProfile) { 6 } else { $null }
     telemetry_serves_http = !$espNowProfile
     espnow_snapshot_deadline_ms = if ($espNowProfile) { 100 } else { $null }
+    espnow_delivery = if ($espNowProfile) { 'unicast 08:d1:f9:a3:95:98; MAC acknowledgment; one outstanding packet' } else { $null }
+    espnow_publication_families = if ($espNowProfile) { 'core/navigation nominal 200 ms; route priority on revision and 1000 ms refresh; status 2000 ms; no consecutive auxiliary substitutions; independent genuine source ages' } else { $null }
     fqbn = $fqbn
     core_version = $coreVersion
     esp_idf_version = $sdkVersion

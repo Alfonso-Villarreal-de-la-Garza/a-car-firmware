@@ -1,0 +1,162 @@
+{
+  "schema": "acar-independent-radio-candidate-audit-v1",
+  "status": "PASS",
+  "created_utc": "2026-11-30T21:46:17.425664+00:00",
+  "client_date": "2026-11-30",
+  "hardware_accessed": false,
+  "ports_opened": false,
+  "browser_used": false,
+  "git_used": false,
+  "source_files_edited": false,
+  "artifacts": {
+    "receiver": {
+      "path": "build\\espnow-stability-20261129\\receiver-v5",
+      "build_info_sha256": "e50b4d75536c58613e5c682ee5f93abcdc859c68dc9cd3260dd2b670d0eae1c1",
+      "app": "espnow_receiver.ino.bin",
+      "app_bytes": 899056,
+      "app_sha256": "afffd036349c8fca5ac1b0ca8c4c62e058c45219f42060252e04f06d2afb1364",
+      "source_file_count": 6
+    },
+    "car": {
+      "path": "build\\espnow-stability-20261129\\car-v35",
+      "build_info_sha256": "9a67a0b878cd63c7baa04fbae64f3542f6b0a59fd8806c942289c78e5dbe1d6e",
+      "app": "manual_drive.ino.bin",
+      "app_bytes": 1165936,
+      "app_sha256": "cfe80baf41eec18829257513891ecb25305585618df5450b69166f616c95880f",
+      "source_file_count": 44,
+      "source_bundle_sha256": "727591218ad61daf35cec7d2bf2ac2c61c42fcf564c24380ba29912b515e2a25"
+    }
+  },
+  "checks": {
+    "receiver_source_count": {
+      "pass": true,
+      "detail": 6
+    },
+    "receiver_sources_match_current_tree": {
+      "pass": true,
+      "detail": []
+    },
+    "receiver_pre_post_builder_verified": {
+      "pass": true
+    },
+    "receiver_all_frozen_binary_hashes": {
+      "pass": true,
+      "detail": []
+    },
+    "receiver_app_expected_hash": {
+      "pass": true,
+      "detail": "afffd036349c8fca5ac1b0ca8c4c62e058c45219f42060252e04f06d2afb1364"
+    },
+    "receiver_version": {
+      "pass": true,
+      "detail": 5
+    },
+    "car_source_count": {
+      "pass": true,
+      "detail": 44
+    },
+    "car_sources_match_current_tree": {
+      "pass": true,
+      "detail": []
+    },
+    "car_pre_post_builder_verified": {
+      "pass": true
+    },
+    "car_all_frozen_binary_hashes": {
+      "pass": true,
+      "detail": []
+    },
+    "car_app_expected_hash": {
+      "pass": true,
+      "detail": "cfe80baf41eec18829257513891ecb25305585618df5450b69166f616c95880f"
+    },
+    "car_version": {
+      "pass": true,
+      "detail": 35
+    },
+    "car_source_bundle_independently_reproduced": {
+      "pass": true,
+      "detail": "727591218ad61daf35cec7d2bf2ac2c61c42fcf564c24380ba29912b515e2a25"
+    },
+    "car_sdk_boot_app0": {
+      "pass": true
+    },
+    "rx_partition_bytes_unchanged": {
+      "pass": true
+    },
+    "rx_app0_address_and_capacity": {
+      "pass": true,
+      "detail": {
+        "type": 0,
+        "subtype": 16,
+        "offset": 65536,
+        "size": 1310720,
+        "label": "app0",
+        "flags": 0
+      }
+    },
+    "rx_nvs_baseline_hash": {
+      "pass": true
+    },
+    "rx_nvs_does_not_overlap_app": {
+      "pass": true
+    },
+    "full_host_pass": {
+      "pass": true
+    },
+    "full_host_63_suites": {
+      "pass": true,
+      "detail": 63
+    },
+    "full_host_no_changed_sources": {
+      "pass": true,
+      "detail": []
+    },
+    "full_host_all_test_entries_pass": {
+      "pass": true
+    },
+    "full_host_sources_still_match": {
+      "pass": true,
+      "detail": []
+    },
+    "full_gui_sources_still_match": {
+      "pass": true,
+      "detail": []
+    },
+    "full_gui_333_tests_pass": {
+      "pass": true
+    },
+    "family_gui_contract_receipt_pass": {
+      "pass": true
+    },
+    "targeted_cpp_pass": {
+      "pass": true
+    },
+    "targeted_sources_match": {
+      "pass": true,
+      "detail": []
+    },
+    "stm_compiled_production_inputs_match_archived_r3": {
+      "pass": true,
+      "detail": []
+    },
+    "r3_broad_input_change_is_radio_header_only": {
+      "pass": true,
+      "detail": [
+        "shared/AcEspNowProtocol/src/AcEspNowProtocol.h"
+      ]
+    },
+    "car_8mb_artifact_preflight": {
+      "pass": true
+    }
+  },
+  "blockers": [],
+  "scope_notes": [
+    "Artifact/source/receipt audit only; this audit does not attest any device write or physical radio continuity.",
+    "STM production bytes were compared with archived r3 raw input hashes. A direct Git HEAD fa93222 comparison was not run under the no-Git task constraint.",
+    "The broad ARM inventory includes the changed radio header, so its current-tree bundle fingerprint differs even though STM production inputs remain unchanged.",
+    "Receiver NVS baseline was read on the previous client day; before/after write comparison alone is historical unless matched again by root. No private NVS payload is included.",
+    "Receiver 4MB/app0 layout evidence is from prior root hardware probes; car 8MB is artifact/preflight only until its target identity is checked.",
+    "Only root may decide device write and later physical acceptance."
+  ]
+}

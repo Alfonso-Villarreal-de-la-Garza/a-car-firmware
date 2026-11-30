@@ -1,0 +1,161 @@
+{
+  "schema": "acar-startup-runtime-audit-v1",
+  "status": "RUNTIME_RECOVERED_TEMPORAL_ACCEPTANCE_PENDING",
+  "hardware_access": false,
+  "commands_sent": [],
+  "inputs": [
+    {
+      "path": "captures/espnow_stability_20261130/receiver_normal_reset_20261130.runtime230400.log",
+      "sha256": "6d1a560562f20ad39ae3b68dd001e1c39b23192e0de6a02bef481075a23b317d"
+    },
+    {
+      "path": "captures/espnow_stability_20261130/receiver_normal_reset_20261130.boot115200.log",
+      "sha256": "aa50113dc91c56a0d95416196207071332ca958cbe24c323a044e1ee93e623d3"
+    }
+  ],
+  "time_basis": "Untimed serial log: no host arrival metadata. No gap/rate/coverage or radio stability acceptance is inferred.",
+  "boot": {
+    "normal_spi_application_boot": true,
+    "reset_reason": "POWERON_RESET",
+    "receiver_version_label_directly_observed": false,
+    "receiver_v5_transport_stats_signature_observed": true
+  },
+  "envelopes": {
+    "candidates": 63,
+    "production_valid": 63,
+    "production_invalid": 0,
+    "families": {
+      "route": 7,
+      "core": 31,
+      "navigation": 22,
+      "status": 3
+    }
+  },
+  "epochs": [
+    {
+      "receiver": 3918077911,
+      "car": 3710385885,
+      "stm": 1225787030,
+      "version": 35
+    }
+  ],
+  "publication_order": {
+    "all_distinct_newer": true,
+    "first": 116,
+    "last": 178
+  },
+  "core": {
+    "valid_wireless": 31,
+    "valid_control": 31,
+    "valid_pid": 31,
+    "valid_counts": 31,
+    "all_disarmed_fault_free_valid15_zero_output": true,
+    "all_pid_reference_ramp_zero": true,
+    "all_manual_xbox_disconnected": true,
+    "encoder_signs_observed": [
+      "1,1,1,1"
+    ]
+  },
+  "navigation": {
+    "pose_crc_valid": 22,
+    "imu_crc_valid": 22,
+    "all_boot_ids_match": true,
+    "pose_values": {
+      "boot_id": 1225787030,
+      "frame_seq": 1,
+      "seq": 83092,
+      "time_ms": 831017,
+      "valid": 0,
+      "x_mm": 0,
+      "y_mm": 0,
+      "heading_mdeg": 0,
+      "wheel_diameter_um": 68000,
+      "track_um": 200000
+    },
+    "imu_values": {
+      "boot_id": 1225787030,
+      "origin_seq": 1,
+      "seq": 16325,
+      "time_ms": 831062,
+      "age_ms": 6,
+      "flags": 7,
+      "calibration": 0,
+      "fault": 0,
+      "yaw_mdeg": 0,
+      "rate_mdps": 0
+    }
+  },
+  "route": {
+    "checksum_valid": 7,
+    "all_empty": true
+  },
+  "gateway_stats": {
+    "observations": 3,
+    "first": {
+      "t": 2016,
+      "ready": 1,
+      "packets": 57,
+      "wrong_sender": 0,
+      "queue_drops": 0,
+      "rejected": 0,
+      "snapshots": 17,
+      "usb_drops": 0,
+      "commands_sent": 0,
+      "commands_rejected": 0,
+      "command_tx_failed": 0,
+      "partial_superseded": 0,
+      "assembly_expired": 0,
+      "queue_expired": 0,
+      "packet_span_last_ms": 30,
+      "packet_span_max_ms": 31
+    },
+    "last": {
+      "t": 6049,
+      "ready": 1,
+      "packets": 184,
+      "wrong_sender": 0,
+      "queue_drops": 0,
+      "rejected": 0,
+      "snapshots": 53,
+      "usb_drops": 0,
+      "commands_sent": 0,
+      "commands_rejected": 0,
+      "command_tx_failed": 0,
+      "partial_superseded": 0,
+      "assembly_expired": 0,
+      "queue_expired": 0,
+      "packet_span_last_ms": 37,
+      "packet_span_max_ms": 41
+    }
+  },
+  "car_radio_last": {
+    "family_sent": [
+      30,
+      21,
+      6,
+      2
+    ],
+    "family_aborted": [
+      55,
+      37,
+      12,
+      6
+    ],
+    "packets_sent": 204,
+    "packets_failed": 110,
+    "callback_timeouts": 0,
+    "frame_last_ms": 41,
+    "frame_max_ms": 94,
+    "callback_max_ms": 88,
+    "abort_stage": 6,
+    "last_fragment": 0
+  },
+  "incidences": [
+    "CAR radio reports transmission callback failures and family aborts despite zero RX rejection/assembly/queue loss. Diagnose against timed 60 s capture before accepting stability.",
+    "All encoder signs in idle telemetry are +1; idle data alone cannot validate physical forward direction."
+  ],
+  "temporal_acceptance": {
+    "eligible": false,
+    "reason": "No trusted host arrivals; short startup recovery observation only."
+  }
+}

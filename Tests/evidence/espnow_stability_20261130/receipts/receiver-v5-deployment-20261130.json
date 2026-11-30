@@ -1,0 +1,16 @@
+{
+  "status": "FLASH_VERIFIED_AWAITING_RUNTIME_RESET",
+  "client_date": "2026-11-30",
+  "port": "COM10",
+  "receiver_version": 5,
+  "mac": "08:d1:f9:a3:95:98",
+  "app_address": "0x10000",
+  "app_sha256": "afffd036349c8fca5ac1b0ca8c4c62e058c45219f42060252e04f06d2afb1364",
+  "flash_hash_verified": true,
+  "nvs_baseline_date": "2026-11-29",
+  "nvs_baseline_sha256": "4cd7029a7c0ecdc75f9864152b480fa6565117b89ee97891823e9994551865fd",
+  "nvs_after_sha256": "dd84ce53e42c819cf57a386b0fba675a3b9e88183865922d0dca7d433f816060",
+  "nvs_matches_baseline": false,
+  "load_scope": "Application only; runtime not started yet.",
+  "flash_log": "build/espnow-stability-20261129/receiver-v5-flash-20261130.log"
+}

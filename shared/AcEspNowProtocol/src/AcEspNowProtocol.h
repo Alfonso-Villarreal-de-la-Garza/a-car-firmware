@@ -124,12 +124,22 @@ enum class Result { Rejected, Partial, Complete };
  * This framing and its CRCs provide integrity checks, not authentication. */
 class Assembler {
  public:
+  /* Same original deadline, also observable when no later packet arrives. */
+  bool Expire(uint32_t now_ms) {
+    if (have_sequence_ && !complete_ && !blocked_ && received_ &&
+        (uint32_t)(now_ms - first_ms_) >= kAssemblyTimeoutMs) {
+      blocked_ = true; ++expired_; return true;
+    }
+    return false;
+  }
   Result Accept(const uint8_t *bytes, size_t length, uint32_t now_ms) {
+    Expire(now_ms);
     PacketView view;
     if (!Decode(bytes, length, &view)) { return Result::Rejected; }
     if (!have_session_ || view.session != session_) {
       if (IsRetired(view.session)) { return Result::Rejected; }
       if (have_session_) {
+        if (have_sequence_ && !complete_ && !blocked_ && received_) ++superseded_;
         retired_[retired_next_] = session_;
         retired_next_ = (uint8_t)((retired_next_ + 1U) % kRetiredSessions);
         if (retired_count_ < kRetiredSessions) { ++retired_count_; }
@@ -149,6 +159,7 @@ class Assembler {
             view.count != count_) { return Result::Rejected; }
       } else {
         if (!Detail::Newer(view.sequence, sequence_)) { return Result::Rejected; }
+        if (!complete_ && !blocked_ && received_) ++superseded_;
         Start(view, now_ms);
       }
     } else {
@@ -165,6 +176,8 @@ class Assembler {
     }
     data_[total_bytes_] = 0U;
     complete_ = true;
+    last_span_ = (uint32_t)(now_ms - first_ms_);
+    if (last_span_ > max_span_) max_span_ = last_span_;
     return Result::Complete;
   }
 
@@ -174,6 +187,10 @@ class Assembler {
   uint32_t Age(uint32_t now_ms) const { return complete_ ? (uint32_t)(now_ms - first_ms_) : UINT32_MAX; }
   uint32_t Session() const { return have_session_ ? session_ : 0U; }
   uint32_t Sequence() const { return have_sequence_ ? sequence_ : 0U; }
+  uint32_t Superseded() const { return superseded_; }
+  uint32_t Expired() const { return expired_; }
+  uint32_t LastPacketSpanMs() const { return last_span_; }
+  uint32_t MaxPacketSpanMs() const { return max_span_; }
 
  private:
   bool IsRetired(uint32_t session) const {
@@ -197,6 +214,7 @@ class Assembler {
   uint32_t retired_[kRetiredSessions] = {};
   uint32_t session_ = 0U, sequence_ = 0U, snapshot_crc_ = 0U;
   uint32_t first_ms_ = 0U, received_ = 0U;
+  uint32_t superseded_ = 0U, expired_ = 0U, last_span_ = 0U, max_span_ = 0U;
   uint16_t total_bytes_ = 0U;
   uint8_t count_ = 0U, retired_count_ = 0U, retired_next_ = 0U;
   bool have_session_ = false, have_sequence_ = false, complete_ = false, blocked_ = false;

@@ -250,6 +250,30 @@ static void MaximumAndEveryBoundary(void) {
   }
 }
 
+static void AssemblyObservabilityKeepsDeadline(void) {
+  uint8_t json[441]; Payload(json,sizeof(json));Packets packets;Assembler a;
+  Build(packets,9,1,json,sizeof(json));
+  assert(Accept(a,packets,0,100)==Result::Partial);
+  Build(packets,9,2,json,sizeof(json));
+  assert(Accept(a,packets,0,110)==Result::Partial);
+  assert(a.Superseded()==1&&a.Expired()==0);
+  assert(!a.Expire(259));assert(a.Expire(260));assert(!a.Expire(261));
+  assert(a.Expired()==1&&a.Size()==0&&a.Data()==nullptr);
+  assert(Accept(a,packets,1,261)==Result::Rejected);
+  Build(packets,9,3,json,sizeof(json));
+  assert(Accept(a,packets,0,300)==Result::Partial);
+  assert(Accept(a,packets,1,310)==Result::Partial);
+  assert(Accept(a,packets,2,320)==Result::Complete);
+  assert(a.LastPacketSpanMs()==20&&a.MaxPacketSpanMs()==20);
+  assert(!a.Expire(2000)&&a.Expired()==1&&a.Superseded()==1);
+  Build(packets,9,4,json,sizeof(json));
+  assert(Accept(a,packets,0,2100)==Result::Partial);
+  assert(Accept(a,packets,1,2140)==Result::Partial);
+  assert(Accept(a,packets,2,2249)==Result::Complete);
+  assert(a.LastPacketSpanMs()==149&&a.MaxPacketSpanMs()==149);
+  assert(a.Superseded()==1); // completed sequence replacement is not a loss
+}
+
 int main(void) {
   GoldenWireAndCrc();
   ValidatePacketShape();
@@ -258,6 +282,7 @@ int main(void) {
   SequenceAndClockWrap();
   RandomSessionsAndRetiredReplay();
   MaximumAndEveryBoundary();
+  AssemblyObservabilityKeepsDeadline();
   puts("esp_now_protocol_test: PASS");
   return 0;
 }

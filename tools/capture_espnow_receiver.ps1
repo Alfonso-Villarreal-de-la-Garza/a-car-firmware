@@ -16,6 +16,7 @@ $newlineArrivalMs=[Collections.Generic.List[double]]::new()
 $newlineReadBuckets=[Collections.Generic.List[int]]::new()
 $readBucket=0; $arrivalClockStartedUtc=$null
 $failure=$null; $started=[DateTime]::UtcNow.ToString('o')
+$timer=$null; $captureReadEndedUtc=$null; $captureElapsedMs=$null
 try {
   $serial.Open()
   $arrivalClockStartedUtc=[DateTime]::UtcNow.ToString('o')
@@ -42,7 +43,12 @@ try {
     Start-Sleep -Milliseconds 5
   }
 } catch {$failure=$_.Exception.Message}
-finally {if($serial.IsOpen){$serial.Close()};$serial.Dispose()}
+finally {
+  # Record the actual read window before decoding/parsing can add wall time.
+  $captureReadEndedUtc=[DateTime]::UtcNow.ToString('o')
+  if($null -ne $timer){$timer.Stop();$captureElapsedMs=$timer.Elapsed.TotalMilliseconds}
+  if($serial.IsOpen){$serial.Close()};$serial.Dispose()
+}
 $raw=$bytes.ToArray();$bytes.Dispose()
 $text=[Text.Encoding]::UTF8.GetString($raw)
 [IO.File]::WriteAllBytes($stem+'.bin',$raw)
@@ -82,6 +88,7 @@ foreach($line in $lines){
 $gapSummary=if($gaps.Count){$gaps | Measure-Object -Minimum -Maximum -Average}else{$null}
 $report=[ordered]@{
   started_utc=$started;ended_utc=[DateTime]::UtcNow.ToString('o');port=$Port;baud=230400
+  requested_seconds=$Seconds;capture_read_ended_utc=$captureReadEndedUtc;capture_elapsed_ms=$captureElapsedMs
   commands_sent=@();reset_requested=$false;dtr_enable=$false;rts_enable=$false
   bytes=$raw.Length;failure=$failure;log=$stem+'.log';frames=$frames.Count;invalid_json_lines=$bad
   receiver_sessions=@($frames | ForEach-Object receiver_session | Sort-Object -Unique)

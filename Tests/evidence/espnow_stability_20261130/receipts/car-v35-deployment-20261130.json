@@ -1,0 +1,18 @@
+{
+  "status": "FLASH_VERIFIED_AWAITING_RUNTIME_POWER_CYCLE",
+  "client_date": "2026-11-30",
+  "port": "COM10",
+  "mac": "8c:8c:29:b2:a0:e8",
+  "car_esp_version": 35,
+  "flash_mb": 8,
+  "app_address": "0x10000",
+  "app_sha256": "cfe80baf41eec18829257513891ecb25305585618df5450b69166f616c95880f",
+  "source_bundle_sha256": "727591218ad61daf35cec7d2bf2ac2c61c42fcf564c24380ba29912b515e2a25",
+  "flash_hash_verified": true,
+  "nvs_before_sha256": "616fe685591d126e0808f108133f84c4d1b60feabeeb8527fac0b651dda4acff",
+  "nvs_after_sha256": "616fe685591d126e0808f108133f84c4d1b60feabeeb8527fac0b651dda4acff",
+  "nvs_byte_identical": true,
+  "nvs_comparison": "Immediate before and after same application write; new application has not run.",
+  "stm32_firmware_changed": false,
+  "flash_log": "build/espnow-stability-20261129/car-v35-flash-20261130.log"
+}

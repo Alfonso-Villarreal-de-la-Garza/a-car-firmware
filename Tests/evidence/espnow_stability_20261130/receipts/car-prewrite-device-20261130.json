@@ -1,0 +1,10 @@
+{
+  "status": "DEVICE_AND_LAYOUT_VERIFIED_BEFORE_WRITE",
+  "client_date": "2026-11-30",
+  "port": "COM10",
+  "mac": "8c:8c:29:b2:a0:e8",
+  "flash_mb": 8,
+  "layout_unchanged": true,
+  "nvs_before_sha256": "616fe685591d126e0808f108133f84c4d1b60feabeeb8527fac0b651dda4acff",
+  "write_performed": false
+}

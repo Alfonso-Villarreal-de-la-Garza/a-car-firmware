@@ -4,6 +4,9 @@
 #include <esp_wifi.h>
 #include <esp_system.h>
 #include <esp_idf_version.h>
+#if ESP_IDF_VERSION_MAJOR >= 5
+#include <esp_mac.h>
+#endif
 #include <AcEspNowProtocol.h>
 #include <AcControlProtocol.h>
 
@@ -22,7 +25,7 @@ QueueHandle_t radioQueue;
 AcEspNow::Assembler assembler;
 uint32_t receiverSession;
 uint32_t packetsReceived, wrongSender, queueDrops, rejectedPackets;
-uint32_t snapshots, usbDrops;
+uint32_t snapshots, usbDrops, queuedExpired;
 char usbLine[4352];
 size_t usbLength, usbOffset;
 uint32_t usbStarted;
@@ -155,9 +158,14 @@ void setup() {
     started = esp_now_add_peer(&peer) == ESP_OK;
   }
   ready = started;
-  Serial.printf("gateway profile=espnow-usb version=4 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s uart_clock_apb=%u actual_baud=%lu control=C1\n",
+  uint8_t receiverMac[6] = {};
+  const esp_err_t macError = esp_read_mac(receiverMac, ESP_MAC_WIFI_STA);
+  char macText[18];
+  snprintf(macText, sizeof(macText), "%02X:%02X:%02X:%02X:%02X:%02X", receiverMac[0],
+      receiverMac[1], receiverMac[2], receiverMac[3], receiverMac[4], receiverMac[5]);
+  Serial.printf("gateway profile=espnow-usb version=5 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s mac_read_error=%d uart_clock_apb=%u actual_baud=%lu control=C1\n",
       (unsigned)ready, radioChannel, (unsigned long)serialBaud,
-      (unsigned long)receiverSession, WiFi.macAddress().c_str(),
+      (unsigned long)receiverSession, macText, (int)macError,
       (unsigned)uartClockSelected, (unsigned long)Serial.baudRate());
 }
 
@@ -165,9 +173,10 @@ void loop() {
   const uint32_t now = millis();
   ReadCommands(now);
   PumpUsb(now);
+  assembler.Expire(now);
   RadioPacket packet;
   for (unsigned drained = 0; ready && drained < queueDepth && xQueueReceive(radioQueue, &packet, 0) == pdTRUE; ++drained) {
-    if (millis() - packet.received_ms >= 150U) { ++rejectedPackets; continue; }
+    if (millis() - packet.received_ms >= 150U) { ++queuedExpired; ++rejectedPackets; continue; }
     AcEspNow::Result result = assembler.Accept(packet.data, packet.length, packet.received_ms);
     if (result == AcEspNow::Result::Complete) PrepareUsb(millis());
     else if (result == AcEspNow::Result::Rejected) ++rejectedPackets;
@@ -176,14 +185,17 @@ void loop() {
   static uint32_t lastStats;
   if (now - lastStats >= 2000U && usbLength == 0U && Serial.availableForWrite() >= 180) {
     lastStats = now;
-    Serial.printf("gateway_stats t=%lu ready=%u packets=%lu wrong_sender=%lu queue_drops=%lu rejected=%lu snapshots=%lu usb_drops=%lu commands_sent=%lu commands_rejected=%lu command_tx_failed=%lu\n",
+    Serial.printf("gateway_stats t=%lu ready=%u packets=%lu wrong_sender=%lu queue_drops=%lu rejected=%lu snapshots=%lu usb_drops=%lu commands_sent=%lu commands_rejected=%lu command_tx_failed=%lu partial_superseded=%lu assembly_expired=%lu queue_expired=%lu packet_span_last_ms=%lu packet_span_max_ms=%lu\n",
         (unsigned long)now, (unsigned)ready,
         (unsigned long)__atomic_load_n(&packetsReceived, __ATOMIC_RELAXED),
         (unsigned long)__atomic_load_n(&wrongSender, __ATOMIC_RELAXED),
         (unsigned long)__atomic_load_n(&queueDrops, __ATOMIC_RELAXED),
         (unsigned long)rejectedPackets, (unsigned long)snapshots, (unsigned long)usbDrops,
         (unsigned long)commandsSent, (unsigned long)commandsRejected,
-        (unsigned long)__atomic_load_n(&commandTxFailed, __ATOMIC_RELAXED));
+        (unsigned long)__atomic_load_n(&commandTxFailed, __ATOMIC_RELAXED),
+        (unsigned long)assembler.Superseded(), (unsigned long)assembler.Expired(),
+        (unsigned long)queuedExpired, (unsigned long)assembler.LastPacketSpanMs(),
+        (unsigned long)assembler.MaxPacketSpanMs());
   }
   delay(1);
 }

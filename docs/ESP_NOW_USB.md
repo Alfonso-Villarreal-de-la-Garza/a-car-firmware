@@ -1,5 +1,27 @@
 # A-CAR: telemetría ESP-NOW y GUI sin internet
 
+## Estado actual — 30 de noviembre de 2026
+
+La corrección candidata **carrito 35 / receptor USB 5** está compilada y pasó
+63 suites portables y 333 pruebas GUI. Ambas aplicaciones ya fueron
+escritas y verificadas. La ventana pasiva de un minuto con Xbox conectado
+aprobó los criterios de recepción y conservó el core vigente el 100 % del
+tiempo desde su primera lectura. La ventana con Xbox apagado conservó dos
+pausas de entrega al host y expiraciones: no hay aprobación general del enlace.
+La comprobación de entradas de 30 s mantuvo datos vigentes y salidas en cero,
+con un rechazo puntual del receptor que se conserva como incidencia; no
+cumple el mínimo genérico de 45 s por su duración intencional. La GUI por
+COM10 y una orden PID de los mismos valores tuvieron confirmación A1 y eco
+de telemetría. Faltan calibración IMU y desplazamiento largo. Los tiempos
+miden entrega serial al host, no llegada RF. NVS del carrito quedó idéntica en lecturas
+inmediatas antes y después de su escritura. Windows enumera el receptor como COM10;
+COM9 corresponde a las capturas anteriores. La NUCLEO conserva r3.
+El cambio usa unicast y familias independientes, manteniendo las edades y
+los plazos de seguridad. [Diseño, mediciones previas y aceptación](ESP_NOW_STABILITY_2026-11-29.md).
+[Evidencia resumida y gráfica](../Tests/evidence/espnow_stability_20261130/README.md).
+Las secciones siguientes conservan el historial de las revisiones anteriores;
+sus límites de solo recepción no describen las órdenes C1 acotadas actuales.
+
 ## Distribución
 
 La versión v23/receptor v2 descrita en el ensayo del 27 de noviembre era

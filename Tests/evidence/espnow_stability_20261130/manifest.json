@@ -1,0 +1,77 @@
+{
+  "schema": "acar-public-evidence-manifest-v1",
+  "client_date": "2026-11-30",
+  "status": "IDLE_ON_ACCEPTED_GUI_INPUT_SMOKE_OBSERVED_OFF_STALLS_RETAINED_IMU_MOTION_PENDING",
+  "files": [
+    {
+      "path": "metrics.csv",
+      "bytes": 972,
+      "sha256": "e47b7714ff83c24577ae7dc56e4160dd78a0e16f2bdc8d091f6a379b30868728"
+    },
+    {
+      "path": "plots/core-comparison.png",
+      "bytes": 121365,
+      "sha256": "a44afe343293fc0b6efed3644578a1c645f3b43013f350bec80cba3074ed32a8"
+    },
+    {
+      "path": "plots/core-comparison.svg",
+      "bytes": 92947,
+      "sha256": "5b45527e0079e6d13467f5518f0388d2ba3fc6e6c44597824166382250b43e7f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3956,
+      "sha256": "21320bfe55482ac7d113b8a4018131bb81c7bfb69b560b3d803677ea6a2bd274"
+    },
+    {
+      "path": "receipts/audit-20261130.json",
+      "bytes": 4921,
+      "sha256": "b9d4656820935c7576c2cea3b715cd3a0005a5a789ba2dbbe4deb5517308ccc1"
+    },
+    {
+      "path": "receipts/car-prewrite-device-20261130.json",
+      "bytes": 312,
+      "sha256": "79dd558f0c83b78b80d6e68ba694005962b489eeda12db966c4a62defe9716ba"
+    },
+    {
+      "path": "receipts/car-v35-deployment-20261130.json",
+      "bytes": 865,
+      "sha256": "f8ae38c240fb9f8a79aa6bb894d79fcc2f43f8635a826c4d40fc3aa96eee806f"
+    },
+    {
+      "path": "receipts/car-v35-preflight.json",
+      "bytes": 1575,
+      "sha256": "3a836b30d9e403defd8aff4f5cca4cd81ce6d1715f346058118e0280c25f49a0"
+    },
+    {
+      "path": "receipts/GUI-smoke-input-20261130.json",
+      "bytes": 8631,
+      "sha256": "ed18ed7c6bfe3a5c7fb743f760e4a71534f2e0ffcc68ae43b80e3899852a10cc"
+    },
+    {
+      "path": "receipts/off-on-acceptance-20261130.json",
+      "bytes": 11753,
+      "sha256": "9fb204d24f79eba27bf5d0dd052e0c6895a47ba145eac53ebcafa82e6a272e2d"
+    },
+    {
+      "path": "receipts/receiver-v5-deployment-20261130.json",
+      "bytes": 716,
+      "sha256": "961610e6f1f8c7147f9a85eafe6b398423a8890276e52a04106c6b98e59b0ac6"
+    },
+    {
+      "path": "receipts/receiver-v5-preflight.json",
+      "bytes": 671,
+      "sha256": "a51f24ad98767b3077c7d559a0d2abb05520f2946433dc8b3e979d193fb82abd"
+    },
+    {
+      "path": "receipts/startup-runtime-20261130.json",
+      "bytes": 4043,
+      "sha256": "cac1df732962ef31aad4654013e07785d0f02ac2e41cffcaa3cb4ef8eca0e242"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 18851,
+      "sha256": "41d877fc921d1ef9fd5c3e4189b96ea965a3551712468c674db57764ea9c31d0"
+    }
+  ]
+}
