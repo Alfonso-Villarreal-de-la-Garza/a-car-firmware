@@ -23,6 +23,31 @@ causa. Las capturas originales permanecen locales en
 `captures/lidar_mapping_20261130/`. Cualquier recuperación posterior se
 documentará por separado.
 
+La revisión de recuperación **r2** también se cargó y verificó. Pasaron 68 suites
+portables y la revisión independiente de sus 176 entradas y del HEX. Añade
+exclusivamente al perfil nuevo una recuperación I2C de drenador abierto: hasta
+nueve pulsos, STOP, liberación de ambas líneas y restauración de AF4. Solo corre
+en inicio o RETRY explícito; no se ejecuta periódicamente ni altera motores.
+Conserva los errores históricos y solo permite un reintento condicionado a la
+primera lectura con ARLO/SDA baja. El éxito del bus no sustituye verificar los
+identificadores y configurar el BMI088.
+
+En la prueba física r2, SDA siguió baja: `bus=0`, `attempts=1`, `successes=0`,
+`failures=1`, sin lecturas ni escrituras de sensor. Se solicitó separar
+temporalmente el LiDAR y reinsertar la IMU, con todo apagado antes de manipular
+conectores. El mapa sigue bloqueado hasta recuperar P1 válido. Las cuatro
+salidas, RPM y fallos de motores permanecieron en cero; el enlace registró cero
+errores UART y cero fallos de rearme en esa captura.
+
+El límite del helper es **56 retardos solicitados de un milisegundo**, no 56 ms
+de tiempo real. Este HAL añade un tick a `HAL_Delay(1)`; el campo diagnóstico
+`stretch_ms=3` identifica tres esperas solicitadas, no una certificación de
+estiramiento físico de exactamente tres milisegundos.
+
+La GUI también mostró físicamente la nube: hasta **174/180 sectores**, con la
+secuencia avanzando de 4 a 47. STOP fue confirmado antes de liberar COM8. Es
+evidencia de visualización en reposo; no acredita mapeo móvil ni precisión.
+
 La primera integración transporta las nubes por **USB ST-LINK**, observado como
 COM8, a 230400 baudios. **COM10 es el receptor ESP-NOW**: su firmware actual no
 transporta nubes LiDAR. No se añade LiDAR al JSON core ni se modifica la agenda

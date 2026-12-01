@@ -4,6 +4,9 @@
 #include "stm32h7xx_hal.h"
 #include <limits.h>
 #include <string.h>
+#ifdef ACAR_LIDAR_TIMED_STREAM
+#include "imu_bus_recovery.h"
+#endif
 
 #define IMU_I2C_TIMEOUT_MS 3U
 #define IMU_I2C_TIMING_64MHZ UINT32_C(0x70a31f2f)
@@ -12,6 +15,70 @@ static I2C_HandleTypeDef bus = {.Instance = I2C1};
 static Bmi088 imu;
 static ImuStm32Info information;
 static uint32_t origin_sequence, publication_sequence;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+static bool initializing;
+static unsigned initialization_reads;
+
+static void SclRelease(void *context, bool released)
+{
+  (void)context;
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, released ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+
+static void SdaRelease(void *context, bool released)
+{
+  (void)context;
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, released ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+
+static bool SclHigh(void *context)
+{
+  (void)context;
+  return HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_8) == GPIO_PIN_SET;
+}
+
+static bool SdaHigh(void *context)
+{
+  (void)context;
+  return HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_9) == GPIO_PIN_SET;
+}
+
+static void RecoveryDelay(void *context, uint32_t milliseconds)
+{
+  (void)context;
+  HAL_Delay(milliseconds);
+}
+
+static bool ClearBusBeforeInitialization(void)
+{
+  /* I2C1 was deinitialized/reset by the caller. Preload released output
+   * values before changing pin mode, and retain open-drain throughout. */
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8 | GPIO_PIN_9, GPIO_PIN_SET);
+  GPIO_InitTypeDef pins = {
+    .Pin = GPIO_PIN_8 | GPIO_PIN_9, .Mode = GPIO_MODE_OUTPUT_OD,
+    .Pull = GPIO_NOPULL, .Speed = GPIO_SPEED_FREQ_LOW
+  };
+  HAL_GPIO_Init(GPIOB, &pins);
+  const ImuBusRecoveryIo io = {
+    .scl_release = SclRelease, .sda_release = SdaRelease,
+    .scl_high = SclHigh, .sda_high = SdaHigh, .delay_ms = RecoveryDelay
+  };
+  ImuBusRecoveryReport report = ImuBusRecovery_Run(&io);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8 | GPIO_PIN_9, GPIO_PIN_SET);
+  pins.Mode = GPIO_MODE_AF_OD;
+  pins.Alternate = GPIO_AF4_I2C1;
+  HAL_GPIO_Init(GPIOB, &pins);
+  const bool released = SclHigh(NULL) && SdaHigh(NULL);
+  const bool okay = released && (report.result == IMU_BUS_RECOVERY_FREE ||
+                                report.result == IMU_BUS_RECOVERY_CLEARED);
+  if (report.result != IMU_BUS_RECOVERY_FREE || !okay) {
+    ++information.bus_clear_attempts;
+    if (okay) { ++information.bus_clear_successes; }
+    else { ++information.bus_clear_failures; }
+  }
+  return okay;
+}
+#endif
 
 static void NewOrigin(void)
 {
@@ -31,6 +98,9 @@ static bool Read(void *context, uint8_t address, uint8_t reg,
 {
   (void)context;
   if (!information.bus_initialized || length > UINT16_MAX) { return false; }
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  if (initializing) { ++initialization_reads; }
+#endif
   return Record(HAL_I2C_Mem_Read(&bus, (uint16_t)address << 1, reg,
       I2C_MEMADD_SIZE_8BIT, bytes, (uint16_t)length, IMU_I2C_TIMEOUT_MS));
 }
@@ -118,9 +188,15 @@ static void Delay(void *context, uint32_t milliseconds)
   HAL_Delay(milliseconds);
 }
 
+#ifdef ACAR_LIDAR_TIMED_STREAM
+static bool InitializeOnce(void)
+#else
 bool ImuStm32_Init(void)
+#endif
 {
+#ifndef ACAR_LIDAR_TIMED_STREAM
   NewOrigin();
+#endif
   information.bus_initialized = false;
   memset(&imu, 0, sizeof(imu));
   imu.sample.fault = BMI088_FAULT_IO;
@@ -147,6 +223,10 @@ bool ImuStm32_Init(void)
   // HSI is 64 MHz in these targets. This timing has a base 10 us SCL
   // period before synchronization/filters: Standard-mode, at most 100 kHz.
   if (information.kernel_hz != UINT32_C(64000000)) { return false; }
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  if (!ClearBusBeforeInitialization()) { return false; }
+  if (!SclHigh(NULL) || !SdaHigh(NULL)) { return false; }
+#endif
   bus.Init = (I2C_InitTypeDef){
     .Timing = IMU_I2C_TIMING_64MHZ,
     .OwnAddress1 = 0, .AddressingMode = I2C_ADDRESSINGMODE_7BIT,
@@ -164,6 +244,29 @@ bool ImuStm32_Init(void)
   // follows the right-hand convention. Verify this sign on the vehicle.
   return Bmi088_Init(&imu, &transport, 0x18, 0x68, IMU_STM32_YAW_AXIS, IMU_STM32_YAW_SIGN);
 }
+
+#ifdef ACAR_LIDAR_TIMED_STREAM
+bool ImuStm32_Init(void)
+{
+  NewOrigin();
+  initialization_reads = 0U;
+  initializing = true;
+  bool okay = InitializeOnce();
+  initializing = false;
+  /* One controlled retry only for the observed first-read ARLO/SDA-low
+   * failure. A bus clear is never sensor success: IDs and configuration must
+   * pass again. Historical bus error/recovery counters are not cleared. */
+  if (!okay && initialization_reads == 1U && imu.sample.read_errors == 1U &&
+      imu.sample.write_errors == 0U &&
+      (information.last_hal_error & HAL_I2C_ERROR_ARLO) != 0U && !SdaHigh(NULL)) {
+    initialization_reads = 0U;
+    initializing = true;
+    okay = InitializeOnce();
+    initializing = false;
+  }
+  return okay;
+}
+#endif
 
 void ImuStm32_Process(void)
 {

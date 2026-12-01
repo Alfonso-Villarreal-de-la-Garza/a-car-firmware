@@ -2159,6 +2159,14 @@ static void Report(void)
       bus_info.scl, bus_info.sda);
   if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
   used += (size_t)length;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  length = snprintf(tx_line + used, sizeof(tx_line) - used,
+      "imu_bus_clear attempts=%lu successes=%lu failures=%lu max_pulses=9 stretch_ms=3 retry_limit=1\r\n",
+      (unsigned long)bus_info.bus_clear_attempts, (unsigned long)bus_info.bus_clear_successes,
+      (unsigned long)bus_info.bus_clear_failures);
+  if (length <= 0 || (size_t)length >= sizeof(tx_line) - used) { return; }
+  used += (size_t)length;
+#endif
   char yaw[24] = "na";
   if (motion.yaw_valid) {
     long value = RpmMilli(motion.yaw_degrees);

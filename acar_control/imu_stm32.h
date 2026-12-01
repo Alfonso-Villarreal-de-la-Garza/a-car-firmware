@@ -46,6 +46,9 @@ typedef struct {
   uint32_t kernel_hz, bus_errors, last_hal_error, berr_cleared;
   bool bus_initialized;
   uint8_t scl, sda;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  uint32_t bus_clear_attempts, bus_clear_successes, bus_clear_failures;
+#endif
 } ImuStm32Info;
 
 bool ImuStm32_Init(void);
