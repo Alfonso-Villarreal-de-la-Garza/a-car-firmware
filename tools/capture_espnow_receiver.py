@@ -95,13 +95,17 @@ def _summary(values):
 def build_report(chunks, metadata, log_path):
     """Match complete raw-byte lines to their actual read-completion buckets."""
     raw = b"".join(data for data, _ in chunks)
-    arrivals, frames, gaps, gateway = [], [], [], []
+    arrivals, frames, gaps, gateway, read_buckets = [], [], [], [], []
+    lidar_lines = 0
     invalid = 0
     complete_lines = 0
     chunk_start = 0
     line_start = 0
     previous_arrival = None
     for read_bucket, (data, completed_ms) in enumerate(chunks, 1):
+        read_buckets.append({"bucket": read_bucket, "byte_start": chunk_start,
+                             "end_exclusive": chunk_start + len(data),
+                             "host_read_complete_ms": completed_ms})
         search = 0
         while True:
             local_lf = data.find(b"\n", search)
@@ -119,6 +123,14 @@ def build_report(chunks, metadata, log_path):
                 continue
             try:
                 value = json.loads(line)
+                if isinstance(value, dict) and value.get("bridge") == "espnow-lidar" and \
+                        type(value.get("receiver_session")) is int and value["receiver_session"] > 0 and \
+                        isinstance(value.get("lidar"), dict):
+                    # Classification only. The offline production parser checks
+                    # CRC, fields, source identity and per-sensor freshness.
+                    # Never count the added stream as corrupt legacy core JSON.
+                    lidar_lines += 1
+                    continue
                 if not isinstance(value, dict) or value.get("bridge") != "espnow" or \
                         type(value.get("receiver_session")) is not int or value["receiver_session"] <= 0:
                     invalid += 1
@@ -152,6 +164,7 @@ def build_report(chunks, metadata, log_path):
         "capture_tool": "python-pyserial-blocking-v1",
         "bytes": len(raw), "log": str(Path(log_path).resolve()),
         "frames": len(frames), "invalid_json_lines": invalid,
+        "lidar_json_lines": lidar_lines,
         "receiver_sessions": sorted({f["receiver_session"] for f in frames}),
         "sender_sessions": sorted({f["snapshot"]["session"] for f in frames
                                    if type(f["snapshot"].get("session")) is int}),
@@ -163,7 +176,12 @@ def build_report(chunks, metadata, log_path):
             "end-to-end latency; lines completed in one read share a timestamp. "
             "JSON and byte-boundary analysis happen after closing the serial port."
         ),
-        "host_read_buckets": len(chunks), "complete_line_count": complete_lines,
+        "host_read_buckets": len(chunks), "read_buckets": read_buckets,
+        "read_bucket_scope": (
+            "All raw byte ranges from actual pyserial.read calls, including LiDAR and "
+            "non-JSON lines. Each line's LF belongs to one read-completion bucket. "
+            "These are host observations, not RF arrivals or end-to-end latency."
+        ), "complete_line_count": complete_lines,
         "partial_tail_bytes": len(raw) - line_start,
         "host_arrivals": arrivals, "host_arrival_gaps_ms": _summary(gaps),
         "gateway_tail": gateway[-4:],

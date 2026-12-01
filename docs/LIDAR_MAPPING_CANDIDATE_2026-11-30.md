@@ -48,6 +48,18 @@ La GUI también mostró físicamente la nube: hasta **174/180 sectores**, con la
 secuencia avanzando de 4 a 47. STOP fue confirmado antes de liberar COM8. Es
 evidencia de visualización en reposo; no acredita mapeo móvil ni precisión.
 
+La captura completa de esa GUI aclaró que, antes de r2, el BMI088 ya respondía
+con IDs 30/15 y muestras válidas, pero sin calibración. Después del fallo de
+arranque r2, un RETRY explícito posterior sí liberó el bus: dos intentos
+acumulados, un éxito y un fallo. CAL completó 200 muestras sin rechazos, con
+sesgo y rumbo válidos, y P1 volvió a ser válida. Estos resultados no eliminan
+el fallo inicial ni garantizan todos los arranques en frío. Los datos originales
+se conservan en las capturas r2 y en la exportación local de la GUI.
+
+La integración inalámbrica posterior tiene su documento propio:
+[LiDAR ESP-NOW](LIDAR_ESPNOW_IMPLEMENTATION_2026-11-30.md). Describe los binarios
+candidatos 36/6 y distingue las pruebas de software de la aceptación física.
+
 La primera integración transporta las nubes por **USB ST-LINK**, observado como
 COM8, a 230400 baudios. **COM10 es el receptor ESP-NOW**: su firmware actual no
 transporta nubes LiDAR. No se añade LiDAR al JSON core ni se modifica la agenda

@@ -4,6 +4,8 @@
 #include "PathSnapshot.h"
 #include "RouteSnapshot.h"
 #include "EspNowFamilies.h"
+#include "LidarRelay.h"
+#include "LidarRadioPriority.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_idf_version.h>
@@ -99,11 +101,28 @@ unsigned control_echo_next = 0;
 uint32_t formatted_sequence = 0, formatted_boot = 0, formatted_source_ms = 0;
 char family_buffer[4096];
 uint32_t family_sent[4] = {}, family_aborted[4] = {};
+LidarRelay lidar_relay;
+portMUX_TYPE lidar_mux = portMUX_INITIALIZER_UNLOCKED;
+struct LidarTransmission {
+  uint8_t body[AcLidarRadio::kMaxBytes];
+  size_t length = 0U;
+  uint32_t crc = 0U, sequence = 0U, started_ms = 0U;
+  uint8_t fragment = 0U, count = 0U;
+  bool active = false, pending = false;
+};
+LidarTransmission lidar_tx;
+uint32_t lidar_publication_sequence = 0U, lidar_status_generation = 0U, lidar_cloud_generation = 0U;
+uint32_t lidar_publications_sent = 0U, lidar_publications_dropped = 0U;
+uint32_t lidar_packets_sent = 0U, lidar_packets_failed = 0U;
+uint32_t lidar_core_deferrals = 0U, lidar_core_deferral_max_ms = 0U, lidar_callback_max_ms = 0U;
+uint32_t lidar_uart_backlogs = 0U;
+bool lidar_was_status = false;
 enum EspNowSendState : uint32_t { kSendIdle, kSendPending, kSendSucceeded, kSendFailed };
 uint32_t espnow_send_state = kSendIdle;
 uint32_t espnow_session = 0;
 uint32_t espnow_submitted_ms = 0, espnow_callback_ms = 0;
 uint32_t espnow_active_fragment = UINT32_MAX;
+uint8_t espnow_pending_kind = 1U;
 enum EspNowAbortStage : uint32_t {
   kAbortFormat = 1, kAbortPendingPrevious = 2, kAbortEncode = 3,
   kAbortBudgetBeforeSend = 4, kAbortSendApi = 5, kAbortCallbackFailed = 6,
@@ -626,6 +645,24 @@ uint32_t ConsumeEspNowCompletion() {
       Count(espnow_packets_failed);
       __atomic_store_n(&espnow_last_error, (int32_t)ESP_FAIL, __ATOMIC_RELAXED);
     }
+    if (espnow_pending_kind == AcLidarRadio::kPacketKind) {
+      const uint32_t callback_span = (uint32_t)(completed - espnow_submitted_ms);
+      if (callback_span > __atomic_load_n(&lidar_callback_max_ms, __ATOMIC_RELAXED))
+        __atomic_store_n(&lidar_callback_max_ms, callback_span, __ATOMIC_RELAXED);
+      if (state == kSendSucceeded) Count(lidar_packets_sent);
+      else Count(lidar_packets_failed);
+      if (lidar_tx.active && lidar_tx.pending) {
+        lidar_tx.pending = false;
+        if (state == kSendSucceeded) {
+          if (++lidar_tx.fragment == lidar_tx.count) {
+            lidar_tx.active = false; Count(lidar_publications_sent);
+          }
+        } else {
+          lidar_tx.active = false; Count(lidar_publications_dropped);
+        }
+      }
+    }
+    espnow_pending_kind = 1U;
     __atomic_store_n(&espnow_send_state, (uint32_t)kSendIdle, __ATOMIC_RELEASE);
   }
   return state;
@@ -652,6 +689,7 @@ bool SendEspNowSnapshot(const char *payload, size_t length, uint32_t sequence, u
     if (!packet_length) return AbortEspNowSnapshot(kAbortEncode);
     if (EspNowBudgetExpired(started)) return AbortEspNowSnapshot(kAbortBudgetBeforeSend);
     espnow_submitted_ms = millis();
+    espnow_pending_kind = 1U;
     __atomic_store_n(&espnow_send_state, (uint32_t)kSendPending, __ATOMIC_RELEASE);
     const uint32_t send_call_started = millis();
     const esp_err_t error = esp_now_send(kControlReceiverAddress, packet, packet_length);
@@ -683,6 +721,73 @@ bool SendEspNowSnapshot(const char *payload, size_t length, uint32_t sequence, u
   return EspNowBudgetExpired(started) ? AbortEspNowSnapshot(kAbortBudgetAfterCompletion) : true;
 }
 
+void ExpireLidarTransmission(uint32_t now) {
+  if (lidar_tx.active && now - lidar_tx.started_ms >= AcLidarRadio::kAssemblyTimeoutMs) {
+    lidar_tx.active = lidar_tx.pending = false;
+    Count(lidar_publications_dropped);
+    // The SDK callback still owns any pending packet. Keep the global sender
+    // quarantined until that callback arrives; never reuse a late completion.
+  }
+}
+
+void PumpLidarTransmission(uint32_t now, bool sensor_interval_allowed) {
+  ExpireLidarTransmission(now);
+  if (!sensor_interval_allowed ||
+      __atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) != kSendIdle) return;
+  if (!lidar_tx.active) {
+    AcLidarRadio::Payload value;
+    uint32_t selected_generation = 0U;
+    bool selected = false;
+    portENTER_CRITICAL(&lidar_mux);
+    const bool new_status = lidar_relay.StatusGeneration() != lidar_status_generation;
+    const bool new_cloud = lidar_relay.CloudGeneration() != lidar_cloud_generation;
+    if (new_status && (!lidar_was_status || !new_cloud)) {
+      selected = lidar_relay.CopyStatus(&value, now);
+      if (selected) selected_generation = lidar_relay.StatusGeneration();
+    }
+    if (!selected && new_cloud) {
+      selected = lidar_relay.CopyCloud(&value, now);
+      if (selected) selected_generation = lidar_relay.CloudGeneration();
+    }
+    if (!selected && new_status) {
+      selected = lidar_relay.CopyStatus(&value, now);
+      if (selected) selected_generation = lidar_relay.StatusGeneration();
+    }
+    portEXIT_CRITICAL(&lidar_mux);
+    if (!selected) return;
+    lidar_was_status = value.kind == AcLidarRadio::kStatus;
+    if (lidar_was_status) lidar_status_generation = selected_generation;
+    else lidar_cloud_generation = selected_generation;
+    lidar_tx.length = lidar_was_status ?
+        AcLidarRadio::EncodeStatus(lidar_tx.body, sizeof(lidar_tx.body), value.status, value.age_ms) :
+        AcLidarRadio::EncodeScan(lidar_tx.body, sizeof(lidar_tx.body), value.cloud, value.age_ms, value.pose_age_ms);
+    if (!lidar_tx.length) { Count(lidar_publications_dropped); return; }
+    lidar_tx.crc = AcEspNow::Crc32(lidar_tx.body, lidar_tx.length);
+    lidar_tx.sequence = ++lidar_publication_sequence;
+    lidar_tx.fragment = 0U;
+    lidar_tx.count = AcEspNow::FragmentCount(lidar_tx.length);
+    lidar_tx.started_ms = now;
+    lidar_tx.active = true; lidar_tx.pending = false;
+  }
+  if (lidar_tx.pending) return;
+  uint8_t packet[AcEspNow::kMaxPacketBytes];
+  size_t length = AcEspNow::Encode(packet, sizeof(packet), espnow_session,
+      lidar_tx.sequence, lidar_tx.body, lidar_tx.length, lidar_tx.crc,
+      lidar_tx.fragment, AcLidarRadio::kPacketKind);
+  if (!length) { lidar_tx.active = false; Count(lidar_publications_dropped); return; }
+  espnow_submitted_ms = millis();
+  espnow_pending_kind = AcLidarRadio::kPacketKind;
+  __atomic_store_n(&espnow_send_state, (uint32_t)kSendPending, __ATOMIC_RELEASE);
+  lidar_tx.pending = true;
+  const esp_err_t error = esp_now_send(kControlReceiverAddress, packet, length);
+  if (error != ESP_OK) {
+    __atomic_store_n(&espnow_send_state, (uint32_t)kSendIdle, __ATOMIC_RELEASE);
+    espnow_pending_kind = 1U;
+    lidar_tx.active = lidar_tx.pending = false;
+    Count(lidar_packets_failed); Count(lidar_publications_dropped);
+  }
+}
+
 void NetworkTask(void *) {
   if (!EarlyInitialize()) {
     __atomic_store_n(&network_state, 2, __ATOMIC_RELEASE);
@@ -690,6 +795,7 @@ void NetworkTask(void *) {
   }
   __atomic_store_n(&network_state, 1, __ATOMIC_RELEASE);
   AcarEspNowFamilies::Schedule schedule;
+  LidarRadioPriority priority;
   uint32_t sequence = 0;
   for (;;) {
     ConsumeEspNowCompletion();
@@ -699,7 +805,13 @@ void NetworkTask(void *) {
     uint32_t route_generation;
     portENTER_CRITICAL(&snapshot_mux); route_generation = shared.route_generation; portEXIT_CRITICAL(&snapshot_mux);
     AcarEspNowFamilies::Family family;
-    if (schedule.Take(now, route_generation, &family)) {
+    const bool sensor_packet_pending = espnow_pending_kind == AcLidarRadio::kPacketKind &&
+        __atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) != kSendIdle;
+    const bool normal_allowed = priority.NormalAllowed(now, sensor_packet_pending);
+    __atomic_store_n(&lidar_core_deferrals, priority.Deferrals(), __ATOMIC_RELAXED);
+    __atomic_store_n(&lidar_core_deferral_max_ms, priority.MaximumDeferralMs(), __ATOMIC_RELAXED);
+    if (normal_allowed && schedule.Take(now, route_generation, &family)) {
+      priority.NormalTaken(now);
       ++sequence;
       size_t length = 0;
       bool ready = false;
@@ -711,13 +823,19 @@ void NetworkTask(void *) {
           AcarEspNowFamilies::Select(json_buffer, full_length, family,
               family_buffer, sizeof(family_buffer), &length);
       if (formatted && family == AcarEspNowFamilies::Family::Status) {
+        const TransportStats sensor_stats = GetTransportStats();
         // Counters are observations, outside the coherent wheel snapshot.
         --length;
         formatted = Append(family_buffer, sizeof(family_buffer), length,
             ",\"radio\":{\"family_sent\":[%lu,%lu,%lu,%lu],\"family_aborted\":[%lu,%lu,%lu,%lu],"
             "\"packets_sent\":%lu,\"packets_failed\":%lu,\"callback_timeouts\":%lu,"
             "\"frame_last_ms\":%lu,\"frame_max_ms\":%lu,\"callback_max_ms\":%lu,"
-            "\"abort_stage\":%lu,\"last_fragment\":%lu}}",
+            "\"abort_stage\":%lu,\"last_fragment\":%lu,"
+            "\"lidar_uart_completed\":%lu,\"lidar_uart_rejected\":%lu,\"lidar_uart_expired\":%lu,"
+            "\"lidar_uart_superseded\":%lu,\"lidar_sent\":%lu,\"lidar_dropped\":%lu,"
+            "\"lidar_packets_sent\":%lu,\"lidar_packets_failed\":%lu,"
+            "\"lidar_core_deferrals\":%lu,\"lidar_core_deferral_max_ms\":%lu,\"lidar_callback_max_ms\":%lu,"
+            "\"lidar_uart_backlogs\":%lu}}",
             (unsigned long)__atomic_load_n(&family_sent[0], __ATOMIC_RELAXED),
             (unsigned long)__atomic_load_n(&family_sent[1], __ATOMIC_RELAXED),
             (unsigned long)__atomic_load_n(&family_sent[2], __ATOMIC_RELAXED),
@@ -733,7 +851,19 @@ void NetworkTask(void *) {
             (unsigned long)__atomic_load_n(&espnow_frame_duration_max_ms, __ATOMIC_RELAXED),
             (unsigned long)__atomic_load_n(&espnow_packet_callback_max_ms, __ATOMIC_RELAXED),
             (unsigned long)__atomic_load_n(&espnow_last_abort_stage, __ATOMIC_RELAXED),
-            (unsigned long)__atomic_load_n(&espnow_last_fragment_index, __ATOMIC_RELAXED));
+            (unsigned long)__atomic_load_n(&espnow_last_fragment_index, __ATOMIC_RELAXED),
+            (unsigned long)sensor_stats.lidar_clouds_completed,
+            (unsigned long)sensor_stats.lidar_uart_rejected,
+            (unsigned long)sensor_stats.lidar_uart_expired,
+            (unsigned long)sensor_stats.lidar_uart_superseded,
+            (unsigned long)sensor_stats.lidar_publications_sent,
+            (unsigned long)sensor_stats.lidar_publications_dropped,
+            (unsigned long)sensor_stats.lidar_packets_sent,
+            (unsigned long)sensor_stats.lidar_packets_failed,
+            (unsigned long)sensor_stats.lidar_core_deferrals,
+            (unsigned long)sensor_stats.lidar_core_deferral_max_ms,
+            (unsigned long)sensor_stats.lidar_callback_max_ms,
+            (unsigned long)sensor_stats.lidar_uart_backlogs);
       }
       if (!formatted) AbortEspNowSnapshot(kAbortFormat);
       const bool sent = formatted && SendEspNowSnapshot(family_buffer, length, sequence, now);
@@ -748,13 +878,18 @@ void NetworkTask(void *) {
         Count(family_aborted[(unsigned)family]);
       }
     }
-    vTaskDelay(pdMS_TO_TICKS(20));
+    // Normal families retain their exact schedule. LiDAR gets only the free
+    // interval and submits one nonblocking packet per pass, never a burst in
+    // the Bluetooth/control loop and never a backlog of historical scans.
+    const uint32_t after_normal = millis();
+    PumpLidarTransmission(after_normal, priority.SensorAllowed(after_normal));
+    vTaskDelay(pdMS_TO_TICKS(lidar_tx.active ? 1U : 20U));
   }
 }
 #endif
 }
 TransportStats GetTransportStats() {
-  TransportStats stats;
+  TransportStats stats = {};
   stats.api_requests = __atomic_load_n(&api_requests, __ATOMIC_RELAXED);
   stats.ws_accepts = __atomic_load_n(&ws_accepts, __ATOMIC_RELAXED);
   stats.ws_rejects = __atomic_load_n(&ws_rejects, __ATOMIC_RELAXED);
@@ -796,6 +931,20 @@ TransportStats GetTransportStats() {
   stats.espnow_last_fragment_index = __atomic_load_n(&espnow_last_fragment_index, __ATOMIC_RELAXED);
 #if ACAR_ESPNOW_TELEMETRY
   stats.espnow_packet_pending = __atomic_load_n(&espnow_send_state, __ATOMIC_ACQUIRE) == kSendPending;
+  portENTER_CRITICAL(&lidar_mux);
+  stats.lidar_clouds_completed = lidar_relay.Completed();
+  stats.lidar_uart_rejected = lidar_relay.Rejected();
+  stats.lidar_uart_expired = lidar_relay.Expired();
+  stats.lidar_uart_superseded = lidar_relay.Superseded();
+  portEXIT_CRITICAL(&lidar_mux);
+  stats.lidar_publications_sent = __atomic_load_n(&lidar_publications_sent, __ATOMIC_RELAXED);
+  stats.lidar_publications_dropped = __atomic_load_n(&lidar_publications_dropped, __ATOMIC_RELAXED);
+  stats.lidar_packets_sent = __atomic_load_n(&lidar_packets_sent, __ATOMIC_RELAXED);
+  stats.lidar_packets_failed = __atomic_load_n(&lidar_packets_failed, __ATOMIC_RELAXED);
+  stats.lidar_core_deferrals = __atomic_load_n(&lidar_core_deferrals, __ATOMIC_RELAXED);
+  stats.lidar_core_deferral_max_ms = __atomic_load_n(&lidar_core_deferral_max_ms, __ATOMIC_RELAXED);
+  stats.lidar_callback_max_ms = __atomic_load_n(&lidar_callback_max_ms, __ATOMIC_RELAXED);
+  stats.lidar_uart_backlogs = __atomic_load_n(&lidar_uart_backlogs, __ATOMIC_RELAXED);
 #else
   stats.espnow_packet_pending = 0;
 #endif
@@ -884,6 +1033,49 @@ void Invalidate() {
   memset(control_echoes, 0, sizeof(control_echoes));
   control_packet_waiting = false;
   portEXIT_CRITICAL(&control_mux);
+  portENTER_CRITICAL(&lidar_mux);
+  lidar_relay.Invalidate();
+  portEXIT_CRITICAL(&lidar_mux);
+#endif
+}
+
+void UpdateLidarClock(uint32_t uptime, uint32_t received_ms) {
+#if ACAR_ESPNOW_TELEMETRY
+  portENTER_CRITICAL(&lidar_mux);
+  lidar_relay.Clock(uptime, received_ms);
+  portEXIT_CRITICAL(&lidar_mux);
+#else
+  (void)uptime; (void)received_ms;
+#endif
+}
+void InvalidateLidarRx() {
+#if ACAR_ESPNOW_TELEMETRY
+  portENTER_CRITICAL(&lidar_mux);
+  lidar_relay.Invalidate();
+  portEXIT_CRITICAL(&lidar_mux);
+  Count(lidar_uart_backlogs);
+#endif
+}
+void UpdateLidarStatus(const char *wire, size_t length, uint32_t received_ms) {
+#if ACAR_ESPNOW_TELEMETRY
+  AcLidarStatus status;
+  if (!AcLidar_ParseStatus(wire, length, &status)) return;
+  portENTER_CRITICAL(&lidar_mux);
+  lidar_relay.Status(status, received_ms);
+  portEXIT_CRITICAL(&lidar_mux);
+#else
+  (void)wire; (void)length; (void)received_ms;
+#endif
+}
+void UpdateLidarPart(const char *wire, size_t length, uint32_t received_ms) {
+#if ACAR_ESPNOW_TELEMETRY
+  AcLidarPart part;
+  if (!AcLidar_ParsePart(wire, length, &part)) return;
+  portENTER_CRITICAL(&lidar_mux);
+  lidar_relay.Part(part, received_ms);
+  portEXIT_CRITICAL(&lidar_mux);
+#else
+  (void)wire; (void)length; (void)received_ms;
 #endif
 }
 void UpdateManual(const ManualState &state, uint32_t now) {

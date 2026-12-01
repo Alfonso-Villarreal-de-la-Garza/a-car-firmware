@@ -47,6 +47,10 @@ struct TransportStats {
   uint32_t espnow_callback_consume_last_ms, espnow_callback_consume_max_ms;
   uint32_t espnow_frame_duration_last_ms, espnow_frame_duration_max_ms;
   uint32_t espnow_last_abort_stage, espnow_last_fragment_index;
+  uint32_t lidar_clouds_completed, lidar_uart_rejected, lidar_uart_expired, lidar_uart_superseded;
+  uint32_t lidar_publications_sent, lidar_publications_dropped, lidar_packets_sent, lidar_packets_failed;
+  uint32_t lidar_core_deferrals, lidar_core_deferral_max_ms, lidar_callback_max_ms;
+  uint32_t lidar_uart_backlogs;
 };
 
 bool Begin(uint32_t session);
@@ -65,6 +69,11 @@ void UpdateRemoteAck(const AcControlAck &ack, uint32_t now);
 void UpdateAutonomy(const char *wire, size_t length, uint32_t now);
 void UpdatePath(const char *wire, size_t length, uint32_t now);
 void UpdateRoute(const RouteSnapshot &route);
+// Sensor data has its own bounded channel. It never renews motor permission.
+void UpdateLidarClock(uint32_t uptime, uint32_t received_ms);
+void InvalidateLidarRx();
+void UpdateLidarStatus(const char *wire, size_t length, uint32_t received_ms);
+void UpdateLidarPart(const char *wire, size_t length, uint32_t received_ms);
 }
 
 #endif

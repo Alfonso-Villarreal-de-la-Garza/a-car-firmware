@@ -31,6 +31,11 @@ typedef enum {
 static ProbeState state;
 static bool initialized, have_info, have_health, stop_sent, capture_started;
 static bool check_only, live_mode;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+static bool remote_mode;
+static AcLidarCloud radio_snapshot;
+static uint32_t radio_snapshot_published, radio_snapshot_sequence;
+#endif
 static bool capturing, capture_complete, capture_truncated, dump_active, dump_started, peek_ready;
 static uint32_t state_since, scan_since, probe_sequence, nodes, ranges, starts;
 static uint32_t sync_bytes, discarded, report_dropped, last_rx_ms;
@@ -67,6 +72,9 @@ static void ClearStream(void)
 #endif
   stream_part = 0U;
   peek_ready = false;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  memset(&radio_snapshot,0,sizeof(radio_snapshot));
+#endif
 }
 
 void LidarProbe_SetSession(uint32_t boot_id)
@@ -128,6 +136,9 @@ void LidarProbe_Init(void)
   initialized = LidarUart_Init();
   have_info = have_health = dump_active = peek_ready = false;
   check_only = live_mode = false;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  remote_mode = false; radio_snapshot_sequence = radio_snapshot_published = 0U;
+#endif
   line_head = line_tail = line_used = 0;
   probe_sequence = report_dropped = 0;
   sample_count = 0;
@@ -143,13 +154,19 @@ void LidarProbe_Init(void)
        (unsigned)initialized, ACAR_LIDAR_OUTPUT_POLICY, (unsigned)stop_sent);
 }
 
-static bool Begin(uint32_t now, bool only_check, bool live)
+static bool Begin(uint32_t now, bool only_check, bool live, bool leased)
 {
+#ifndef ACAR_LIDAR_TIMED_STREAM
+  if (leased) return false;
+#endif
   if (!initialized || LidarProbe_Busy() || dump_active || (live && stream_boot == 0U)) { return false; }
   ++probe_sequence;
   if (probe_sequence == 0U) { ++probe_sequence; }
   check_only = only_check;
   live_mode = live;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  remote_mode = leased;
+#endif
   ClearStream();
   stream_sequence = stream_frames = stream_dropped = 0U;
 #ifdef ACAR_LIDAR_TIMED_STREAM
@@ -165,14 +182,42 @@ static bool Begin(uint32_t now, bool only_check, bool live)
   stop_sent = Send(0x25U);
   state = INITIAL_STOP; state_since = now;
   Emit("lidar event=test_begin probe=%lu scan_ms=%u initial_stop_sent=%u\r\n",
-       (unsigned long)probe_sequence, check_only ? 0U : live_mode ? LIVE_DURATION_MS : SCAN_DURATION_MS, (unsigned)stop_sent);
+       (unsigned long)probe_sequence, (unsigned long)(check_only || leased ? 0U : live_mode ? LIVE_DURATION_MS : SCAN_DURATION_MS), (unsigned)stop_sent);
   if (!stop_sent) { Finish("initial_stop_tx_failed", now); }
   return true;
 }
 
-bool LidarProbe_Start(uint32_t now) { return Begin(now, false, false); }
-bool LidarProbe_Live(uint32_t now) { return Begin(now, false, true); }
-bool LidarProbe_Check(uint32_t now) { return Begin(now, true, false); }
+bool LidarProbe_Start(uint32_t now) { return Begin(now, false, false, false); }
+bool LidarProbe_Live(uint32_t now) { return Begin(now, false, true, false); }
+#ifdef ACAR_LIDAR_TIMED_STREAM
+bool LidarProbe_RemoteLive(uint32_t now)
+{
+  return Begin(now, false, true, true);
+}
+
+bool LidarProbe_CopyCloud(AcLidarCloud *cloud)
+{
+  if (!cloud || !radio_snapshot.boot_id ||
+      process_time - radio_snapshot_published >= 150U ||
+      state != SCAN_DATA || !live_mode) return false;
+  *cloud = radio_snapshot;
+  return true;
+}
+
+void LidarProbe_RadioStatus(AcLidarStatus *status, uint32_t now, uint32_t token)
+{
+  if (!status) return;
+  static uint32_t sequence;
+  if (++sequence == 0U) ++sequence;
+  LidarUartStats stats = LidarUart_GetStats();
+  *status = (AcLidarStatus){.boot_id = stream_boot, .seq = sequence, .time_ms = now,
+      .flags = (initialized ? 1U : 0U) | (LidarProbe_Busy() ? 2U : 0U) |
+          ((state == SCAN_DATA && live_mode) ? 4U : 0U) | (token && remote_mode ? 8U : 0U),
+      .probe = probe_sequence, .token = token, .errors = stats.error_count,
+      .dropped = stream_dropped};
+}
+#endif
+bool LidarProbe_Check(uint32_t now) { return Begin(now, true, false, false); }
 
 void LidarProbe_Stop(uint32_t now)
 {
@@ -203,6 +248,20 @@ static void StreamNode(const LidarNode *node, uint32_t now)
     if (revolution_started && !complete_timing) { ++stream_dropped; }
 #else
     const bool complete_timing = revolution_started;
+#endif
+#ifdef ACAR_LIDAR_TIMED_STREAM
+    /* A separate latest-only radio observation avoids making radio wait for
+     * USB's three-part publication. No UART or radio work occurs here. */
+    if (complete_timing && stream_boot != 0U) {
+      if (++radio_snapshot_sequence == 0U) ++radio_snapshot_sequence;
+      memset(&radio_snapshot,0,sizeof(radio_snapshot));
+      radio_snapshot.boot_id=stream_boot;radio_snapshot.probe=probe_sequence;
+      radio_snapshot.seq=radio_snapshot_sequence;
+      radio_snapshot.time_ms=revolution_started_ms+duration_ms/2U;
+      radio_snapshot.duration_ms=duration_ms;
+      memcpy(radio_snapshot.bins,revolution_bins,sizeof(revolution_bins));
+      radio_snapshot_published=now;
+    }
 #endif
     if (complete_timing && (!stream_have_publication || now - stream_last_published >= STREAM_PERIOD_MS)) {
       /* Once part zero has been accepted by UART, this snapshot is immutable.
@@ -350,7 +409,11 @@ void LidarProbe_Process(uint32_t now)
   if (LidarProbe_Busy() && state != FINAL_STOP &&
       (current.overruns != baseline.overruns || current.error_count != baseline.error_count ||
        current.rearm_failures != baseline.rearm_failures)) { Finish("uart_rx_error", now); }
-  if ((state == SCAN_DESCRIPTOR || state == SCAN_DATA) && now - scan_since >= (live_mode ? LIVE_DURATION_MS : SCAN_DURATION_MS)) {
+  if ((state == SCAN_DESCRIPTOR || state == SCAN_DATA) &&
+#ifdef ACAR_LIDAR_TIMED_STREAM
+      !remote_mode &&
+#endif
+      now - scan_since >= (live_mode ? LIVE_DURATION_MS : SCAN_DURATION_MS)) {
     Finish("scan_complete", now);
   } else if ((state == INFO_DESCRIPTOR || state == INFO_DATA || state == HEALTH_DESCRIPTOR || state == HEALTH_DATA) &&
              now - state_since >= QUERY_TIMEOUT_MS) { Finish("query_timeout", now); }

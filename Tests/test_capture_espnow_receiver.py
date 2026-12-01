@@ -56,6 +56,24 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([a["read_bucket"] for a in report["host_arrivals"]], [1, 1])
         self.assertEqual(report["host_arrivals"][1]["gap_ms"], 0)
 
+    def test_persisted_read_buckets_cover_all_raw_bytes_including_lidar(self):
+        lidar = json.dumps({"bridge": "espnow-lidar", "receiver_session": 123,
+                            "lidar": {"kind": "scan"}}).encode() + b"\n"
+        first = wire(1) + lidar[:20]
+        second = lidar[20:] + wire(2) + b"partial"
+        raw, report = CAPTURE.build_report([(first, 20), (second, 40)], {}, "fake.log")
+        self.assertEqual(raw, first + second)
+        self.assertEqual(report["frames"], 2)
+        self.assertEqual(report["lidar_json_lines"], 1)
+        self.assertEqual(report["invalid_json_lines"], 0)
+        self.assertEqual(report["read_buckets"], [
+            {"bucket": 1, "byte_start": 0, "end_exclusive": len(first), "host_read_complete_ms": 20},
+            {"bucket": 2, "byte_start": len(first), "end_exclusive": len(raw), "host_read_complete_ms": 40},
+        ])
+        # The legacy core-only arrival metrics are deliberately unchanged.
+        self.assertEqual(len(report["host_arrivals"]), 2)
+        self.assertEqual(report["host_arrivals"][1]["gap_ms"], 20)
+
     def test_invalid_and_partial_lines_do_not_gain_arrivals(self):
         data = b'{bad}\n{"bridge":"other"}\nplain\n' + wire(3)[:-1]
         _, report = CAPTURE.build_report([(data, 10)], {}, "fake.log")

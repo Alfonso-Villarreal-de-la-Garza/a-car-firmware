@@ -33,6 +33,11 @@ bool ManualUart_ReportPath(const AcManualStatus *status,const AcTelemetryWheel *
 bool ManualUart_ReportRoute(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
     const AcDiagnostic *diagnostic,const AcRouteMeta *meta,const AcRouteChunk *chunk,
     const AcNavigationCapture *capture,uint32_t now,bool *optional_included);
+#ifdef ACAR_LIDAR_TIMED_STREAM
+bool ManualUart_ReportSensor(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const char *line,size_t line_length,
+    uint32_t now,bool *optional_included);
+#endif
 #endif
 
 #endif

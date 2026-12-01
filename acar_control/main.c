@@ -37,6 +37,17 @@
 #ifdef ACAR_LIDAR_C1
 #include "lidar_probe.h"
 #include "lidar_uart_stm32.h"
+#ifdef ACAR_LIDAR_TIMED_STREAM
+#include "lidar_pose_witness.h"
+#include "lidar_radio_lease.h"
+static LidarRadioLease lidar_radio_lease;
+static LidarPoseWitnessHistory lidar_pose_history;
+static AcLidarCloud lidar_radio_cloud;
+static unsigned lidar_radio_part;
+static bool lidar_radio_pending;
+static bool lidar_radio_pose_pending;
+static uint32_t lidar_radio_since, lidar_radio_last_cloud, lidar_radio_last_status;
+#endif
 #endif
 #ifdef ACAR_MANUAL_DRIVE
 #include "manual_config.h"
@@ -1147,10 +1158,46 @@ static size_t PathBenchReport(char *line,size_t capacity)
 #endif
 
 #ifdef ACAR_AUTONOMY
+static bool ProcessLidarRemote(const AcControlCommand *command)
+{
+  if(command->op<AC_CONTROL_LIDAR_START||command->op>AC_CONTROL_LIDAR_RENEW)return false;
+  uint32_t now=HAL_GetTick();
+  AcControlResult result=AC_CONTROL_UNSUPPORTED;
+  uint32_t detail=0;
+#ifdef ACAR_LIDAR_TIMED_STREAM
+  uint32_t mask=Lock();
+  bool quiet=AutonomyQuiet(now)&&!controller_calibration_pending&&!controller_route_pending;
+  uint32_t car_session=manual.session, boot=diagnostics.record.boot_id;
+  Unlock(mask);
+  LidarRadioAction action=LIDAR_RADIO_NONE;
+  result=LidarRadioLease_Command(&lidar_radio_lease,command,car_session,boot,quiet,now,&action);
+  if(action==LIDAR_RADIO_START){
+    if(!LidarProbe_RemoteLive(now)){
+      result=AC_CONTROL_STATE;LidarRadioLease_Reply(&lidar_radio_lease,command,result);
+    }
+  }else if(action==LIDAR_RADIO_STOP){
+    LidarProbe_Stop(now);lidar_radio_pending=false;
+  }else if(action==LIDAR_RADIO_RENEW&&!LidarProbe_Busy()){
+    LidarRadioLease_Stop(&lidar_radio_lease);result=AC_CONTROL_STATE;
+    LidarRadioLease_Reply(&lidar_radio_lease,command,result);
+  }
+  detail=lidar_radio_lease.token;
+#endif
+  /* Sensor traffic neither calls ApplyOutputs nor touches manual/vehicle
+   * ownership, heartbeat, PID, route or accumulated navigation state. */
+  if(command->op!=AC_CONTROL_LIDAR_RENEW){
+    remote_ack=(AcControlAck){command->client_session,command->request,command->op,
+      result,diagnostics.record.boot_id,detail};
+    remote_ack_present=true;remote_ack_ms=now;remote_ack_sent_ms=now-500U;
+  }
+  return true;
+}
+
 static bool ProcessRemoteFrame(const char *line, size_t length)
 {
   AcControlCommand command;
   if (!AcControl_ParseCommand(line,length,&command)) return false;
+  if(ProcessLidarRemote(&command))return true;
   uint32_t now=HAL_GetTick(),mask=Lock(); bool duplicate=false;
   RemoteControlContext context={manual.session,diagnostics.record.boot_id,
     fused.state==ACAR_FUSED_RUNNING,AutonomyQuiet(now),AutonomyXboxGuard(now)};
@@ -1385,7 +1432,12 @@ static void ProcessCommand(void)
     bool accepted = false;
     uint32_t now = HAL_GetTick();
     if (command.type == COMMAND_LIDAR_STATUS) { LidarProbe_RequestStatus(); accepted = true; }
-    else if (command.type == COMMAND_LIDAR_STOP) { LidarProbe_Stop(now); accepted = true; }
+    else if (command.type == COMMAND_LIDAR_STOP) {
+#ifdef ACAR_LIDAR_TIMED_STREAM
+      LidarRadioLease_Stop(&lidar_radio_lease);lidar_radio_pending=false;
+#endif
+      LidarProbe_Stop(now); accepted = true;
+    }
     else if (command.type == COMMAND_LIDAR_DUMP) { accepted = LidarProbe_RequestDump(); }
     else if (command.type == COMMAND_LIDAR_CHECK) { accepted = LidarProbe_Check(now); }
     else {
@@ -1818,6 +1870,63 @@ static void ProcessManual(void)
     AcManualStatus status = ManualStatus();
     AcDiagnostic diagnostic = DiagnosticSnapshot(now);
     AcNavigationPose pose = NavigationPose(now);
+#ifdef ACAR_LIDAR_TIMED_STREAM
+    /* S1 remains first in every accepted <=480-byte/50-ms UART slot. A
+     * cloud may replace one cycle's optional IMU/N1/route, never P1 slot 0.
+     * At most three parts are kept; congestion drops the complete cloud. */
+    if(lidar_radio_pending && now-lidar_radio_since>=250U)lidar_radio_pending=false;
+    if(!lidar_radio_pending && auxiliary_slot==1U && now-lidar_radio_last_cloud>=500U){
+      AcLidarCloud candidate;
+      if(LidarProbe_CopyCloud(&candidate) &&
+          now-(candidate.time_ms+(candidate.duration_ms+1U)/2U)<=80U){
+        lidar_radio_pose_pending=!LidarPoseWitness_Select(&lidar_pose_history,candidate.boot_id,
+            candidate.time_ms,candidate.duration_ms,candidate.pose);
+        lidar_radio_cloud=candidate;lidar_radio_part=0;lidar_radio_since=now;
+        lidar_radio_pending=true;
+      }
+    }
+    static char radio_sensor_line[AC_LIDAR_PART_BUFFER_BYTES];
+    size_t sensor_length=0;
+    if(lidar_radio_pending && lidar_radio_part==0U && lidar_radio_pose_pending){
+      if(LidarPoseWitness_Select(&lidar_pose_history,lidar_radio_cloud.boot_id,
+          lidar_radio_cloud.time_ms,lidar_radio_cloud.duration_ms,lidar_radio_cloud.pose))
+        lidar_radio_pose_pending=false;
+      else if(now-lidar_radio_since>=20U)lidar_radio_pose_pending=false;
+    }
+    bool sensor_cloud=lidar_radio_pending && auxiliary_slot!=0U && !lidar_radio_pose_pending;
+    if(sensor_cloud)
+      sensor_length=AcLidar_FormatCloudPart(radio_sensor_line,sizeof(radio_sensor_line),
+          &lidar_radio_cloud,lidar_radio_part);
+    else if(auxiliary_slot==1U && now-lidar_radio_last_status>=500U){
+      AcLidarStatus sensor;
+      LidarProbe_RadioStatus(&sensor,now,lidar_radio_lease.active?lidar_radio_lease.token:0U);
+      sensor_length=AcLidar_FormatStatus(radio_sensor_line,sizeof(radio_sensor_line),&sensor);
+      if(sensor_length){
+        AcImuFrame sidecar=ImuStm32_Frame(diagnostics.record.boot_id,now);
+        size_t extra=AcImu_Format(radio_sensor_line+sensor_length,
+            sizeof(radio_sensor_line)-sensor_length,&sidecar);
+        if(extra) sensor_length+=extra;
+        else sensor_length=0;
+      }
+    }
+    if(sensor_length){
+      bool optional=false;
+      if(ManualUart_ReportSensor(&status,
+          diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
+          diagnostic_due?&diagnostic:NULL,radio_sensor_line,sensor_length,now,&optional)){
+        if(sensor_cloud){
+          if(!lidar_radio_part)lidar_radio_last_cloud=now;
+          if(++lidar_radio_part==AC_LIDAR_PARTS)lidar_radio_pending=false;
+        }else lidar_radio_last_status=now;
+        auxiliary_slot=(auxiliary_slot+1U)%4U;
+        if(optional){
+          if(diagnostic_due)last_diagnostic_report=now;
+          else manual_telemetry_wheel=(manual_telemetry_wheel+1U)%4U;
+        }
+      }
+      return;
+    }
+#endif
 #ifdef ACAR_BMI088
     bool pose_due = !imu_auxiliary_next;
     AcImuFrame motion = {0};
@@ -2271,7 +2380,23 @@ int main(void)
   {
 #ifdef ACAR_LIDAR_C1
     LidarProbe_SetSession(diagnostics.record.boot_id);
+#ifdef ACAR_LIDAR_TIMED_STREAM
+    uint32_t lidar_now=HAL_GetTick();
+    AcNavigationPose lidar_pose=NavigationPose(lidar_now);
+    (void)LidarPoseWitness_Add(&lidar_pose_history,&lidar_pose);
+    bool lidar_expired=LidarRadioLease_Expired(&lidar_radio_lease,lidar_now);
+    bool lidar_session_changed=lidar_radio_lease.active&&
+        lidar_radio_lease.requests.last.car_session!=manual.session;
+    if(lidar_expired||lidar_session_changed){
+      LidarRadioLease_Stop(&lidar_radio_lease);LidarProbe_Stop(lidar_now);lidar_radio_pending=false;
+    }
+#endif
     LidarProbe_Process(HAL_GetTick());
+#ifdef ACAR_LIDAR_TIMED_STREAM
+    if(lidar_radio_lease.active&&!LidarProbe_Busy()){
+      LidarRadioLease_Stop(&lidar_radio_lease);lidar_radio_pending=false;
+    }
+#endif
 #endif
     ProcessCommand();
 #if defined(ACAR_MANUAL_DRIVE) && !defined(ACAR_HEADING_BENCH)

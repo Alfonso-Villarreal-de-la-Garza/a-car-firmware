@@ -216,6 +216,35 @@ static void TimedParserResynchronizationDropsTheOpenRevolution(void)
   (void)AssertTimedLine(line, 0U, 0x12345678U, 1U, first + 150U, 100U);
 }
 
+static void IndependentRadioSnapshotAndLeasedStop(void)
+{
+  Reset();(void)LiveToScan();
+  uint32_t first=now_ms+10U;
+  BoundaryAt(first,4000U);BoundaryAt(first+100U,8000U);
+  AcLidarCloud cloud;
+  assert(LidarProbe_CopyCloud(&cloud));
+  assert(cloud.boot_id==0x12345678U && cloud.probe==probe_sequence && cloud.seq!=0U);
+  assert(cloud.time_ms==first+50U && cloud.duration_ms==100U && cloud.bins[0]==4000U);
+  uint32_t prior=cloud.seq;
+  BoundaryAt(first+200U,12000U);
+  assert(LidarProbe_CopyCloud(&cloud) && cloud.seq!=prior && cloud.time_ms==first+150U);
+  LidarProbe_Stop(now_ms);assert(!LidarProbe_CopyCloud(&cloud));FinishStop();
+
+  Reset();LidarProbe_SetSession(7U);assert(LidarProbe_RemoteLive(now_ms));
+  assert(remote_mode);
+  ProcessAt(now_ms+100U);FeedInfo(0x40U);PumpToCommand(COMMAND_HEALTH);
+  FeedHealth(0U);PumpToCommand(COMMAND_SCAN);FeedScanDescriptor();ProcessAt(now_ms+1U);
+  AcLidarStatus status;LidarProbe_RadioStatus(&status,now_ms,91U);
+  assert((status.flags&15U)==15U && status.token==91U && status.boot_id==7U);
+  /* The caller owns the independent renewable lease; the old USB limit is
+   * intentionally bypassed only in leased mode. UART faults still stop it. */
+  scan_since=now_ms-60001U;last_rx_ms=now_ms;
+  ProcessAt(now_ms+1U);assert(state==SCAN_DATA);
+  ++uart_stats.error_count;ProcessAt(now_ms+1U);assert(state==FINAL_STOP);
+  FinishStop();
+  LidarProbe_RadioStatus(&status,now_ms,0U);assert(!(status.flags&14U));
+}
+
 int main(void)
 {
   /* These are the unchanged FSM safety regressions under the new profile. */
@@ -232,6 +261,7 @@ int main(void)
   TimedTransportLossAndSessionChangeNeverPublishCachedParts();
   TimedBacklogAndSchedulingGapsRequireFreshBoundaries();
   TimedParserResynchronizationDropsTheOpenRevolution();
+  IndependentRadioSnapshotAndLeasedStop();
   puts("lidar_timed_probe_test: PASS");
   return 0;
 }

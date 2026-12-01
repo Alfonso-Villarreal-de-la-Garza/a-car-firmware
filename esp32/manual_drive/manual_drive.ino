@@ -4,6 +4,7 @@
 #include <AcManualProtocol.h>
 #include <AcDiagnosticProtocol.h>
 #include <AcNavigationProtocol.h>
+#include <AcLidarProtocol.h>
 #include "ManualDriveLogic.h"
 #include "RecoveryRequest.h"
 #include "BtLinkGuard.h"
@@ -17,6 +18,7 @@
 #include "RouteSnapshot.h"
 #include "ControllerHoldRequest.h"
 #include "ControllerGuardPolicy.h"
+#include "LidarUartFreshness.h"
 
 #if !defined(CONFIG_IDF_TARGET_ESP32)
 #error This sketch requires the classic ESP32 target.
@@ -87,10 +89,13 @@ struct RemoteRequestRecord {
 };
 RemoteRequestRecord remoteRequests[8] = {};
 unsigned remoteRequestNext = 0;
-char rxLine[AC_TELEMETRY_FRAME_BYTES];
+char rxLine[AC_LIDAR_PART_BUFFER_BYTES > AC_TELEMETRY_FRAME_BYTES ?
+    AC_LIDAR_PART_BUFFER_BYTES : AC_TELEMETRY_FRAME_BYTES];
 size_t rxUsed = 0;
 bool rxOverflow = false;
 uint32_t rxLastByteMs = 0;
+LidarUartFreshness lidarRxFreshness;
+bool lidarRxLineFresh = false;
 
 bool IsConnected() {
   return gamepad != nullptr && gamepad->isConnected() && gamepad->isGamepad();
@@ -239,7 +244,7 @@ void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
   AcControlCommand command; uint32_t received_ms;
   if (!WifiTelemetry::TakeCommand(&command, &received_ms)) return;
   (void)received_ms;
-  if (command.op != AC_CONTROL_HEARTBEAT) {
+  if (command.op != AC_CONTROL_HEARTBEAT && command.op != AC_CONTROL_LIDAR_RENEW) {
     for (RemoteRequestRecord &record : remoteRequests) {
       if (!record.have || record.command.client_session != command.client_session || record.command.request != command.request) continue;
       if (memcmp(&record.command, &command, sizeof(command))) {
@@ -266,6 +271,22 @@ void ProcessRemote(uint32_t now, const BtLinkGuard::State &guard) {
   }
   bool disarmed = stmStatus.state == AC_MANUAL_DISARMED && !intent.HasPermission() && !intent.ArmPending() &&
       remoteGate.State() == RemoteAutonomyGate::IDLE && !remoteStopPending;
+  if (command.op == AC_CONTROL_LIDAR_START || command.op == AC_CONTROL_LIDAR_STOP ||
+      command.op == AC_CONTROL_LIDAR_RENEW) {
+    const bool stop = command.op == AC_CONTROL_LIDAR_STOP;
+    if (command.b || command.c || (stop ? command.a != 0U : command.a == 0U)) {
+      if (command.op != AC_CONTROL_LIDAR_RENEW) RemoteAck(command,AC_CONTROL_RANGE,0,now);
+      return;
+    }
+    if (command.op == AC_CONTROL_LIDAR_START && (!disarmed || !AckHealthy(now))) {
+      RemoteAck(command,AC_CONTROL_STATE,0,now); return;
+    }
+    // Sensor STOP/RENEW remains available during manual motion. This branch
+    // neither claims motor ownership nor changes the Xbox deadman/lease.
+    if (!ForwardRemote(command) && command.op != AC_CONTROL_LIDAR_RENEW)
+      RemoteAck(command,AC_CONTROL_UART,0,now);
+    return;
+  }
   if (command.op == AC_CONTROL_PID) {
     const uint32_t gains[3] = {command.a,command.b,command.c};
     for (uint32_t bits : gains) {
@@ -519,6 +540,8 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
   lastAckMs = now;
   haveAck = true;
   haveHandshake = true;
+  if (lidarRxFreshness.AcceptClock(lidarRxLineFresh))
+    WifiTelemetry::UpdateLidarClock(status.uptime, now);
   navigation.ObserveStmStatus(status.uptime, now);
   imuTelemetry.ObserveStmStatus(status.uptime, status.ackseq, now);
   RecoveryRequest::Result recoveryResult = recovery.Observe(status, now);
@@ -541,6 +564,10 @@ void OnStatus(const char *line, size_t length, uint32_t now) {
 }
 
 void ReceiveStatus(uint32_t now) {
+  if (lidarRxFreshness.Begin((unsigned)Serial2.available())) {
+    WifiTelemetry::InvalidateLidarRx();
+    lidarRxLineFresh = false;
+  }
   if (rxUsed != 0 && now - rxLastByteMs > 100) {
     rxUsed = 0;
     rxOverflow = false;
@@ -553,7 +580,13 @@ void ReceiveStatus(uint32_t now) {
     rxLastByteMs = now;
     if (value == '\n') {
       if (!rxOverflow && rxUsed != 0) {
-        if (rxUsed >= 4 && memcmp(rxLine, "@A1,", 4) == 0) {
+        if (rxUsed >= 4 && memcmp(rxLine, "@L3,", 4) == 0) {
+          if (lidarRxFreshness.SensorAllowed(lidarRxLineFresh))
+            WifiTelemetry::UpdateLidarPart(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@L4,", 4) == 0) {
+          if (lidarRxFreshness.SensorAllowed(lidarRxLineFresh))
+            WifiTelemetry::UpdateLidarStatus(rxLine,rxUsed,now);
+        } else if (rxUsed >= 4 && memcmp(rxLine, "@A1,", 4) == 0) {
           OnRemoteAck(rxLine,rxUsed,now);
         } else if (rxUsed >= 4 && memcmp(rxLine, "@R1,", 4) == 0) {
           OnRouteMeta(rxLine,rxUsed,now);
@@ -598,10 +631,12 @@ void ReceiveStatus(uint32_t now) {
       rxUsed = 0;
       rxOverflow = false;
     } else if (!rxOverflow) {
+      if (rxUsed == 0U) lidarRxLineFresh = lidarRxFreshness.LineMayStart();
       if (rxUsed < sizeof(rxLine) - 1) { rxLine[rxUsed++] = (char)value; }
       else { rxOverflow = true; }
     }
   }
+  lidarRxFreshness.End((unsigned)Serial2.available());
 }
 
 void onConnectedController(ControllerPtr controller) {

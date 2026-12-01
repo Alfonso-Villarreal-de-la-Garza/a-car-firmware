@@ -1,0 +1,23 @@
+{
+  "schema": "acar-lidar-wireless-candidate-v1",
+  "date_local": "2026-11-30",
+  "firmware_suites": 74,
+  "gui_tests": 365,
+  "capture_tool_tests": 7,
+  "cross_language_integration": "PASS",
+  "stm_target": "autonomous-lidar",
+  "stm_source_sha256": "a37968198a740552fa48bab1c22bc38f7438828428f93bfda5c079c640f14c0f",
+  "stm_hex_sha256": "666894b564323c7ea2684b9225b329ea30e791efe3b27f2377038be79c5c55f5",
+  "stm_loaded_verified": true,
+  "car_version": 36,
+  "car_app_sha256": "9e5a09f08548e22d7cb0d88cd4538c06ad6d2fc33bfefb147d496a1ec6a3f791",
+  "receiver_version": 6,
+  "receiver_app_sha256": "8114cd6a9b41ad3a8632882d7a82b2776cc0adab204136c5fa8ea3b18de9ae0e",
+  "esp_loaded_verified": false,
+  "physical_wireless_lidar_acceptance": "pending",
+  "actual_xbox_coexistence_acceptance": "pending",
+  "control_algorithms_retuned": false,
+  "uart_max_combined_bytes": 480,
+  "lidar_cloud_and_status_max_measured_bytes": 469,
+  "no_raw_environment_or_private_state_included": true
+}

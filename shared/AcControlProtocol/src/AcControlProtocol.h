@@ -25,7 +25,9 @@ typedef enum {
   AC_CONTROL_PATH_BEGIN = 7, AC_CONTROL_PATH_POINT = 8,
   AC_CONTROL_PATH_CONFIG = 9, AC_CONTROL_PATH_COMMIT = 10,
   AC_CONTROL_PATH_START = 11, AC_CONTROL_PATH_HOME = 12,
-  AC_CONTROL_PATH_INVALIDATE = 13
+  AC_CONTROL_PATH_INVALIDATE = 13,
+  AC_CONTROL_LIDAR_START = 14, AC_CONTROL_LIDAR_STOP = 15,
+  AC_CONTROL_LIDAR_RENEW = 16
 } AcControlOperation;
 typedef enum {
   AC_CONTROL_OK = 0, AC_CONTROL_FORMAT = 1, AC_CONTROL_IDENTITY = 2,
@@ -161,7 +163,7 @@ static inline bool AcControl_Signed(const char *text, size_t length, int32_t *ou
 }
 static inline bool AcControl_ValidCommand(const AcControlCommand *v) {
   if (!v || !v->client_session || !v->request || !v->car_session || !v->boot_id ||
-      v->op < AC_CONTROL_PID || v->op > AC_CONTROL_PATH_INVALIDATE ||
+      v->op < AC_CONTROL_PID || v->op > AC_CONTROL_LIDAR_RENEW ||
       (v->op == AC_CONTROL_PID ? v->wheel >= 4U : v->wheel != 0U)) return false;
   if (v->op == AC_CONTROL_PATH_BEGIN)
     return v->a >= 2U && v->a <= 32U && v->b != 0U && v->c != 0U;
@@ -177,6 +179,10 @@ static inline bool AcControl_ValidCommand(const AcControlCommand *v) {
     return v->a <= 360000U && v->b != 0U && v->c == 0U;
   if (v->op == AC_CONTROL_PATH_INVALIDATE)
     return v->a == 0U && v->b == 0U && v->c == 0U;
+  if (v->op == AC_CONTROL_LIDAR_START || v->op == AC_CONTROL_LIDAR_RENEW)
+    return v->a != 0U && v->b == 0U && v->c == 0U;
+  if (v->op == AC_CONTROL_LIDAR_STOP)
+    return v->a == 0U && v->b == 0U && v->c == 0U;
   return true;
 }
 static inline bool AcControl_ParseCommand(const char *line, size_t length, AcControlCommand *out) {
@@ -189,7 +195,7 @@ static inline bool AcControl_ParseCommand(const char *line, size_t length, AcCon
 static inline bool AcControl_ParseAck(const char *line, size_t length, AcControlAck *out) {
   uint32_t n[6];
   if (!out || !AcControl_ReadFields(line, length, 'A', n, 6U) || n[0] == 0U || n[1] == 0U ||
-      n[2] < AC_CONTROL_PID || n[2] > AC_CONTROL_PATH_INVALIDATE || n[3] > 255U) return false;
+      n[2] < AC_CONTROL_PID || n[2] > AC_CONTROL_LIDAR_RENEW || n[3] > 255U) return false;
   AcControlAck value = {n[0], n[1], n[2], n[3], n[4], n[5]};
   *out = value; return true;
 }
@@ -213,7 +219,7 @@ static inline size_t AcControl_FormatCommand(char *out, size_t capacity, const A
 }
 static inline size_t AcControl_FormatAck(char *out, size_t capacity, const AcControlAck *v) {
   if (!out || !v || !v->client_session || !v->request || v->op < AC_CONTROL_PID ||
-      v->op > AC_CONTROL_PATH_INVALIDATE || v->status > 255U) return 0U;
+      v->op > AC_CONTROL_LIDAR_RENEW || v->status > 255U) return 0U;
   int length = snprintf(out, capacity,
       "@A1,%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32,
       v->client_session,v->request,v->op,v->status,v->boot_id,v->detail);

@@ -9,6 +9,7 @@
 #endif
 #include <AcEspNowProtocol.h>
 #include <AcControlProtocol.h>
+#include <AcLidarRadio.h>
 
 // USB accepts only CRC-valid bounded C1 intents, sent to one known car.
 // Motor authorization remains on the car and STM32, never on this bridge.
@@ -22,7 +23,9 @@ struct RadioPacket {
   uint8_t data[AcEspNow::kMaxPacketBytes];
 };
 QueueHandle_t radioQueue;
+QueueHandle_t lidarQueue;
 AcEspNow::Assembler assembler;
+AcEspNow::Assembler lidarAssembler(AcLidarRadio::kPacketKind, AcLidarRadio::kAssemblyTimeoutMs);
 uint32_t receiverSession;
 uint32_t packetsReceived, wrongSender, queueDrops, rejectedPackets;
 uint32_t snapshots, usbDrops, queuedExpired;
@@ -30,6 +33,12 @@ char usbLine[4352];
 size_t usbLength, usbOffset;
 uint32_t usbStarted;
 bool ready;
+uint32_t lidarPacketsReceived, lidarQueueDrops, lidarRejected, lidarQueueExpired;
+uint32_t lidarSnapshots, lidarUsbDrops, lidarTransportAgeLast;
+char lidarUsbLine[AcLidarRadio::kUsbBytes];
+size_t lidarUsbLength, lidarUsbOffset;
+uint32_t lidarUsbStarted;
+bool lidarPending;
 char commandLine[AC_CONTROL_FRAME_BYTES];
 size_t commandLength = 0;
 bool commandOverflow = false;
@@ -81,9 +90,14 @@ static void ReceivePacket(const uint8_t *source, const uint8_t *data, int length
   packet.received_ms = millis();
   packet.length = (uint16_t)length;
   memcpy(packet.data, data, (size_t)length);
-  Count(packetsReceived);
   // Wi-Fi callback never prints, waits, allocates, or parses JSON.
-  if (xQueueSend(radioQueue, &packet, 0) != pdTRUE) Count(queueDrops);
+  if (data[5] == AcLidarRadio::kPacketKind) {
+    Count(lidarPacketsReceived);
+    if (!lidarQueue || xQueueSend(lidarQueue, &packet, 0) != pdTRUE) Count(lidarQueueDrops);
+  } else if (data[5] == 1U) {
+    Count(packetsReceived);
+    if (xQueueSend(radioQueue, &packet, 0) != pdTRUE) Count(queueDrops);
+  }
 }
 #if ESP_IDF_VERSION_MAJOR >= 5
 static void Receive(const esp_now_recv_info_t *info, const uint8_t *data, int length) {
@@ -102,7 +116,12 @@ static void PrepareUsb(uint32_t now) {
   // Explicit conservative allowance plus observed assembly residence and
   // nominal UART serialization; this is not absolute clock synchronization.
   const uint32_t serialization = (uint32_t)(((length + 180U) * 10000U + serialBaud - 1U) / serialBaud);
-  const uint32_t transportAge = 150U + assembler.Age(now) + serialization + 20U;
+  const size_t lidarRemaining = lidarUsbLength > lidarUsbOffset ? lidarUsbLength - lidarUsbOffset : 0U;
+  // A started LiDAR JSON line cannot be interleaved. Include its remaining
+  // nominal serialization and the UART TX buffer before the waiting core.
+  const uint32_t sensorAhead = lidarRemaining ?
+      (uint32_t)(((lidarRemaining + 512U) * 10000U + serialBaud - 1U) / serialBaud) : 0U;
+  const uint32_t transportAge = 150U + assembler.Age(now) + serialization + sensorAhead + 20U;
   int prefix = snprintf(usbLine, sizeof(usbLine),
       "{\"bridge\":\"espnow\",\"receiver_session\":%lu,\"publication_sequence\":%lu,\"transport_age_ms\":%lu,\"snapshot\":",
       (unsigned long)receiverSession, (unsigned long)assembler.Sequence(), (unsigned long)transportAge);
@@ -117,6 +136,21 @@ static void PrepareUsb(uint32_t now) {
 }
 
 static void PumpUsb(uint32_t now) {
+  // Finish a started JSON line before changing channels. Unstarted LiDAR
+  // never jumps ahead of a core payload. Maximum LiDAR line is fixed/bounded.
+  if (lidarUsbLength && (lidarUsbOffset != 0U || usbLength == 0U)) {
+    if (now - lidarUsbStarted >= 200U) {
+      if (Serial.availableForWrite() > 0) Serial.write('\n');
+      lidarUsbLength = lidarUsbOffset = 0U; ++lidarUsbDrops; return;
+    }
+    int space = Serial.availableForWrite();
+    if (space <= 0) return;
+    size_t remaining = lidarUsbLength - lidarUsbOffset;
+    size_t count = remaining < (size_t)space ? remaining : (size_t)space;
+    lidarUsbOffset += Serial.write((const uint8_t *)lidarUsbLine + lidarUsbOffset, count);
+    if (lidarUsbOffset == lidarUsbLength) lidarUsbLength = lidarUsbOffset = 0U;
+    return;
+  }
   if (!usbLength) return;
   // UART output is incremental. Never block the Wi-Fi callback or accumulate
   // a historical payload queue when the USB consumer is slow.
@@ -134,6 +168,39 @@ static void PumpUsb(uint32_t now) {
   if (usbOffset == usbLength) usbLength = usbOffset = 0;
 }
 
+static void PrepareLidarUsb(uint32_t now) {
+  if (!lidarPending || usbLength || lidarUsbLength || Serial.availableForWrite() <= 0) return;
+  if (!lidarAssembler.Data()) { lidarPending = false; ++lidarUsbDrops; return; }
+  const uint32_t residence = lidarAssembler.Age(now);
+  if (residence >= AcLidarRadio::kAssemblyTimeoutMs) {
+    lidarPending = false; ++lidarUsbDrops; return;
+  }
+  AcLidarRadio::Payload value;
+  if (!AcLidarRadio::Decode(lidarAssembler.Data(), lidarAssembler.Size(), &value)) {
+    lidarPending = false; ++lidarRejected; return;
+  }
+  size_t length = 0U;
+  if (!AcLidarRadio::FormatUsb(lidarUsbLine, sizeof(lidarUsbLine), value,
+      receiverSession, lidarAssembler.Session(), lidarAssembler.Sequence(), 0U, &length)) {
+    lidarPending = false; ++lidarUsbDrops; return;
+  }
+  // The source ages already include STM-to-ESP UART allowance and time before
+  // first submission. Add observed receiver/assembly residence exactly once.
+  // The 150-ms first-hop allowance is deliberately conservative and matches
+  // the existing link policy; it is not clock synchronization or a hard RF bound.
+  const uint32_t serialization = (uint32_t)(((length + 16U) * 10000U + serialBaud - 1U) / serialBaud);
+  const uint32_t transportAge = AcLidarRadio::kFirstHopAllowanceMs + residence + serialization + 20U;
+  if (!AcLidarRadio::FormatUsb(lidarUsbLine, sizeof(lidarUsbLine), value,
+      receiverSession, lidarAssembler.Session(), lidarAssembler.Sequence(), transportAge, &length)) {
+    lidarPending = false; ++lidarUsbDrops; return;
+  }
+  lidarUsbLength = length; lidarUsbOffset = 0U; lidarUsbStarted = now;
+  lidarTransportAgeLast = transportAge; lidarPending = false; ++lidarSnapshots;
+  // Begin immediately: there is no unmeasured queue residence after freezing
+  // the prefix. Subsequent pump calls finish this one atomic JSON record.
+  PumpUsb(now);
+}
+
 void setup() {
   // Use the APB divider explicitly: the installed core otherwise selects the
   // low-frequency REF_TICK clock for rates up to 250 kbaud on classic ESP32.
@@ -143,9 +210,10 @@ void setup() {
   receiverSession = esp_random();
   if (!receiverSession) receiverSession = 1;
   radioQueue = xQueueCreate(queueDepth, sizeof(RadioPacket));
+  lidarQueue = xQueueCreate(8U, sizeof(RadioPacket));
   WiFi.persistent(false);
   WiFi.setAutoReconnect(false);
-  bool started = radioQueue && WiFi.mode(WIFI_STA);
+  bool started = radioQueue && lidarQueue && WiFi.mode(WIFI_STA);
   if (started) started = esp_wifi_set_channel(radioChannel, WIFI_SECOND_CHAN_NONE) == ESP_OK;
   if (started) started = esp_wifi_set_ps(WIFI_PS_NONE) == ESP_OK;
   if (started) started = esp_now_init() == ESP_OK;
@@ -163,7 +231,7 @@ void setup() {
   char macText[18];
   snprintf(macText, sizeof(macText), "%02X:%02X:%02X:%02X:%02X:%02X", receiverMac[0],
       receiverMac[1], receiverMac[2], receiverMac[3], receiverMac[4], receiverMac[5]);
-  Serial.printf("gateway profile=espnow-usb version=5 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s mac_read_error=%d uart_clock_apb=%u actual_baud=%lu control=C1\n",
+  Serial.printf("gateway profile=espnow-usb version=6 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s mac_read_error=%d uart_clock_apb=%u actual_baud=%lu control=C1 lidar=kind2\n",
       (unsigned)ready, radioChannel, (unsigned long)serialBaud,
       (unsigned long)receiverSession, macText, (int)macError,
       (unsigned)uartClockSelected, (unsigned long)Serial.baudRate());
@@ -174,6 +242,7 @@ void loop() {
   ReadCommands(now);
   PumpUsb(now);
   assembler.Expire(now);
+  lidarAssembler.Expire(now);
   RadioPacket packet;
   for (unsigned drained = 0; ready && drained < queueDepth && xQueueReceive(radioQueue, &packet, 0) == pdTRUE; ++drained) {
     if (millis() - packet.received_ms >= 150U) { ++queuedExpired; ++rejectedPackets; continue; }
@@ -181,9 +250,20 @@ void loop() {
     if (result == AcEspNow::Result::Complete) PrepareUsb(millis());
     else if (result == AcEspNow::Result::Rejected) ++rejectedPackets;
   }
+  // Core gets its own queue/assembler and is drained first. A missing LiDAR
+  // fragment can expire only the sensor publication, never a control snapshot.
+  for (unsigned drained = 0; ready && drained < 8U && xQueueReceive(lidarQueue, &packet, 0) == pdTRUE; ++drained) {
+    if (millis() - packet.received_ms >= AcLidarRadio::kAssemblyTimeoutMs) {
+      ++lidarQueueExpired; ++lidarRejected; continue;
+    }
+    AcEspNow::Result result = lidarAssembler.Accept(packet.data, packet.length, packet.received_ms);
+    if (result == AcEspNow::Result::Complete) lidarPending = true;
+    else if (result == AcEspNow::Result::Rejected) ++lidarRejected;
+  }
   PumpUsb(millis());
+  PrepareLidarUsb(millis());
   static uint32_t lastStats;
-  if (now - lastStats >= 2000U && usbLength == 0U && Serial.availableForWrite() >= 180) {
+  if (now - lastStats >= 2000U && usbLength == 0U && lidarUsbLength == 0U && Serial.availableForWrite() >= 180) {
     lastStats = now;
     Serial.printf("gateway_stats t=%lu ready=%u packets=%lu wrong_sender=%lu queue_drops=%lu rejected=%lu snapshots=%lu usb_drops=%lu commands_sent=%lu commands_rejected=%lu command_tx_failed=%lu partial_superseded=%lu assembly_expired=%lu queue_expired=%lu packet_span_last_ms=%lu packet_span_max_ms=%lu\n",
         (unsigned long)now, (unsigned)ready,
@@ -196,6 +276,13 @@ void loop() {
         (unsigned long)assembler.Superseded(), (unsigned long)assembler.Expired(),
         (unsigned long)queuedExpired, (unsigned long)assembler.LastPacketSpanMs(),
         (unsigned long)assembler.MaxPacketSpanMs());
+    Serial.printf("gateway_lidar t=%lu packets=%lu queue_drops=%lu rejected=%lu snapshots=%lu usb_drops=%lu queue_expired=%lu partial_superseded=%lu assembly_expired=%lu packet_span_last_ms=%lu packet_span_max_ms=%lu transport_age_last_ms=%lu\n",
+        (unsigned long)now, (unsigned long)__atomic_load_n(&lidarPacketsReceived, __ATOMIC_RELAXED),
+        (unsigned long)__atomic_load_n(&lidarQueueDrops, __ATOMIC_RELAXED),
+        (unsigned long)lidarRejected, (unsigned long)lidarSnapshots, (unsigned long)lidarUsbDrops,
+        (unsigned long)lidarQueueExpired, (unsigned long)lidarAssembler.Superseded(),
+        (unsigned long)lidarAssembler.Expired(), (unsigned long)lidarAssembler.LastPacketSpanMs(),
+        (unsigned long)lidarAssembler.MaxPacketSpanMs(), (unsigned long)lidarTransportAgeLast);
   }
   delay(1);
 }

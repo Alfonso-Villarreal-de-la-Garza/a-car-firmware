@@ -63,16 +63,17 @@ inline uint8_t FragmentCount(size_t length) {
  * packet storage must not overlap. JSON content is opaque to this transport. */
 inline size_t Encode(uint8_t *out, size_t capacity, uint32_t session,
     uint32_t sequence, const void *json, size_t total_bytes,
-    uint32_t snapshot_crc, uint8_t index) {
+    uint32_t snapshot_crc, uint8_t index, uint8_t kind = 1U) {
   uint8_t count = FragmentCount(total_bytes);
-  if (!out || !json || session == 0U || count == 0U || index >= count) { return 0U; }
+  if (!out || !json || session == 0U || count == 0U || index >= count ||
+      (kind != 1U && kind != 2U)) { return 0U; }
   size_t offset = (size_t)index * kChunkBytes;
   size_t payload_bytes = total_bytes - offset;
   if (payload_bytes > kChunkBytes) { payload_bytes = kChunkBytes; }
   size_t packet_bytes = kHeaderBytes + payload_bytes;
   if (capacity < packet_bytes) { return 0U; }
   out[0] = 'A'; out[1] = 'C'; out[2] = 'N'; out[3] = '1';
-  out[4] = 1U; out[5] = 1U; out[6] = index; out[7] = count;
+  out[4] = 1U; out[5] = kind; out[6] = index; out[7] = count;
   Detail::Write32(out + 8U, session);
   Detail::Write32(out + 12U, sequence);
   Detail::Write16(out + 16U, (uint16_t)total_bytes);
@@ -92,10 +93,10 @@ struct PacketView {
 
 /* The payload view is valid only while the caller retains the input packet.
  * Failure leaves output unchanged; no packed structs or aligned reads occur. */
-inline bool Decode(const uint8_t *bytes, size_t length, PacketView *output) {
+inline bool Decode(const uint8_t *bytes, size_t length, PacketView *output, uint8_t kind = 1U) {
   if (!bytes || !output || length <= kHeaderBytes || length > kMaxPacketBytes ||
       bytes[0] != 'A' || bytes[1] != 'C' || bytes[2] != 'N' || bytes[3] != '1' ||
-      bytes[4] != 1U || bytes[5] != 1U) { return false; }
+      bytes[4] != 1U || bytes[5] != kind || (kind != 1U && kind != 2U)) { return false; }
   PacketView view;
   view.session = Detail::Read32(bytes + 8U);
   view.sequence = Detail::Read32(bytes + 12U);
@@ -124,10 +125,12 @@ enum class Result { Rejected, Partial, Complete };
  * This framing and its CRCs provide integrity checks, not authentication. */
 class Assembler {
  public:
+  explicit Assembler(uint8_t kind = 1U, uint32_t timeout_ms = kAssemblyTimeoutMs)
+      : kind_(kind), timeout_ms_(timeout_ms) {}
   /* Same original deadline, also observable when no later packet arrives. */
   bool Expire(uint32_t now_ms) {
     if (have_sequence_ && !complete_ && !blocked_ && received_ &&
-        (uint32_t)(now_ms - first_ms_) >= kAssemblyTimeoutMs) {
+        (uint32_t)(now_ms - first_ms_) >= timeout_ms_) {
       blocked_ = true; ++expired_; return true;
     }
     return false;
@@ -135,7 +138,7 @@ class Assembler {
   Result Accept(const uint8_t *bytes, size_t length, uint32_t now_ms) {
     Expire(now_ms);
     PacketView view;
-    if (!Decode(bytes, length, &view)) { return Result::Rejected; }
+    if (!Decode(bytes, length, &view, kind_)) { return Result::Rejected; }
     if (!have_session_ || view.session != session_) {
       if (IsRetired(view.session)) { return Result::Rejected; }
       if (have_session_) {
@@ -151,7 +154,7 @@ class Assembler {
     if (have_sequence_) {
       if (view.sequence == sequence_) {
         if (complete_ || blocked_) { return Result::Rejected; }
-        if ((uint32_t)(now_ms - first_ms_) >= kAssemblyTimeoutMs) {
+        if ((uint32_t)(now_ms - first_ms_) >= timeout_ms_) {
           blocked_ = true;
           return Result::Rejected;
         }
@@ -217,6 +220,8 @@ class Assembler {
   uint32_t superseded_ = 0U, expired_ = 0U, last_span_ = 0U, max_span_ = 0U;
   uint16_t total_bytes_ = 0U;
   uint8_t count_ = 0U, retired_count_ = 0U, retired_next_ = 0U;
+  uint8_t kind_ = 1U;
+  uint32_t timeout_ms_ = kAssemblyTimeoutMs;
   bool have_session_ = false, have_sequence_ = false, complete_ = false, blocked_ = false;
 };
 

@@ -5,6 +5,11 @@ static UART_HandleTypeDef link = {.Instance = USART2};
 static char transmitting[AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES];
 _Static_assert(AC_MANUAL_FRAME_BYTES + AC_DIAGNOSTIC_MAX_FORMATTED_BYTES <=
                sizeof(transmitting), "status and diagnostic must fit one UART report");
+#ifdef ACAR_LIDAR_TIMED_STREAM
+#include "../shared/AcLidarProtocol/src/AcLidarProtocol.h"
+_Static_assert(AC_LIDAR_PART_MAX_FORMATTED_BYTES + 86U <= 480U,
+               "LiDAR part and S1 must fit a 50 ms report slot");
+#endif
 static uint32_t last_report;
 
 /* The host budget test executes the production report path with a transmit
@@ -134,6 +139,32 @@ bool ManualUart_ReportReady(uint32_t now)
 {
   return link.gState == HAL_UART_STATE_READY && now - last_report >= 50U;
 }
+
+#ifdef ACAR_LIDAR_TIMED_STREAM
+bool ManualUart_ReportSensor(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const char *line,size_t line_length,
+    uint32_t now,bool *optional_included)
+{
+  if (optional_included) *optional_included = false;
+  if (!ManualUart_ReportReady(now) || !status || !line || !line_length ||
+      line_length > AC_LIDAR_PART_MAX_FORMATTED_BYTES || (telemetry && diagnostic)) return false;
+  size_t length = AcManual_FormatStatus(transmitting,sizeof(transmitting),status);
+  if (!length || length + line_length > 480U || length + line_length >= sizeof(transmitting)) return false;
+  memcpy(transmitting + length,line,line_length); length += line_length;
+  bool included = false;
+  if (telemetry || diagnostic) {
+    char optional[AC_TELEMETRY_FRAME_BYTES + AC_DIAGNOSTIC_FRAME_BYTES];
+    size_t extra = diagnostic ? AcDiagnostic_Format(optional,sizeof(optional),diagnostic) :
+        AcTelemetry_FormatWheel(optional,sizeof(optional),telemetry);
+    if (!extra) return false;
+    if (length + extra <= 480U) { memcpy(transmitting + length,optional,extra); length += extra; included = true; }
+  }
+  if (HAL_UART_Transmit_IT(&link,(uint8_t*)transmitting,(uint16_t)length) != HAL_OK) return false;
+  last_report = now;
+  if (optional_included) *optional_included = included;
+  return true;
+}
+#endif
 
 bool ManualUart_Report(const AcManualStatus *status, const AcTelemetryWheel *telemetry,
                          const AcDiagnostic *diagnostic, const AcNavigationPose *pose,

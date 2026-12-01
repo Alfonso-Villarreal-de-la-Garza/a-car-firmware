@@ -2,14 +2,15 @@ param(
     [string] $ArduinoCli = (Join-Path $env:LOCALAPPDATA 'Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe'),
     [string] $ArduinoData = (Join-Path $env:LOCALAPPDATA 'Arduino15'),
     [ValidateSet('4M', '8M')][string] $FlashSize = '8M',
-    [ValidateSet('wifi', 'espnow')][string] $Transport = 'espnow'
+    [ValidateSet('wifi', 'espnow')][string] $Transport = 'espnow',
+    [string] $OutputDirectory = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $espNowProfile = $Transport -eq 'espnow'
 $outputName = if ($espNowProfile) { 'build\esp32-manual-drive-espnow' } else { 'build\esp32-manual-drive' }
-$output = Join-Path $root $outputName
+$output = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirectory) } else { Join-Path $root $outputName }
 $transportDefine = '-DACAR_ESPNOW_TELEMETRY=' + [int]$espNowProfile
 $sharedLibraries = Join-Path $root 'shared'
 $protocol = Join-Path $sharedLibraries 'AcManualProtocol\src\AcManualProtocol.h'
@@ -97,7 +98,7 @@ function Get-SourceSnapshot {
         $sourceFiles += Get-ChildItem -LiteralPath $sketchSources -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
     }
-    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol', 'AcEspNowProtocol', 'AcControlProtocol', 'AcRouteProtocol')) {
+    foreach ($libraryName in @('AcManualProtocol', 'AcTelemetryProtocol', 'AcDiagnosticProtocol', 'AcNavigationProtocol', 'AcImuProtocol', 'AcEspNowProtocol', 'AcControlProtocol', 'AcRouteProtocol', 'AcLidarProtocol')) {
         $libraryRoot = Join-Path $sharedLibraries $libraryName
         $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $libraryRoot 'src') -Recurse -File |
             Where-Object { $_.Extension -in $productionExtensions }
@@ -161,7 +162,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 35 } else { 19 }
+    firmware_version = if ($espNowProfile) { 36 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine
@@ -170,6 +171,8 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     espnow_snapshot_deadline_ms = if ($espNowProfile) { 100 } else { $null }
     espnow_delivery = if ($espNowProfile) { 'unicast 08:d1:f9:a3:95:98; MAC acknowledgment; one outstanding packet' } else { $null }
     espnow_publication_families = if ($espNowProfile) { 'core/navigation nominal 200 ms; route priority on revision and 1000 ms refresh; status 2000 ms; no consecutive auxiliary substitutions; independent genuine source ages' } else { $null }
+    lidar_transport = if ($espNowProfile) { 'independent kind2 binary 505-byte cloud / 37-byte status, three original pose witnesses; core schedule retained; one nonblocking fragment in idle radio intervals, 300 ms publication deadline' } else { $null }
+    lidar_sensor_commands = if ($espNowProfile) { 'C1 START/STOP/RENEW; independent sensor lease; no motor ownership or deadman renewal' } else { $null }
     fqbn = $fqbn
     core_version = $coreVersion
     esp_idf_version = $sdkVersion

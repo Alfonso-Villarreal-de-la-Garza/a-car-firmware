@@ -65,6 +65,11 @@ TESTS = [
     ("snapshot-read-clock", "cpp", ["esp32/manual_drive/tests/snapshot_read_clock_test.cpp"], []),
     ("bmi088", "c", ["acar_control/bmi088.c", "acar_control/tests/bmi088_test.c"], []),
     ("imu-bus-recovery", "c", ["acar_control/imu_bus_recovery.c", "acar_control/tests/imu_bus_recovery_test.c"], ["-DACAR_LIDAR_TIMED_STREAM"]),
+    ("lidar-wire-protocol-c", "c", ["shared/AcLidarProtocol/tests/lidar_protocol_test.c"], []),
+    ("lidar-wire-protocol-cpp", "cpp", ["shared/AcLidarProtocol/tests/lidar_protocol_test.c"], ["-x", "c++"]),
+    ("lidar-pose-witness", "c", ["acar_control/lidar_pose_witness.c", "acar_control/tests/lidar_pose_witness_test.c"], []),
+    ("lidar-radio-lease", "c", ["acar_control/lidar_radio_lease.c", "acar_control/remote_control.c", "acar_control/tests/lidar_radio_lease_test.c"], []),
+    ("manual-uart-lidar", "c", ["acar_control/tests/manual_uart_lidar_test.c"], []),
     ("lidar-protocol", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_protocol_test.c"], []),
     ("lidar-probe", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
     ("lidar-probe-timed", "c", ["acar_control/lidar_protocol.c", "acar_control/tests/lidar_timed_probe_test.c"], ["-Iacar_control/tests/fake_hal"]),
@@ -82,6 +87,7 @@ TESTS = [
     ("diagnostic-protocol-cpp", "cpp", ["shared/AcDiagnosticProtocol/tests/diagnostic_protocol_test.c"], ["-x", "c++"]),
     ("network-policy", "cpp", ["esp32/manual_drive/tests/network_policy_test.cpp"], []),
     ("espnow-protocol", "cpp", ["shared/AcEspNowProtocol/tests/esp_now_protocol_test.cpp"], ["-Ishared/AcEspNowProtocol/src"]),
+    ("lidar-radio", "cpp", ["esp32/manual_drive/tests/lidar_radio_test.cpp"], ["-Ishared/AcEspNowProtocol/src", "-Ishared/AcLidarProtocol/src", "-Ishared/AcNavigationProtocol/src", "-Ishared/AcControlProtocol/src"]),
     ("espnow-families", "cpp", ["esp32/manual_drive/tests/espnow_families_test.cpp"], ["-Ishared/AcControlProtocol/src", "-Ishared/AcTelemetryProtocol/src", "-Ishared/AcRouteProtocol/src"]),
     ("odometry", "c", ["acar_control/odometry.c", "acar_control/tests/odometry_test.c"], []),
     ("navigation-protocol-c", "c", ["shared/AcNavigationProtocol/tests/navigation_protocol_test.c"], []),
@@ -163,7 +169,7 @@ def main():
         environment.setdefault("ZIG_LOCAL_CACHE_DIR", str(output / "cache-local"))
     source_paths = {ROOT / source for _, _, sources, _ in TESTS for source in sources}
     # Headers and fake HAL definitions form part of the portable code under test.
-    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "acar_control/tests/fake_cmsis", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src", "shared/AcControlProtocol/src", "shared/AcRouteProtocol/src"):
+    for directory in ("acar_control", "acar_control/tests/fake_hal", "acar_control/tests/fake_lidar_hal", "acar_control/tests/fake_cmsis", "shared/AcManualProtocol/src", "shared/AcTelemetryProtocol/src", "shared/AcDiagnosticProtocol/src", "shared/AcNavigationProtocol/src", "shared/AcImuProtocol/src", "shared/AcEspNowProtocol/src", "shared/AcControlProtocol/src", "shared/AcRouteProtocol/src", "shared/AcLidarProtocol/src"):
         source_paths.update((ROOT / directory).glob("*.h"))
     # Only portable ESP headers are test inputs. Credentials and embedded GUI
     # payloads are intentionally excluded from this source manifest.
@@ -175,6 +181,7 @@ def main():
         "PathSnapshot.h", "PathStartRequest.h", "RouteSnapshot.h", "ControllerHoldRequest.h",
         "ControllerGestureDiagnostics.h",
         "ControllerGuardPolicy.h", "FirmwareInfo.h", "EspNowFamilies.h",
+        "LidarRelay.h", "LidarRadioPriority.h", "LidarUartFreshness.h",
     ))
     source_paths.update((ROOT / name for name in (
         "tools/run_host_tests.py", "tools/replay_motor_response.py",
