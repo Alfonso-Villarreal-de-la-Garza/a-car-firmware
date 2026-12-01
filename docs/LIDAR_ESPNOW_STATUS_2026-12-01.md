@@ -139,10 +139,15 @@ La parada recibió ACK aceptado y el último L4 quedó inactivo, con token cero.
 
 ## Próximas pruebas
 
-Comprobar Xbox conectado sin movimiento y luego conducción lenta mientras
-se graba otro mapa. Medir el montaje del LiDAR y validar desplazamientos con
-referencias físicas. La integración continua en movimiento y la localización
-contra el mapa todavía necesitan su propio ensayo.
+Se completó después una maniobra lenta con Xbox y LiDAR, guardando un mapa
+de 128 nubes totales, con reposo y recorrido. Las cuatro ruedas dieron
+realimentación y no se registraron fallos de motor/driver en los 862 estados
+de la ventana revisada. El usuario no midió la distancia física. El detalle
+está en [la prueba de conducción manual](LIDAR_MANUAL_MAPPING_TEST_2026-12-01.md).
+
+Falta medir el montaje del LiDAR y validar desplazamientos con referencias
+físicas. Los giros, recorridos más largos, relocalización y precisión móvil
+todavía necesitan sus propios ensayos.
 
 Pendiente técnico medido en software: una interrupción entre la lectura de
 `now` y el bloqueo de `NavigationPose` puede producir una edad unsigned

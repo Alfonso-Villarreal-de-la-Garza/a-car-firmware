@@ -1,0 +1,60 @@
+{
+  "schema": "acar-wireless-manual-mapping-evidence-v1",
+  "date_local": "2026-12-01",
+  "car_version": 38,
+  "receiver_version": 7,
+  "stm_fast_r2_unchanged": true,
+  "no_firmware_or_gain_changes_in_this_test": true,
+  "gui_tests_previously_passed": 375,
+  "map_sha256": "c460878b75d41653a3b7da71ee337f4448a8f7a3c8b792619bdfa29bb4e49a0f",
+  "capture_sha256": "0cfe894bd6009ff47d862a02655366cc7cc64f362972856582e9a518d97a3940",
+  "map_production_parser_valid": true,
+  "saved_map_scan_count": 128,
+  "occupied_cells": 321,
+  "free_cells": 4618,
+  "resolution_m": 0.1,
+  "core_records_until_sensor_idle": 859,
+  "core_records_including_short_post_stop_rest": 862,
+  "motion_core_records": 60,
+  "motion_source_span_ms": 12840,
+  "all_core_fault_free_driver_clear_valid15": true,
+  "all_motion_xbox_connected_and_guarded": true,
+  "maximum_manual_ack_age_ms": 151,
+  "wheel_count_deltas_in_motion": {
+    "lf": -5500,
+    "rf": 5499,
+    "lb": -5518,
+    "rb": 5488
+  },
+  "lb_observed_ab_states": 4,
+  "lb_reported_encoder_errors": 0,
+  "gains_all_wheels": {
+    "kp": 0.002,
+    "ki": 0.003,
+    "kd": 0
+  },
+  "reference_rpm_range": [
+    3,
+    24
+  ],
+  "received_scan_count": 262,
+  "scans_with_three_valid_witnesses": 250,
+  "raw_only_invalid_witness_scans": 12,
+  "source_age_and_witness_eligible_scan_count": 130,
+  "source_eligible_scans_with_xy_motion_in_witnesses": 8,
+  "gui_integrated_during_motion_count": null,
+  "gui_acceptance_journal_available": false,
+  "sensor_stop_ack_accepted": true,
+  "last_sensor_idle_token_zero": true,
+  "odometry_final_m": {
+    "x": 1.037,
+    "y": 0.021
+  },
+  "physical_distance_measured": false,
+  "user_distance_report": "No lo med\u00ed",
+  "physical_accuracy_validated": false,
+  "mount_provisional_zero": true,
+  "slam_or_relocalization_validated": false,
+  "host_arrival_or_rf_loss_inferred": false,
+  "raw_map_or_private_capture_included": false
+}
