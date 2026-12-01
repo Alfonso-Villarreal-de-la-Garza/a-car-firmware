@@ -4,8 +4,10 @@
 
 - STM32 `autonomous-lidar`, fast-r2: HEX
   `1e185c5a0245957cdf7122aaf07f6df24944ea1edac043b94c07a209af2c0619`.
-- ESP32 del carrito 37: aplicación
-  `411c77fb26220802e5f75170fba6f253537c367c6a8ddca6b399b4612f92cdf4`.
+- ESP32 del carrito 38: aplicación
+  `68f1fa08b1451fdbc0096df1a9df0f06ac10269cb34ecf0cd2b1eee63faf6019`.
+  Carga de aplicación y arranque verificados, con particiones/NVS idénticas.
+  La identidad confirmó versión 38, ESP-NOW listo y control desarmado.
 - Receptor extra 7, cargado el 1 de diciembre: aplicación
   `b5202dd921dce686db0dca00a87935dfe3598e21dbbb4735b79735e613a6fa65`.
   La carga fue solo de aplicación y conservó idénticos los 24576 bytes de
@@ -17,7 +19,7 @@
 
 La programación del ESP32 fue exclusivamente de aplicación. Los 24576 bytes
 de particiones/NVS comparados antes y después quedaron idénticos. Se confirmó
-arranque v37 desarmado y UART configurado a 460800, con 460929 reportados por
+arranque v38 desarmado y UART configurado a 460800, con 460929 reportados por
 el periférico. El STM32 produjo 39 estados pasivos desarmados, sin fallos,
 cuatro encoders válidos y las cuatro salidas en cero.
 
@@ -50,12 +52,13 @@ Además, el receptor podía sustituir el contenido completo de su ensamblador
 LiDAR antes de preparar su línea USB. Dos publicaciones de nube desaparecieron
 entre publicaciones de estado, sin quedar contadas como errores de fragmentos.
 
-**No hay todavía un mapa inalámbrico terminado y guardado de estos ensayos.**
-La GUI llegó a preparar una grabación con cero nubes; no equivale a un mapa útil.
+En esos ensayos iniciales todavía no se guardó un mapa inalámbrico terminado.
+La grabación con cero nubes no equivalía a un mapa útil. El ensayo corregido
+del final de este documento sí produjo un mapa estático guardado.
 
 ## Correcciones de GUI comprobadas
 
-La GUI pasó 373 pruebas. Mantiene blanco y sin scroll el panel.
+La GUI pasó 375 pruebas. Mantiene blanco y sin scroll el panel.
 
 - START puede esperar hasta 1500 ms por un core nuevo; conserva la validación
   final de 600 ms, reposo y estado del sensor.
@@ -67,7 +70,7 @@ La GUI pasó 373 pruebas. Mantiene blanco y sin scroll el panel.
   de edad, referencia, testigos y movimiento. Finalizar/Guardar exige al menos
   tres nubes útiles y celdas ocupadas.
 
-## Corrección del carrito pendiente de carga
+## Correcciones ESP32 cargadas
 
 ESP32 del carrito 38 conserva identidad y espera de paquete menor de 150 ms.
 La política de eco de 600 ms se mantiene para PID, START del sensor y comandos
@@ -75,25 +78,78 @@ de movimiento. Solo STOP y RENEW del sensor se añaden a las excepciones de
 parada/supervisión existentes. El STM32 conserva propietario, token, secuencia
 y vencimiento de tres segundos. No se cambia el firmware STM32 fast-r2.
 
-La candidata 38 compila y pasó 75 suites portables más la reproducción de
+La versión 38 compila y pasó 75 suites portables más la reproducción de
 motores. Preflight local: 51 fuentes y binarios verificados, sin escribir
 hardware. Aplicación SHA-256:
 `68f1fa08b1451fdbc0096df1a9df0f06ac10269cb34ecf0cd2b1eee63faf6019`.
 
 El receptor 7, ya cargado y comprobado en reposo, impide aceptar otra publicación LiDAR mientras una nube completa
 espera preparación USB. La consume o vence con su límite existente de 300 ms;
-la telemetría normal sigue teniendo prioridad. Falta comprobar físicamente
-ese comportamiento durante el escaneo.
+la telemetría normal sigue teniendo prioridad. Los ensayos siguientes
+comprobaron la recepción de nubes durante el escaneo.
 
-## Próximo ensayo
+## Ensayo con carrito 38 y receptor 7
 
-Cargar la candidata 38 del carrito, conservar STM32 fast-r2 y receptor 7, volver a receptor
-solo por USB y carrito solo en pila. Recalibrar tras el apagado, mantener Xbox
-apagado y preparar el mapa antes de START. Registrar continuidad, renovaciones,
-edades, testigos válidos y contadores de receptor. No aceptar una nube inválida
-para conseguir el mapa. Si se integran tres o más, finalizar, guardar el JSON
-y detener el sensor. Después comprobar Xbox sin movimiento y luego conducción
-lenta por separado.
+Tras volver a receptor solo por USB y carrito solo por pila, la calibración
+IMU fue aceptada y P1 quedó válida con X/Y en cero. La captura de la GUI
+recibió 109 nubes completas y 438 estados LiDAR, sin JSON malformado ni
+errores de campos/CRC. De esas nubes, 103 contenían tres testigos válidos;
+36 cumplieron el límite de edad de 500 ms al punto medio. Son dos conteos
+distintos y no implican 36 nubes integradas.
+
+El estado LiDAR mantuvo el mismo permiso activo durante aproximadamente
+79.9 segundos de reloj STM32, con renovaciones, hasta la parada solicitada.
+START y STOP tuvieron ACK aceptado. Los contadores finales del receptor
+mostraron cero descartes de cola/USB y cero rechazos. Esto no mide una tasa
+de entrega RF ni sustituye una prueba con Xbox y motores en movimiento.
+
+Los 1216 estados de control conservaron estado desarmado y salidas en cero.
+Hubo variación de cuentas/posición y el usuario confirmó haber movido el
+carrito o alguna rueda; no se interpreta como deriva de una prueba estática.
+
+El mapa permaneció en cero nubes. Una P1 normal inválida transitoria borró
+la pose de presentación; `LiveLidarMap.setPose(null)` llamó a `stop()` y pasó
+la grabación de `building` a `ready`. Después llegaron nubes elegibles, pero
+el modelo ya había terminado la grabación. El análisis de las clases reales
+no detectó cambio de sesión, arranque, fuente ni reset del receptor en esa
+captura. Se corrigió la pausa de grabación sin relajar las reglas de
+integración ni conservar una pose como fresca. Una posición nueva y reciente
+de la misma referencia permite continuar; los cambios de fuente, referencia
+o conexión siguen deteniendo la grabación. La auditoría independiente y las
+375 pruebas de GUI pasaron.
+
+## Mapa estático finalizado y guardado
+
+El segundo ensayo, con el conjunto inmóvil y la corrección de GUI, finalizó
+y guardó un mapa de 12 nubes temporizadas. El archivo pasó `parseLidarMap`
+de producción: 90 celdas ocupadas, 1458 libres, resolución de 10 cm.
+SHA-256 del JSON:
+`fe60600143c2964d48ec7dd8be03016e3a348b27c49d81479956259d11b88326`.
+Una copia local está en
+`Reports/Lidar_Wireless_2026-12-01/Prueba-ESP-NOW-estatica-provisional-2026-12-01.json`.
+El mapa y los registros ambientales no se publican en Git; solo se guarda
+evidencia resumida y hashes.
+
+La captura incluyó 39 nubes completas y 14 cumplieron la edad al punto medio.
+Los 624 estados de control estaban desarmados, sin fallos, con velocidades y
+salidas en cero; X/Y se mantuvieron exactamente en cero. Hubo una línea
+malformada al abrir USB, antes de la identidad `gateway ready`; no hubo JSON
+malformado después de ese arranque ni errores de CRC/campos LiDAR.
+La parada recibió ACK aceptado y el último L4 quedó inactivo, con token cero.
+
+## Próximas pruebas
+
+Comprobar Xbox conectado sin movimiento y luego conducción lenta mientras
+se graba otro mapa. Medir el montaje del LiDAR y validar desplazamientos con
+referencias físicas. La integración continua en movimiento y la localización
+contra el mapa todavía necesitan su propio ensayo.
+
+Pendiente técnico medido en software: una interrupción entre la lectura de
+`now` y el bloqueo de `NavigationPose` puede producir una edad unsigned
+incorrecta y limpiar la historia de testigos. Un harness aislado reprodujo
+esa ventana y comprobó una corrección mínima, todavía sin aplicar al STM32.
+No se atribuye por eso cada testigo inválido de las capturas a esa causa.
+La GUI sigue rechazando esas nubes para mapear y conserva el borrador en pausa.
 
 Los montajes `(0,0,0)` usados hasta ahora son referencias provisionales del
 sensor. Estos ensayos no validan SLAM, precisión móvil, evitación de obstáculos
