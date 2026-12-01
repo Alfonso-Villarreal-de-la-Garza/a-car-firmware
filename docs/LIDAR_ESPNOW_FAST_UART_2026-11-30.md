@@ -1,5 +1,8 @@
 # LiDAR inalámbrico: prueba real y candidata de menor demora
 
+Continuación y resultados de carga:
+[Estado del 1 de diciembre](LIDAR_ESPNOW_STATUS_2026-12-01.md).
+
 ## Resultado de la primera prueba
 
 Se probó con el receptor COM10 por USB y el carrito únicamente en pila,
@@ -22,7 +25,7 @@ hasta 500 ms por identificación nueva. Ninguna espera rejuvenece un dato,
 modifica el límite de 600 ms de comandos ni renueva motores. La GUI pasó
 367 pruebas y una auditoría adicional de 11 escenarios.
 
-## Candidata siguiente, todavía sin cargar
+## Pareja fast-r2 / v37, cargada y verificada posteriormente
 
 Debe cargarse la pareja completa:
 
@@ -54,8 +57,9 @@ Los perfiles STM32 anteriores conservan 115200; el ESP32 Wi-Fi también.
 - Análisis de la prueba: `build/lidar-wireless-20261130/gui-first-scan-analysis.json`.
 - Preflight ESP32: `build/lidar-wireless-20261130/car-v37-preflight.json`.
 
-Estas huellas identifican candidatas compiladas, no una carga ni una
-aceptación física. Los binarios anteriores y sus recibos se conservan.
+Estas huellas identifican los binarios cargados. Su identidad y verificación
+posterior se documentan en la continuación; no equivalen a aceptación de un
+mapa. Los binarios anteriores y sus recibos se conservan.
 Pasaron las 74 suites portables y la reproducción de motores, sin cambios de
 fuente durante las pruebas. El preflight independiente del STM32 verificó
 182 entradas y 61 archivos de control idénticos al respaldo. El preflight del

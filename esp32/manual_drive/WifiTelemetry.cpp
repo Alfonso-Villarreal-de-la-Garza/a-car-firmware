@@ -5,6 +5,7 @@
 #include "RouteSnapshot.h"
 #include "EspNowFamilies.h"
 #include "LidarRelay.h"
+#include "ControlEchoPolicy.h"
 #include "LidarRadioPriority.h"
 #include <Arduino.h>
 #include <WiFi.h>
@@ -1122,7 +1123,7 @@ bool TakeCommand(AcControlCommand *command, uint32_t *received_ms) {
   uint32_t now = millis(), status = AC_CONTROL_OK;
   if (command->car_session != car_session || command->boot_id != boot_id) status = AC_CONTROL_IDENTITY;
   else if (now - packet.received_ms >= 150U) status = AC_CONTROL_STALE;
-  else if (command->op != AC_CONTROL_STOP && command->op != AC_CONTROL_HEARTBEAT) {
+  else if (AcControlEchoPolicy::RequiresFreshTelemetry(command->op)) {
     bool fresh = false;
     portENTER_CRITICAL(&control_mux);
     for (const ControlEcho &echo : control_echoes) {

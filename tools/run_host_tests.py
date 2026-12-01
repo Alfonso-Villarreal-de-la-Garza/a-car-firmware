@@ -46,6 +46,7 @@ TESTS = [
     ("control-protocol-c", "c", ["shared/AcControlProtocol/tests/control_protocol_test.c"], ["-Ishared/AcControlProtocol/src"]),
     ("manual-uart-autonomy", "c", ["acar_control/tests/manual_uart_autonomy_test.c"], ["-Iacar_control/tests/fake_hal"]),
     ("remote-autonomy-gate", "cpp", ["esp32/manual_drive/tests/remote_autonomy_gate_test.cpp"], ["-Ishared/AcControlProtocol/src"]),
+    ("control-echo-policy", "cpp", ["esp32/manual_drive/tests/control_echo_policy_test.cpp"], ["-Ishared/AcControlProtocol/src"]),
     ("controller-guard-policy", "cpp", ["esp32/manual_drive/tests/controller_guard_policy_test.cpp"], ["-Ishared/AcManualProtocol/src", "-Ishared/AcControlProtocol/src"]),
     ("pcb-diagnostic-guard", "c", ["acar_control/tests/pcb_diagnostic_guard_test.c"], []),
     ("pcb-autonomy-guard", "c", CORE + ["acar_control/pure_pursuit.c", "acar_control/xbox_route.c", "acar_control/tests/pcb_autonomy_guard_test.c"], []),

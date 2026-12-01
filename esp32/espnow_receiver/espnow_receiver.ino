@@ -169,12 +169,13 @@ static void PumpUsb(uint32_t now) {
 }
 
 static void PrepareLidarUsb(uint32_t now) {
-  if (!lidarPending || usbLength || lidarUsbLength || Serial.availableForWrite() <= 0) return;
+  if (!lidarPending) return;
   if (!lidarAssembler.Data()) { lidarPending = false; ++lidarUsbDrops; return; }
   const uint32_t residence = lidarAssembler.Age(now);
   if (residence >= AcLidarRadio::kAssemblyTimeoutMs) {
     lidarPending = false; ++lidarUsbDrops; return;
   }
+  if (usbLength || lidarUsbLength || Serial.availableForWrite() <= 0) return;
   AcLidarRadio::Payload value;
   if (!AcLidarRadio::Decode(lidarAssembler.Data(), lidarAssembler.Size(), &value)) {
     lidarPending = false; ++lidarRejected; return;
@@ -231,7 +232,7 @@ void setup() {
   char macText[18];
   snprintf(macText, sizeof(macText), "%02X:%02X:%02X:%02X:%02X:%02X", receiverMac[0],
       receiverMac[1], receiverMac[2], receiverMac[3], receiverMac[4], receiverMac[5]);
-  Serial.printf("gateway profile=espnow-usb version=6 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s mac_read_error=%d uart_clock_apb=%u actual_baud=%lu control=C1 lidar=kind2\n",
+  Serial.printf("gateway profile=espnow-usb version=7 ready=%u channel=%u baud=%lu session=%lu expected_car=8C:8C:29:B2:A0:E8 mac=%s mac_read_error=%d uart_clock_apb=%u actual_baud=%lu control=C1 lidar=kind2\n",
       (unsigned)ready, radioChannel, (unsigned long)serialBaud,
       (unsigned long)receiverSession, macText, (int)macError,
       (unsigned)uartClockSelected, (unsigned long)Serial.baudRate());
@@ -252,7 +253,10 @@ void loop() {
   }
   // Core gets its own queue/assembler and is drained first. A missing LiDAR
   // fragment can expire only the sensor publication, never a control snapshot.
-  for (unsigned drained = 0; ready && drained < 8U && xQueueReceive(lidarQueue, &packet, 0) == pdTRUE; ++drained) {
+  // A complete publication owns the LiDAR assembler until copied to its USB
+  // line or expired. A following L4 must not replace a SCAN waiting behind core.
+  PrepareLidarUsb(millis());
+  for (unsigned drained = 0; ready && !lidarPending && drained < 8U && xQueueReceive(lidarQueue, &packet, 0) == pdTRUE; ++drained) {
     if (millis() - packet.received_ms >= AcLidarRadio::kAssemblyTimeoutMs) {
       ++lidarQueueExpired; ++lidarRejected; continue;
     }
