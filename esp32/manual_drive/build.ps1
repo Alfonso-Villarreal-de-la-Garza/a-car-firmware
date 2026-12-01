@@ -162,7 +162,7 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
 [ordered]@{
     profile = 'xbox-manual'
     telemetry_transport = $Transport
-    firmware_version = if ($espNowProfile) { 36 } else { 19 }
+    firmware_version = if ($espNowProfile) { 37 } else { 19 }
     espnow_power_save = if ($espNowProfile) { 'Arduino default unchanged; actual power-save mode/channel sampled once at initialization, timing diagnostics enabled' } else { $null }
     compiler_cpp_extra_flags = $transportDefine
     compiler_c_extra_flags = $transportDefine
@@ -190,7 +190,9 @@ foreach ($binary in Get-ChildItem -LiteralPath $output -Filter '*.bin' -File) {
     arduino_initialization_wrapped_once = $true
     original_bluepad32_bootstrap_preserved = $true
     gap_connect_observer_preserves_arguments_and_result = $true
-    uart2_baud = 115200
+    uart2_baud = if ($espNowProfile) { 460800 } else { 115200 }
+    lidar_uart_backlog_bytes = if ($espNowProfile) { 2048 } else { 512 }
+    lidar_uart_backlog_wire_ms = 512.0 * 10000.0 / 115200.0
     uart2_rx_gpio = 16
     uart2_tx_gpio = 17
     normal_reference_rpm = 80

@@ -43,7 +43,6 @@
 static LidarRadioLease lidar_radio_lease;
 static LidarPoseWitnessHistory lidar_pose_history;
 static AcLidarCloud lidar_radio_cloud;
-static unsigned lidar_radio_part;
 static bool lidar_radio_pending;
 static bool lidar_radio_pose_pending;
 static uint32_t lidar_radio_since, lidar_radio_last_cloud, lidar_radio_last_status;
@@ -1871,9 +1870,10 @@ static void ProcessManual(void)
     AcDiagnostic diagnostic = DiagnosticSnapshot(now);
     AcNavigationPose pose = NavigationPose(now);
 #ifdef ACAR_LIDAR_TIMED_STREAM
-    /* S1 remains first in every accepted <=480-byte/50-ms UART slot. A
-     * cloud may replace one cycle's optional IMU/N1/route, never P1 slot 0.
-     * At most three parts are kept; congestion drops the complete cloud. */
+    /* This profile uses 460800 baud. All three immutable L3 parts share one
+     * <=1400-byte/50-ms transfer after S1 (<=30.4 ms nominal 8N1). A cloud
+     * replaces only one auxiliary slot, never P1 slot 0. Legacy profiles keep
+     * 115200 baud and their <=480-byte reports. Congestion drops whole clouds. */
     if(lidar_radio_pending && now-lidar_radio_since>=250U)lidar_radio_pending=false;
     if(!lidar_radio_pending && auxiliary_slot==1U && now-lidar_radio_last_cloud>=500U){
       AcLidarCloud candidate;
@@ -1881,23 +1881,20 @@ static void ProcessManual(void)
           now-(candidate.time_ms+(candidate.duration_ms+1U)/2U)<=80U){
         lidar_radio_pose_pending=!LidarPoseWitness_Select(&lidar_pose_history,candidate.boot_id,
             candidate.time_ms,candidate.duration_ms,candidate.pose);
-        lidar_radio_cloud=candidate;lidar_radio_part=0;lidar_radio_since=now;
+        lidar_radio_cloud=candidate;lidar_radio_since=now;
         lidar_radio_pending=true;
       }
     }
     static char radio_sensor_line[AC_LIDAR_PART_BUFFER_BYTES];
     size_t sensor_length=0;
-    if(lidar_radio_pending && lidar_radio_part==0U && lidar_radio_pose_pending){
+    if(lidar_radio_pending && lidar_radio_pose_pending){
       if(LidarPoseWitness_Select(&lidar_pose_history,lidar_radio_cloud.boot_id,
           lidar_radio_cloud.time_ms,lidar_radio_cloud.duration_ms,lidar_radio_cloud.pose))
         lidar_radio_pose_pending=false;
       else if(now-lidar_radio_since>=20U)lidar_radio_pose_pending=false;
     }
     bool sensor_cloud=lidar_radio_pending && auxiliary_slot!=0U && !lidar_radio_pose_pending;
-    if(sensor_cloud)
-      sensor_length=AcLidar_FormatCloudPart(radio_sensor_line,sizeof(radio_sensor_line),
-          &lidar_radio_cloud,lidar_radio_part);
-    else if(auxiliary_slot==1U && now-lidar_radio_last_status>=500U){
+    if(!sensor_cloud && auxiliary_slot==1U && now-lidar_radio_last_status>=500U){
       AcLidarStatus sensor;
       LidarProbe_RadioStatus(&sensor,now,lidar_radio_lease.active?lidar_radio_lease.token:0U);
       sensor_length=AcLidar_FormatStatus(radio_sensor_line,sizeof(radio_sensor_line),&sensor);
@@ -1909,14 +1906,17 @@ static void ProcessManual(void)
         else sensor_length=0;
       }
     }
-    if(sensor_length){
+    if(sensor_cloud || sensor_length){
       bool optional=false;
-      if(ManualUart_ReportSensor(&status,
+      bool sensor_sent = sensor_cloud ? ManualUart_ReportLidarCloud(&status,
           diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
-          diagnostic_due?&diagnostic:NULL,radio_sensor_line,sensor_length,now,&optional)){
+          diagnostic_due?&diagnostic:NULL,&lidar_radio_cloud,now,&optional) :
+          ManualUart_ReportSensor(&status,
+          diagnostic_due?NULL:&manual_telemetry[manual_telemetry_wheel],
+          diagnostic_due?&diagnostic:NULL,radio_sensor_line,sensor_length,now,&optional);
+      if(sensor_sent){
         if(sensor_cloud){
-          if(!lidar_radio_part)lidar_radio_last_cloud=now;
-          if(++lidar_radio_part==AC_LIDAR_PARTS)lidar_radio_pending=false;
+          lidar_radio_last_cloud=now;lidar_radio_pending=false;
         }else lidar_radio_last_status=now;
         auxiliary_slot=(auxiliary_slot+1U)%4U;
         if(optional){

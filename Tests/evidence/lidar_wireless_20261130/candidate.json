@@ -13,11 +13,18 @@
   "car_app_sha256": "9e5a09f08548e22d7cb0d88cd4538c06ad6d2fc33bfefb147d496a1ec6a3f791",
   "receiver_version": 6,
   "receiver_app_sha256": "8114cd6a9b41ad3a8632882d7a82b2776cc0adab204136c5fa8ea3b18de9ae0e",
-  "esp_loaded_verified": false,
-  "physical_wireless_lidar_acceptance": "pending",
+  "esp_loaded_verified": true,
+  "physical_wireless_lidar_acceptance": "pending_actual_scan_and_map",
   "actual_xbox_coexistence_acceptance": "pending",
   "control_algorithms_retuned": false,
   "uart_max_combined_bytes": 480,
   "lidar_cloud_and_status_max_measured_bytes": 469,
-  "no_raw_environment_or_private_state_included": true
+  "no_raw_environment_or_private_state_included": true,
+  "car_loaded_verified": true,
+  "bluetooth_pairing_storage_unchanged": true,
+  "car_runtime_version_confirmed": 36,
+  "receiver_loaded_verified": true,
+  "receiver_runtime_version_confirmed": 6,
+  "stationary_wireless_telemetry_verified": true,
+  "wireless_imu_calibration_verified": true
 }

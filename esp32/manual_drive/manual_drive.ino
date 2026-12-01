@@ -10,6 +10,7 @@
 #include "BtLinkGuard.h"
 #include "TelemetrySnapshot.h"
 #include "WifiTelemetry.h"
+#include "FirmwareInfo.h"
 #include "NavigationCapture.h"
 #include "ImuSnapshot.h"
 #include "RemoteAutonomyGate.h"
@@ -94,7 +95,15 @@ char rxLine[AC_LIDAR_PART_BUFFER_BYTES > AC_TELEMETRY_FRAME_BYTES ?
 size_t rxUsed = 0;
 bool rxOverflow = false;
 uint32_t rxLastByteMs = 0;
-LidarUartFreshness lidarRxFreshness;
+#if ACAR_ESPNOW_TELEMETRY
+constexpr unsigned stmUartBaud = AcarFirmware::kEspNowStmBaud;
+#else
+constexpr unsigned stmUartBaud = AcarFirmware::kWifiStmBaud;
+#endif
+// Keep the original 44.44-ms maximum queued wire time at either link rate.
+constexpr unsigned lidarMaximumQueuedBytes = (stmUartBaud / 115200U) * 512U;
+static_assert(lidarMaximumQueuedBytes < 4096U, "LiDAR backlog guard must precede RX buffer overflow");
+LidarUartFreshness lidarRxFreshness(lidarMaximumQueuedBytes);
 bool lidarRxLineFresh = false;
 
 bool IsConnected() {
@@ -678,7 +687,7 @@ void setup() {
   Serial.begin(115200);
   Serial2.setRxBufferSize(4096);
   Serial2.setTxBufferSize(512);
-  Serial2.begin(115200, SERIAL_8N1, 16, 17);
+  Serial2.begin(stmUartBaud, SERIAL_8N1, 16, 17);
   session = esp_random();
   if (session == 0) { session = 1; }
   navigation.SetSession(session);
@@ -700,6 +709,8 @@ void setup() {
                 (unsigned)esp_reset_reason(), (unsigned)AC_MANUAL_NORMAL_MAX_RPM,
                 (unsigned)AC_MANUAL_FULL_MAX_RPM);
   Serial.println("event=ready manual=disarmed");
+  Serial.printf("uart2 configured_baud=%u actual_baud=%lu lidar_backlog_bytes=%u\n",
+                stmUartBaud, (unsigned long)Serial2.baudRate(), lidarMaximumQueuedBytes);
 }
 
 void loop() {

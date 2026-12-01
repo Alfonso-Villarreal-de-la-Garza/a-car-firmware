@@ -2,6 +2,11 @@
 
 ## Estado
 
+Actualización de la prueba física y candidata rápida:
+[LiDAR ESP-NOW fast UART](LIDAR_ESPNOW_FAST_UART_2026-11-30.md).
+La primera prueba recibió ocho nubes completas, pero superaron la antigüedad
+admitida por el mapa. La pareja rápida siguiente todavía necesita cargarse.
+
 La integración de software conserva el control Xbox y agrega un canal de
 escaneos independiente. La GUI pasó 365 pruebas. Una prueba cruzada con el
 formateador C++, fragmentación, ensamblador, JSON USB y modelo JavaScript integró
@@ -13,8 +18,10 @@ grabada y las nuevas pruebas de presupuesto UART, permiso, protocolo, testigos,
 prioridad y acumulación. El preflight independiente verificó 182 entradas
 compiladas y 61 archivos de control existentes sin cambios. La NUCLEO ya se
 programó por ST-LINK con verificación completa. Su identidad coincide con la
-candidata y el BMI088 responde con IDs 30/15; la calibración posterior a esta
-carga todavía debe realizarse. La carga de ESP32 36 y receptor 6 sigue pendiente.
+candidata y el BMI088 responde con IDs 30/15. El ESP32 36 y el receptor 6 ya
+están cargados con verificación de la aplicación y sin modificar las particiones
+ni la memoria de emparejamiento. La calibración inalámbrica posterior fue
+aceptada: IMU válida, calibración terminada, sin fallo y P1 válida.
 
 El respaldo de conducción anterior —STM32 r3, ESP32 35 y receptor 5— permanece
 conservado. La candidata usa STM32 `autonomous-lidar`, ESP32 del carrito 36 y
@@ -130,8 +137,29 @@ no corrige Pure Pursuit ni evita obstáculos.
 
 ## Aceptación física pendiente
 
-Comprobar primero reposo, IMU, nubes completas, inicio/parada y expiración del
-sensor. Después mover palancas sin habilitar motores para medir coexistencia.
+### Comprobado en esta sesión
+
+- Carrito alimentado solo por pila, JP2 en EXT, sin USB en la NUCLEO;
+  receptor extra únicamente por USB y con sus pines libres. El usuario confirmó
+  que LED1 y las luces de los encoders permanecen encendidas.
+- El silencio inicial del receptor correspondió al modo ROM de programación,
+  no a una pérdida demostrada de la radio. Los bytes finales reproducen el
+  mensaje `DOWNLOAD_BOOT` a la otra velocidad UART. Un reinicio RTS del extra
+  recuperó su aplicación v6; no se necesitó modificar el firmware.
+- Captura pasiva posterior de 20.035 s: 181 mensajes normales válidos, incluidos
+  90 de control, y 33 estados LiDAR L4 válidos. No hubo JSON malformado ni
+  errores de CRC detectados. No había escaneo iniciado: cero nubes es lo esperado.
+- En el replay de esos tiempos reales de lectura USB, los intervalos de control
+  aceptados tuvieron mediana de 224 ms y máximo de 462 ms. Es una observación
+  del host, no una garantía de latencia de radio ni de tiempo del controlador.
+- La orden inalámbrica C1 `IMU_CAL` fue aceptada. La IMU reportó flags 31,
+  calibración 2 y fallo 0; P1 pasó a válida con una nueva referencia. Se envió
+  únicamente esa operación, sin órdenes de movimiento.
+
+### Por comprobar
+
+Nubes completas, inicio/parada y expiración del sensor en el hardware real.
+Después mover palancas sin habilitar motores para medir coexistencia.
 Continuar con ruedas levantadas y movimiento manual corto; finalmente mapear
 una zona conocida lentamente, sin USB en el carrito. Registrar edades,
 intervalos core, errores UART, pérdidas, tiempos del control y salidas finales

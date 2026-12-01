@@ -34,6 +34,9 @@ bool ManualUart_ReportRoute(const AcManualStatus *status,const AcTelemetryWheel 
     const AcDiagnostic *diagnostic,const AcRouteMeta *meta,const AcRouteChunk *chunk,
     const AcNavigationCapture *capture,uint32_t now,bool *optional_included);
 #ifdef ACAR_LIDAR_TIMED_STREAM
+#include "../shared/AcLidarProtocol/src/AcLidarProtocol.h"
+bool ManualUart_ReportLidarCloud(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const AcLidarCloud *cloud,uint32_t now,bool *optional_included);
 bool ManualUart_ReportSensor(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
     const AcDiagnostic *diagnostic,const char *line,size_t line_length,
     uint32_t now,bool *optional_included);

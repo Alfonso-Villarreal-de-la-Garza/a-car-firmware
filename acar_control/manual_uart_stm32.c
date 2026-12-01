@@ -2,13 +2,24 @@
 
 #ifdef ACAR_MANUAL_DRIVE
 static UART_HandleTypeDef link = {.Instance = USART2};
+#ifdef ACAR_LIDAR_TIMED_STREAM
+#define MANUAL_UART_BAUD_RATE 460800U
+#define MANUAL_UART_LIDAR_BURST_MAX_BYTES 1400U
+static char transmitting[MANUAL_UART_LIDAR_BURST_MAX_BYTES + 1U];
+#else
+#define MANUAL_UART_BAUD_RATE 115200U
 static char transmitting[AC_MANUAL_FRAME_BYTES + AC_TELEMETRY_FRAME_BYTES];
+#endif
 _Static_assert(AC_MANUAL_FRAME_BYTES + AC_DIAGNOSTIC_MAX_FORMATTED_BYTES <=
                sizeof(transmitting), "status and diagnostic must fit one UART report");
 #ifdef ACAR_LIDAR_TIMED_STREAM
 #include "../shared/AcLidarProtocol/src/AcLidarProtocol.h"
 _Static_assert(AC_LIDAR_PART_MAX_FORMATTED_BYTES + 86U <= 480U,
                "LiDAR part and S1 must fit a 50 ms report slot");
+_Static_assert(3U * AC_LIDAR_PART_MAX_FORMATTED_BYTES + 86U <= MANUAL_UART_LIDAR_BURST_MAX_BYTES,
+               "Three LiDAR parts and S1 must fit the bounded fast report");
+_Static_assert(MANUAL_UART_LIDAR_BURST_MAX_BYTES * 10000U < MANUAL_UART_BAUD_RATE * 50U,
+               "Fast sensor report must serialize inside the 50 ms slot");
 #endif
 static uint32_t last_report;
 
@@ -38,7 +49,7 @@ bool ManualUart_Init(void)
   gpio.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOD, &gpio);
   link.Init = (UART_InitTypeDef){
-    .BaudRate = 115200, .WordLength = UART_WORDLENGTH_8B,
+    .BaudRate = MANUAL_UART_BAUD_RATE, .WordLength = UART_WORDLENGTH_8B,
     .StopBits = UART_STOPBITS_1, .Parity = UART_PARITY_NONE,
     .Mode = UART_MODE_TX_RX, .HwFlowCtl = UART_HWCONTROL_NONE,
     .OverSampling = UART_OVERSAMPLING_16, .ClockPrescaler = UART_PRESCALER_DIV1
@@ -141,6 +152,35 @@ bool ManualUart_ReportReady(uint32_t now)
 }
 
 #ifdef ACAR_LIDAR_TIMED_STREAM
+bool ManualUart_ReportLidarCloud(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
+    const AcDiagnostic *diagnostic,const AcLidarCloud *cloud,uint32_t now,bool *optional_included)
+{
+  if (optional_included) *optional_included = false;
+  if (!ManualUart_ReportReady(now) || !status || !AcLidar_ValidCloud(cloud) ||
+      (telemetry && diagnostic)) return false;
+  size_t length = AcManual_FormatStatus(transmitting,sizeof(transmitting),status);
+  if (!length) return false;
+  for (unsigned part = 0; part < AC_LIDAR_PARTS; ++part) {
+    size_t extra = AcLidar_FormatCloudPart(transmitting + length,
+        sizeof(transmitting) - length,cloud,part);
+    if (!extra || length + extra > MANUAL_UART_LIDAR_BURST_MAX_BYTES) return false;
+    length += extra;
+  }
+  bool included = false;
+  if (telemetry || diagnostic) {
+    char optional[AC_TELEMETRY_FRAME_BYTES + AC_DIAGNOSTIC_FRAME_BYTES];
+    size_t extra = diagnostic ? AcDiagnostic_Format(optional,sizeof(optional),diagnostic) :
+        AcTelemetry_FormatWheel(optional,sizeof(optional),telemetry);
+    if (!extra) return false;
+    if (length + extra <= MANUAL_UART_LIDAR_BURST_MAX_BYTES) {
+      memcpy(transmitting + length,optional,extra); length += extra; included = true;
+    }
+  }
+  if (HAL_UART_Transmit_IT(&link,(uint8_t*)transmitting,(uint16_t)length) != HAL_OK) return false;
+  last_report = now;
+  if (optional_included) *optional_included = included;
+  return true;
+}
 bool ManualUart_ReportSensor(const AcManualStatus *status,const AcTelemetryWheel *telemetry,
     const AcDiagnostic *diagnostic,const char *line,size_t line_length,
     uint32_t now,bool *optional_included)

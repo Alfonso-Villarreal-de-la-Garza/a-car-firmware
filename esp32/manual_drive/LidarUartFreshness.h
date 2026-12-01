@@ -7,9 +7,11 @@
 // continues unchanged; only LiDAR metadata waits for a new post-drain line.
 class LidarUartFreshness {
  public:
+  explicit LidarUartFreshness(unsigned maximum_queued_bytes = 512U)
+      : maximum_queued_bytes_(maximum_queued_bytes) {}
   bool Begin(unsigned queued_bytes) {
     ++loop_;
-    if (queued_bytes <= 512U) return false;
+    if (queued_bytes <= maximum_queued_bytes_) return false;
     blocked_ = true; drained_ = false; return true;
   }
   void End(unsigned remaining_bytes) {
@@ -28,6 +30,7 @@ class LidarUartFreshness {
   }
   bool SensorAllowed(bool line_started_fresh) const { return !blocked_ && line_started_fresh; }
  private:
+  const unsigned maximum_queued_bytes_;
   uint32_t loop_ = 0U, drained_loop_ = 0U;
   bool blocked_ = false, drained_ = false;
 };

@@ -161,10 +161,27 @@ static void BufferedOldStatusCannotRejuvenateLidarAcquisition() {
   assert(!policy.Begin(30U)); assert(policy.LineMayStart());
   assert(policy.Begin(513U)); assert(!policy.AcceptClock(true));
 }
+static void FasterUartKeepsTheSameBacklogTimeAndPostDrainBarrier() {
+  constexpr unsigned old_baud=115200U, new_baud=460800U;
+  constexpr unsigned queued=(new_baud/old_baud)*512U;
+  static_assert(queued*10000ULL/new_baud==512U*10000ULL/old_baud,
+                "Queued wire time must not be relaxed");
+  LidarUartFreshness policy(queued);
+  assert(!policy.Begin(queued));
+  assert(policy.AcceptClock(true));
+  assert(policy.Begin(queued+1U));
+  assert(!policy.AcceptClock(true) && !policy.SensorAllowed(true));
+  policy.End(0U);
+  assert(!policy.AcceptClock(true));
+  assert(!policy.Begin(1U));
+  assert(policy.LineMayStart() && !policy.SensorAllowed(true));
+  assert(policy.AcceptClock(true) && policy.SensorAllowed(true));
+}
 int main() {
   IndependentFramingAndIntegrity(); UsbIsAtomicAndPreservesOriginalWitnesses();
   UartAssemblyCoherenceAndRealSourceAges(); RawOnlyWitnessesDoNotAcquireAFalsePose();
   ADelayedSensorCallbackCannotConsumeTheNormalSlot();
   BufferedOldStatusCannotRejuvenateLidarAcquisition();
+  FasterUartKeepsTheSameBacklogTimeAndPostDrainBarrier();
   puts("lidar_radio_test: PASS"); return 0;
 }
