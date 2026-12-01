@@ -1,0 +1,30 @@
+{
+  "schema": "acar-wireless-lidar-receiver-load-v1",
+  "date_local": "2026-12-01",
+  "receiver_version": 7,
+  "application_sha256": "b5202dd921dce686db0dca00a87935dfe3598e21dbbb4735b79735e613a6fa65",
+  "write_address": "0x10000",
+  "application_hash_verified": true,
+  "partition_and_nvs_compared_bytes": 24576,
+  "partition_and_nvs_bytes_identical": true,
+  "full_flash_erased": false,
+  "runtime_version_7_ready_confirmed": true,
+  "runtime_uart_configured_baud": 230400,
+  "runtime_uart_reported_baud": 230423,
+  "passive_capture": {
+    "raw_sha256": "5edf5d4d5b06c6039e94836cd761c9f51740b7f8d03d9d28cff9c24a39fb622d",
+    "valid_legacy_envelopes": 74,
+    "valid_core_payloads": 37,
+    "valid_lidar_status_envelopes": 13,
+    "lidar_scans": 0,
+    "malformed_json_lines": 0,
+    "all_core_disarmed_fault_free_and_zero_output": true,
+    "motor_commands_sent": false,
+    "scope": "Idle startup only; LiDAR stopped. Does not demonstrate scan continuity or map creation."
+  },
+  "car_version_still_loaded": 37,
+  "car_version_38_loaded": false,
+  "stm_fast_r2_unchanged": true,
+  "wireless_map_completed": false,
+  "private_flash_and_raw_environment_included": false
+}

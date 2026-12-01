@@ -6,7 +6,14 @@
   `1e185c5a0245957cdf7122aaf07f6df24944ea1edac043b94c07a209af2c0619`.
 - ESP32 del carrito 37: aplicación
   `411c77fb26220802e5f75170fba6f253537c367c6a8ddca6b399b4612f92cdf4`.
-- Receptor extra 6, ya instalado anteriormente.
+- Receptor extra 7, cargado el 1 de diciembre: aplicación
+  `b5202dd921dce686db0dca00a87935dfe3598e21dbbb4735b79735e613a6fa65`.
+  La carga fue solo de aplicación y conservó idénticos los 24576 bytes de
+  particiones/NVS. Su arranque confirmó versión 7, `ready=1` y UART APB a
+  230400 (230423 reportados). Una captura pasiva recibió 74 mensajes normales
+  y 13 estados LiDAR, sin JSON malformado; 37 estados de control estaban
+  desarmados, sin fallos y con las cuatro salidas en cero. El sensor estaba
+  detenido: esto todavía no verifica continuidad de nubes ni creación del mapa.
 
 La programación del ESP32 fue exclusivamente de aplicación. Los 24576 bytes
 de particiones/NVS comparados antes y después quedaron idénticos. Se confirmó
@@ -60,7 +67,7 @@ La GUI pasó 373 pruebas. Mantiene blanco y sin scroll el panel.
   de edad, referencia, testigos y movimiento. Finalizar/Guardar exige al menos
   tres nubes útiles y celdas ocupadas.
 
-## Candidatas siguientes, aún no cargadas
+## Corrección del carrito pendiente de carga
 
 ESP32 del carrito 38 conserva identidad y espera de paquete menor de 150 ms.
 La política de eco de 600 ms se mantiene para PID, START del sensor y comandos
@@ -73,14 +80,14 @@ motores. Preflight local: 51 fuentes y binarios verificados, sin escribir
 hardware. Aplicación SHA-256:
 `68f1fa08b1451fdbc0096df1a9df0f06ac10269cb34ecf0cd2b1eee63faf6019`.
 
-El receptor 7 impide aceptar otra publicación LiDAR mientras una nube completa
+El receptor 7, ya cargado y comprobado en reposo, impide aceptar otra publicación LiDAR mientras una nube completa
 espera preparación USB. La consume o vence con su límite existente de 300 ms;
-la telemetría normal sigue teniendo prioridad. Su carga y validación física
-también están pendientes.
+la telemetría normal sigue teniendo prioridad. Falta comprobar físicamente
+ese comportamiento durante el escaneo.
 
 ## Próximo ensayo
 
-Cargar las dos candidatas ESP32, conservar STM32 fast-r2, volver a receptor
+Cargar la candidata 38 del carrito, conservar STM32 fast-r2 y receptor 7, volver a receptor
 solo por USB y carrito solo en pila. Recalibrar tras el apagado, mantener Xbox
 apagado y preparar el mapa antes de START. Registrar continuidad, renovaciones,
 edades, testigos válidos y contadores de receptor. No aceptar una nube inválida
